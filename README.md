@@ -1,6 +1,6 @@
 # README #
 
-A tool for set-based prediction of traffic participants. The tool is implemented in C++. The software is tested on Linux.
+A tool for set-based prediction of traffic participants. The tool is implemented in C++. The software is tested on Linux. This framework fascilates the visualization of the calculated occuapncies by RVIZ.
 
 Requirements
 ============
@@ -9,44 +9,44 @@ The required dependencies for running spot are:
 
 * gcc >= 8.0.0
 * Boost >= 1.66.0
-* CPython >= 3.6
-* Pybind11 >= 2.2
+* ROS Kinetic or ROS Melodic
 
-Installation Python-Interface
-=============================
+Installation 
+============
 
-This guide demonstrates how to compile spot as dynamic library in order to use functions and objects from Python3.
+1. Configure a ROS environment.
 
-1. Download the branch https://gitlab.lrz.de/commonroad/root/tree/develop/.
+2. Install JSK Rviz plugins: sudo apt-get install ros-melodic-jsk-rviz-plugins or sudo apt-get install ros-kinetic-jsk-rviz-plugins
 
-2. Insert the spot_prediction.py file into the prediction folder of the commonroad repository:
+3. Place this framework in the source folder of your ROS environment.
 
-	spot/automated-drving_python/spot_prediction.py --> root-develop/tools/commonroad_io/Python/commonroad/prediction
+4. Open <ROS-Env>/src/set_based_prediction/src/spot/src/main.h and set the define-values as follows:
 
-3. Follow the installation instructions of the commonroad repository (e.g. python3.6 setup.py install).
+	- define ROS 1
+	- define BMW 0
 
-4. Compile the extension of spot for commonroad with python3.6 setup.py build_ext -i. The spot folder has to be on your path. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 11):
+5. Set your C++ compiler: export CXX=/path/to/compiler
 
-	os.environ['CC'] = '/path/to/gcc' 
+6. Build spot: catkin build set_based_prediction.
 
-5. Run spot_test.py for testing.
+7. Source your ROS environment in every terminal: source <ROS-Env>/devel/setup.bash. Or add it in .bashrc.
 
+8. Start ROS: roscore
 
-Installation Spot-Standalone
-============================
+7. Go to <ROS-Env>/src/set_based_prediction/src/spot and start spot: rosrun set_based_prediction spot
 
-This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder <spot_base>/Results.
+8. Start a talker node: rosrun set_based_predition talker.py
 
-1. Open CMakeLists.txt and change the value of the 5th line to: set(PYTHON False).
+9. Start RVIZ and change the fixed_frame to my_frame. Moreover, add the following markers:
 
-2. Compile the project: python3.6 setup.py build_ext -i
+	- jsk_recognition_msgs/BoundingBoxArray with topic /initial_array
 
-3. Run spot: ./spot_exec
+	- MarkerArray with topic /occupancy_array
 
+	- MarkerArray with topic /marker_viz
 
-If you are an anaconda user and need superuser rights (sudo):
+	- MarkerArray with topic /lanelet_viz
 
-Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter:
+If RVIZ gives the the error 'No tf data. Actual error: Fixed Frame [world] does not exist', start a new terminal and execute: rosrun tf static_transform_publisher 0 0 0 0 0 0 1 map my_frame 10.
 
-sudo /path/to/anaconda/bin/python setup.py build_ext -i
-
+10. Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 

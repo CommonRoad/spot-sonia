@@ -1,0 +1,1 @@
+rosbag record /vehicle/dynamics /vehicle/wheel_speed /vehicle/dynamics /tf /sensorik/axis_front/image /robotMarker /em/static_road_model/road /em/object_list_incl_nonmoving /occupancy_array /sensorik/axis_back/image /sensorik/axis_back/image/compressed /sensorik/axis_front/image/compressed /marker_viz /initial_array /lanelet_viz

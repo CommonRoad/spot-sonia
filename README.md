@@ -1,52 +1,71 @@
-# README #
+# Readme for SPOT-C++
 
-A tool for set-based prediction of traffic participants. The tool is implemented in C++. The software is tested on Linux.
+A tool for the set-based prediction of traffic participants. 
 
-Requirements
-============
+The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported.
+
+References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/)
+
+
+# Getting Started
+
+## Requirements
 
 The required dependencies for running spot are:
 
-* gcc >= 8.0.0
+* gcc >= 7.0.0
 * Boost >= 1.66.0
 * CPython >= 3.6
 * Pybind11 >= 2.2
 
-Installation Python-Interface
-=============================
+
+## Installation Python-Interface (using commonroad-io)
 
 This guide demonstrates how to compile spot as dynamic library in order to use functions and objects from Python3.
 
-1. Download the branch https://gitlab.lrz.de/commonroad/root/tree/develop/.
+1. Download the branch `develop` of [commonroad-io](https://gitlab.lrz.de/commonroad/root/tree/develop) (will be moved to https://gitlab.lrz.de/tum-cps soon).
 
-2. Insert the spot_prediction.py file into the prediction folder of the commonroad repository:
+2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/commonroad/root/blob/develop/tools/commonroad_io/Python/README_develop.rst).
 
-	spot/automated-drving_python/spot_prediction.py --> root-develop/tools/commonroad_io/Python/commonroad/prediction
+3. Replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
+```
+	./commonroad-io/spot_prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
+	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
+	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
+	./commonroad-io/obstacle.py --> path/to/commonroad_io/Python/commonroad/scenario
+```
 
-3. Follow the installation instructions of the commonroad repository (e.g. python3.6 setup.py install).
+4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
 
-4. Compile the extension of spot for commonroad with python3.6 setup.py build_ext -i. The spot folder has to be on your path. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 11):
-
-	os.environ['CC'] = '/path/to/gcc' 
-
-5. Run spot_test.py for testing.
-
-
-Installation Spot-Standalone
-============================
-
-This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder <spot_base>/Results.
-
-1. Open CMakeLists.txt and change the value of the 5th line to: set(PYTHON False).
-
-2. Compile the project: python3.6 setup.py build_ext -i
-
-3. Run spot: ./spot_exec
+5. Run `spot_test.py` for testing.
 
 
-If you are an anaconda user and need superuser rights (sudo):
+## Installation Spot-Standalone
 
-Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter:
+This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./Results.
 
-sudo /path/to/anaconda/bin/python setup.py build_ext -i
+1. Open CMakeLists.txt and change the value of the 5th line to: `set(PYTHON False)`.
+
+2. Compile the project: `python3.6 setup.py build_ext -i`.
+
+3. Run spot: `./spot_exec`.
+
+
+If you need superuser rights (sudo):
+
+Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter: `sudo /path/to/anaconda/bin/python setup.py build_ext -i`.
+
+
+# Development
+
+## Branching Model
+
+The branch `master` is always deployable. New features or fixes are developed in separate branches (e.g. `feature_ROS`) and eventually merged to `master` via pull request.
+
+We do not use [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) but the more simple [GitHub flow](https://guides.github.com/introduction/flow/index.html).
+
+## Coding Standards
+
+We want to improve the quality of this code by consistently using a good style, e.g. [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) and/or [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md).
+
 

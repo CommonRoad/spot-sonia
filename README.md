@@ -4,7 +4,7 @@ A tool for the set-based prediction of traffic participants.
 
 The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported.
 
-References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/)
+References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/).
 
 
 # Getting Started
@@ -19,7 +19,7 @@ The required dependencies for running spot are:
 * Pybind11 >= 2.2
 
 
-## Installation Python-Interface (using commonroad-io)
+## Installation SPOT with Python-Interface (using commonroad-io)
 
 This guide demonstrates how to compile spot as dynamic library in order to use functions and objects from Python3.
 
@@ -40,9 +40,9 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 5. Run `spot_test.py` for testing.
 
 
-## Installation Spot-Standalone
+## Installation SPOT-Standalone
 
-This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./Results.
+This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./Results.
 
 1. Open CMakeLists.txt and change the value of the 5th line to: `set(PYTHON False)`.
 
@@ -66,6 +66,6 @@ We do not use [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) 
 
 ## Coding Standards
 
-We want to improve the quality of this code by consistently using a good style, e.g. [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) and/or [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md).
+We want to improve the quality of this code by consistently using a good style. We would like to adhere to the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html). You can find other advies in the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) or [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md).
 
 

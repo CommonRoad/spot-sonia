@@ -1,0 +1,113 @@
+#ifndef HEADER_OBSTACLE
+#define HEADER_OBSTACLE
+
+#include "../lane/lane.h"
+#include "../lanelets/vehicularLanelet.h"
+#include "../../geometry/shape.h"
+#include "../../auxiliaryDefs/structs.h"
+
+enum class classType {
+	Truck = 1, Car, Motorcycle, Cyclist, Pedestrian, Static
+};
+
+struct occTypes {
+	std::vector<lane*> forLane;
+	std::vector<polygon_type> vertices;
+	timeStruct timeInterval;
+	double minVelo;
+	double maxVelo;
+};
+
+class obstacle {
+public:
+
+	/*
+	 * constructor
+	 */
+	obstacle();
+
+	/*
+	 *
+	 */
+	virtual ~obstacle();
+
+	/*
+	 * setter functions
+	 */
+	void setId(const size_t& num);
+	void setPosition(const double& x, const double& y);
+	void setOrientation(const double& value);
+	void setOrientationError(const double& value);
+	void addInLane(lane* l);
+	void addInLanelet(vehicularLanelet* l);
+	void setShape(shape* gShape);
+	void setOccType(const size_t type);
+	void setTimeStamp(const double stamp);
+	void setOccupancyMatrix(
+			const std::vector<std::vector<occTypes> >& occMatrix);
+	void setOccupancyMatrix(
+			const std::vector<std::vector<occTypes> >&& occMatrix);
+	void setClassProb(const double prob);
+	void setClassType(const classType t);
+	void setNewObst(const bool val);
+
+	/*
+	 * getter functions
+	 */
+	size_t getId() const;
+	double getXpos() const;
+	double getYpos() const;
+	double getOrientation() const;
+	double getOrientationError() const;
+	std::vector<lane*> getInLane() const;
+	std::vector<vehicularLanelet*> getInLanelets() const;
+	shape* getShape() const;
+	const std::vector<std::vector<occTypes> >& getOccupancyMatrix() const;
+	std::vector<std::vector<occTypes> >* getOccupancyMatrixPtr();
+	size_t getOccType() const;
+	double getTimeStamp() const;
+	double getClassProb() const;
+	classType getClassType() const;
+	virtual std::vector<trajLane> getTrajectory() const;
+	bool getNewObst() const;
+
+	// finds all lanes in which the obstacle is positioned in.
+	virtual void updateInLane(std::vector<lane>* lanes);
+	virtual void updateInLanelets(std::vector<vehicularLanelet>* lanelets);
+
+	/*
+	 * predicts the occupancy of the obstacle on the
+	 * given map for the given time interval
+	 */
+	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
+			std::vector<lane>* lanes, timeStruct timeInterval,
+			obstacle* egoVehicle, mpolygon_t* unionLanelets);
+
+	// determine if obstacle is relevant for the occupancy calculation
+	virtual bool possibleIntersection(polygon_type* egoM1Polygon,
+			timeStruct& timeInterval);
+
+	// checks if assumptions for constraints are still valid for the obstacle
+	virtual void manageConstraints();
+
+protected:
+	std::vector<std::vector<occTypes> > occupancyMatrix; // occupancy
+	std::vector<lane*> inLane; //lane, in which the obstacle is located in
+	std::vector<vehicularLanelet*> inLanelets; //lanelets, in which the obstacle is located in
+
+private:
+	size_t id; // unique id
+	double xPosition; // x-coordinate of the obstacle
+	double yPosition; // y-coordinate of the obstacle
+	double orientation; // orientation of the obstacle
+	double orientation_error; // measurment uncertainty regarding orientation
+	shape* geoShape; // geometric shape of the object
+
+	size_t occType;
+	double timeStamp;
+	double classProb; // Probability that the object is of the respective class
+	classType type;
+	bool newObst; // true, if the obstacle appears for the first time
+};
+
+#endif

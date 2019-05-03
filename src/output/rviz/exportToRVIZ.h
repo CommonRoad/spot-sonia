@@ -1,0 +1,18 @@
+#include <ros/ros.h>
+#include <visualization_msgs/MarkerArray.h>
+#include <visualization_msgs/Marker.h>
+#include <geometry_msgs/PolygonStamped.h>
+#include "../../world/lanelets/vehicularLanelet.h"
+#include "../../world/obstacle/dynamicObstacle.h"
+#include "../../world/obstacle/staticObstacle.h"
+#include "../../geometry/geometricOperations.h"
+#include "../../geometry/rectangle.h"
+
+#include <jsk_recognition_msgs/BoundingBoxArray.h>
+
+// export lanelets as ROS msg. The ROS msg can be used in RVIZ for visualization
+void exportRVIZ_lanelets(visualization_msgs::MarkerArray* lanelets_array, std::vector <vehicularLanelet>* lanelets);
+
+// export obstacles and calculated occupancies as ROS msg. The ROS msg can be used in RVIZ for visualization
+void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray* obstacles_initial, visualization_msgs::MarkerArray* marker_array,
+		std::vector <obstacle*>* obstacles, visualization_msgs::MarkerArray* occupancy_array);

@@ -74,7 +74,7 @@ TEST_CASE( "minimalExample_reachableLanes", "[minimalExample_reachableLanes]" )
 {
 	std::cout << "reachable lanes unittests executed" << std::endl;
 	parameters param;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/scenario_minimalExample.xml");
+	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
 	mpolygon_t unionLanelets = unify_lanelets(&lanelets);
 
 
@@ -97,7 +97,7 @@ TEST_CASE( "minimalExample_reachableLanes", "[minimalExample_reachableLanes]" )
 	}
 
 	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/scenario_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 

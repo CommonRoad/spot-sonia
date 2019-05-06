@@ -1,6 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-
-<commonRoad commonRoadVersion='2017a' benchmarkID='minimalWorkingExample' date='2017-03-30' timeStepSize='0.1'>
+<commonRoad commonRoadVersion='2018b' benchmarkID='minimalWorkingExample' date='2019-04-24' author="Markus Koschi" affiliation="Technical University of Munich, Germany" source="hand-crafted" tags="test" timeStepSize='0.1'>
 <!-- (1) Road Network -->
 	<lanelet id='10'>
 		<leftBound>
@@ -26,7 +25,7 @@
 			<lineMarking>solid</lineMarking>
 		</rightBound>
 		<successor ref='11'/>
-		<adjacentLeft ref='12' drivingDir='opposite'/>		
+		<adjacentLeft ref='13' drivingDir='opposite'/>
 		<speedLimit>16.67</speedLimit>
 	</lanelet>
 	<lanelet id='11'>
@@ -53,60 +52,60 @@
 			<lineMarking>solid</lineMarking>
 		</rightBound>
 		<predecessor ref='10'/>
-		<adjacentLeft ref='13' drivingDir='opposite'/>		
+		<adjacentLeft ref='12' drivingDir='opposite'/>
 		<speedLimit>16.67</speedLimit>
 	</lanelet>
 	<lanelet id='12'>
 		<leftBound>
 			<point>
-				<x>0.0</x>
+				<x>15.0</x>
 				<y>2.0</y>
 			</point>
 			<point>
-				<x>-15.0</x>
+				<x>0.0</x>
 				<y>2.0</y>
 			</point>
 			<lineMarking>dashed</lineMarking>
 		</leftBound>
 		<rightBound>
 			<point>
-				<x>0.0</x>
+				<x>15.0</x>
 				<y>6.0</y>
 			</point>
 			<point>
-				<x>-15.0</x>
+				<x>0.0</x>
 				<y>6.0</y>
 			</point>
 			<lineMarking>solid</lineMarking>
 		</rightBound>
-		<predecessor ref='13'/>
-		<adjacentLeft ref='10' drivingDir='opposite'/>
+		<successor ref='13'/>
+		<adjacentLeft ref='11' drivingDir='opposite'/>
 	</lanelet>
 	<lanelet id='13'>
 		<leftBound>
 			<point>
-				<x>15.0</x>
+				<x>0.0</x>
 				<y>2.0</y>
 			</point>
 			<point>
-				<x>0.0</x>
+				<x>-15.0</x>
 				<y>2.0</y>
 			</point>
 			<lineMarking>dashed</lineMarking>
 		</leftBound>
 		<rightBound>
 			<point>
-				<x>15.0</x>
+				<x>0.0</x>
 				<y>6.0</y>
 			</point>
 			<point>
-				<x>0.0</x>
+				<x>-15.0</x>
 				<y>6.0</y>
 			</point>
 			<lineMarking>solid</lineMarking>
 		</rightBound>
-		<successor ref='12'/>
-		<adjacentLeft ref='11' drivingDir='opposite'/>
+		<predecessor ref='12'/>
+		<adjacentLeft ref='10' drivingDir='opposite'/>
 	</lanelet>
 	
 <!-- (2) Traffic -->
@@ -118,13 +117,22 @@
 			<rectangle>
 				<length>4.2</length>
 				<width>1.9</width>
-				<orientation>1.5708</orientation>
-				<center>
-					<x>1.0</x>
-					<y>4.0</y>
-				</center>
 			</rectangle>
 		</shape>
+		<initialState>
+			<position>
+				<point>
+					<x>1.0</x>
+					<y>5.0</y>
+				</point>
+			</position>
+			<orientation>
+				<exact>3.142</exact>
+			</orientation>
+			<time>
+				<exact>0</exact>
+			</time>
+		</initialState>
 	</obstacle>
 
 	<!-- (2.2) Dynamic Obstacle with known behavior -->
@@ -137,27 +145,33 @@
 				<width>1.9</width>
 			</rectangle>
 		</shape>
+		<initialState>
+			<position>
+				<point>
+					<x>-10.0</x>
+					<y>0.0</y>
+				</point>
+			</position>
+			<orientation>
+				<exact>0.0</exact>
+			</orientation>
+			<time>
+				<exact>0</exact>
+			</time>
+			<velocity>
+				<exact>15.0</exact>
+			</velocity>
+			<acceleration>
+				<exact>0.0</exact>
+			</acceleration>
+			<yawRate>
+				<exact>0.0</exact>
+			</yawRate>
+			<slipAngle>
+				<exact>0.0</exact>
+			</slipAngle>
+		</initialState>
 		<trajectory>
-			<state>
-				<position>
-					<point>
-						<x>-10.0</x>
-						<y>0.0</y>
-					</point>
-				</position>
-				<orientation>
-					<exact>0.0</exact>
-				</orientation>
-				<time>
-					<exact>0.0</exact>
-				</time>
-				<velocity>
-					<exact>15.0</exact>
-				</velocity>
-				<acceleration>
-					<exact>0.0</exact>
-				</acceleration>
-			</state>
 			<state>
 				<position>
 					<point>
@@ -166,17 +180,11 @@
 					</point>
 				</position>
 				<orientation>
-					<exact>0.0</exact>
+					<exact>0.3</exact>
 				</orientation>
 				<time>
-					<exact>0.1</exact>
+					<exact>1</exact>
 				</time>
-				<velocity>
-					<exact>15.0</exact>
-				</velocity>
-				<acceleration>
-					<exact>0.0</exact>
-				</acceleration>
 			</state>
 		</trajectory>		
 	</obstacle>
@@ -190,41 +198,38 @@
 					<y>4.0</y>
 				</point>
 			</position>
-			<orientation>
-				<exact>1.5708</exact>
-			</orientation>
-			<time>
-				<exact>0.0</exact>
-			</time>
 			<velocity>
 				<exact>15.0</exact>
 			</velocity>
-			<acceleration>
+			<orientation>
+				<exact>3.142</exact>
+			</orientation>
+			<yawRate>
 				<exact>0.0</exact>
-			</acceleration>
+			</yawRate>
+			<slipAngle>
+				<exact>0.001</exact>
+			</slipAngle>
+			<time>
+				<exact>0</exact>
+			</time>			
 		</initialState>
-		<goalRegion>
-			<state>
-				<position>
-					<rectangle>
-						<length>2</length>
-						<width>2</width>
-						<orientation>1.5708</orientation>
-						<center>
-							<x>-10.0</x>
-							<y>4.0</y>
-						</center>
-					</rectangle>
-				</position>
-				<orientation>
-					<intervalStart>1.50</intervalStart>
-					<intervalEnd>1.65</intervalEnd>
-				</orientation>
-				<time>
-					<intervalStart>0.0</intervalStart>
-					<intervalEnd>10.0</intervalEnd>
-				</time>
-			</state>
-		</goalRegion>
+		<goalState>
+			<position>
+				<rectangle>
+					<length>3</length>
+					<width>2</width>
+					<orientation>3.142</orientation>
+					<center>
+						<x>-10.0</x>
+						<y>4.0</y>
+					</center>
+				</rectangle>
+			</position>
+			<time>
+				<intervalStart>0</intervalStart>
+				<intervalEnd>100</intervalEnd>
+			</time>
+		</goalState>
 	</planningProblem>
 </commonRoad>

@@ -160,11 +160,11 @@ TEST_CASE( "M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]")
 	param.occM1_vehicles = true;
 	param.occM2_vehicles = true;
 	param.occM3_vehicles = true;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/scenario_minimalExample.xml");
+	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
 	std::vector <lane> lanes;
 	createLanesFromLanelets(&lanes, &lanelets);
 	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/scenario_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -232,11 +232,11 @@ TEST_CASE( "M1_Occupancy_basic", "[M1_Occupancy_basic]")
 	param.occM2_vehicles = true;
 	param.occM3_vehicles = true;
 	param.a_max_vehicles = 0.6;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/scenario_minimalExample.xml");
+	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
 	std::vector <lane> lanes;
 	createLanesFromLanelets(&lanes, &lanelets);
 	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/scenario_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -295,7 +295,7 @@ TEST_CASE( "M1_Occupancy_basic", "[M1_Occupancy_basic]")
 TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 {
 	parameters param;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/scenario_minimalExample.xml");
+	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
 
 	// compute the shortest path for every lane
 	for (size_t i = 0; i < lanelets.size(); i++)
@@ -307,7 +307,7 @@ TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 	std::vector <lane> lanes;
 	createLanesFromLanelets(&lanes, &lanelets);
 	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/scenario_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -409,7 +409,7 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 	param.occM1_vehicles = true;
 	param.occM2_vehicles = true;
 	param.occM3_vehicles = true;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/scenario_minimalExample.xml");
+	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
 
 	// compute the shortest path for every lane
 	for (size_t i = 0; i < lanelets.size(); i++)
@@ -430,7 +430,7 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 	}
 
 	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/scenario_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 

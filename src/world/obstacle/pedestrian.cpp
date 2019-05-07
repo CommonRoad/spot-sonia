@@ -440,8 +440,12 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		vertice pos = vertice { this->getXpos(), this->getYpos() };
 
 		// get lanelets of pedestrian pos (x,y)
-		//std::vector<vehicularLanelet*> inLanelet = findLaneletByPosition(
-		//		lanelets, pos.x, pos.y);
+		std::vector<vehicularLanelet*> inLaneletOfCenterPos = findLaneletByPosition(lanelets, pos.x, pos.y);
+#if DEBUG
+        std::cout << "inLaneletOfCenterPos contains the lanelets with id ";
+        for(i = 0; i < inLaneletOfCenterPos.size(); i++) {	std::cout << inLaneletOfCenterPos[i]->getId() << ", "; }
+        std::cout << "." << std::endl;
+#endif
 
 		// get lanelets of pedestrian initial occupancy
 		circle* circ = dynamic_cast<circle*>(this->getShape());
@@ -703,16 +707,23 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		// O_perp crossing orientation
 		double theta_perp = std::atan2(outer_vert.y - closer_vert.y, outer_vert.x - closer_vert.x);
 
-		// absolute orientation differenece of obstacle to perpendicular crossing
-		double alpha = M_PI - std::abs(std::abs(this->getOrientation() - theta_perp) - M_PI);
+        // absolute orientation differenece of obstacle to perpendicular crossing
+        double alphaMin = std::min(
+                M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
+                M_PI - std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
+        double alphaMax = std::max(
+                M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
+                M_PI - std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
 
-        // if pedestrian is leaving the road, we do not want to consider Operp; otherwise we correct alpha
-        if (!inLanelet.empty() && alpha > M_PI / 2.0) {
+        // if pedestrian is leaving the road, we do not want to consider Operp; otherwise we correct alphaMin
+        if (!inLanelet.empty() && alphaMin > M_PI / 2.0) {
             theta_perp = std::atan2(closer_vert.y - outer_vert.y, closer_vert.x - outer_vert.x);
-            alpha = M_PI - std::abs(std::abs(this->getOrientation() - theta_perp) - M_PI);
+            alphaMin = std::min(
+                    M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
+                    M_PI - std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
 #if DEBUG
-            std::cout << "updated angles, since !inLanelet.empty() && alpha > M_PI/2.0; thus " <<
-                      "theta_perp = " << theta_perp << ", alpha = " << alpha << std::endl;
+            std::cout << "updated angles, since !inLanelet.empty() && alphaMin > M_PI/2.0; thus " <<
+                      "theta_perp = " << theta_perp << ", alphaMin = " << alphaMin << std::endl;
 #endif
         }
 
@@ -725,15 +736,16 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		{
 #if DEBUG
 			std::cout << "pedestrian " << this->getId() << " has orientation = " << this->getOrientation()
-                    << ", alpha = " << alpha
+                    << ", alphaMin = " << alphaMin
+                    << ", alphaMax = " << alphaMax
 					<< ", alpha_perp = " << this->getAlpha_perp()
-					<< ", alpha >= this->getAlpha_perp() = " << (alpha >= this->getAlpha_perp())
+					<< ", alphaMin >= this->getAlpha_perp() = " << (alphaMin >= this->getAlpha_perp())
 					<< ", and !this->getNotOnRoad = " << !this->getNotOnRoad()
 					<< ", this->getbStop() = " << this->getbStop()
 					<< ", !inLanelet.empty() = " << !inLanelet.empty()
 					<< std::endl;
 #endif
-			if(alpha >= this->getAlpha_perp())
+			if(alphaMin >= this->getAlpha_perp())
 			{
 				// b_slack
 				if (!this->getNotOnRoad() || (!inLanelet.empty() &&
@@ -815,7 +827,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 
 #endif
 
-			if(this->getbStop() && alpha < this->getAlpha_perp())
+			if(this->getbStop() && alphaMin < this->getAlpha_perp())
 			{
 				// b_perp
 				if (!this->getNotOnRoad() || !inLanelet.empty()){
@@ -832,7 +844,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		}
 		else // for debugging
 		{
-			if(alpha >= this->getAlpha_perp())
+			if(alphaMin >= this->getAlpha_perp())
 			{
 				// b_slack
 				if (!inLanelet.empty() &&
@@ -848,7 +860,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				}
 			}
 
-			if(this->getbStop() && alpha < this->getAlpha_perp())
+			if(this->getbStop() && alphaMin < this->getAlpha_perp())
 			{
 				// b_perp
 				if (!inLanelet.empty()){
@@ -898,8 +910,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				vertice other_vert = closer_vert;
 				double angle = std::atan2(facing_vert.y - this->getYpos(), facing_vert.x - this->getXpos());
 
-				if(!inLanelet.empty())
-				{
+                if (!inLaneletOfCenterPos.empty()) {
 
 					double angleOuter = std::atan2(other_vert.y - this->getYpos(), other_vert.x - this->getXpos());
 
@@ -929,7 +940,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 					d_stop = lengthCrossing;
 				}
 
-				double alphaBound = alpha + 0.1; //std::min(alpha, M_PI/4); // disabled limitation of alphaBound (ToDo: could be replaced by parameter)
+                double alphaBound = std::min(alphaMax, this->getAlpha_perp()) + 0.1;  // ToDo: replace 0.1 by parameter
 
 				double alphaWidth = std::tan(alphaBound)*lengthCrossing;
 
@@ -1004,8 +1015,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 					vertice other_vert = closer_vert;
 					double angle = std::atan2(facing_vert.y - this->getYpos(), facing_vert.x - this->getXpos());
 
-					if(!inLanelet.empty())
-					{
+                if (!inLaneletOfCenterPos.empty()) {
 
 						double angleOuter = std::atan2(other_vert.y - this->getYpos(), other_vert.x - this->getXpos());
 
@@ -1033,7 +1043,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 															- other_vert.y),
 													2.0));
 
-					double alphaBound = alpha + 0.1; //std::min(alpha, M_PI/4); // disabled limitation of alphaBound (ToDo: could be replaced by parameter)
+					double alphaBound = std::min(alphaMax, this->getAlpha_perp()) + 0.1;  // ToDo: replace 0.1 by parameter
 
 					double alphaWidth = std::tan(alphaBound)*lengthCrossing;
 

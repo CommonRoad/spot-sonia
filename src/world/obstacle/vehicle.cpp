@@ -311,8 +311,10 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		bool inRoadNetwork = false; // boolean variable which determines if obstacle is in road network
 
 		// get lanelets of position. The boolean variable flip indicates if the vehicle is performing an overtaking maneuvre
-		bool flip = findInLaneletByShape(&intersectionLanelets, &inLanelet,
-				this, &inRoadNetwork, &polygonShape[0]);
+        polygon_type vehicleCenter;
+        boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
+        bool flip = findInLaneletByShape(&intersectionLanelets, &inLanelet,
+                                         this, &inRoadNetwork, &vehicleCenter);
 
 		if(inRoadNetwork)
 		{

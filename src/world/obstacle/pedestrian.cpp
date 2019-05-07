@@ -13,7 +13,7 @@
 
 #include <chrono>  // for high_resolution_clock
 
-#define DEBUG false
+#define DEBUG 0
 
 // Declare strategies for buffer operation (enlarge polygon)
 boost::geometry::strategy::buffer::join_round join_strategy;
@@ -328,7 +328,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 	mpolygon_t dynamicOcc;
 	std::vector < std::vector < vertice >> dynOcc;
 
-	mpolygon_t ruleBased_Occ;
+	mpolygon_t ruleOcc;
 
 	size_t i; // iterator
 
@@ -456,7 +456,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 			polygonShape.outer().back() = point_type { vertices_circ[0].x, vertices_circ[0].y };
 		}
 		std::vector<vehicularLanelet*> inLanelet = findInLaneletByShape(lanelets, &polygonShape);
-#if DEBUG
+#if DEBUG == 1
 		std::cout << "inLanelet contains the lanelets with id ";
 		for(i = 0; i < inLanelet.size(); i++) {	std::cout << inLanelet[i]->getId() << ", "; }
 		std::cout << "." << std::endl;
@@ -686,7 +686,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		}
 		this->setPRoadBoundary(closer_vert);
 
-#if DEBUG
+#if DEBUG == 1
 		std::cout << "adjLeftPointer is " << adjLeftPointer->getId() << " and adjRightPointer is " << adjRightPointer->getId() << std::endl;
 
 		std::cout << "closest_vert_left = [" << closest_vert_left.x << ", " << closest_vert_left.y << "] " <<
@@ -703,16 +703,18 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		// O_perp crossing orientation
 		double theta_perp = std::atan2(outer_vert.y - closer_vert.y, outer_vert.x - closer_vert.x);
 
-
 		// absolute orientation differenece of obstacle to perpendicular crossing
 		double alpha = M_PI - std::abs(std::abs(this->getOrientation() - theta_perp) - M_PI);
 
-		if(!inLanelet.empty() && alpha > M_PI/2.0)
-		{
-
-			theta_perp = std::atan2(closer_vert.y - outer_vert.y, closer_vert.x - outer_vert.x);
-			alpha = M_PI - std::abs(std::abs(this->getOrientation() - theta_perp) - M_PI);
-		}
+        // if pedestrian is leaving the road, we do not want to consider Operp; otherwise we correct alpha
+        if (!inLanelet.empty() && alpha > M_PI / 2.0) {
+            theta_perp = std::atan2(closer_vert.y - outer_vert.y, closer_vert.x - outer_vert.x);
+            alpha = M_PI - std::abs(std::abs(this->getOrientation() - theta_perp) - M_PI);
+#if DEBUG == 1
+            std::cout << "updated angles, since !inLanelet.empty() && alpha > M_PI/2.0; thus " <<
+                      "theta_perp = " << theta_perp << ", alpha = " << alpha << std::endl;
+#endif
+        }
 
 		double d_stop = (std::pow(
 				this->getVelocity() + this->getVelocityError(), 2.0))
@@ -721,8 +723,9 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		// constraint management for rules
 		if(this->getComputeOccDynamicBased())
 		{
-#if DEBUG
-			std::cout << "pedestrian " << this->getId() << " has alpha = " << alpha
+#if DEBUG == 1
+			std::cout << "pedestrian " << this->getId() << " has orientation = " << this->getOrientation()
+                    << ", alpha = " << alpha
 					<< ", alpha_perp = " << this->getAlpha_perp()
 					<< ", alpha >= this->getAlpha_perp() = " << (alpha >= this->getAlpha_perp())
 					<< ", and !this->getNotOnRoad = " << !this->getNotOnRoad()
@@ -994,7 +997,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 			vertices_perp = this->getOperp();
 			if(!boost::geometry::intersects(vertices_perp, point_type(this->getXpos(), this->getYpos())))
 			{
-#if DEBUG
+#if DEBUG == 1
 				std::cout << "computing new Operp" << std::endl;
 #endif
 					vertice facing_vert = outer_vert;
@@ -1013,7 +1016,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 							other_vert = outer_vert;
 							angle = angleOuter;
 
-#if DEBUG
+#if DEBUG == 1
 							std::cout << "swopped facing_vert and other_vert" << std::endl;
 #endif
 						}
@@ -1054,7 +1057,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 					lengthVector.y *= 1.0 / norm;
 					vertice widthVector { -lengthVector.y, lengthVector.x };
 
-#if DEBUG
+#if DEBUG == 1
 					std::cout << "facing_vert = [" << facing_vert.x << ", " << facing_vert.y << "] "
 							<< "other_vert = [" << other_vert.x << ", " << other_vert.y << "] "
 							<< "right = " << right << std::endl;
@@ -1110,11 +1113,11 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		// final Orule (union of partial polygons)
 		mpolygon_t output; // intermediate result
 		boost::geometry::union_(vertices_stop, vertices_perp, output);
-		boost::geometry::union_(output, bSlack_polygon, ruleBased_Occ);
+		boost::geometry::union_(output, bSlack_polygon, ruleOcc);
 
 		// disable rule-based occupancy if pedestrian is already on the road but past the constraints (e.g. dSlack < d_actual)
 		// ToDo: do not allow that ruleBase_Occ does not fully contain polygonShape?
-		if(!inLanelet.empty() && !boost::geometry::intersects(ruleBased_Occ, polygonShape))
+		if(!inLanelet.empty() && !boost::geometry::intersects(ruleOcc, polygonShape))
 		{
 			this->setComputeOccRuleBased(false);
 			std::cout << "disabled rule-based occ (because initial occupancy is on road but not in rule-based occ)" << std::endl;
@@ -1128,91 +1131,80 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		occMatrix[i].resize(1);
 	}
 
-	if (this->getComputeOccRuleBased() && this->getComputeOccDynamicBased() && !ruleBased_Occ.empty())
-	{
-		bool intersection_was_nonempty = false; // to detect whether pedestrian has ever been on the road
+    if (this->getComputeOccRuleBased() && this->getComputeOccDynamicBased() && !ruleOcc.empty()) {
+        bool intersection_was_nonempty = false;  // to detect whether pedestrian has ever been on the road
 
-		for (i = 0; i < numTimeIntervals; i++)
-		{
-			mpolygon_t output_all, output;
-			boost::geometry::intersection(dynamicOcc[i], ruleBased_Occ, output_all);
+        for (i = 0; i < numTimeIntervals; i++) {
+            mpolygon_t dynamicRuleOccMpolygon;
+            boost::geometry::intersection(dynamicOcc[i], ruleOcc, dynamicRuleOccMpolygon);
 
-			if (!output_all.empty())
-			{
-				size_t index;
-				if (output_all.size() == 1)
-				{
-					index = 0;
-				}
-				else
-				{
-#if DEBUG
-					std::cout << "occupancy (after intersection of rule-based with dyn-based) contains " <<
-							output_all.size() << " disjoint polygons at time step " << i <<
-							"; thus, we select only the one closest to the initial position." << std::endl;
-					// note that the separation results from Oslack
+            if (!dynamicRuleOccMpolygon.empty()) {
+                size_t index;
+                if (dynamicRuleOccMpolygon.size() == 1) {
+                    index = 0;
+                } else {
+#if DEBUG == 1
+                    std::cout << "occupancy (after intersection of rule-based with dyn-based) contains " <<
+                              dynamicRuleOccMpolygon.size() << " disjoint polygons at time step " << i <<
+                              "; thus, we select only the one closest to the initial position." << std::endl;
+                    // note that the separation results from Oslack
 #endif
-					double shortest_dist = 99999;
-					double cur_dist;
-					for (size_t j = 0; j < output_all.size(); j++)
-					{
-						cur_dist = boost::geometry::distance(point_type(this->getXpos(), this->getYpos()), output_all[j]);
-						if (cur_dist < shortest_dist)
-						{
-							shortest_dist = cur_dist;
-							index = j;
-						}
-#if DEBUG
-						std::cout << "for j = " << j << ", cur_dist = " << cur_dist <<
-								", shortest_dist = " << shortest_dist <<
-								", index = " << index << std::endl;
+                    double shortest_dist = 99999;
+                    double cur_dist;
+                    for (size_t j = 0; j < dynamicRuleOccMpolygon.size(); j++) {
+                        cur_dist = boost::geometry::distance(point_type(this->getXpos(), this->getYpos()),
+                                                             dynamicRuleOccMpolygon[j]);
+                        if (cur_dist < shortest_dist) {
+                            shortest_dist = cur_dist;
+                            index = j;
+                        }
+#if DEBUG == 1
+                        std::cout << "for j = " << j << ", cur_dist = " << cur_dist <<
+                                  ", shortest_dist = " << shortest_dist <<
+                                  ", index = " << index << std::endl;
 #endif
-					}
-				}
-				output.emplace_back(output_all[index]);
+                    }
+                }
+                mpolygon_t dynamicRuleOcc;
+                dynamicRuleOcc.emplace_back(dynamicRuleOccMpolygon[index]);
 
-				intersection_was_nonempty = true;
+                intersection_was_nonempty = true;
 
-				occMatrix[i][0].vertices = std::move(output);
-				occMatrix[i][0].timeInterval = {ts + dt*i, dt, ts + dt*(i+1)};
-				occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
-						this->getVelocity() - this->getVelocityError(),
-						this->getAstop());
-				occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) + (i+1)*timeInterval.timeStep*this->getAmax();
-			}
-			else if (intersection_was_nonempty)
-			{
-				if (boost::geometry::intersects(dynamicOcc[i], *unionLanelets))
-				{
-					this->setComputeOccRuleBased(false);
-					std::cout << "disabled rule-based occ at t = " << (ts + dt*i) <<
-							" (because intersection with dyn-based occ became empty during prediction " <<
-							"while the pedestrian is still on the road)" << std::endl;
-					// ToDo: clear previously written vertices?
-				}
-				else
-				{
-					std::cout << "terminated prediction at t = " << (ts + dt*i) <<
-							" (because pedestrian walked off the road)" << std::endl;
-				}
+                occMatrix[i][0].vertices = std::move(dynamicRuleOcc);
+                occMatrix[i][0].timeInterval = {ts + dt * i, dt, ts + dt * (i + 1)};
+                occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
+                                                          this->getVelocity() - this->getVelocityError(),
+                                                          this->getAstop());
+                occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) +
+                                          (i + 1) * timeInterval.timeStep * this->getAmax();
+            } else {
+                mpolygon_t dynamicOccLanelets;
+                boost::geometry::intersection(dynamicOcc[i], *unionLanelets, dynamicOccLanelets);
 
-				break;
-			}
-			else
-			{
-#if DEBUG
-				std::cout << "at t = " << (ts + dt*i) << ", computed only dyn-based occ " <<
-						"(since rule-based occ is enabled, but intersection still empty)" << std::endl;
+                if (intersection_was_nonempty && !dynamicOccLanelets.empty() &&
+                    boost::geometry::area(dynamicOccLanelets[0]) > 0.01) {  // check area due to numerical imprecision
+                    this->setComputeOccRuleBased(false);
+                    std::cout << "disabled rule-based occ at t = " << (ts + dt * i) <<
+                              " (because intersection with dyn-based occ became empty during prediction " <<
+                              "while the pedestrian is still on the road)" << std::endl;
+                    // ToDo: clear previously written vertices?
+                    break;
+                } else {
+#if DEBUG == 1
+                    std::cout << "at t = " << (ts + dt * i) << ", computed only dyn-based occ " <<
+                              "(since rule-based occ is enabled, but intersection is empty)" << std::endl;
 #endif
-				occMatrix[i][0].vertices.push_back(dynamicOcc[i]);
-				occMatrix[i][0].timeInterval = {ts + dt*i, dt, ts + dt*(i+1)};
-				occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
-						this->getVelocity() - this->getVelocityError(),
-						this->getAstop());
-				occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) + (i+1)*timeInterval.timeStep*this->getAmax();
-			}
-		}
-	}
+                    occMatrix[i][0].vertices.push_back(dynamicOcc[i]);
+                    occMatrix[i][0].timeInterval = {ts + dt * i, dt, ts + dt * (i + 1)};
+                    occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
+                                                              this->getVelocity() - this->getVelocityError(),
+                                                              this->getAstop());
+                    occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) +
+                                              (i + 1) * timeInterval.timeStep * this->getAmax();
+                }
+            }
+        }
+    }
 
 	if (!this->getComputeOccRuleBased() || !this->getComputeOccDynamicBased())
 	{
@@ -1229,7 +1221,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 			}
 			else if (!this->getComputeOccDynamicBased())
 			{
-				occMatrix[i][0].vertices = ruleBased_Occ;
+				occMatrix[i][0].vertices = ruleOcc;
 				occMatrix[i][0].timeInterval = {ts + dt*i, dt, ts + dt*(i+1)};
 				occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
 						this->getVelocity() - this->getVelocityError(),

@@ -314,7 +314,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
         polygon_type vehicleCenter;
         boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
         bool flip = findInLaneletByShape(&intersectionLanelets, &inLanelet,
-                                         this, &inRoadNetwork, &vehicleCenter);
+                                         this, &inRoadNetwork, &polygonShape[0]);  // &vehicleCenter);
 
 		if(inRoadNetwork)
 		{

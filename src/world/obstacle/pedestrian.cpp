@@ -940,7 +940,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 					d_stop = lengthCrossing;
 				}
 
-                double alphaBound = std::min(alphaMax, this->getAlpha_perp()) + 0.1;  // ToDo: replace 0.1 by parameter
+                double alphaBound = alphaMax + 0.1;  // ToDo: replace 0.1 by parameter
 
 				double alphaWidth = std::tan(alphaBound)*lengthCrossing;
 
@@ -1043,7 +1043,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 															- other_vert.y),
 													2.0));
 
-					double alphaBound = std::min(alphaMax, this->getAlpha_perp()) + 0.1;  // ToDo: replace 0.1 by parameter
+					double alphaBound = alphaMax + 0.1;  // ToDo: replace 0.1 by parameter
 
 					double alphaWidth = std::tan(alphaBound)*lengthCrossing;
 

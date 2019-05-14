@@ -721,6 +721,9 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
             alphaMin = std::min(
                     M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
                     M_PI - std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
+            alphaMax = std::max(
+                    M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
+                    M_PI - std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
 #if DEBUG
             std::cout << "updated angles, since !inLanelet.empty() && alphaMin > M_PI/2.0; thus " <<
                       "theta_perp = " << theta_perp << ", alphaMin = " << alphaMin << std::endl;

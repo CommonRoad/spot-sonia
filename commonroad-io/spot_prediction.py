@@ -114,9 +114,12 @@ class SpotPrediction():
 				dynamicObj = cpp_vehicle()
 				dynamicObj.setId(item.obstacle_id)
 				position_uncertainty = 0
+				position_uncertainty_in_length = 0
+				position_uncertainty_in_width = 0
 				if isinstance(item.initial_state.position, Rectangle):
 					dynamicObj.setPosition(item.initial_state.position.center[0], item.initial_state.position.center[1])
-					position_uncertainty = math.sqrt(item.initial_state.position.length**2+item.initial_state.position.width**2)
+					position_uncertainty_in_length = item.initial_state.position.length
+					position_uncertainty_in_width = item.initial_state.position.width
 				elif isinstance(item.initial_state.position, Circle):
 					dynamicObj.setPosition(item.initial_state.position.center[0], item.initial_state.position.center[1])
 					position_uncertainty = item.initial_state.position.radius*2
@@ -142,17 +145,20 @@ class SpotPrediction():
 					dynamicObj.setVelocity(item.initial_state.velocity)
 				if isinstance(item._obstacle_shape, Rectangle):
 					rect = cpp_rectangle()
-					rect.setLength(item._obstacle_shape.length + position_uncertainty)
-					rect.setWidth(item._obstacle_shape.width + position_uncertainty)
+					rect.setLength(item._obstacle_shape.length + position_uncertainty + position_uncertainty_in_length)
+					rect.setWidth(item._obstacle_shape.width + position_uncertainty + position_uncertainty_in_width)
 				dynamicObj.setShape(rect)
 				obstacles.append(dynamicObj)
 			elif item.obstacle_type == ObstacleType.BICYCLE:
 				dynamicObj = cpp_cyclist()
 				dynamicObj.setId(item.obstacle_id)
 				position_uncertainty = 0
+				position_uncertainty_in_length = 0
+				position_uncertainty_in_width = 0
 				if isinstance(item.initial_state.position, Rectangle):
 					dynamicObj.setPosition(item.initial_state.position.center[0], item.initial_state.position.center[1])
-					position_uncertainty = math.sqrt(item.initial_state.position.length**2+item.initial_state.position.width**2)
+					position_uncertainty_in_length = item.initial_state.position.length
+					position_uncertainty_in_width = item.initial_state.position.width
 				elif isinstance(item.initial_state.position, Circle):
 					dynamicObj.setPosition(item.initial_state.position.center[0], item.initial_state.position.center[1])
 					position_uncertainty = item.initial_state.position.radius*2
@@ -178,8 +184,8 @@ class SpotPrediction():
 					dynamicObj.setVelocity(item.initial_state.velocity)
 				if isinstance(item._obstacle_shape, Rectangle):
 					rect = cpp_rectangle()
-					rect.setLength(item._obstacle_shape.length + position_uncertainty)
-					rect.setWidth(item._obstacle_shape.width + position_uncertainty)
+					rect.setLength(item._obstacle_shape.length + position_uncertainty + position_uncertainty_in_length)
+					rect.setWidth(item._obstacle_shape.width + position_uncertainty + position_uncertainty_in_width)
 				dynamicObj.setShape(rect)
 				obstacles.append(dynamicObj)
 			elif item.obstacle_type == ObstacleType.PEDESTRIAN:
@@ -514,14 +520,6 @@ class SpotPrediction():
 		else:
 			print("Obstacles not set. Please set obstacles with SpotPredicition.setObstacles(scenario).")
 
-	def setbCrossOfPedestrians(self, boolean: bool):
-		if len(self.cpp_obstacles) != 0:
-			for item in self.cpp_obstacles:
-				if isinstance(item, cpp_pedestrian):
-					item.setbCross(boolean)
-		else:
-			print("Obstacles not set. Please set obstacles with SpotPredicition.setObstacles(scenario).")
-
 	def setbSlackOfPedestrians(self, boolean: bool):
 		if len(self.cpp_obstacles) != 0:
 			for item in self.cpp_obstacles:
@@ -570,14 +568,13 @@ class SpotPrediction():
 		else:
 			print("Obstacles not set. Please set obstacles with SpotPredicition.setObstacles(scenario).")
 
-	def setdSlackOfPedestrians(self, boolean: bool):
+	def setdSlackOfPedestrians(self, val: float):
 		if len(self.cpp_obstacles) != 0:
 			for item in self.cpp_obstacles:
 				if isinstance(item, cpp_pedestrian):
-					item.setdSlack(boolean)
+					item.setdSlack(val)
 		else:
 			print("Obstacles not set. Please set obstacles with SpotPredicition.setObstacles(scenario).")
-
 
 	def setdPerpOfPedestrians(self, val: float):
 		if len(self.cpp_obstacles) != 0:
@@ -594,7 +591,6 @@ class SpotPrediction():
 					item.setComputeOccRuleBased(boolean)
 		else:
 			print("Obstacles not set. Please set obstacles with SpotPredicition.setObstacles(scenario).")
-
 
 	def setComputeOccDynamicBasedOfPedestrians(self, boolean: bool):
 		if len(self.cpp_obstacles) != 0:

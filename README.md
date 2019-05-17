@@ -1,6 +1,6 @@
 # Readme for SPOT-C++
 
-A tool for the set-based prediction of traffic participants. 
+A tool for the set-based prediction of traffic participants. **This code is for internal use only!** (A public version with license file will be released later.)
 
 The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported.
 

@@ -829,15 +829,15 @@ double calcVectorIntersectionPointAlpha(vertice a, vertice b, vertice c, vertice
 {
 
 	// catch division by zero
-	if (std::abs(b.x) < std::pow(10, -20))
+	if (std::abs(b.x) < std::pow(10, -10))
 	{
 	    if(b.x > 0)
 	    {
-	    	b.x += std::pow(10, -20);
+	    	b.x += std::pow(10, -10);
 	    }
 	    else
 	    {
-	    	b.x -= std::pow(10, -20);
+	    	b.x -= std::pow(10, -10);
 	    }
 	}
 	// analytical solution of vector equation system

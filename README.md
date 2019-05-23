@@ -66,6 +66,6 @@ We do not use [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) 
 
 ## Coding Standards
 
-We want to improve the quality of this code by consistently using a good style. We would like to adhere to the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html). You can find other advies in the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) or [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines/blob/master/CppCoreGuidelines.md).
+We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
 
 

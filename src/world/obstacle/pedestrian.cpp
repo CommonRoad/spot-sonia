@@ -734,9 +734,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				this->getVelocity() + this->getVelocityError(), 2.0))
 				/ (this->getAstop() * 2.0);
 
-		// constraint management for rules
-		if(this->getComputeOccDynamicBased())
-		{
 #if DEBUG
 			std::cout << "pedestrian " << this->getId() << " has orientation = " << this->getOrientation()
                     << ", alphaMin = " << alphaMin
@@ -748,6 +745,8 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 					<< ", !inLanelet.empty() = " << !inLanelet.empty()
 					<< std::endl;
 #endif
+
+        // constraint management for rules
 			if(alphaMin >= this->getAlpha_perp())
 			{
 				// b_slack
@@ -844,43 +843,10 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				}
 			}
 
-		}
-		else // for debugging
-		{
-			if(alphaMin >= this->getAlpha_perp())
-			{
-				// b_slack
-				if (!inLanelet.empty() &&
-						std::sqrt(std::pow(this->getPRoadBoundary().x - this->getXpos(), 2.0) +
-												std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) < this->getdSlack()){
-					this->setbSlack(false);
-				}
-				else if(std::sqrt(std::pow(this->getPRoadBoundary().x - this->getXpos(), 2.0) +
-						std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) < dynamic_cast<circle*>(this->getShape())->getRadius())
-				{
-					// shape is in road network
-					this->setbSlack(false);
-				}
-			}
-
-			if(this->getbStop() && alphaMin < this->getAlpha_perp())
-			{
-				// b_perp
-				if (!inLanelet.empty()){
-					this->setbCross(false);
-				}
-				else if(std::sqrt(std::pow(this->getPRoadBoundary().x - this->getXpos(), 2.0) +
-						std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) < dynamic_cast<circle*>(this->getShape())->getRadius())
-				{
-					// shape is in road network
-					this->setbCross(false);
-				}
-			}
-
-		}
 
 		std::cout << "pedestrian " << this->getId() << ": this->getbSlack() = " << this->getbSlack()
-				<< ", this->getbCross() = " << this->getbCross() << std::endl;
+				<< ", this->getbCross() = " << this->getbCross()  << ", this->getbStop() = " << this->getbStop()
+				<< std::endl;
 
 		//bSlack
 		mpolygon_t bSlack_polygon;
@@ -1048,7 +1014,11 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 
 					double alphaBound = alphaMax + 0.1;  // ToDo: replace 0.1 by parameter
 
-					double alphaWidth = std::tan(alphaBound)*lengthCrossing;
+                double alphaWidth;
+                if (alphaMin < this->getAlpha_perp())
+                    alphaWidth = std::tan(alphaBound) * lengthCrossing;
+                else
+                    alphaWidth = 0;
 
 
 					bool right = true;
@@ -1125,12 +1095,12 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 
 		// final Orule (union of partial polygons)
 		mpolygon_t output; // intermediate result
-		boost::geometry::union_(vertices_stop, vertices_perp, output);
-		boost::geometry::union_(output, bSlack_polygon, ruleOcc);
+        boost::geometry::union_(vertices_perp, bSlack_polygon, output);  // the order seems to make a difference (bug?)
+        boost::geometry::union_(output, vertices_stop, ruleOcc);
 
 		// disable rule-based occupancy if pedestrian is already on the road but past the constraints (e.g. dSlack < d_actual)
 		// ToDo: do not allow that ruleBase_Occ does not fully contain polygonShape?
-		if(!inLanelet.empty() && !boost::geometry::intersects(ruleOcc, polygonShape))
+		if(!inLanelet.empty() && !boost::geometry::intersects(ruleOcc, polygonShape) && this->getComputeOccDynamicBased())
 		{
 			this->setComputeOccRuleBased(false);
 			std::cout << "disabled rule-based occ (because initial occupancy is on road but not in rule-based occ)" << std::endl;
@@ -1219,30 +1189,32 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
         }
     }
 
-	if (!this->getComputeOccRuleBased() || !this->getComputeOccDynamicBased())
-	{
-		for (i = 0; i < numTimeIntervals; i++)
-		{
-			if (!this->getComputeOccRuleBased())
-			{
-				occMatrix[i][0].vertices.push_back(dynamicOcc[i]);
-				occMatrix[i][0].timeInterval = {ts + dt*i, dt, ts + dt*(i+1)};
-				occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
-						this->getVelocity() - this->getVelocityError(),
-						this->getAstop());
-				occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) + (i+1)*timeInterval.timeStep*this->getAmax();
-			}
-			else if (!this->getComputeOccDynamicBased())
-			{
-				occMatrix[i][0].vertices = ruleOcc;
-				occMatrix[i][0].timeInterval = {ts + dt*i, dt, ts + dt*(i+1)};
-				occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
-						this->getVelocity() - this->getVelocityError(),
-						this->getAstop());
-				occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) + (i+1)*timeInterval.timeStep*this->getAmax();
-			}
-		}
-	}
+    if (!this->getComputeOccRuleBased() || !this->getComputeOccDynamicBased()) {
+#if DEBUG
+        std::cout << "no intersection of dyn-based occ with rule-based occ, since one is disabled: " <<
+                  "getComputeOccDynamicBased = " << this->getComputeOccDynamicBased() <<
+                  ", getComputeOccRuleBased = " << this->getComputeOccRuleBased() << std::endl;
+#endif
+        for (i = 0; i < numTimeIntervals; i++) {
+            if (this->getComputeOccDynamicBased()) {
+                occMatrix[i][0].vertices.push_back(dynamicOcc[i]);
+                occMatrix[i][0].timeInterval = {ts + dt * i, dt, ts + dt * (i + 1)};
+                occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
+                                                          this->getVelocity() - this->getVelocityError(),
+                                                          this->getAstop());
+                occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) +
+                                          (i + 1) * timeInterval.timeStep * this->getAmax();
+            } else {
+                occMatrix[i][0].vertices = ruleOcc;  // ToDo: check this assignment
+                occMatrix[i][0].timeInterval = {ts + dt * i, dt, ts + dt * (i + 1)};
+                occMatrix[i][0].minVelo = minimalVelocity(i * timeInterval.timeStep,
+                                                          this->getVelocity() - this->getVelocityError(),
+                                                          this->getAstop());
+                occMatrix[i][0].maxVelo = (this->getVelocity() + this->getVelocityError()) +
+                                          (i + 1) * timeInterval.timeStep * this->getAmax();
+            }
+        }
+    }
 
 	this->setOccupancyMatrix(occMatrix);
 	this->setPrevVelo(this->getVelocity() + this->getVelocityError());

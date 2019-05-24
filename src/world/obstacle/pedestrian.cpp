@@ -1012,14 +1012,13 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 															- other_vert.y),
 													2.0));
 
-					double alphaBound = alphaMax + 0.1;  // ToDo: replace 0.1 by parameter
-
-                double alphaWidth;
+                double alphaBound;
                 if (alphaMin < this->getAlpha_perp())
-                    alphaWidth = std::tan(alphaBound) * lengthCrossing;
+                    alphaBound = alphaMax + 0.1;  // ToDo: replace 0.1 by parameter (a limit does not work for curves)
                 else
-                    alphaWidth = 0;
+                    alphaBound = M_PI / 4.0;  // to limit Operp to 45°
 
+                double alphaWidth = std::tan(alphaBound) * lengthCrossing;  // alphaWidth = 0 is perpendicular Operp
 
 					bool right = true;
 					if(compareAngles(angle, this->getOrientation()) < 0)

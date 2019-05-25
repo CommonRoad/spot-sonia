@@ -19,6 +19,7 @@ public:
 	circle(double rad)
 	{
 		radius = rad;
+		center = { 0.0, 0.0 };
 	}
 	circle(double rad, vertice vert)
 	{

@@ -19,8 +19,6 @@
 
 #include <tuple>
 #include "Scenario.h"
-#include <memory>
-#include <vector>
 #include <iostream>
 
 class Spot {

@@ -25,7 +25,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "../../src/world/Spot.h"
-#include "../../src/world/lane/lane.h"
+#include "../../src/world/lanelets/vehicularLanelet.h"
 
 namespace py = pybind11;
 

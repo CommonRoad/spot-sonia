@@ -18,6 +18,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     //iterate over items in list
     std::cout << "Number of lanelets: " << py_lanelets.size() << std::endl;
 
+    std::vector <std::shared_ptr<lanelet> > tempLaneletContainer; //temporary pointer which stores translated lanelets
+    tempLaneletContainer.clear();
     //------------------------------- Creating lanelets  -------------------------------
     for (py::handle item : py_lanelets) {
         std::cout << item << std::endl;
@@ -28,7 +30,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         std::cout << "Speed_limit: " << speed_lim << std::endl;
 
         //-----------------------------------------------------------
-        int id = py::cast<int>(item.attr("lanelet_id"));
+        size_t id = py::cast<int>(item.attr("lanelet_id"));
         std::cout << "ID: " << id << std::endl;
 
         //-----------------------------------------------------------
@@ -143,10 +145,32 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
 
         std::cout << "Moved?" << std::endl;
         std::cout << test_vert.at(0).x << std::endl; */
+
+        //-----------------------------------------------------------
+        //Assign the information to a lanelet instance
+        //For now it is assumed, that the lanelet is vehicularlanelet
+        //(Like in the old interface)
+        //Later: Compare what distinguishes the lanelets and create right instance
+        //Specific lanelet can both be assigned to general pointer (polymorphism)
+        std::shared_ptr<vehicularLanelet> tempLanelet (new vehicularLanelet()); //could also be lanelet pointer (base class pointer) later on
+        tempLanelet->setId(id);
+        //Do this for all information
+        //Change to lanelet/vehicularlanelet class: double references to allow std::move (avoid copying)
+        tempLaneletContainer.emplace_back(tempLanelet);
     }
 
+    //------------------------------- Obstacles  -------------------------------
 
-    //------------------------------- Creating lanelets  -------------------------------
+
+    //
+
+
+
+    //------------------------------- Create scenario instance -------------------------------
+    //set tempLaneletContainer
+
+
+    //------------------------------- Add scenario to Spot  -------------------------------
     //Create Scenario
     Spot* SpotInterface = Spot::getInstance();
     return SpotInterface->registerScenario(py::cast<int>(ScenarioID));

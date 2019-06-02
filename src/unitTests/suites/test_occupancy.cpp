@@ -6,14 +6,13 @@
  */
 
 #define TESTOCCUPANCY 1
-#include "catch.hpp"
-#include "../prediction/occupancyCalculation.h"
-#include "../world/lane/lane_operations.h"
-#include "../world/lanelets/lanelet_operations.h"
-#include "../world/obstacle/obstacle_operations.h"
-#include "../world/obstacle/egoVehicle.h"
-#include "../prediction/occupancyCalculation.h"
-#include "../world/obstacle/pedestrian.h"
+#include "../../prediction/occupancyCalculation.h"
+#include "../../world/lane/lane_operations.h"
+#include "../../world/lanelets/lanelet_operations.h"
+#include "../../world/obstacle/egoVehicle.h"
+#include "../../world/obstacle/obstacle_operations.h"
+#include "../../world/obstacle/pedestrian.h"
+#include "../catch.hpp"
 
 #if TESTOCCUPANCY==1
 

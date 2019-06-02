@@ -6,11 +6,11 @@
  */
 
 #define TESTSHORTESTPATH 1
-#include "catch.hpp"
-#include "../world/lane/lane_operations.h"
-#include "../world/lanelets/lanelet_operations.h"
-#include "../world/obstacle/obstacle_operations.h"
-#include "../prediction/occupancyCalculation.h"
+#include "../../prediction/occupancyCalculation.h"
+#include "../../world/lane/lane_operations.h"
+#include "../../world/lanelets/lanelet_operations.h"
+#include "../../world/obstacle/obstacle_operations.h"
+#include "../catch.hpp"
 
 #if TESTSHORTESTPATH==1
 

@@ -58,6 +58,21 @@ Because using sudo uses a different PATH than your user environment, you need to
 
 # Development
 
+## Running the tests
+
+To run the spot unit-tests, change ```set(PYTHON True)``` to ```set(PYTHON False)``` in the *CMakeLists.txt* and use the *spot_test* build target to build and run the tests using 
+```bash
+cmake --build . --target spot_test && ./spot_test
+```
+
+## Generate test coverage report
+
+Analogue to running the tests, make sure ```set(PYTHON True)``` is changed to ```set(PYTHON False)``` in *CMakeLists.txt*. Generate the coverage report with
+```bash
+cmake --build . --target spot_coverage
+```
+Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.
+
 ## Branching Model
 
 The branch `master` is always deployable. New features or fixes are developed in separate branches (e.g. `feature_ROS`) and eventually merged to `master` via pull request.

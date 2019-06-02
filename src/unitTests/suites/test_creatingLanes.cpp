@@ -5,9 +5,9 @@
  *      Author: Sebastian
  */
 #define TESTCREATINGLANES 1
-#include "catch.hpp"
-#include "../world/lane/lane_operations.h"
-#include "../world/lanelets/lanelet_operations.h"
+#include "../../world/lane/lane_operations.h"
+#include "../../world/lanelets/lanelet_operations.h"
+#include "../catch.hpp"
 
 #if TESTCREATINGLANES==1
 

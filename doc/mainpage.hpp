@@ -1,0 +1,7 @@
+////////////////////////////////////////////////////////////
+/// \mainpage
+///
+/// \section welcome Welcome
+/// Hi
+/// \section SPOT 
+/// This is something you can use or not

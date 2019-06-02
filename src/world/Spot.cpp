@@ -1,0 +1,92 @@
+//######################################################################################################################
+//DESCRIPTION: Implementation of the class "Spot"
+//######################################################################################################################
+
+#include "Spot.h"
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Global static pointer used to ensure a single instance of the class.
+Spot* Spot::Instance = nullptr; // with static declaration, this can live outside of class instance
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Spot::Spot()
+{
+    std::cout << "Constructor of Spot" << std::endl; // only for testing
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief If the Spot collapses (over the interface), all allocated memory
+/// should be given free (this is automaticall done by using smart-pointers)
+/// \note This destructor is private and can only be called over the
+///       function "getInstance"
+Spot::~Spot()
+{
+    //Delete additionally allocated memory of
+    std::cout << "Destructor of Spot" << std::endl; // only for testing
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function is called to create an instance of the class.
+/// \note Calling the constructor publicly is not allowed. The constructor
+/// is private and is only called by this Instance function.
+Spot* Spot::getInstance()
+{
+    if (!Spot::Instance)   // Only allow one instance of class to be generated.
+    {
+        std::cout << "Creating unique instance of Spot" << std::endl; //only for debugging
+        Spot::Instance = new Spot();
+    }
+    std::cout << "Returning instance of Spot"<< std::endl; //only for debugging
+    return Spot::Instance;
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Adds a new Scenario, if Id is unused
+/// \param[in] Id = Unique scenario-ID
+/// \param[in] Input
+/// \param[out] Output
+/// \returns 0 = success
+///          1 = ID already in use
+uint8_t Spot::registerScenario(const int& Id)
+{
+    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
+        std::cout << "Registered IDs: " << std::get<0>(Spot::ScenarioList.at(i)) << std::endl;
+
+        if (std::get<0>(Spot::ScenarioList.at(i)) == Id){
+            std::cout << "Scenario ID already in use" << std::endl; //only for debugging
+            return 1; //Id already given
+        }
+    }
+
+    std::cout << "Unique ID: " << Id << std::endl;
+    Spot::ScenarioList.emplace_back(std::make_tuple(Id, new Scenario()));
+
+}
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Remove the Scenario with the given ID from the list
+///
+///     Additionally all allocated memory with information regarding the scenario
+///     is freed
+///
+/// \param[in] Id = Unique scenario-ID
+/// \param[in] Input
+/// \param[out] Output
+/// \returns Number that indicates if run was successfull
+///          0 = success
+///          1 = ID not found
+uint8_t Spot::removeScenario(const int& Id)
+{
+    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
+        if (std::get<0>(Spot::ScenarioList.at(i)) == Id){
+            std::cout << "Remove scenario with ID" << Id << std::endl; //only for debugging
+            Spot::ScenarioList.erase(Spot::ScenarioList.begin()+i);
+            return 0; //Id already given
+        }
+    }
+    std::cout << "Scenario with ID" << Id << " not found"<< std::endl; //only for debugging
+    return 1;
+}

@@ -1,0 +1,46 @@
+// ######################################################################################################################
+/// \file This file contains the declaration of the Spot class
+/// \class Spot Spot.h
+/// \brief Singleton-Class, that handles all information on the C++ side
+///
+///        An instance of SPOT is created once during runtime
+///
+///        One can register new scenarios over this class, which only holds a tuple
+///        of scenario ID and the pointer to the scenario class
+///        (which hold all information regarding the road network and obstacle parameters).
+///
+/// \author Florian Schmucker
+/// \date 28.05.2019
+/// \note This class is part of the SPOT extension for Commonroad
+///     See https://commonroad.in.tum.de/
+
+#ifndef NEW_INTERFACE_SPOT_H
+#define NEW_INTERFACE_SPOT_H
+
+#include <tuple>
+#include "Scenario.h"
+#include <memory>
+#include <vector>
+#include <iostream>
+
+class Spot {
+    //-------------- Functions -------------------------------
+    public:
+        static Spot* getInstance();      //Instantiates Singleton/gives back reference
+        uint8_t registerScenario(const int& Id);
+        uint8_t removeScenario(const int& Id);
+
+    private:
+        //Private constructors and destructors force user to use interfaces
+        Spot();                          // Private constructor so that it cannot be called
+        ~Spot();                         // private destructor
+        Spot(Spot const&){};              // copy constructor is private
+        Spot& operator=(Spot const&){};   // assignment operator is private
+    //-------------- Variables -------------------------------
+    private:
+        static Spot* Instance;           //self-reference
+        //Usage of smart pointer removes need of manual deletion of instances
+        std::vector<  std::tuple<double, std::unique_ptr<Scenario> > > ScenarioList;
+};
+
+#endif //NEW_INTERFACE_SPOT_H

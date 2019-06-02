@@ -4,11 +4,9 @@
  *  Created on: 02.01.2018>
  *      Author: Sebastian
  */
-#define CATCH_CONFIG_RUNNER
 
 #include "main.h"
 
-#include "unitTests/catch.hpp"
 #include "world/lanelets/lanelet_operations.h"
 #include "world/obstacle/obstacle_operations.h"
 #include "world/lane/lane_operations.h"
@@ -22,15 +20,8 @@
 #include <chrono>  // for high_resolution_clock
 #include <omp.h>
 
-static Catch::Session session; // There must be exactly once instance
 std::vector <vehicularLanelet> lanelets;
 std::vector <lane> lanes;
-
-
-void run_unitTests()
-{
-	session.run();
-}
 
 
 // --------------------------- PYTHON - INTERFACE  ----------------------------------- //

@@ -28,9 +28,15 @@ public:
 	void addLeftVertice(const vertice left);
 	void addRightVertice(const vertice right);
 	void addCenterVertice(const vertice center);
+	//Takes lvalue and copies the vectors --> obsolete?
 	void setLeftBorder(const std::vector<vertice>& leftBorderVertices);
 	void setRightBorder(const std::vector<vertice>& rightBorderVertices);
 	void setCenterVertices(const std::vector<vertice>& center);
+
+	//Takes rvalue and moves the data
+    void moveLeftBorder(std::vector<vertice>&& leftBorderVertices);
+    void moveRightBorder(std::vector<vertice>&& rightBorderVertices);
+    void moveCenterVertices(std::vector<vertice>&& center);
 	void createCenterVertices();
 
 	/*

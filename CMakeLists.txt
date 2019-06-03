@@ -33,7 +33,8 @@ file(GLOB_RECURSE spot_files
 
 if (PYTHON)
     add_subdirectory(interface/python/pybind11)
-    pybind11_add_module(spot ${spot_files} src/main.h src/main.cpp pyext_src/pyModule.cpp interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
+    pybind11_add_module(spot ${spot_files} src/main.h src/main.cpp interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
+        #pyext_src/pyModule.cpp removed as conflict with other python interface
     #pyext_src becomes obsolete in a later step
 else()
     # Set the output folder where your program will be created

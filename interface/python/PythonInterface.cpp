@@ -58,7 +58,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         //-----------------------------------------------------------
         py::object py_right_vertices = item.attr("right_vertices");
 
-        std::vector<vertice> right_vertices;
+        std::vector<vertice>right_vertices;
         for (auto &el : py_right_vertices) {     //for (auto& el : py_left_vertices)
             vertice temp_vert;
             int i = 0;
@@ -94,6 +94,29 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
             center_vertices.emplace_back(std::move(temp_vert));
         }
 
+        //-----------------------------------------------------------
+        //Assign the information to a lanelet instance
+        //For now it is assumed, that the lanelet is vehicularlanelet
+        //(Like in the old interface)
+        //Later: Compare what distinguishes the lanelets and create right instance
+        //Specific lanelet can both be assigned to general pointer (polymorphism)
+        std::shared_ptr<vehicularLanelet> tempLanelet (new vehicularLanelet()); //could also be lanelet pointer (base class pointer) later on
+        tempLanelet->setId(id);
+        tempLanelet->setSpeedLimit(speed_lim);
+        tempLanelet->moveLeftBorder(std::move(left_vertices));
+        tempLanelet->moveRightBorder(std::move(right_vertices));
+
+        std::cout << "Before move: Empty = " << center_vertices.empty() << std::endl;
+        tempLanelet->moveCenterVertices(std::move(center_vertices));
+        std::cout << "After move: Empty = " << center_vertices.empty() << std::endl;
+
+        //Do this for all information
+        //Change to lanelet/vehicularlanelet class: double references to allow std::move (avoid copying)
+        tempLaneletContainer.emplace_back(tempLanelet);
+    }
+
+    //Second loop through lanelets to set pointers correctly
+    /*for (py::handle item : py_lanelets) {
         //-----------------------------------------------------------
         // STOPPED HERE
         //-----------------------------------------------------------
@@ -138,26 +161,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         py::print(item.attr("adj_left_same_direction").get_type());
         py::print(item.attr("adj_right"));
         py::print(item.attr("adj_right_same_direction"));
-
-        //-----------------------------------------------------------
-        /*
-        std::vector<vertice> test_vert2 = std::move(test_vert);
-
-        std::cout << "Moved?" << std::endl;
-        std::cout << test_vert.at(0).x << std::endl; */
-
-        //-----------------------------------------------------------
-        //Assign the information to a lanelet instance
-        //For now it is assumed, that the lanelet is vehicularlanelet
-        //(Like in the old interface)
-        //Later: Compare what distinguishes the lanelets and create right instance
-        //Specific lanelet can both be assigned to general pointer (polymorphism)
-        std::shared_ptr<vehicularLanelet> tempLanelet (new vehicularLanelet()); //could also be lanelet pointer (base class pointer) later on
-        tempLanelet->setId(id);
-        //Do this for all information
-        //Change to lanelet/vehicularlanelet class: double references to allow std::move (avoid copying)
-        tempLaneletContainer.emplace_back(tempLanelet);
     }
+    */
 
     //------------------------------- Obstacles  -------------------------------
 

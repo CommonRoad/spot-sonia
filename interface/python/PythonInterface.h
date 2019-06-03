@@ -62,7 +62,7 @@ uint8_t py_removeScenario(py::int_& ScenarioID);
 // m.def("Name of function in Python",
 //       "Adress of function in C++,
 //       "Description")
-PYBIND11_MODULE(spot_py, m) {
+PYBIND11_MODULE(spot, m) {
 
     m.doc() = "SPOT to Python with pybind11";
     m.def("registerScenario", &py_registerScenario, "Add new scenario to SPOT");

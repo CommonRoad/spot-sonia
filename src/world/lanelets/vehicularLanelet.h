@@ -40,7 +40,7 @@ public:
 	/*
 	 * setter functions
 	 */
-	void setSpeedLimit(const double lim);
+	void setSpeedLimit(const double& lim);
 	void addPredecessor(vehicularLanelet* pre);
 	void addSuccessor(vehicularLanelet* suc);
 	void setLeftAdjacent(vehicularLanelet* left, std::string dir);

@@ -36,6 +36,24 @@ void lanelet::setCenterVertices(const std::vector<vertice>& center)
 	centerVertices = center;
 }
 
+
+//Newly added functions which potentiall make setLeftBorder,... obsolete
+//Move the information instead of a copy
+void lanelet::moveLeftBorder(std::vector<vertice>&& leftBorderVertices)
+{
+    leftBorder = std::move(leftBorderVertices);
+}
+
+void lanelet::moveRightBorder(std::vector<vertice>&& rightBorderVertices)
+{
+    rightBorder = std::move(rightBorderVertices);
+}
+
+void lanelet::moveCenterVertices(std::vector<vertice>&& center)
+{
+    centerVertices = std::move(center);
+}
+
 void lanelet::addLeftVertice(const vertice left)
 {
 	leftBorder.push_back(left);

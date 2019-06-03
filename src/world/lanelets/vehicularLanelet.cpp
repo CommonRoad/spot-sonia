@@ -13,7 +13,7 @@ struct adjacent {
 		std::string dir;
 	};
 
-void vehicularLanelet::setSpeedLimit(const double lim)
+void vehicularLanelet::setSpeedLimit(const double& lim)
 {
 	speedLimit = lim;
 }

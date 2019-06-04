@@ -12,35 +12,43 @@
 /// \param[in] ScenarioID
 /// \param[in] py_lanelets
 /// \returns
+/// \note Variables with python specific types contain a "py_" prefix
 uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     std::cout << "Scenario-ID " << ScenarioID << std::endl;
 
     //iterate over items in list
     std::cout << "Number of lanelets: " << py_lanelets.size() << std::endl;
 
-    std::vector <std::shared_ptr<lanelet> > tempLaneletContainer; //temporary pointer which stores translated lanelets
+    //todo With addition of pedestrianLanelets later on:
+    //todo Clarify whether this should be a vector regular Lanlet pointers or if both types are seperated
+    //todo This has implications on e.g. addPredecessor (currently only available in derived class VehicularLanelet
+    std::vector <std::shared_ptr<vehicularLanelet> > tempLaneletContainer; //temporary pointer which stores translated lanelets
     tempLaneletContainer.clear();
     //------------------------------- Creating lanelets  -------------------------------
-    for (py::handle item : py_lanelets) {
-        std::cout << item << std::endl;
-        std::cout << item.get_type() << std::endl;
+    for (py::handle py_SingleLanelet : py_lanelets)
+    {
+        std::cout << py_SingleLanelet << std::endl;
+        std::cout << py_SingleLanelet.get_type() << std::endl;
+        //how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
+        std::cout << py_SingleLanelet.get_type().attr("__name__").cast<std::string>() << std::endl;
 
         //-----------------------------------------------------------
-        double speed_lim = py::cast<float>(item.attr("speed_limit"));
+        double speed_lim = py::cast<float>(py_SingleLanelet.attr("speed_limit"));
         std::cout << "Speed_limit: " << speed_lim << std::endl;
 
         //-----------------------------------------------------------
-        size_t id = py::cast<int>(item.attr("lanelet_id"));
+        size_t id = py::cast<size_t>(py_SingleLanelet.attr("lanelet_id"));
         std::cout << "ID: " << id << std::endl;
 
         //-----------------------------------------------------------
         //py_left_vertices is a numpy array with two dimensions
         //Possible alternative (needs numpy.h
         //py::array_t<double> py_left_vertices2 = py::getattr(item, "left_vertices");
-        py::object py_left_vertices = item.attr("left_vertices");
+        py::object py_left_vertices = py_SingleLanelet.attr("left_vertices");
 
         std::vector<vertice> left_vertices;
-        for (auto &el : py_left_vertices) {     //for (auto& el : py_left_vertices)
+        for (auto &el : py_left_vertices)
+        {
             vertice temp_vert;
             int i = 0;
             for (auto &el2 : el) {
@@ -56,10 +64,11 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         }
 
         //-----------------------------------------------------------
-        py::object py_right_vertices = item.attr("right_vertices");
+        py::object py_right_vertices = py_SingleLanelet.attr("right_vertices");
 
         std::vector<vertice>right_vertices;
-        for (auto &el : py_right_vertices) {     //for (auto& el : py_left_vertices)
+        for (auto &el : py_right_vertices)
+        {
             vertice temp_vert;
             int i = 0;
             for (auto &el2 : el) {
@@ -76,10 +85,11 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
 
 
         //-----------------------------------------------------------
-        py::object py_center_vertices = item.attr("center_vertices");
+        py::object py_center_vertices = py_SingleLanelet.attr("center_vertices");
 
         std::vector<vertice> center_vertices;
-        for (auto &el : py_center_vertices) {     //for (auto& el : py_left_vertices)
+        for (auto &el : py_center_vertices)
+        {
             vertice temp_vert;
             int i = 0;
             for (auto &el2 : el) {
@@ -100,7 +110,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         //(Like in the old interface)
         //Later: Compare what distinguishes the lanelets and create right instance
         //Specific lanelet can both be assigned to general pointer (polymorphism)
-        std::shared_ptr<vehicularLanelet> tempLanelet (new vehicularLanelet()); //could also be lanelet pointer (base class pointer) later on
+        std::shared_ptr<vehicularLanelet> tempLanelet =  std::make_shared<vehicularLanelet>();
+        //make_shared is faster than (new vehicularLanelet());
         tempLanelet->setId(id);
         tempLanelet->setSpeedLimit(speed_lim);
         tempLanelet->moveLeftBorder(std::move(left_vertices));
@@ -112,57 +123,154 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
 
         //Do this for all information
         //Change to lanelet/vehicularlanelet class: double references to allow std::move (avoid copying)
+        //std::cout << "How often ist lanelet pointer used: " << tempLanelet.use_count() << std::endl;
         tempLaneletContainer.emplace_back(tempLanelet);
+
+
+        //Test interaction between smart pointer and normal ones:
+        /*std::cout << "After adding to container of smart pointers: " << tempLanelet.use_count() << std::endl;
+        vehicularLanelet* newAssign = tempLanelet.get();
+        std::cout << "Give to normal pointer with .get(): " << tempLanelet.use_count() << std::endl;
+        std::shared_ptr<vehicularLanelet> tempLanelet2 = tempLanelet;
+        std::cout << "Copy smart pointer" << tempLanelet.use_count() << std::endl;
+        newAssign = nullptr;
+        std::cout << "Set normal poitner to null: " << tempLanelet.use_count() << std::endl;
+        tempLanelet2 = nullptr;
+        std::cout << "Set smart pointer to null" << tempLanelet.use_count() << std::endl;
+        */
+        //Result: conversion to raw pointers doesn't increase
     }
+
 
     //Second loop through lanelets to set pointers correctly
-    /*for (py::handle item : py_lanelets) {
+    //Todo: Check if this can be done more efficiently (don't loop two times through lanelets, Use std::map?)
+    int IndexPointer = 0;
+    for (py::handle py_SingleLanelet : py_lanelets)
+    {
+        std::cout << std::endl << std::endl;
+        std::cout << "Vehicular attributes" << std::endl;
         //-----------------------------------------------------------
-        // STOPPED HERE
+        //All predecessors
+        py::object py_predecessors = py_SingleLanelet.attr("predecessor");
+        std::cout << "Predecessors" << std::endl;
+        py::print(py_predecessors);
+        for (py::handle py_item : py_predecessors)
+        {
+            //One lanelet can have multiple predecessors
+            //for(std::size_t i=0; i<tempLaneletContainer.size(); ++i)
+            for(auto it = tempLaneletContainer.begin();
+            it != tempLaneletContainer.end(); ++it)
+            {
+                //Search specified predecessor id and store its pointer
+                if ((*it)->getId() == py_item.cast<size_t>())
+                {
+                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
+                    tempLaneletContainer.at(IndexPointer)->addPredecessor((*it).get());
+                    //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    break; //Id's are unique
+                }
+            }
+        }
+
         //-----------------------------------------------------------
+        //All Successors
+        py::object py_successors = py_SingleLanelet.attr("successor");
+        std::cout << "Successors" << std::endl;
+        py::print(py_successors);
+        for (py::handle py_item : py_successors)
+        {
+            //One lanelet can have multiple sucessors
+            //for(std::size_t i=0; i<tempLaneletContainer.size(); ++i)
+            for(auto it = tempLaneletContainer.begin();
+                it != tempLaneletContainer.end(); ++it)
+            {
+                //Search specified successor id and store its pointer
+                if ((*it)->getId() == py_item.cast<size_t>())
+                {
+                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
+                    tempLaneletContainer.at(IndexPointer)->addSuccessor((*it).get());
+                    //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    break; //Id's are unique
+                }
+            }
+        }
 
         //-----------------------------------------------------------
-        std::cout << "Open attributes" << std::endl;
-        py::print(item.attr("predecessor"));
-        std::cout << "Converted: " << py::str(item.attr("predecessor").get_type()).cast<std::string>() << std::endl;
-        if (item.attr("predecessor").get_type().attr("__name__").cast<std::string>()  == "list")
+        //Adjacent left
+        py::object py_AdjLeft = py_SingleLanelet.attr("adj_left");
+        std::cout << "Adjacent left" << std::endl;
+        py::print(py_AdjLeft);
+        py::print(py_SingleLanelet.attr("adj_left_same_direction"));
+        if (py_AdjLeft.get_type().attr("__name__").cast<std::string>()  == "int")
         {
-            std::cout << "Found list type" << std::endl;
+            //One adjacent lanelet on the left (if not the type is "NoneType" not "int")
+            for(auto it = tempLaneletContainer.begin();
+                it != tempLaneletContainer.end(); ++it)
+            {
+                //Search specified predecessor id and store its pointer
+                if ((*it)->getId() == py_AdjLeft.cast<size_t>())
+                {
+                    //Found lanelet which is adjacent left
+                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
+                    //Same or opposite direction:
+                    py::object py_AdjLeftSameDir = py_SingleLanelet.attr("adj_left_same_direction");
+                    if (py_AdjLeftSameDir.cast<bool>())
+                    {
+                        //Same direction
+                        tempLaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "same");
+                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    }
+                    else
+                    {
+                        //opposite direction
+                        tempLaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "opposite");
+                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    }
+                    break; //Id's are unique
+                }
+            }
         }
 
-        //(py::str(item.attr("predecessor").get_type().attr("__name__")) == 'list'))
-        std::cout << "Fancy" << std::endl;
-        py::print(item.attr("predecessor").get_type().attr("__name__"));
-        std::cout << item.attr("predecessor").get_type().attr("__name__").cast<std::string>() << std::endl;
-
-        py::print(item.attr("successor"));
-        py::print(item.attr("adj_left"));
-        if (item.attr("adj_left").get_type().attr("__name__").cast<std::string>()  == "int")
+        //-----------------------------------------------------------
+        //Adjacent right
+        py::object py_AdjRight = py_SingleLanelet.attr("adj_right");
+        std::cout << "Adjacent right" << std::endl;
+        py::print(py_AdjRight);
+        py::print(py_SingleLanelet.attr("adj_right_same_direction"));
+        if (py_AdjRight.get_type().attr("__name__").cast<std::string>()  == "int")
         {
-            std::cout << "Found Int type" << std::endl;
+            //One adjacent lanelet on the right (if not the type is "NoneType" not "int")
+            for(auto it = tempLaneletContainer.begin();
+                it != tempLaneletContainer.end(); ++it)
+            {
+                //Search specified predecessor id and store its pointer
+                if ((*it)->getId() == py_AdjRight.cast<size_t>())
+                {
+                    //Found lanelet which is adjacent left
+                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
+                    //Same or opposite direction:
+                    py::object py_AdjRightSameDir = py_SingleLanelet.attr("adj_right_same_direction");
+                    if (py_AdjRightSameDir.cast<bool>())
+                    {
+                        //Same direction
+                        //std::cout << "sameDir" << std::endl;
+                        tempLaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "same");
+                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    }
+                    else
+                    {
+                        //opposite direction
+                        //std::cout << "oppositeDir" << std::endl;
+                        tempLaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "opposite");
+                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    }
+                    break; //Id's are unique
+                }
+            }
         }
-        else if (item.attr("adj_left").get_type().attr("__name__").cast<std::string>()  == "NoneType")
-        {
-            std::cout << "Found NoneType" << std::endl;
-        }
-        else{
-            std::cout << "Couldn't match type" << std::endl;
-        }
-
-        //int test = py::cast<int>(item.attr("adj_left") );
-        //std::cout << test << std::endl;
-        //std::string test2 = py::cast<std::string>(item.attr("adj_left") );
-        //std::cout << test2 << std::endl;
-        //if (test2 == "None"){
-        //    std::cout << "NONE" << std::endl;
-        //}
-
-        py::print(item.attr("adj_left_same_direction"));
-        py::print(item.attr("adj_left_same_direction").get_type());
-        py::print(item.attr("adj_right"));
-        py::print(item.attr("adj_right_same_direction"));
+        IndexPointer++;
     }
-    */
+
 
     //------------------------------- Obstacles  -------------------------------
 
@@ -174,11 +282,11 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     //------------------------------- Create scenario instance -------------------------------
     //set tempLaneletContainer
 
-
     //------------------------------- Add scenario to Spot  -------------------------------
     //Create Scenario
     Spot* SpotInterface = Spot::getInstance();
-    return SpotInterface->registerScenario(py::cast<int>(ScenarioID));
+    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer));
+
 }
 
 

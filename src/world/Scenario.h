@@ -16,20 +16,23 @@
 #define NEW_INTERFACE_SCENARIO_H
 
 #include <iostream>
-#include "../../src/world/lanelets/lanelet.h"
+#include "../../src/world/lanelets/vehicularLanelet.h"
 #include <memory>
 #include <vector>
 
 class Scenario {
     //-------------- Functions -------------------------------
     public:
-        Scenario();
+        Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet);
         ~Scenario();
 
     //-------------- Variables -------------------------------
     private:
-    std::vector< std::shared_ptr<lanelet> >LaneletList;  //Contains all lanelets from the scenario
 
+    //Contains all lanelets from the scenario
+    //Use shared_ptr, as in a later step the lanelets could be created only once and used in multiple classes
+    //For now all the information is copied, so that one could also use a unique_ptr
+    std::vector< std::shared_ptr<vehicularLanelet> >LaneletList;
 };
 
 

@@ -11,7 +11,7 @@ from collections import defaultdict
 
 #Custom interface
 #from spot import updateScenario
-#from spot import removeScenario
+from spot import removeScenario
 #from spot import doOccupancyPrediction
 from spot import registerScenario
 
@@ -31,7 +31,10 @@ count = 1
 
 
 test = registerScenario(1, lanelets)
-print(test)
+print('Register Scenario:', test)
+
+test = removeScenario(1)
+print('Remove Scenario:', test)
 
 #Here should later the functions update and calculateObstacles be added
 #print('Do some stuff with map')

@@ -19,13 +19,12 @@
 
 #include <tuple>
 #include "Scenario.h"
-#include <iostream>
 
 class Spot {
     //-------------- Functions -------------------------------
     public:
         static Spot* getInstance();      //Instantiates Singleton/gives back reference
-        uint8_t registerScenario(const int& Id);
+        uint8_t registerScenario(const int& Id, std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanlet);
         uint8_t removeScenario(const int& Id);
 
     private:
@@ -37,7 +36,6 @@ class Spot {
     //-------------- Variables -------------------------------
     private:
         static Spot* Instance;           //self-reference
-        //Usage of smart pointer removes need of manual deletion of instances
         std::vector<  std::tuple<double, std::unique_ptr<Scenario> > > ScenarioList;
 };
 

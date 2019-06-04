@@ -27,6 +27,7 @@ public:
 		speedLimit = 99999;
 		adjacentLeft.dir = "";
 		adjacentRight.dir = "";
+        std::cout << "Constructor of Lanelets" << std::endl; // only for testing
 	}
 
 	/*

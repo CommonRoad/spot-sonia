@@ -271,6 +271,28 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         IndexPointer++;
     }
 
+    //------------------------------- Lane creation  -------------------------------
+    //todo For now in an extra loop (like old implementation, but might be worth looking into the code to simplify all
+    // the nested for-loops (e.g. by creating sorted lists for predecessors, .. on first run and then just go through tuples
+    //E.g: PredecessorList: [1 150], [1 100], ....
+    for(auto it = tempLaneletContainer.begin(); it != tempLaneletContainer.end(); ++it)
+    {
+        (*it)->constructOuterPolygon(); //Calculate bounding box and Outer polygon
+    }
+
+    //Call of createLanesFromLanelets, which is located in lane_operations
+    //void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
+
+    //todo The current structure does a lot of copies and is not that easy to understand: Called from pyModule with a struct of lane and lanelets
+    // 1. Usage of roadNetwork struct and copying of lanelets
+    // struct roadNetwork {
+    //    std::vector <vehicularLanelet> lanelets;
+    //    std::vector <lane> lanes;
+    // };
+    // 2. Uses createLanesFromLanelets where the lanes are stored inside the struct (uses pointer to vector of lanes)
+    //  Normally it should be sufficient to do the creation of the lanes inside the Scenario class (and move all subfunctions also there)
+    // Or are there use- cases, that would create a need for this kind of structure
+
 
     //------------------------------- Obstacles  -------------------------------
 

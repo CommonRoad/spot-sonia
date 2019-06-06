@@ -143,9 +143,10 @@ void lanelet::constructOuterPolygon()
 		boost::geometry::simplify(poly, polyTemp, 0.01); // very small epsilon value(vertices);
 		boost::geometry::unique(polyTemp);
 		boost::geometry::correct(polyTemp);
-		outerPolygon = polyTemp;
+		outerPolygon = polyTemp; //Assign polyTemp to class member
+		//todo why not directly use outerPolygon?
 
-		boost::geometry::envelope(polyTemp, boundingBox);
+		boost::geometry::envelope(polyTemp, boundingBox); //set bounding box
 
 	}
 }

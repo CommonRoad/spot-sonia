@@ -63,8 +63,6 @@ uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicu
     std::cout << "Unique ID: " << Id << std::endl;
     Spot::ScenarioList.emplace_back(std::make_tuple(Id, new Scenario(std::move(tempLanelet))));
 
-
-
     return 0;
 
 }

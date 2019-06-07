@@ -9,10 +9,8 @@
 
 #pragma omp declare reduction(merge_lanes : std::vector <lane> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
-//Add for later (see todo in PythonInterface.cpp)
-// namespace LaneOp {
-//todo Move this into class Scenario as private member function (lanes should be created from stored lanelets in that class during construction or after update)
-//todo Or is this function also used in another context (and thus should be available from outside)
+#if 0
+//This function is moved to pivate member function in Scenario
 void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
 {
 	std::vector <vehicularLanelet*> firstLanelets = noPredecessorLanelets(vehicularLanelets);
@@ -81,6 +79,7 @@ void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLa
 
 	}
 }
+#endif
 
 #if 0
 void createLanesFromLanelets(std::vector <lane>* finalLanes, std::vector <vehicularLanelet>* vehicularLanelets)
@@ -160,6 +159,7 @@ void createLanesFromLanelets(std::vector <lane>* finalLanes, std::vector <vehicu
 }
 #endif
 
+#if 0
 void createLanesFromLanelets_old(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
 {
 	std::vector <vehicularLanelet*> firstLanelets = noPredecessorLanelets(vehicularLanelets);
@@ -333,6 +333,7 @@ void createLanesFromLanelets_old(std::vector <lane>* lanes, std::vector <vehicul
 
 	}
 }
+#endif
 
 void combineLaneletAndSuccessors(std::vector <lane>* laneList, vehicularLanelet* curLanelet, const size_t k)
 {

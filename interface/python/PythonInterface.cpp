@@ -24,6 +24,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     //todo This has implications on e.g. addPredecessor (currently only available in derived class VehicularLanelet
     std::vector <std::shared_ptr<vehicularLanelet> > tempLaneletContainer; //temporary pointer which stores translated lanelets
     tempLaneletContainer.clear();
+    tempLaneletContainer.reserve(py_lanelets.size()); //Already know the size --> Faster memory allocation
+
     //------------------------------- Creating lanelets  -------------------------------
     for (py::handle py_SingleLanelet : py_lanelets)
     {
@@ -116,29 +118,13 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         tempLanelet->setSpeedLimit(speed_lim);
         tempLanelet->moveLeftBorder(std::move(left_vertices));
         tempLanelet->moveRightBorder(std::move(right_vertices));
-
-        std::cout << "Before move: Empty = " << center_vertices.empty() << std::endl;
         tempLanelet->moveCenterVertices(std::move(center_vertices));
-        std::cout << "After move: Empty = " << center_vertices.empty() << std::endl;
+        tempLanelet->constructOuterPolygon();
 
-        //Do this for all information
         //Change to lanelet/vehicularlanelet class: double references to allow std::move (avoid copying)
         //std::cout << "How often ist lanelet pointer used: " << tempLanelet.use_count() << std::endl;
         tempLaneletContainer.emplace_back(tempLanelet);
 
-
-        //Test interaction between smart pointer and normal ones:
-        /*std::cout << "After adding to container of smart pointers: " << tempLanelet.use_count() << std::endl;
-        vehicularLanelet* newAssign = tempLanelet.get();
-        std::cout << "Give to normal pointer with .get(): " << tempLanelet.use_count() << std::endl;
-        std::shared_ptr<vehicularLanelet> tempLanelet2 = tempLanelet;
-        std::cout << "Copy smart pointer" << tempLanelet.use_count() << std::endl;
-        newAssign = nullptr;
-        std::cout << "Set normal poitner to null: " << tempLanelet.use_count() << std::endl;
-        tempLanelet2 = nullptr;
-        std::cout << "Set smart pointer to null" << tempLanelet.use_count() << std::endl;
-        */
-        //Result: conversion to raw pointers doesn't increase
     }
 
 
@@ -157,7 +143,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         for (py::handle py_item : py_predecessors)
         {
             //One lanelet can have multiple predecessors
-            //for(std::size_t i=0; i<tempLaneletContainer.size(); ++i)
             for(auto it = tempLaneletContainer.begin();
             it != tempLaneletContainer.end(); ++it)
             {
@@ -272,14 +257,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     }
 
     //------------------------------- Lane creation  -------------------------------
-    //todo For now in an extra loop (like old implementation, but might be worth looking into the code to simplify all
-    // the nested for-loops (e.g. by creating sorted lists for predecessors, .. on first run and then just go through tuples
-    //E.g: PredecessorList: [1 150], [1 100], ....
-    for(auto it = tempLaneletContainer.begin(); it != tempLaneletContainer.end(); ++it)
-    {
-        (*it)->constructOuterPolygon(); //Calculate bounding box and Outer polygon
-    }
-
     //Call of createLanesFromLanelets, which is located in lane_operations
     //void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
 

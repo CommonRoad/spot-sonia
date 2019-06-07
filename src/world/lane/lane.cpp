@@ -64,28 +64,14 @@ void lane::setBorders(const border lBorder, const border rBorder)
 	rightBorder = rBorder;
 }
 
-void lane::setLeftBorderVertices(std::vector <vertice> vertices)
+void lane::setLeftBorderVertices(const std::vector <vertice>& vertices)
 {
 	leftBorder.vertices = vertices;
 }
 
-void lane::setRightBorderVertices(std::vector <vertice> vertices)
+void lane::setRightBorderVertices(const std::vector <vertice>& vertices)
 {
 	rightBorder.vertices = vertices;
-}
-
-void lane::addLeftBorderVertices(const std::vector <vertice>&& vertices)
-{
-	leftBorder.vertices.reserve(vertices.size());
-	leftBorder.vertices.insert( leftBorder.vertices.end(), vertices.begin() + 1, vertices.end());
-	leftBorder.vertices.shrink_to_fit();
-}
-
-void lane::addRightBorderVertices(const std::vector <vertice>&& vertices)
-{
-	rightBorder.vertices.reserve(vertices.size());
-	rightBorder.vertices.insert( rightBorder.vertices.end(), vertices.begin() + 1, vertices.end());
-	rightBorder.vertices.shrink_to_fit();
 }
 
 void lane::setSpeedLimit(const std::vector <double> lim)
@@ -128,16 +114,82 @@ void lane::setCenterVertices(const std::vector <vertice>& centerVer)
 	centerVertices = centerVer;
 }
 
-void lane::addCenterVertice(const vertice centerVer)
+void lane::addCenterVertice(const vertice& centerVer)
 {
 	centerVertices.push_back(centerVer);
 }
-
-void lane::addCenterVertices(const std::vector <vertice>&& centerVer)
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function adds the given vertices to the class variable "leftBorder"
+/// The first instance of the given vertices  is ignored, as assembling lanelets share this value
+/// \param[in] Vertices, which want to be added (moved to variable
+/// \note The information from the given reference is moved.
+/// This means, that the parameter loses all information and shouldn't be used afte calling this function
+void lane::addLeftBorderVertices(std::vector <vertice>&& vertices)
 {
-	centerVertices.reserve(centerVer.size());
-	centerVertices.insert(centerVertices.end(), centerVer.begin() + 1, centerVer.end());
-	centerVertices.shrink_to_fit();
+    leftBorder.vertices.reserve(leftBorder.vertices.size() + vertices.size()-1);
+    std::move(vertices.begin()+1, vertices.end(), std::back_inserter(leftBorder.vertices));
+
+    //Old implementation
+    //leftBorder.vertices.insert( leftBorder.vertices.end(), vertices.begin() + 1, vertices.end());
+    //leftBorder.vertices.shrink_to_fit();
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function adds the given vertices to the class variable "rightBorder"
+/// The first instance of the given vertices is ignored, as assembling lanelets share this value
+/// \param[in] Vertices, which want to be added (moved to variable)
+/// \note The information from the given reference is moved.
+/// This means, that the parameter loses all information and shouldn't be used afte calling this function
+void lane::addRightBorderVertices(std::vector <vertice>&& vertices)
+{
+    rightBorder.vertices.reserve(rightBorder.vertices.size() + vertices.size()-1);
+    std::move(vertices.begin()+1, vertices.end(), std::back_inserter(rightBorder.vertices));
+
+    //Old implementation
+    //rightBorder.vertices.reserve(vertices.size());
+    //rightBorder.vertices.insert( rightBorder.vertices.end(), vertices.begin() + 1, vertices.end());
+    //rightBorder.vertices.shrink_to_fit();
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function adds the given vertices to the class variable "centerVertices"
+///
+/// The first instance of the given vertices is ignored, as assembling lanelets share this value
+///
+/// \param[in] Vertices, which should be added (moved to)
+/// \note The information from the given reference is moved.
+/// This means, that the parameter loses all information and shouldn't be used afte calling this function
+void lane::addCenterVertices(std::vector <vertice>&& centerVer)
+{
+    centerVertices.reserve(centerVertices.size() + centerVer.size() -1);
+    std::move(centerVer.begin()+1, centerVer.end(), std::back_inserter(centerVertices));
+
+	//centerVertices.reserve(centerVer.size());
+	//centerVertices.insert(centerVertices.end(), centerVer.begin() + 1, centerVer.end());
+	//centerVertices.shrink_to_fit();
+}
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function adds the given speed limits to the class variable "speedLimit"
+///
+/// The first element given value  gets compared with the last of the member (lanelet vertices overlap)
+/// The higher value is then used
+///
+/// \param[in] Vertices, which should be added (moved to)
+/// \note The information from the given reference is moved.
+/// This means, that the parameter loses all information and shouldn't be used afte calling this function
+void lane::addSpeedLimit(std::vector <double>&& lim)
+{
+    speedLimit.reserve(speedLimit.size() + lim.size() -1);
+    if (speedLimit.back() > lim.at(0))
+    {
+        //Take existing limit and ignore the first index of argument
+        std::move(lim.begin()+1, lim.end(), std::back_inserter(speedLimit));
+    }
+    else
+    {
+        speedLimit.pop_back(); //Overwite last speedLimit
+        std::move(lim.begin(), lim.end(), std::back_inserter(speedLimit));
+    }
 }
 
 void lane::setLeftBorderDistances(const std::vector <double>& distances)

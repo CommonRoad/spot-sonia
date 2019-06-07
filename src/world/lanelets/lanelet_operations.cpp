@@ -12,6 +12,7 @@
 #include <boost/geometry/geometries/polygon.hpp>
 #include <boost/foreach.hpp>
 
+//todo Move this functin to standalone interface implementation
 std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
 {
 	std::vector <vehicularLanelet> lanelets;
@@ -168,9 +169,9 @@ std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
 	return lanelets;
 }
 
-#if 0
+
 //Moved to priate member function in scenario
-std::vector <std::shared_ptr<vehicularLanelet>> noPredecessorLanelets(std::vector <vehicularLanelet>* lanelets)
+std::vector <vehicularLanelet*> noPredecessorLanelets(std::vector <vehicularLanelet>* lanelets)
 {
 	std::vector <vehicularLanelet*> noPredLanelets;
 	for (size_t i = 0; i < (*lanelets).size(); i++) {
@@ -181,7 +182,7 @@ std::vector <std::shared_ptr<vehicularLanelet>> noPredecessorLanelets(std::vecto
 	}
 	return noPredLanelets;
 }
-#endif
+
 
 std::vector <vehicularLanelet*> findAllSuccessorLanelets(vehicularLanelet* lanelets)
 {

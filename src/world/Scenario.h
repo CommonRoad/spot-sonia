@@ -29,7 +29,7 @@ class Scenario {
 
     private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
-        std::vector <std::shared_ptr <vehicularLanelet>> findLaneStarts() const;
+        std::vector <vehicularLanelet*> findLaneStarts() const;
 
     //-------------- Variables -------------------------------
     private:

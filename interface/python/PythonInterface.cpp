@@ -17,7 +17,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     std::cout << "Scenario-ID " << ScenarioID << std::endl;
 
     //iterate over items in list
-    std::cout << "Number of lanelets: " << py_lanelets.size() << std::endl;
+    std::cout << "Number of given lanelets: " << py_lanelets.size() << std::endl;
 
     //todo With addition of pedestrianLanelets later on:
     //todo Clarify whether this should be a vector regular Lanlet pointers or if both types are seperated
@@ -29,14 +29,11 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     //------------------------------- Creating lanelets  -------------------------------
     for (py::handle py_SingleLanelet : py_lanelets)
     {
-        std::cout << py_SingleLanelet << std::endl;
-        std::cout << py_SingleLanelet.get_type() << std::endl;
         //how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
-        std::cout << py_SingleLanelet.get_type().attr("__name__").cast<std::string>() << std::endl;
+        //py_SingleLanelet.get_type().attr("__name__").cast<std::string>()
 
         //-----------------------------------------------------------
         double speed_lim = py::cast<float>(py_SingleLanelet.attr("speed_limit"));
-        std::cout << "Speed_limit: " << speed_lim << std::endl;
 
         //-----------------------------------------------------------
         size_t id = py::cast<size_t>(py_SingleLanelet.attr("lanelet_id"));
@@ -133,13 +130,9 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     int IndexPointer = 0;
     for (py::handle py_SingleLanelet : py_lanelets)
     {
-        std::cout << std::endl << std::endl;
-        std::cout << "Vehicular attributes" << std::endl;
         //-----------------------------------------------------------
         //All predecessors
         py::object py_predecessors = py_SingleLanelet.attr("predecessor");
-        std::cout << "Predecessors" << std::endl;
-        py::print(py_predecessors);
         for (py::handle py_item : py_predecessors)
         {
             //One lanelet can have multiple predecessors
@@ -150,8 +143,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
                 if ((*it)->getId() == py_item.cast<size_t>())
                 {
                     //std::cout << "Found one:" << (*it)->getId() << std::endl;
-                    tempLaneletContainer.at(IndexPointer)->addPredecessor((*it).get());
-                    //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    tempLaneletContainer.at(IndexPointer)->addPredecessor((*it).get()); //give raw pointer (no ownership only access)
                     break; //Id's are unique
                 }
             }
@@ -160,8 +152,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         //-----------------------------------------------------------
         //All Successors
         py::object py_successors = py_SingleLanelet.attr("successor");
-        std::cout << "Successors" << std::endl;
-        py::print(py_successors);
         for (py::handle py_item : py_successors)
         {
             //One lanelet can have multiple sucessors
@@ -173,8 +163,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
                 if ((*it)->getId() == py_item.cast<size_t>())
                 {
                     //std::cout << "Found one:" << (*it)->getId() << std::endl;
-                    tempLaneletContainer.at(IndexPointer)->addSuccessor((*it).get());
-                    //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                    tempLaneletContainer.at(IndexPointer)->addSuccessor((*it).get());  //give raw pointer (no ownership only access)
                     break; //Id's are unique
                 }
             }
@@ -183,9 +172,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         //-----------------------------------------------------------
         //Adjacent left
         py::object py_AdjLeft = py_SingleLanelet.attr("adj_left");
-        std::cout << "Adjacent left" << std::endl;
-        py::print(py_AdjLeft);
-        py::print(py_SingleLanelet.attr("adj_left_same_direction"));
         if (py_AdjLeft.get_type().attr("__name__").cast<std::string>()  == "int")
         {
             //One adjacent lanelet on the left (if not the type is "NoneType" not "int")
@@ -202,14 +188,12 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
                     if (py_AdjLeftSameDir.cast<bool>())
                     {
                         //Same direction
-                        tempLaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "same");
-                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                        tempLaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "same");  //give raw pointer (no ownership only access)
                     }
                     else
                     {
                         //opposite direction
-                        tempLaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "opposite");
-                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                        tempLaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "opposite");  //give raw pointer (no ownership only access)
                     }
                     break; //Id's are unique
                 }
@@ -219,9 +203,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
         //-----------------------------------------------------------
         //Adjacent right
         py::object py_AdjRight = py_SingleLanelet.attr("adj_right");
-        std::cout << "Adjacent right" << std::endl;
-        py::print(py_AdjRight);
-        py::print(py_SingleLanelet.attr("adj_right_same_direction"));
         if (py_AdjRight.get_type().attr("__name__").cast<std::string>()  == "int")
         {
             //One adjacent lanelet on the right (if not the type is "NoneType" not "int")
@@ -239,15 +220,13 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
                     {
                         //Same direction
                         //std::cout << "sameDir" << std::endl;
-                        tempLaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "same");
-                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                        tempLaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "same");  //give raw pointer (no ownership only access)
                     }
                     else
                     {
                         //opposite direction
                         //std::cout << "oppositeDir" << std::endl;
-                        tempLaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "opposite");
-                        //todo now the smart pointer is converted to a raw one: Wait for answer how to handle this
+                        tempLaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "opposite");  //give raw pointer (no ownership only access)
                     }
                     break; //Id's are unique
                 }
@@ -257,18 +236,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     }
 
     //------------------------------- Lane creation  -------------------------------
-    //Call of createLanesFromLanelets, which is located in lane_operations
-    //void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
-
-    //todo The current structure does a lot of copies and is not that easy to understand: Called from pyModule with a struct of lane and lanelets
-    // 1. Usage of roadNetwork struct and copying of lanelets
-    // struct roadNetwork {
-    //    std::vector <vehicularLanelet> lanelets;
-    //    std::vector <lane> lanes;
-    // };
-    // 2. Uses createLanesFromLanelets where the lanes are stored inside the struct (uses pointer to vector of lanes)
-    //  Normally it should be sufficient to do the creation of the lanes inside the Scenario class (and move all subfunctions also there)
-    // Or are there use- cases, that would create a need for this kind of structure
+    // Lanes are created when constructing the scenario from transfered lanelets (by private member function)
 
 
     //------------------------------- Obstacles  -------------------------------

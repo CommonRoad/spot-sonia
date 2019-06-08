@@ -58,6 +58,9 @@ public:
 	std::string getAdjacentRightDir() const;
 	std::string getAdjacentLeftDir() const;
 
+	//Overloaded << operator to directly print whole lanelet
+    friend std::ostream& operator<<(std::ostream& os, const vehicularLanelet& vehicle);
+
 private:
 	double speedLimit; // official speed limit of the lanelet
 	std::vector <vehicularLanelet*> predecessorLanelets; // previous lanelets

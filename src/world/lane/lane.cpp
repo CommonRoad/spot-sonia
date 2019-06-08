@@ -504,3 +504,42 @@ void lane::calculateOptimalVelocityProfile()
 
 	optVelocityProfile = v_opt;
 }
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Overloading of the <<-opeator for debugging purposes
+///
+/// Allows to directly print the elements of a Lane-Class instance
+/// with std::cout << class_instance
+///
+/// \param os
+/// \param LaneToPrint
+/// \return
+/// Note: This function is not a member of the class vehicularLanlet, but only a friend
+std::ostream& operator<<(std::ostream& os, const lane& LaneToPrint)
+{
+    os << "Print elements of Lane with ID: " << LaneToPrint.id << std::endl;
+
+    os << "Assembling lanelets (" << LaneToPrint.assemblingLanelets.size() << "): ";
+    for (auto it = LaneToPrint.assemblingLanelets.begin(); it !=  LaneToPrint.assemblingLanelets.end(); ++it)
+    {
+        os << (*it)->getId() << ", ";
+    }
+    os << std::endl;
+
+    os << "Left border vertices (" << LaneToPrint.leftBorder.vertices.size() << "): " << std::endl;
+    os << "x-values: ";
+    for (auto it = LaneToPrint.leftBorder.vertices.begin(); it !=  LaneToPrint.leftBorder.vertices.end(); ++it)
+    {
+        os << (*it).x << ", ";
+    }
+    os << std::endl;
+    os << "y-values: ";
+    for (auto it = LaneToPrint.leftBorder.vertices.begin(); it !=  LaneToPrint.leftBorder.vertices.end(); ++it)
+    {
+        os << (*it).y << ", ";
+    }
+    os << std::endl;
+
+    return os;
+}

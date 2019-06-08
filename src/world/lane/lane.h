@@ -101,6 +101,11 @@ public:
 	void calculateOptimalVelocityProfile(); // calculate the maximal feasible velocity at every point of the shortest path
 	void calcMaxSpeedLimit(); // maximum speed of all assemling lanelets
 
+    //Overloaded << operator to directly print whole lanelet
+    friend std::ostream& operator<<(std::ostream& os, const lane& LaneToPrint);
+
+
+
 	static size_t laneIdCount;
 	static bool initialized;
 

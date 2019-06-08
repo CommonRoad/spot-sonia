@@ -13,15 +13,23 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet)
     std::cout << "Constructor of Scenario" << std::endl; // only for testing
 
     //Only for debugging purposes (check if lanelets were created correctly
+#if 0
     std::cout << std::endl << "Given lanelets: " << std::endl;
     for(std::size_t i=0; i<LaneletList.size(); ++i)
     {
         std::cout << i+1 <<"-th lanelet:" << std::endl;
         std::cout << *(LaneletList.at(i)) << std::endl;
     }
+#endif
 
     std::cout << "Create Lanes" << std::endl;
     createLanesFromLanelets();
+    std::cout << std::endl << "Created lanes: " << LaneList.size() << std::endl;
+    for(std::size_t i=0; i<LaneList.size(); ++i)
+    {
+        std::cout << i+1 <<"-th lane:" << std::endl;
+        std::cout << *(LaneList.at(i)) << std::endl;
+    }
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -31,7 +31,6 @@ share/python-wheels/
 *.egg
 
 # CLion config files
-.idea/*.iml
 .idea/workspace.xml
 
 # Sphinx documentation

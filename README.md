@@ -73,6 +73,14 @@ cmake --build . --target spot_coverage
 ```
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.
 
+## Generate automatic documentation from source code (with doxygen)
+1. Open terminal in sub-directory "doc"
+2. Cmd ```doxygen doxyfile.in ```
+3. Output is located in same directory in folder "html": Open "index.html"
+
+Important keywords for changes in the doxyfile: INPUT, RECURSIVE, EXCLUDE
+
+
 ## Branching Model
 
 The branch `master` is always deployable. New features or fixes are developed in separate branches (e.g. `feature_ROS`) and eventually merged to `master` via pull request.

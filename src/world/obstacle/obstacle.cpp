@@ -23,10 +23,11 @@ obstacle::obstacle() {
 }
 
 obstacle::~obstacle() {
-	if (geoShape != 0) {
+	//Changed to unique_pointer
+    /*if (geoShape != 0) {
 		delete geoShape;
 		geoShape = 0;
-	}
+	}*/
 }
 
 void obstacle::setNewObst(const bool val)
@@ -156,8 +157,8 @@ void obstacle::setOccType(const size_t type) {
 	occType = type;
 }
 
-void obstacle::setShape(shape* gShape) {
-	geoShape = gShape;
+void obstacle::setShape(std::unique_ptr<shape> gShape) {
+	geoShape = std::move(gShape);
 }
 
 void obstacle::setTimeStamp(const double stamp) {
@@ -209,7 +210,7 @@ std::vector<vehicularLanelet*> obstacle::getInLanelets() const {
 }
 
 shape* obstacle::getShape() const {
-	return geoShape;
+	return geoShape.get();
 }
 
 std::vector<trajLane> obstacle::getTrajectory() const {

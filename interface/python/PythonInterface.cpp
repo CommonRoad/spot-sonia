@@ -13,7 +13,7 @@
 /// \param[in] py_lanelets
 /// \returns
 /// \note Variables with python specific types contain a "py_" prefix
-uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
+uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles){
     std::cout << "Scenario-ID " << ScenarioID << std::endl;
 
     //iterate over items in list
@@ -239,8 +239,217 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     // Lanes are created when constructing the scenario from transfered lanelets (by private member function)
 
 
-    //------------------------------- Obstacles  -------------------------------
+    //------------------------------- Dynamic obstacles  -------------------------------
+    std::vector <std::shared_ptr<dynamicObstacle> > tempDynObstacleContainer; //temporary pointer which stores translated dynamic obstacles
+    for (py::handle py_singleObstacle : py_dynamicObstacles)
+    {
+        //-----------------------------------------------------------
+        //Differentiate the different types of dynamic obstacles
+        //todo For now only small adaptions on previous functionality --> To clarify: Which types of obstacles should be handled
+        //todo (Commonroad differentiates a lot of different types): Currently only CAR, PEDESTRIAN and BICYCLE obstacles
+        //todo Additionally clarify how they should be handled on C++-side (currently only create "vehicle" for a car
+        //todo (Why even need different subclasses, if not used (what is intuition?))
+        py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
+        std::shared_ptr<dynamicObstacle> tempObstacle(nullptr); //Empty pointer (specific object gets assigned depending on obstacle type)
+        if (py_ObstacleType.is(py_ObstacleType.attr("CAR")))
+        {
+            tempObstacle = std::make_shared<vehicle>();
+            std::cout << "Found a car" << std::endl;
+        }
+        else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE")))
+        {
+            tempObstacle =  std::make_shared<vehicle>(); //Old implmentation used "Bicycle" but to make it uniform vehicle is used here
+            std::cout << "Found a bicycle" << std::endl;
+        }
+        else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN")))
+        {
+            tempObstacle =  std::make_shared<pedestrian>();
+            std::cout << "Found a pedestrian" << std::endl;
+        }
+        else
+        {
+            std::cout << "Unknown obstacle type (only Cars, Bicycles and pedestrians supported for now" << std::endl;
+            return 1; //Don't know obstacle type
+        }
 
+        //-----------------------------------------------------------
+        //Generate values which are handled the same for all obstacle types
+        //Note: Specific assignments have to be added into if-structure above
+        size_t temp_ID = py::cast<size_t>(py_singleObstacle.attr("obstacle_id"));
+        tempObstacle->setId(temp_ID);
+
+        //-----------------------------------------------------------
+        //Get position: Different handling if position is uncertain (than instead of x,y value, we have a shape
+        double xPos=0, yPos=0;
+        double UncertaintyAllDim=0, UncertaintyLength=0, UncertaintyWidth=0;
+        std::string temp_Uncertainty = py_singleObstacle.attr("initial_state").attr("position").get_type().attr("__name__").cast<std::string>();
+        if (temp_Uncertainty == "ndarray")
+        {
+            //No uncertainty
+            int i = 0;
+            for (auto &elements : py_singleObstacle.attr("initial_state").attr("position"))
+            {
+                if (i == 0) {
+                    xPos = elements.cast<double>();
+                } else {
+                    yPos = elements.cast<double>();
+                }
+                i++;
+            }
+        }
+        else if (temp_Uncertainty == "Rectangle")
+        {
+            //Uncertainty is given with shape of rectangle
+            int i = 0;
+            for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center"))
+            {
+                if (i == 0) {
+                    xPos = elements.cast<double>();
+                } else {
+                    yPos = elements.cast<double>();
+                }
+                i++;
+            }
+            UncertaintyLength = py_singleObstacle.attr("initial_state").attr("position").attr("length").cast<double>();
+            UncertaintyWidth = py_singleObstacle.attr("initial_state").attr("position").attr("width").cast<double>();
+            //todo orientation of uncertainty not included?
+        }
+        else if (temp_Uncertainty == "Circle")
+        {
+            //Uncertainty is given with shape of circle
+            int i = 0;
+            for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center"))
+            {
+                if (i == 0) {
+                    xPos = elements.cast<double>();
+                } else {
+                    yPos = elements.cast<double>();
+                }
+                i++;
+            }
+            //uncertainty of size is given by the diameter
+            UncertaintyAllDim =  2 * py_singleObstacle.attr("initial_state").attr("position").attr("radius").cast<double>();
+        }
+        else if (temp_Uncertainty == "Polygon")
+        {
+            std::cout << "Uncertainty type not included yet" << std::endl;
+            //Todo: Implement old implementation from python (don't have shapely + how is ndaray stuctured
+            //Python code:
+            //minx, miny, maxx, maxy = item.initial_state.position._shapely_polygon.bounds
+            //length_x = abs(maxx-minx)
+            //length_y = abs(maxy-miny)
+            //dynamicObj.setPosition(minx+length_x/2.0, miny+length/2.0)
+            //position_uncertainty = math.sqrt(length_x**2+length_y**2)
+        }
+        else
+        {
+            std::cout << "Unknown uncertainty type for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
+            return 2; //Don't know uncertainty type
+        }
+        tempObstacle->setPosition(xPos, yPos);
+
+
+        //-----------------------------------------------------------
+        //todo Level 2 Architecure change: Why does the obstacle hold x- and y-position and orientation, but not the shape itself
+        //todo (this one holds only length and width)
+        std::unique_ptr<shape> tempShape(nullptr); //Empty pointer (specific object gets assigned depending on obstacle shape)
+        std::string temp_Shape = py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
+        if (temp_Shape == "Rectangle")
+        {
+            double RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
+            double RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
+
+            //If there were uncertainties, one has to add these to length and width
+            double RectLength = RawLength + UncertaintyAllDim + UncertaintyLength;
+            double RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
+            tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
+            std::cout << "Found a rectangle" << std::endl;
+        }
+        else if (temp_Shape == "Circle")
+        {
+            std::cout << "Currently not supported" << std::endl;
+            //Todo: Current structure with shape as baseclass of circle and rectangle make polymorphic calls very hard
+            //todo (basically in occupancy calculation the algorithm needs to know whether this is a rectangle or a circle)
+            //todo Suggestion: Add string to subclasses: std::string shape = "Rectangle" or similar
+            //todo Otherwise check if another structure can be found, that uses polymorphism (tell not ask)
+            //todo E.g. The shapes contain the information of their specific occupancy calculations (= level 2 Architecture change)
+
+            //Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve this?
+            //todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian = circle)
+            //if isinstance(item._obstacle_shape, Circle):
+            //  circ = cpp_circle()
+            //  circ.setRadius(item._obstacle_shape.radius + position_uncertainty)
+            //  circ.setCenter(item._obstacle_shape.center[0], item.obstacle_shape.center[1])
+            //elif isinstance(item._obstacle_shape, Rectangle):
+            //  circ = cpp_circle()
+            //  circ.setRadius(math.sqrt(item._obstacle_shape.length**2+item._obstacle_shape.width**2)/2.0 + position_uncertainty)
+            //else:
+            //  raise TypeError('Pedestrian with ID %s must have appropriate shape. Got shape: %s' % (
+            //        (item._obstacle_id, item._obstacle_shape.__class__)))
+        }
+        else if (temp_Shape == "Polygon")
+        {
+            std::cout << "Currently not supported" << std::endl;
+            //This would basically be a bounding box = rectangle?
+            //Todo: Return != 0
+        }
+        else
+        {
+            std::cout << "Unknown obstacle shape for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
+            return 3; //Don't know obstacle shape
+        }
+        tempObstacle->setShape(std::move(tempShape));
+
+
+        //-----------------------------------------------------------
+        //Assign orientation (depending if uncertainty)
+        if(py::hasattr(py_singleObstacle.attr("initial_state").attr("orientation"),"start") &&
+           py::hasattr(py_singleObstacle.attr("initial_state").attr("orientation"),"end"))
+        {
+            //Uncertain orientation: Intervall is given
+            double StartOrientation = py_singleObstacle.attr("initial_state").attr("orientation").attr("start").cast<double>();
+            double EndOrientation = py_singleObstacle.attr("initial_state").attr("orientation").attr("end").cast<double>();
+            double MeanOrientation = (StartOrientation + EndOrientation)/2.0;
+
+            tempObstacle->setOrientation(MeanOrientation);
+            tempObstacle->setOrientationError(abs(MeanOrientation-StartOrientation));
+        }
+        else
+        {
+            //No uncertainty: get one value
+            tempObstacle->setOrientation(py_singleObstacle.attr("initial_state").attr("orientation").cast<double>());
+        }
+
+
+        //-----------------------------------------------------------
+        //Assign Velocity (depending if uncertainty)
+        if(py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"),"start") &&
+           py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"),"end"))
+        {
+            //Uncertain orientation: Intervall is given
+            double StartVelocity = py_singleObstacle.attr("initial_state").attr("velocity").attr("start").cast<double>();
+            double EndVelocity = py_singleObstacle.attr("initial_state").attr("velocity").attr("end").cast<double>();
+            double MeanVelocity = (StartVelocity + EndVelocity)/2.0;
+
+            tempObstacle->setVelocity(MeanVelocity);
+            tempObstacle->setVelocityError(abs(MeanVelocity-StartVelocity));
+        }
+        else
+        {
+            //No uncertainty: get one value
+            tempObstacle->setOrientation(py_singleObstacle.attr("initial_state").attr("velocity").cast<double>());
+        }
+
+
+        //-----------------------------------------------------------
+        //Set values which are handled the same for all obstacle types
+        std::cout << "Converted: " << std::endl;
+        std::cout << "Id: " << temp_ID << std::endl;
+        std::cout << "Obstacle_Shape: " << temp_Shape << std::endl;
+        std::cout << "Orientation: " << tempObstacle->getVelocity() <<std::endl;
+        std::cout << "Velocity: " << tempObstacle->getOrientation() << std::endl;
+        tempDynObstacleContainer.emplace_back(tempObstacle);
+    }
 
     //
 
@@ -252,8 +461,9 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets){
     //------------------------------- Add scenario to Spot  -------------------------------
     //Create Scenario
     Spot* SpotInterface = Spot::getInstance();
-    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer));
-
+    //todo activate after finishing obstacle tests (obstacle creation in c++)
+    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer), std::move(tempDynObstacleContainer));
+    //return 0;
 }
 
 

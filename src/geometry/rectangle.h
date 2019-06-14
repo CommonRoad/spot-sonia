@@ -15,8 +15,8 @@ public:
 	 * constructor
 	 */
 	rectangle();
-	rectangle(const double l, const double w);
-	rectangle(const double l, const double w, const double raw_l, const double raw_w);
+	rectangle(const double& l, const double& w);
+	rectangle(const double& l, const double& w, const double& raw_l, const double& raw_w);
 
 	/*
 	 * destructor
@@ -29,10 +29,10 @@ public:
 	/*
 	 * setter functions
 	 */
-	void setLength(const double l);
-	void setWidth(const double w);
-	void setLength_raw(const double raw_l);
-	void setWidth_raw(const double raw_w);
+	void setLength(const double& l);
+	void setWidth(const double& w);
+	void setLength_raw(const double& raw_l);
+	void setWidth_raw(const double& raw_w);
 
 	/*
 	* getter functions

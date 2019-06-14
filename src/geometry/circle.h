@@ -16,12 +16,12 @@ public:
 	 * constructor
 	 */
 	circle();
-	circle(double rad)
+	circle(double& rad)
 	{
 		radius = rad;
 		center = { 0.0, 0.0 };
 	}
-	circle(double rad, vertice vert)
+	circle(double& rad, vertice& vert)
 	{
 		radius = rad;
 		center = vert;

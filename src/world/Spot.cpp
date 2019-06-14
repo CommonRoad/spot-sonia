@@ -49,7 +49,8 @@ Spot* Spot::getInstance()
 /// \param[out] Output
 /// \returns 0 = success
 ///          1 = ID already in use
-uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet)
+uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
+                               std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle)
 {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         std::cout << "Registered IDs: " << std::get<0>(Spot::ScenarioList.at(i)) << std::endl;
@@ -61,7 +62,7 @@ uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicu
     }
 
     std::cout << "Unique ID: " << Id << std::endl;
-    Spot::ScenarioList.emplace_back(std::make_tuple(Id, new Scenario(std::move(tempLanelet))));
+    Spot::ScenarioList.emplace_back(std::make_tuple(Id, new Scenario(std::move(tempLanelet), std::move(tempDynObstacle))));
 
     return 0;
 

@@ -7,20 +7,20 @@
 
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet):
-        LaneletList(std::move(tempLanelet))
+Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
+        std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle):
+        VehLaneletList(std::move(tempLanelet)), DynObstacleList(std::move(tempDynObstacle))
 {
     std::cout << "Constructor of Scenario" << std::endl; // only for testing
 
     //Only for debugging purposes (check if lanelets were created correctly
 #if 0
     std::cout << std::endl << "Given lanelets: " << std::endl;
-    for(std::size_t i=0; i<LaneletList.size(); ++i)
+    for(std::size_t i=0; i<VehLaneletList.size(); ++i)
     {
         std::cout << i+1 <<"-th lanelet:" << std::endl;
-        std::cout << *(LaneletList.at(i)) << std::endl;
+        std::cout << *(VehLaneletList.at(i)) << std::endl;
     }
-#endif
 
     std::cout << "Create Lanes" << std::endl;
     createLanesFromLanelets();
@@ -30,6 +30,8 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet)
         std::cout << i+1 <<"-th lane:" << std::endl;
         std::cout << *(LaneList.at(i)) << std::endl;
     }
+#endif
+
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -154,10 +156,10 @@ void Scenario::createLanesFromLanelets()
 std::vector <vehicularLanelet*> Scenario::findLaneStarts() const
 {
     std::vector <vehicularLanelet*> noPredLanelets;
-    for (size_t i = 0; i < LaneletList.size(); i++) {
-        if(LaneletList.at(i)->getPredecessors().size() == 0) // lanelet has no predecessor
+    for (size_t i = 0; i < VehLaneletList.size(); i++) {
+        if(VehLaneletList.at(i)->getPredecessors().size() == 0) // lanelet has no predecessor
         {
-            noPredLanelets.emplace_back(LaneletList.at(i).get());
+            noPredLanelets.emplace_back(VehLaneletList.at(i).get());
         }
     }
     return noPredLanelets;

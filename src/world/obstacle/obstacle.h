@@ -40,7 +40,7 @@ public:
 	void setOrientationError(const double& value);
 	void addInLane(lane* l);
 	void addInLanelet(vehicularLanelet* l);
-	void setShape(shape* gShape);
+	void setShape(std::unique_ptr<shape> gShape);
 	void setOccType(const size_t type);
 	void setTimeStamp(const double stamp);
 	void setOccupancyMatrix(
@@ -101,7 +101,7 @@ private:
 	double yPosition; // y-coordinate of the obstacle
 	double orientation; // orientation of the obstacle
 	double orientation_error; // measurment uncertainty regarding orientation
-	shape* geoShape; // geometric shape of the object
+    std::unique_ptr<shape> geoShape; // geometric shape of the object
 
 	size_t occType;
 	double timeStamp;

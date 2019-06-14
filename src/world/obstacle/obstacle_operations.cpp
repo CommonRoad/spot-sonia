@@ -71,13 +71,12 @@ std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 						if (!(strcmp(child.name(), "shape"))) {
 							if (!(strcmp(child.first_child().name(),
 									"rectangle"))) {
-								rectangle* rect =
-										new rectangle(
+                                std::unique_ptr<shape> rect = std::make_unique<rectangle>(
 												child.first_child().child(
 														"length").text().as_double(),
 												child.first_child().child(
 														"width").text().as_double());
-								obst->setShape(rect);
+								obst->setShape(std::move(rect));
 							}
 							continue;
 						}
@@ -141,10 +140,10 @@ std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 							obst->setPosition(
 									var.child("center").child("x").text().as_double(),
 									var.child("center").child("y").text().as_double());
-							rectangle* rect = new rectangle(
+                            std::unique_ptr<shape> rect = std::make_unique<rectangle>(
 									var.child("length").text().as_double(),
 									var.child("width").text().as_double());
-							obst->setShape(rect);
+							obst->setShape(std::move(rect));
 						}
 					}
 					obst->updateInLane(lanes);
@@ -315,14 +314,14 @@ std::vector<obstacle*> addPhantomObstacles(
 			{
 				width = 1;
 			}
-			rectangle* rect = new rectangle(length, width);
+            std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
 
 			car->setPosition(
 					(phantomSegments[i].segment.first.x()
 							+ phantomSegments[i].segment.second.x()) / 2.0,
 					(phantomSegments[i].segment.first.y()
 							+ phantomSegments[i].segment.second.y()) / 2.0);
-			car->setShape(rect);
+			car->setShape(std::move(rect));
 			double laneletSpeedLimit =
 					phantomSegments[i].laneletPtr->getSpeedLimit();
 			double speedLimit = std::min(
@@ -360,7 +359,7 @@ std::vector<obstacle*> addPhantomObstacles(
 			{
 				width = 0.5;
 			}
-			rectangle* rect = new rectangle(length, width);
+            std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
 
 			staticObj->setPosition(
 					(phantomSegments[i].segment.first.x()
@@ -368,7 +367,7 @@ std::vector<obstacle*> addPhantomObstacles(
 					(phantomSegments[i].segment.first.y()
 							+ phantomSegments[i].segment.second.y()) / 2.0);
 
-			staticObj->setShape(rect);
+			staticObj->setShape(std::move(rect));
 			staticObj->setOrientation(orientation + M_PI / 2.0);
 			staticObj->setId(i + 1);
 

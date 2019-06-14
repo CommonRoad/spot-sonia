@@ -23,6 +23,7 @@ scenario_path = 'unittest_data/'  # or use path/to/commonroad_scenarios
 scenario, planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
 planning_problem = list(planning_problem_set.planning_problem_dict.values())[0]
 lanelets = scenario.lanelet_network.lanelets
+dynamicObstacles = scenario.dynamic_obstacles
 #Add here (py::list py_obstacles, py::object py_myCar, py::object py_roadNetwork, py::list py_timeInterval, int num_threads);
 
 
@@ -30,7 +31,7 @@ lanelets = scenario.lanelet_network.lanelets
 count = 1
 
 
-test = registerScenario(1, lanelets)
+test = registerScenario(1, lanelets, dynamicObstacles)
 print('Register Scenario:', test)
 
 test = removeScenario(1)

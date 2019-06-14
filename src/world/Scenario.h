@@ -18,13 +18,18 @@
 #include <iostream>
 #include "lanelets/vehicularLanelet.h"
 #include "lane/lane.h"
+#include "obstacle/vehicle.h" //todo change to subclasses?
+#include "obstacle/pedestrian.h"
+#include "../geometry/rectangle.h"
+
 #include <memory>
 #include <vector>
 
 class Scenario {
     //-------------- Functions -------------------------------
     public:
-        Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet);
+        Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
+                std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle);
         ~Scenario();
 
     private:
@@ -37,8 +42,9 @@ class Scenario {
     //Contains all lanelets from the scenario
     //Use shared_ptr, as in a later step the lanelets could be created only once and used in multiple classes
     //For now all the information is copied, so that one could also use a unique_ptr
-    std::vector< std::shared_ptr<vehicularLanelet> >LaneletList;
+    std::vector< std::shared_ptr<vehicularLanelet> >VehLaneletList;
     std::vector< std::shared_ptr<lane> >LaneList;
+    std::vector< std::shared_ptr<dynamicObstacle> > DynObstacleList; //todo check if parentClass Obstacle to use
 };
 
 

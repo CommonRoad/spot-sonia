@@ -13,7 +13,8 @@
 /// \param[in] py_lanelets
 /// \returns
 /// \note Variables with python specific types contain a "py_" prefix
-uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles){
+uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem)
+{
     std::cout << "Scenario-ID " << ScenarioID << std::endl;
 
     //iterate over items in list
@@ -451,19 +452,41 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         tempDynObstacleContainer.emplace_back(tempObstacle);
     }
 
-    //
+
+    //------------------------------- Set ego vehicle -------------------------------
+    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
+    for (py::handle pyEgo : py_planningProblem)
+    {
+        //List should contain only one element (loop only one time)
+        tempEgo->setId(pyEgo.attr("planning_problem_id").cast<size_t>());
+        tempEgo->setVelocity(pyEgo.attr("initial_state").attr("velocity").cast<double>());
+        tempEgo->setOrientation(pyEgo.attr("initial_state").attr("orientation").cast<double>());
+        //py_planningProblem
+
+        double xPos = 0, yPos = 0;
+        int i = 0;
+        for (auto &elements : pyEgo.attr("initial_state").attr("position"))
+        {
+            if (i == 0) {
+                xPos = elements.cast<double>();
+            } else {
+                yPos = elements.cast<double>();
+            }
+            i++;
+        }
+        tempEgo->setPosition(xPos,yPos);
+        std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(); //Create rectangle with standard width (1,8) and length (4,5)
+        tempEgo->setShape(std::move(tempShape)); //To change sizes use updateScenario
+        //Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
+    }
 
 
-
-    //------------------------------- Create scenario instance -------------------------------
-    //set tempLaneletContainer
 
     //------------------------------- Add scenario to Spot  -------------------------------
     //Create Scenario
     Spot* SpotInterface = Spot::getInstance();
-    //todo activate after finishing obstacle tests (obstacle creation in c++)
-    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer), std::move(tempDynObstacleContainer));
-    //return 0;
+    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer), std::move(tempDynObstacleContainer),
+            std::move(tempEgo));
 }
 
 
@@ -472,7 +495,21 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 /// \brief This function is called to create an instance of the class.
 /// \note Calling the constructor publicly is not allowed. The constructor
 /// is private and is only called by this Instance function.
-uint8_t py_updateScenario() {
+uint8_t py_updateScenario()
+{
+    return 0;
+}
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function is called to do the occupancy prediction
+/// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)
+uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads)
+{
+
+    //Todo Do occupancy prediction
+    //Todo Return is a tuple of int, occupancies
+
     return 0;
 }
 
@@ -481,16 +518,8 @@ uint8_t py_updateScenario() {
 /// \brief This function is called to create an instance of the class.
 /// \note Calling the constructor publicly is not allowed. The constructor
 /// is private and is only called by this Instance function.
-uint8_t py_doOccupancyPrediction() {
-    return 0;
-}
-
-
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief This function is called to create an instance of the class.
-/// \note Calling the constructor publicly is not allowed. The constructor
-/// is private and is only called by this Instance function.
-uint8_t py_removeScenario(py::int_& ScenarioID) {
+uint8_t py_removeScenario(py::int_& ScenarioID)
+{
     Spot* SpotInterface = Spot::getInstance();
     return SpotInterface->removeScenario(py::cast<int>(ScenarioID));
 }

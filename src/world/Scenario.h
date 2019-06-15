@@ -18,7 +18,8 @@
 #include <iostream>
 #include "lanelets/vehicularLanelet.h"
 #include "lane/lane.h"
-#include "obstacle/vehicle.h" //todo change to subclasses?
+//#include "obstacle/vehicle.h" //todo change to subclasses?
+#include "obstacle/egoVehicle.h"
 #include "obstacle/pedestrian.h"
 #include "../geometry/rectangle.h"
 
@@ -29,7 +30,8 @@ class Scenario {
     //-------------- Functions -------------------------------
     public:
         Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
-                std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle);
+                 std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
+                 std::shared_ptr<egoVehicle>&& tempEgoCar);
         ~Scenario();
 
     private:
@@ -45,6 +47,12 @@ class Scenario {
     std::vector< std::shared_ptr<vehicularLanelet> >VehLaneletList;
     std::vector< std::shared_ptr<lane> >LaneList;
     std::vector< std::shared_ptr<dynamicObstacle> > DynObstacleList; //todo check if parentClass Obstacle to use
+    std::shared_ptr<egoVehicle> EgoCar;
+
+    bool PredictionDone;
+    int StartTime;
+    int TimeStep;
+    int EndTime;
 };
 
 

@@ -8,10 +8,16 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
-        std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle):
-        VehLaneletList(std::move(tempLanelet)), DynObstacleList(std::move(tempDynObstacle))
+        std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
+                   std::shared_ptr<egoVehicle>&& tempEgoCar):
+        VehLaneletList(std::move(tempLanelet)), DynObstacleList(std::move(tempDynObstacle)), EgoCar(std::move(tempEgoCar))
 {
     std::cout << "Constructor of Scenario" << std::endl; // only for testing
+    PredictionDone = false;
+    StartTime = 0;
+    TimeStep = 0;
+    EndTime = 0;
+
 
     //Only for debugging purposes (check if lanelets were created correctly
 #if 0

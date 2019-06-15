@@ -8,6 +8,8 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 from typing import Union, List, Set, Dict, Tuple
 from collections import defaultdict
 
+from commonroad.planning.planning_problem import PlanningProblem
+
 
 #Custom interface
 #from spot import updateScenario
@@ -31,7 +33,9 @@ dynamicObstacles = scenario.dynamic_obstacles
 count = 1
 
 
-test = registerScenario(1, lanelets, dynamicObstacles)
+planning_list = [planning_problem]
+
+test = registerScenario(1, lanelets, dynamicObstacles, planning_list)
 print('Register Scenario:', test)
 
 test = removeScenario(1)

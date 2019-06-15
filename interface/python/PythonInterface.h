@@ -44,9 +44,9 @@ namespace py = pybind11;
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
-uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles);        //For now only dummy
+uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem);        //For now only dummy
 uint8_t py_updateScenario();
-uint8_t py_doOccupancyPrediction();
+uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
 uint8_t py_removeScenario(py::int_& ScenarioID);
 
 

@@ -25,7 +25,8 @@ class Spot {
     public:
         static Spot* getInstance();      //Instantiates Singleton/gives back reference
         uint8_t registerScenario(const int& Id, std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanlet,
-                                 std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle);
+                                 std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
+                                 std::shared_ptr<egoVehicle>&& tempEgoCar);
         uint8_t removeScenario(const int& Id);
 
     private:

@@ -9,6 +9,8 @@
 
 #include <limits>
 
+//todo in the long run think about making egoVehicle independent from obstacles
+//todo egoVehicle as a self-sufficient class
 class egoVehicle: public vehicle {
 public:
 

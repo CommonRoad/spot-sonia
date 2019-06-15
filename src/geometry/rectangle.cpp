@@ -3,8 +3,8 @@
 
 rectangle::rectangle() : shape()
 {
-	length = 0;
-	width = 0;
+	length = 4.5;
+	width = 1.8;
 	raw_length = 0;
 	raw_width = 0;
 }

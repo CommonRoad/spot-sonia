@@ -84,3 +84,7 @@ We do not use [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) 
 We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
 
 
+# FAQ
+**How do I get my full name to show up in template files in CLion?**
+
+> Navigate to Help->Edit Custom VM Options and add the following to the file that opens in your editor: `-Duser.name=FIRSTNAME LASTNAME`

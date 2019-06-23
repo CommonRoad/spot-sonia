@@ -158,6 +158,12 @@ void Scenario::createLanesFromLanelets()
 
 }
 
+// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+std::vector<std::shared_ptr<vehicularLanelet>>
+Scenario::getVehicularLaneletList() {
+  return Scenario::VehLaneletList;
+}
+
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 std::vector <vehicularLanelet*> Scenario::findLaneStarts() const
 {

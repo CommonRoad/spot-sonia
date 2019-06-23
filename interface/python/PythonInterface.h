@@ -44,8 +44,10 @@ namespace py = pybind11;
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
-uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem);        //For now only dummy
+uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets,
+    py::list& py_dynamicObstacles, py::list& py_planningProblem);        //For now only dummy
 uint8_t py_updateScenario();
+uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
 uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
 uint8_t py_removeScenario(py::int_& ScenarioID);
 
@@ -66,6 +68,8 @@ PYBIND11_MODULE(spot, m) {
     m.doc() = "SPOT to Python with pybind11";
     m.def("registerScenario", &py_registerScenario, "Add new scenario to SPOT");
     m.def("updateScenario", &py_updateScenario, "Update an existing scenario");
+    m.def("writeScenarioToXML", &py_writeScenarioToXML,
+          "Export scenario to XML");
     m.def("removeScenario", &py_removeScenario, "Remove an existing scenario from SPOT");
     m.def("doOccupancyPrediction", &py_doOccupancyPrediction, "Do the occupancy prediction for a specific scenario");
 

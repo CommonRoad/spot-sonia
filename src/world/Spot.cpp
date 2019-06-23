@@ -3,6 +3,7 @@
 //######################################################################################################################
 
 #include "Spot.h"
+#include "../output/commonroad/writeToXML.h"
 
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -94,4 +95,31 @@ uint8_t Spot::removeScenario(const int& Id)
     }
     std::cout << "Scenario with ID" << Id << " not found"<< std::endl; //only for debugging
     return 1;
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Writes a scenario to XML
+/// \param[in] Id = Unique scenario-ID
+/// \param[in] FileName = Name of the file the scenario should be stored to
+/// \param[out] Output
+/// \returns 0 = success
+///          1 = Scenario not found
+uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
+  std::cout << "writeScenarioToXML called with id " << Id;
+  for (auto & i : Spot::ScenarioList) {
+    if (std::get<0>(i) == Id) {
+
+      std::vector<std::shared_ptr<vehicularLanelet>> LaneletPtrs =
+          std::get<1>(i)->getVehicularLaneletList();
+
+      std::vector<vehicularLanelet> Lanelets{};
+      for (auto &Lanelet : LaneletPtrs) {
+        Lanelets.push_back(*Lanelet);
+      }
+      std::cout << "Writing scenario to XML" << std::endl;
+      writeToXML(Lanelets, std::vector<obstacle *>{}, FileName, 0.1f);
+      return 0;
+    }
+  }
+  return 1;
 }

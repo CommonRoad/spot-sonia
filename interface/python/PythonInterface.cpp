@@ -501,6 +501,16 @@ uint8_t py_updateScenario()
 }
 
 
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function writes the scenario to XML.
+/// \param[in] ScenarioID
+uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
+  Spot *SpotInterface = Spot::getInstance();
+  return SpotInterface->writeScenarioToXML(py::cast<int>(ScenarioID),
+                                           py::cast<std::string>(FileName));
+}
+
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to do the occupancy prediction
 /// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)

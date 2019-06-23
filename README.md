@@ -73,6 +73,20 @@ cmake --build . --target spot_coverage
 ```
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.
 
+## Running the Python interface tests
+
+The Python interface tests are designed to verify that the interface does not make any errors during copying and casting Python input over the PyBind interface. To run these, we recommend you have the *nosetest* Python module installed. To install the module, run
+
+```bash
+pip install nose
+```
+
+With nose installed, you can execute 
+```bash
+nosetests python_interface_test.py
+```
+to run the interface tests.
+
 ## Generate automatic documentation from source code (with doxygen)
 1. Open terminal in sub-directory "doc"
 2. Cmd ```doxygen doxyfile.in ```

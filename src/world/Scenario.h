@@ -33,6 +33,8 @@ class Scenario {
                  std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
                  std::shared_ptr<egoVehicle>&& tempEgoCar);
         ~Scenario();
+        std::vector<std::shared_ptr<vehicularLanelet>>
+        getVehicularLaneletList();
 
     private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update

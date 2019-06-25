@@ -195,18 +195,18 @@ std::vector <vehicularLanelet*> findAllSuccessorLanelets(vehicularLanelet* lanel
 }
 
 
-std::vector <vehicularLanelet*> findInLaneletByShape(std::vector <vehicularLanelet>* lanelets, polygon_type* polygonShape)
+std::vector <vehicularLanelet*> findInLaneletByShape(std::vector <vehicularLanelet*>& lanelets, polygon_type* polygonShape)
 {
 
 	std::vector<vehicularLanelet*> inLanelet;
 
 	size_t i;
 
-	for (i = 0; i < lanelets->size(); i++)
+	for (i = 0; i < lanelets.size(); i++)
 	{
-		if(boost::geometry::intersects(*polygonShape, (*lanelets)[i].getOuterPolygon()))
+		if(boost::geometry::intersects(*polygonShape, lanelets[i]->getOuterPolygon()))
 		{
-			inLanelet.emplace_back(&(*lanelets)[i]);
+			inLanelet.emplace_back(lanelets[i]);
 		}
 	}
 
@@ -289,21 +289,21 @@ bool findInLaneletByShape(std::vector <vehicularLanelet*>* lanelets, std::vector
 	return false;
 }
 
-std::vector <vehicularLanelet*> findLaneletByPosition(std::vector <vehicularLanelet>* lanelets, double xPos, double yPos)
+std::vector <vehicularLanelet*> findLaneletByPosition(std::vector <vehicularLanelet*>& lanelets, double xPos, double yPos)
 {
 
 	 // Construct
 	point_type pos =  point_type {xPos, yPos};
 
 	std::vector <vehicularLanelet*> cutedLanes;
-	for (size_t i = 0; i < (*lanelets).size(); i++)
+	for (size_t i = 0; i < lanelets.size(); i++)
 	{
-		if(boost::geometry::intersects(pos, (*lanelets)[i].getBoundingBox()))
+		if(boost::geometry::intersects(pos, lanelets[i]->getBoundingBox()))
 		{
-			if(boost::geometry::intersects(pos, (*lanelets)[i].getOuterPolygon()))
+			if(boost::geometry::intersects(pos, lanelets[i]->getOuterPolygon()))
 			{
 
-				cutedLanes.emplace_back(&(*lanelets)[i]);
+				cutedLanes.emplace_back(lanelets[i]);
 			}
 		}
 	}
@@ -401,7 +401,7 @@ std::vector<vertice> chaikins_corner_cutting(std::vector <vertice> polyline)
 	return newPolyline;
 }
 
-mpolygon_t unify_lanelets(std::vector <vehicularLanelet>* lanelets)
+mpolygon_t unify_lanelets(std::vector <vehicularLanelet*>& lanelets)
 {
     // Declare strategies
     boost::geometry::strategy::buffer::distance_symmetric<double> distance_strategy(0.01);
@@ -414,13 +414,13 @@ mpolygon_t unify_lanelets(std::vector <vehicularLanelet>* lanelets)
 
     size_t i;
 
-	for(i = 0; i < lanelets->size(); i++)
+	for(i = 0; i < lanelets.size(); i++)
 	{
 	    // Declare output
 	    mpolygon_t result;
 
 	    // Create the buffer of a linestring
-	    boost::geometry::buffer((*lanelets)[i].getOuterPolygon(), result,
+	    boost::geometry::buffer(lanelets[i]->getOuterPolygon(), result,
 	                distance_strategy, side_strategy,
 	                join_strategy, end_strategy, circle_strategy);
 

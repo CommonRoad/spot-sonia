@@ -26,6 +26,8 @@ std::vector <lane> lanes;
 
 // --------------------------- PYTHON - INTERFACE  ----------------------------------- //
 
+//This function becomes obsolete with the new interface
+#if 0
 double run_spot(std::vector <vehicularLanelet>* lanelets1, std::vector <lane>* lanes1, std::vector <obstacle*>* obstacles, egoVehicle* myCar, timeStruct timeInterval, int num_threads)
 {
     std::cout << "Using Boost "
@@ -68,7 +70,7 @@ double run_spot(std::vector <vehicularLanelet>* lanelets1, std::vector <lane>* l
 	std::cout << "Elapsed time: " << elapsed.count() <<  " s\n\n";
 	return elapsed.count();
 }
-
+#endif
 
 
 // --------------------------- ROS ----------------------------------- //
@@ -434,7 +436,8 @@ int main(int argc, char **argv)
 
 int main()
 {
-
+    //Todo: some of the subfunctions get different parameters now (adapt here)
+#if 0
 	egoVehicle egoCar; // empty ego vehicle
 
 	timeStruct timeHorizon{0.0, 0.1, 1.0};
@@ -500,6 +503,7 @@ int main()
 	}
 
     return 1;
+#endif
 }
 
 #endif

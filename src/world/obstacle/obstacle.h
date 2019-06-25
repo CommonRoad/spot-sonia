@@ -72,16 +72,16 @@ public:
 	bool getNewObst() const;
 
 	// finds all lanes in which the obstacle is positioned in.
-	virtual void updateInLane(std::vector<lane>* lanes);
-	virtual void updateInLanelets(std::vector<vehicularLanelet>* lanelets);
+	virtual void updateInLane(std::vector<lane*>& lanes);
+	virtual void updateInLanelets(std::vector<vehicularLanelet*>& lanelets);
 
 	/*
 	 * predicts the occupancy of the obstacle on the
 	 * given map for the given time interval
 	 */
-	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-			std::vector<lane>* lanes, timeStruct timeInterval,
-			obstacle* egoVehicle, mpolygon_t* unionLanelets);
+	virtual void computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
+			std::vector<lane*>& lanes, timeStruct& timeInterval,
+			obstacle* egoVehicle, mpolygon_t& unionLanelets);
 
 	// determine if obstacle is relevant for the occupancy calculation
 	virtual bool possibleIntersection(polygon_type* egoM1Polygon,

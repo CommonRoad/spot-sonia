@@ -312,7 +312,7 @@ polygon_type pedestrian::accOccPedestrian(double t, double dt) {
 	return polygon_result;
 }
 
-void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
+void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
 		std::vector<lane>* lanes, timeStruct timeInterval,
 		obstacle* egoVehicle, mpolygon_t* unionLanelets) {
 
@@ -429,7 +429,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 	}
 
 	// Compute rule-based occupancy for consecutive time intervals
-	if (this->getComputeOccRuleBased() && !lanelets->empty()) {
+	if (this->getComputeOccRuleBased() && !lanelets.empty()) {
 
 		vertice closest_vert;
 		vertice point1, point2;
@@ -468,34 +468,34 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 
 		// find closest point on lanelet boundary
 		if (inLanelet.empty()) {
-			for (size_t j = 0; j < lanelets->size(); j++) {
+			for (size_t j = 0; j < lanelets.size(); j++) {
 				for (size_t idx = 0;
-						idx < (*lanelets)[j].getLeftBorder().size() - 1;
+						idx < lanelets[j]->getLeftBorder().size() - 1;
 						idx++) {
 					pLambda = closestPointOnLine(
-							(*lanelets)[j].getLeftBorder()[idx],
-							(*lanelets)[j].getLeftBorder()[idx + 1], pos);
+                            lanelets[j]->getLeftBorder()[idx],
+                            lanelets[j]->getLeftBorder()[idx + 1], pos);
 					cur_dist = std::sqrt(
 							std::pow((pLambda.x - pos.x), 2.0)
 									+ std::pow((pLambda.y - pos.y), 2.0));
 					if (cur_dist < shortest_dist) {
 						shortest_dist = cur_dist;
-						closestLanelet = &(*lanelets)[j];
-						point1 = (*lanelets)[j].getLeftBorder()[idx];
-						point2 = (*lanelets)[j].getLeftBorder()[idx + 1];
+						closestLanelet = lanelets[j];
+						point1 = lanelets[j]->getLeftBorder()[idx];
+						point2 = lanelets[j]->getLeftBorder()[idx + 1];
 						closest_vert = pLambda;
 					}
 					pLambda = closestPointOnLine(
-							(*lanelets)[j].getRightBorder()[idx],
-							(*lanelets)[j].getRightBorder()[idx + 1], pos);
+                            lanelets[j]->getRightBorder()[idx],
+                            lanelets[j]->getRightBorder()[idx + 1], pos);
 					cur_dist = std::sqrt(
 							std::pow((pLambda.x - pos.x), 2.0)
 									+ std::pow((pLambda.y - pos.y), 2.0));
 					if (cur_dist < shortest_dist) {
 						shortest_dist = cur_dist;
-						closestLanelet = &(*lanelets)[j];
-						point1 = (*lanelets)[j].getRightBorder()[idx];
-						point2 = (*lanelets)[j].getRightBorder()[idx + 1];
+						closestLanelet = lanelets[j];
+						point1 = lanelets[j]->getRightBorder()[idx];
+						point2 = lanelets[j]->getRightBorder()[idx + 1];
 						closest_vert = pLambda;
 					}
 				}

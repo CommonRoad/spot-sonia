@@ -221,9 +221,9 @@ void vehicle::updateParameters(double& amax, double& vmax, double& vs,
 	speedingFactor = factor;
 }
 
-void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-		std::vector<lane>* lanes, timeStruct timeInterval,
-		obstacle* egoVehicle, mpolygon_t* unionLanelets) {
+void vehicle::computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
+		std::vector<lane*>& lanes, timeStruct& timeInterval,
+		obstacle* egoVehicle, mpolygon_t& unionLanelets) {
 
 	/*
 	 * if the uncertainties of an obstacle for the current obstacle is too high we use
@@ -295,13 +295,13 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				obstacle_timeInterval.ending }, &polygonM1);
 
 		std::vector<vehicularLanelet*> intersectionLanelets;
-		intersectionLanelets.reserve(lanelets->size());
+		intersectionLanelets.reserve(lanelets.size());
 
 		// get relevant lanelets by intersecting with M1 for the whole time horizon
-		for (i = 0; i < lanelets->size(); i++) {
-			if (boost::geometry::intersects((*lanelets)[i].getOuterPolygon(),
+		for (i = 0; i < lanelets.size(); i++) {
+			if (boost::geometry::intersects(lanelets[i]->getOuterPolygon(),
 					polygonM1[0])) {
-				intersectionLanelets.emplace_back(&(*lanelets)[i]);
+				intersectionLanelets.emplace_back(lanelets[i]);
 			}
 		}
 
@@ -417,7 +417,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 					reachableLanelets_ids.emplace_back(inLanelet[i]->getPredecessors()[j]->getId());
 				}
 			}
-			insertLaneFromLanelet(inLanelet[i], lanes, &reachableLanes);
+			insertLaneFromLanelet(inLanelet[i], lanes, reachableLanes);
 		}
 
 		// get lane(s) of position
@@ -429,8 +429,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 		if (!this->getOnlyInLane()) {
 			for (i = 0; i < inLanelet.size(); i++) {
 				findAllReachableLaneletsAndLanes(inLanelet[i],
-						&reachableLanelets_ids, &intersectionLanelets,
-						&reachableLanes, lanes, &v_adjacentLanelets);
+						&reachableLanelets_ids, intersectionLanelets,
+						reachableLanes, lanes, &v_adjacentLanelets);
 			}
 		} else {
 			for (i = 0; i < intersectionLanelets.size(); i++) {
@@ -489,7 +489,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 	// no M2 nor M3 calc if obstacle is not in a lanelet
 	if (inLanelet.empty()) {
 		// return M1 occupancies if obstacle is in road network (but not in a lanelet with approx. same orientation)
-		if (lanelets->empty() || this->getInRoadNetwork()) {
+		if (lanelets.empty() || this->getInRoadNetwork()) {
 			if(this->getInRoadNetwork())
 			{
 				this->setNoInitialLanelet(true);

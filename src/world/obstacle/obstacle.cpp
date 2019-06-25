@@ -65,7 +65,7 @@ void obstacle::addInLanelet(vehicularLanelet* l) {
 	inLanelets.emplace_back(l);
 }
 
-void obstacle::updateInLane(std::vector<lane>* lanes) {
+void obstacle::updateInLane(std::vector<lane*>& lanes) {
 	inLane.clear();
 	std::vector<lane*> lanesAtObjPosition;
 	lanesAtObjPosition = findLaneByPosition(lanes, this->getXpos(),
@@ -109,7 +109,7 @@ void obstacle::updateInLane(std::vector<lane>* lanes) {
 	}
 }
 
-void obstacle::updateInLanelets(std::vector<vehicularLanelet>* lanelets) {
+void obstacle::updateInLanelets(std::vector<vehicularLanelet*>& lanelets) {
 	inLanelets.clear();
 	std::vector<vehicularLanelet*> laneletsAtObjPosition;
 	laneletsAtObjPosition = findLaneletByPosition(lanelets, this->getXpos(),
@@ -244,9 +244,9 @@ void obstacle::setOccupancyMatrix(
 }
 
 // virtual methods
-void obstacle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-		std::vector<lane>* lanes, timeStruct timeInterval,
-		obstacle* egoVehicle, mpolygon_t* unionLanelets){
+void obstacle::computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
+		std::vector<lane*>& lanes, timeStruct& timeInterval,
+		obstacle* egoVehicle, mpolygon_t& unionLanelets){
 
 }
 

@@ -25,6 +25,9 @@
 
 #include <memory>
 #include <vector>
+#include <chrono>  // for high_resolution_clock
+#include <omp.h>
+#include "../auxiliaryDefs/structs.h"
 
 class Scenario {
     //-------------- Functions -------------------------------
@@ -35,6 +38,9 @@ class Scenario {
         ~Scenario();
         std::vector<std::shared_ptr<vehicularLanelet>>
         getVehicularLaneletList();
+
+        //Function that triggers occupancy calculation of each obstacle member
+        uint8_t doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime, const int& NumThreads);
 
     private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
@@ -52,9 +58,8 @@ class Scenario {
     std::shared_ptr<egoVehicle> EgoCar;
 
     bool PredictionDone;
-    int StartTime;
-    int TimeStep;
-    int EndTime;
+    timeStruct timeInterval;
+    double TimeElapsed;
 };
 
 

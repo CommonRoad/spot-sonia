@@ -13,7 +13,7 @@
      _a < _b ? _a : _b; })
 
 void findAllReachableLaneletsAndLanes(vehicularLanelet* initialLanelet, std::vector<size_t>* reachableLanelets_ids,
-		std::vector<vehicularLanelet*>* intersectionLanelets, std::vector<lane*>* reachableLanes, std::vector <lane>* lanes, bool* v_adjacentLanelets)
+		std::vector<vehicularLanelet*>& intersectionLanelets, std::vector<lane*>& reachableLanes, std::vector <lane*>& lanes, bool* v_adjacentLanelets)
 {
 
 	// use stack in order to avoid recursive function calls
@@ -34,10 +34,10 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet* initialLanelet, std::vec
 		{
 			for(size_t j = 0; j < laneletPointer->getSuccessors().size(); j++)
 			{
-				for(size_t i = 0; i < intersectionLanelets->size(); i++)
+				for(size_t i = 0; i < intersectionLanelets.size(); i++)
 				{
 					// determine if adjacent left lane is in the set of intersection lanelets
-					if((*intersectionLanelets)[i]->getId() == laneletPointer->getSuccessors()[j]->getId())
+					if(intersectionLanelets[i]->getId() == laneletPointer->getSuccessors()[j]->getId())
 					{
 						// add lanelet id to reachable lanelet list (needed for M2 calc)
 						reachableLanelets_ids->emplace_back(laneletPointer->getSuccessors()[j]->getId());
@@ -46,7 +46,7 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet* initialLanelet, std::vec
 						insertLaneFromLanelet(laneletPointer->getSuccessors()[j], lanes, reachableLanes);
 
 						// remove from list --> no deadlock
-						intersectionLanelets->erase(intersectionLanelets->begin()+i);
+						intersectionLanelets.erase(intersectionLanelets.begin()+i);
 
 						// push lanelet onto stack
 						stack.emplace_back(laneletPointer->getSuccessors()[j]);
@@ -59,13 +59,13 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet* initialLanelet, std::vec
 		// traverse adjacent left lanelet
 		if(laneletPointer->getAdjacentLeft().size() != 0 && laneletPointer->getAdjacentLeftDir() == "same")
 		{
-			for(size_t i = 0; i < intersectionLanelets->size(); i++)
+			for(size_t i = 0; i < intersectionLanelets.size(); i++)
 			{
-				if((*intersectionLanelets)[i]->getId() == laneletPointer->getAdjacentLeft()[0]->getId())
+				if(intersectionLanelets[i]->getId() == laneletPointer->getAdjacentLeft()[0]->getId())
 				{
 					reachableLanelets_ids->emplace_back(laneletPointer->getAdjacentLeft()[0]->getId());
 					insertLaneFromLanelet(laneletPointer->getAdjacentLeft()[0], lanes, reachableLanes);
-					intersectionLanelets->erase(intersectionLanelets->begin()+i);
+					intersectionLanelets.erase(intersectionLanelets.begin()+i);
 					stack.emplace_back(laneletPointer->getAdjacentLeft()[0]);
 					*v_adjacentLanelets = true;
 					break;
@@ -76,13 +76,13 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet* initialLanelet, std::vec
 		// traverse adjacent right lanelet
 		if(laneletPointer->getAdjacentRight().size() != 0 && laneletPointer->getAdjacentRightDir() == "same")
 		{
-			for(size_t i = 0; i < intersectionLanelets->size(); i++)
+			for(size_t i = 0; i < intersectionLanelets.size(); i++)
 			{
-				if((*intersectionLanelets)[i]->getId() == laneletPointer->getAdjacentRight()[0]->getId())
+				if(intersectionLanelets[i]->getId() == laneletPointer->getAdjacentRight()[0]->getId())
 				{
 					reachableLanelets_ids->emplace_back(laneletPointer->getAdjacentRight()[0]->getId());
 					insertLaneFromLanelet(laneletPointer->getAdjacentRight()[0], lanes, reachableLanes);
-					intersectionLanelets->erase(intersectionLanelets->begin()+i);
+					intersectionLanelets.erase(intersectionLanelets.begin()+i);
 					stack.emplace_back(laneletPointer->getAdjacentRight()[0]);
 					*v_adjacentLanelets = true;
 					break;

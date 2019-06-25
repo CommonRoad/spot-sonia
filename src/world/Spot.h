@@ -28,6 +28,7 @@ class Spot {
                                  std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
                                  std::shared_ptr<egoVehicle>&& tempEgoCar);
         uint8_t removeScenario(const int& Id);
+        uint8_t triggerOccupancyPrediction(const int& ScenarioID, const float& StartTime, const float& TimeStep, const float& EndTime, const int& NumThreads);
         uint8_t writeScenarioToXML(const int& Id, const std::string& FileName);
 
     private:

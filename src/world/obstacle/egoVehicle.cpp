@@ -81,7 +81,7 @@ void egoVehicle::useShapeAsRef(const bool val)
 	useShape = val;
 }
 
-void egoVehicle::updateInLane(std::vector<lane>* lanes) {
+void egoVehicle::updateInLane(std::vector<lane*>& lanes) {
 	inLane.clear();
 	std::vector<lane*> lanesAtObjPosition;
 
@@ -143,7 +143,7 @@ void egoVehicle::updateInLane(std::vector<lane>* lanes) {
 	}
 }
 
-void egoVehicle::updateInLanelets(std::vector<vehicularLanelet>* lanelets)
+void egoVehicle::updateInLanelets(std::vector<vehicularLanelet*>& lanelets)
 {
 	// function is based on egoVehicle::updateInLane
 	inLanelets.clear();
@@ -193,7 +193,7 @@ void egoVehicle::updateInLanelets(std::vector<vehicularLanelet>* lanelets)
 	// ToDo: consider lanelets with opposite driving direction?
 }
 
-void egoVehicle::lanes_of_position(std::vector<lane>* lanes, std::vector<vehicularLanelet>* lanelets)
+void egoVehicle::lanes_of_position(std::vector<lane*>& lanes, std::vector<vehicularLanelet*>& lanelets)
 {
 	inLane.clear();
 	std::vector<vehicularLanelet*> laneletsAtObjPosition;
@@ -878,7 +878,7 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t* occM1) {
 	}
 }
 
-void egoVehicle::calcM3Bound(std::vector<obstacle*>* obstacles, timeStruct timeInterval)
+void egoVehicle::calcM3Bound(std::vector<obstacle*>& obstacles, timeStruct timeInterval)
 {
 	size_t i, j;
 	std::vector <trajLane> egoCar_traj = this->getTrajectory();
@@ -892,13 +892,13 @@ void egoVehicle::calcM3Bound(std::vector<obstacle*>* obstacles, timeStruct timeI
 			size_t closestObstacle_id = 0;
 			bool initialized = false;
 
-			for( j = 0; j < (*obstacles).size(); j++)
+			for( j = 0; j <  obstacles.size(); j++)
 			{
-				if(!dynamic_cast<vehicle*>((*obstacles)[j]))
+				if(!dynamic_cast<vehicle*>(obstacles[j]))
 				{
 					continue;
 				}
-				vehicle* tempCar = dynamic_cast<vehicle*>((*obstacles)[j]);
+				vehicle* tempCar = dynamic_cast<vehicle*>(obstacles[j]);
 				boost::geometry::model::d2::point_xy<double> point2(tempCar->getXpos(), tempCar->getYpos());
 				if(boost::geometry::intersects(point2, this->getInLane()[i]->getOuterPolygon()))
 				{
@@ -924,7 +924,7 @@ void egoVehicle::calcM3Bound(std::vector<obstacle*>* obstacles, timeStruct timeI
 						{
 							initialized = true;
 							closestObstacle_id = closestVert_id;
-							closestObstacle = (*obstacles)[j];
+							closestObstacle = obstacles[j];
 							egoCar_traj[i].bounded = true;
 						}
 					}

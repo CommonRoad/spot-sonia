@@ -150,9 +150,9 @@ public:
 
 
 	// virtual functions
-	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-			std::vector<lane>* lanes, timeStruct timeInterval,
-			obstacle* egoVehicle, mpolygon_t* unionLanelets);
+	virtual void computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
+			std::vector<lane*>& lanes, timeStruct& timeInterval,
+			obstacle* egoVehicle, mpolygon_t& unionLanelets);
 	virtual bool possibleIntersection(polygon_type* egoM1Polygon,
 			timeStruct& timeInterval);
 	virtual void M1_accelerationBasedOccupancy(timeStruct& timeInterval,

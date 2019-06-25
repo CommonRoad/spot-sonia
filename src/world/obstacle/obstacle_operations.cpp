@@ -16,7 +16,7 @@
 
 std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 		std::vector<obstacle*>* previousObstacles, parameters* param,
-		int timeStamp, bool noInit, std::vector<lane>* lanes) {
+		int timeStamp, bool noInit, std::vector<lane*>& lanes) {
 
 	std::vector<obstacle*> obstacleList;
 	pugi::xml_document doc;

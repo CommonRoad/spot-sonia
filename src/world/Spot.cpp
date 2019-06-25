@@ -98,6 +98,20 @@ uint8_t Spot::removeScenario(const int& Id)
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+uint8_t Spot::triggerOccupancyPrediction(const int& ScenarioID, const float& StartTime, const float& TimeStep, const float& EndTime, const int& NumThreads)
+{
+    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
+        if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID){
+            std::cout << "Do predicition for scenario: " << ScenarioID << std::endl; //only for debugging
+            std::get<1>(Spot::ScenarioList.at(i))->doOccupancyPrediction(StartTime, TimeStep, EndTime, NumThreads);
+            return 0; //Id already given
+        }
+    }
+    std::cout << "Scenario with ID" << ScenarioID << " not found"<< std::endl; //only for debugging
+    return 1;
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Writes a scenario to XML
 /// \param[in] Id = Unique scenario-ID
 /// \param[in] FileName = Name of the file the scenario should be stored to

@@ -4,6 +4,7 @@
 
 
 #include "Scenario.h"
+#include "lanelets/lanelet_operations.h"
 
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -14,10 +15,10 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
 {
     std::cout << "Constructor of Scenario" << std::endl; // only for testing
     PredictionDone = false;
-    StartTime = 0;
-    TimeStep = 0;
-    EndTime = 0;
-
+    Scenario::timeInterval.startingTime = 0;
+    Scenario::timeInterval.timeStep = 0;
+    Scenario::timeInterval.ending = 0;
+    Scenario::TimeElapsed = 0;
 
     //Only for debugging purposes (check if lanelets were created correctly
 #if 0
@@ -27,10 +28,12 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
         std::cout << i+1 <<"-th lanelet:" << std::endl;
         std::cout << *(VehLaneletList.at(i)) << std::endl;
     }
+#endif
 
     std::cout << "Create Lanes" << std::endl;
     createLanesFromLanelets();
     std::cout << std::endl << "Created lanes: " << LaneList.size() << std::endl;
+#if 0
     for(std::size_t i=0; i<LaneList.size(); ++i)
     {
         std::cout << i+1 <<"-th lane:" << std::endl;
@@ -154,8 +157,6 @@ void Scenario::createLanesFromLanelets()
         //ItLaneList++;
     }
 
-    //todo write overloaded std:couts to print the class instances (verify correct functionality)
-
 }
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -169,7 +170,7 @@ std::vector <vehicularLanelet*> Scenario::findLaneStarts() const
 {
     std::vector <vehicularLanelet*> noPredLanelets;
     for (size_t i = 0; i < VehLaneletList.size(); i++) {
-        if(VehLaneletList.at(i)->getPredecessors().size() == 0) // lanelet has no predecessor
+        if(VehLaneletList.at(i)->getPredecessors().empty()) // lanelet has no predecessor
         {
             noPredLanelets.emplace_back(VehLaneletList.at(i).get());
         }
@@ -177,3 +178,94 @@ std::vector <vehicularLanelet*> Scenario::findLaneStarts() const
     return noPredLanelets;
 }
 
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime, const int& NumThreads)
+{
+    //Save parameters for verification (under which conditions was the prediction done
+    Scenario::timeInterval.startingTime = GiveStartTime;
+    Scenario::timeInterval.timeStep = GiveTimeStep;
+    Scenario::timeInterval.ending = GiveEndTime;
+
+    std::cout << "Using Boost "
+              << BOOST_VERSION / 100000     << "."  // major version
+              << BOOST_VERSION / 100 % 1000 << "."  // minor version
+              << BOOST_VERSION % 100                // patch level
+              << std::endl;
+
+    // Record start time
+    auto start = std::chrono::high_resolution_clock::now();
+
+    std::cout << "Number of obstacles: " << DynObstacleList.size() << std::endl;
+    std::cout << "Number of lanelets: " << VehLaneletList.size() << std::endl;
+    std::cout << "Number of lanes: " << LaneList.size() << std::endl;
+
+    omp_set_num_threads(NumThreads); // set number of threads for all regions which are paralellized with OpenMP
+
+    //Todo: Do this already when creating lanes?
+    #pragma omp parallel for schedule(guided)
+    for (size_t i = 0; i < LaneList.size(); i++)
+    {
+        LaneList[i]->calculateShortestPath();
+        LaneList[i]->constructOuterPolygon();
+        LaneList[i]->calcCenterVerticesDistances();
+        LaneList[i]->calcMaxSpeedLimit();
+    }
+
+    //Tests for const pointer to const value interaction
+    //const std::shared_ptr<const lane> tester = LaneList[0]; //This does work
+    //const std::shared_ptr<const lane> tester2 = tester;     //This does also work
+    //std::shared_ptr<lane> tester3 = tester2;          //This obviously doesn't work
+    //std::shared_ptr<const lane> tester3 = tester2;          //This works
+    //todo: Clarify what should be done where: Completeley rework given parameters + make more clear, when pointer values are changed
+    // The given pointers should be const std::vector <const std::shared_ptr<const lane>> if they only read
+    // (Don't allow subfunctions to change values if not needed --> Use const): Part of level 2 architecture change
+    //Update ego vehicle properties
+    std::cout << "Update egoVehicle: " <<  std::endl;
+    EgoCar->manageConstraints();
+    //Todo: Remove conversion
+    std::vector<lane*> TempLanelist; //Temporary conversion solution (should later be fixed)
+    for (auto &LanePtr : LaneList) {
+        TempLanelist.push_back(LanePtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
+    }
+    EgoCar->updateInLane(TempLanelist);
+
+    //Todo: Remove conversion
+    std::vector<vehicularLanelet*> TempLaneletlist; //Temporary conversion solution (should later be fixed)
+    for (auto &LaneletPtr : VehLaneletList) {
+        TempLaneletlist.push_back(LaneletPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
+    }
+    EgoCar->updateInLanelets(TempLaneletlist);
+    EgoCar->calcTrajectory(timeInterval);
+
+
+    //Todo: Remove conversion
+    std::vector<obstacle*> TempObstacleList;
+    for (auto &ObstPtr : DynObstacleList) {
+        TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
+    }
+    EgoCar->calcM3Bound(TempObstacleList, timeInterval);
+
+
+    mpolygon_t unionLanelets = unify_lanelets(TempLaneletlist);
+
+
+    //compute the occupancy for all obstacles in the map for the time interval
+    //parallelize the prediction of each obstacle
+    #pragma omp parallel for schedule(guided)
+    for(size_t i = 0; i < DynObstacleList.size(); i++)
+    {
+        DynObstacleList[i]->manageConstraints();
+        DynObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
+    }
+
+
+
+    auto finish = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = finish - start;
+    std::cout << "Elapsed time: " << elapsed.count() <<  " s\n\n";
+
+    PredictionDone = true;
+    TimeElapsed = elapsed.count();
+    return 0;
+}

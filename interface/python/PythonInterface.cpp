@@ -514,11 +514,15 @@ uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to do the occupancy prediction
 /// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)
-uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads)
+uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads)
 {
 
-    //Todo Do occupancy prediction
-    //Todo Return is a tuple of int, occupancies
+    //todo Do occupancy prediction
+    //todo Return is a tuple of int, occupancies
+    Spot* SpotInterface = Spot::getInstance();
+
+    uint8_t returnValue;
+    returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, StartTime, TimeStep, EndTime, NumThreads);
 
     return 0;
 }

@@ -14,7 +14,7 @@ from commonroad.planning.planning_problem import PlanningProblem
 #Custom interface
 #from spot import updateScenario
 from spot import removeScenario
-#from spot import doOccupancyPrediction
+from spot import doOccupancyPrediction
 from spot import registerScenario
 
 
@@ -36,11 +36,17 @@ count = 1
 planning_list = [planning_problem]
 
 test = registerScenario(1, lanelets, dynamicObstacles, planning_list)
-print('Register Scenario:', test)
+print('Register Scenario finish with status:', test)
+
+
+test = doOccupancyPrediction(1, 0.0, 0.1, 10.0, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+test = doOccupancyPrediction(1, 0.0, 0.1, 10.0, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+test = doOccupancyPrediction(1, 0.0, 0.1, 10.0, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#In a later step: this function returns the prediction
+print('Occupancy Prediction finish with status:', test)
 
 test = removeScenario(1)
-print('Remove Scenario:', test)
+print('Remove Scenario finish with status:', test)
 
-#Here should later the functions update and calculateObstacles be added
-#print('Do some stuff with map')
+
 

@@ -10,7 +10,8 @@
 #pragma omp declare reduction(merge_lanes : std::vector <lane> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 
-//This function is moved to pivate member function in Scenario
+//This function is moved to prrivate member function in Scenario
+#if 0
 void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
 {
 	std::vector <vehicularLanelet*> firstLanelets = noPredecessorLanelets(vehicularLanelets);
@@ -79,7 +80,7 @@ void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLa
 
 	}
 }
-
+#endif
 
 #if 0
 void createLanesFromLanelets(std::vector <lane>* finalLanes, std::vector <vehicularLanelet>* vehicularLanelets)
@@ -160,6 +161,8 @@ void createLanesFromLanelets(std::vector <lane>* finalLanes, std::vector <vehicu
 #endif
 
 
+//Moved to Scenario in class function
+#if 0
 void createLanesFromLanelets_old(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
 {
 	std::vector <vehicularLanelet*> firstLanelets = noPredecessorLanelets(vehicularLanelets);
@@ -333,7 +336,7 @@ void createLanesFromLanelets_old(std::vector <lane>* lanes, std::vector <vehicul
 
 	}
 }
-
+#endif
 
 void combineLaneletAndSuccessors(std::vector <lane>* laneList, vehicularLanelet* curLanelet, const size_t k)
 {
@@ -627,16 +630,16 @@ void combineLaneletAndSuccessors_old(std::vector <lane>* laneList, vehicularLane
 }
 
 
-std::vector <lane*> findLaneByLanelet(std::vector <lane>* laneList, size_t vehicularLaneletId)
+std::vector <lane*> findLaneByLanelet(std::vector <lane*>& laneList, size_t vehicularLaneletId)
 {
 	std::vector <lane*> newLanes;
-	for (size_t i = 0; i < (*laneList).size(); i++)
+	for (size_t i = 0; i < laneList.size(); i++)
 	{
-		for (size_t j = 0; j < (*laneList)[i].getAssLanelets().size(); j++)
+		for (size_t j = 0; j < laneList[i]->getAssLanelets().size(); j++)
 		{
-			if((*laneList)[i].getAssLanelets()[j]->getId() == vehicularLaneletId)
+			if(laneList[i]->getAssLanelets()[j]->getId() == vehicularLaneletId)
 			{
-				newLanes.emplace_back(&(*laneList)[i]);
+				newLanes.emplace_back(laneList[i]);
 			}
 		}
 	}
@@ -644,20 +647,20 @@ std::vector <lane*> findLaneByLanelet(std::vector <lane>* laneList, size_t vehic
 }
 
 
-void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane>* laneList, std::vector <lane*>* reachableLanes)
+void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane*>& laneList, std::vector <lane*>& reachableLanes)
 {
 
 	size_t vehicularLaneletId = laneletPtr->getId();
 
 	// find all lanes which are constructed based on the current lanelet
 	std::vector <lane*> newLanes;
-	for (size_t i = 0; i < (*laneList).size(); i++)
+	for (size_t i = 0; i < laneList.size(); i++)
 	{
-		for (size_t j = 0; j < (*laneList)[i].getAssLanelets().size(); j++)
+		for (size_t j = 0; j < laneList[i]->getAssLanelets().size(); j++)
 		{
-			if((*laneList)[i].getAssLanelets()[j]->getId() == vehicularLaneletId)
+			if(laneList[i]->getAssLanelets()[j]->getId() == vehicularLaneletId)
 			{
-				newLanes.emplace_back(&(*laneList)[i]);
+				newLanes.emplace_back(laneList[i]);
 			}
 		}
 	}
@@ -665,9 +668,9 @@ void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane>* lan
 	// determine if any lane of newLanes is already in the set of reachable lanes
 	for(size_t i = 0; i < newLanes.size(); i++)
 	{
-		for(size_t j = 0; j < reachableLanes->size(); j++)
+		for(size_t j = 0; j < reachableLanes.size(); j++)
 		{
-			if(newLanes[i] == (*reachableLanes)[j])
+			if(newLanes[i] == reachableLanes[j])
 			{
 				return;
 			}
@@ -678,41 +681,43 @@ void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane>* lan
 	// add lane if no lane of the lanelet is already in the set of reachable lanelets
 	if(newLanes.size() > 0)
 	{
-		reachableLanes->emplace_back(newLanes[0]);
+		reachableLanes.emplace_back(newLanes[0]);
 	}
 }
 
-std::vector <lane*> findLaneByPosition(std::vector <lane>* lanes, double xPos, double yPos)
+//Todo: Verify handling structure (const lane pointer possible?)
+std::vector <lane*> findLaneByPosition(std::vector<lane*>& lanes, double xPos, double yPos)
 {
 
 	std::vector <lane*> cutedLanes;
 	#pragma omp parallel for schedule(guided)
-	for (size_t i = 0; i < (*lanes).size(); i++)
+	for (size_t i = 0; i < lanes.size(); i++)
 	{
 		polygon_type polygonPos;
 
 		boost::geometry::append(polygonPos, point_type {xPos, yPos});
 
-		if(boost::geometry::intersects(polygonPos, (*lanes)[i].getOuterPolygon()))
+		if(boost::geometry::intersects(polygonPos, lanes[i]->getOuterPolygon()))
 		{
 			#pragma omp critical
-			cutedLanes.push_back(&((*lanes)[i]));
+			cutedLanes.push_back(lanes[i]);
 		}
 	}
 	return cutedLanes;
 }
 
-std::vector <lane*> findLaneByShape(std::vector <lane>* lanes, polygon_type* shape_poly)
+//Todo: Verify handling structure (const lane pointer possible?)
+std::vector <lane*> findLaneByShape(std::vector<lane*>& lanes, polygon_type* shape_poly)
 {
 	std::vector <lane*> cutedLanes;
 	#pragma omp parallel for schedule(guided)
-	for (size_t i = 0; i < (*lanes).size(); i++)
+	for (size_t i = 0; i < lanes.size(); i++)
 	{
 
-		if(boost::geometry::intersects(*shape_poly, (*lanes)[i].getOuterPolygon()))
+		if(boost::geometry::intersects(*shape_poly, lanes[i]->getOuterPolygon()))
 		{
 			#pragma omp critical
-			cutedLanes.push_back(&((*lanes)[i]));
+			cutedLanes.push_back(lanes[i]);
 		}
 	}
 	return cutedLanes;
@@ -738,7 +743,7 @@ lane* flipLane(lane* tempPointer)
 	return temp;
 }
 
-std::vector <lane*> findReachableLanes(std::vector <lane>* lanes, bool constraint5, std::vector <vehicularLanelet*> vehicularLanelets, size_t inLaneSize, std::string side)
+std::vector <lane*> findReachableLanes(std::vector <lane*>& lanes, bool& constraint5, const std::vector <vehicularLanelet*>& vehicularLanelets, size_t inLaneSize, std::string side)
 {
 	std::vector <lane*> reachableByLanelets;
 	std::vector <lane*> leftLane, rightLane;
@@ -892,7 +897,7 @@ std::vector <lane*> findReachableLanes(std::vector <lane>* lanes, bool constrain
 	return reachableByLanelets;
 }
 
-std::vector <lane*> findReachableLanes_new(std::vector <lane>* lanes, bool constraint5, std::vector <vehicularLanelet*> vehicularLanelets,
+std::vector <lane*> findReachableLanes_new(std::vector <lane*>& lanes, bool& constraint5, std::vector <vehicularLanelet*>& vehicularLanelets,
 		std::vector <size_t>* reachableLanelets_ids, int flag, std::string side)
 {
 

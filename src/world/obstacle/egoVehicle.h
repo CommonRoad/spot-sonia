@@ -60,14 +60,14 @@ public:
 	void constantAccelerationPrediction(timeStruct timeInterval, std::vector <lane>* lanes);
 
 	// the front bound of the safe-distance occ is the clostest travelled distance at time t
-	void calcM3Bound(std::vector<obstacle*>* obstacles, timeStruct timeInterval);
+	void calcM3Bound(std::vector<obstacle*>& obstacles, timeStruct timeInterval); //Todo: Finalize handling of parameters: const obstacles possible?
 
 	// updates inLane/inLanelets to all lanes/lanelets in which the ego vehicle is positioned in (depending on useShape)
-	void updateInLane(std::vector<lane>* lanes);
-	void updateInLanelets(std::vector<vehicularLanelet>* lanelets);
+	void updateInLane(std::vector<lane*>& lanes); //Todo: Finalize handling of parameters: const lanes possible?
+	void updateInLanelets(std::vector<vehicularLanelet*>& lanelets); //Todo: Finalize handling of parameters: const lanelets possible?
 
 	// current lanes based on lanelets; furthermore, the current lanelet is inferred (only one)
-	void lanes_of_position(std::vector<lane>* lanes, std::vector<vehicularLanelet>* lanelets);
+	void lanes_of_position(std::vector<lane*>& lanes, std::vector<vehicularLanelet*>& lanelets);
 
 	void M1_accelerationBasedOccupancy(timeStruct& timeInterval, mpolygon_t* occM1);
 	void M1_fast(timeStruct timeInterval, mpolygon_t* occM1);

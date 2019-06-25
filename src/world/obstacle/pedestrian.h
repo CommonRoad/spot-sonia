@@ -114,7 +114,7 @@ public:
 
 	// virtual functions
 	void manageConstraints();
-	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
+	virtual void computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
 			std::vector<lane>* lanes, timeStruct timeInterval,
 			obstacle* egoVehicle, mpolygon_t* unionLanelets);
 

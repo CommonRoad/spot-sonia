@@ -771,10 +771,17 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && boost::geometry::is_valid(output[0], failure) && this->getCompute_Occ_M3())
 				{
 					mpolygon_t verticesM3;
-					this->M3_safeDistanceOccupancy_Markus(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-								egoVehicle, egoLane_idx,
-								&verticesM3, (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo, &vehicleBrakeDistance,
-								output[0], shape_area, reachableLanes[i]);
+                                        this->M3_safeDistanceOccupancy(
+                                            egoVehicle
+                                                ->getInLane()[egoLane_idx],
+                                            obstacle_timeInterval, k,
+                                            egoVehicle, egoLane_idx,
+                                            &verticesM3,
+                                            (v_adjacentLanelets ||
+                                             inEgo_Lanelet),
+                                            &time_inFrontOfEgo,
+                                            &vehicleBrakeDistance, output[0],
+                                            shape_area, reachableLanes[i]);
 					this->setOccType(3);
 
 					// intersect with M3. Currently done by intersection with the complement of M3 due to buggy difference function (boost)
@@ -855,10 +862,17 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && this->getCompute_Occ_M3())
 				{
 					mpolygon_t verticesM3;
-					this->M3_safeDistanceOccupancy_Markus(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-								egoVehicle, egoLane_idx,
-								&verticesM3, (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo, &vehicleBrakeDistance,
-								output[0], shape_area, reachableLanes[i]);
+                                        this->M3_safeDistanceOccupancy(
+                                            egoVehicle
+                                                ->getInLane()[egoLane_idx],
+                                            obstacle_timeInterval, k,
+                                            egoVehicle, egoLane_idx,
+                                            &verticesM3,
+                                            (v_adjacentLanelets ||
+                                             inEgo_Lanelet),
+                                            &time_inFrontOfEgo,
+                                            &vehicleBrakeDistance, output[0],
+                                            shape_area, reachableLanes[i]);
 
 					for (m = 0; m < verticesM3.size(); m++) {
 						std::deque<polygon_type> output1;
@@ -895,10 +909,18 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 				if ((inEgo_Lane || inEgo_Lanelet) && this->getCompute_Occ_M3())
 				{
 					mpolygon_t verticesM3;
-					this->M3_safeDistanceOccupancy_Markus(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-								egoVehicle, egoLane_idx,
-								&verticesM3, (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo, &vehicleBrakeDistance,
-								verticesM2[k], shape_area, reachableLanes[i]);
+                                        this->M3_safeDistanceOccupancy(
+                                            egoVehicle
+                                                ->getInLane()[egoLane_idx],
+                                            obstacle_timeInterval, k,
+                                            egoVehicle, egoLane_idx,
+                                            &verticesM3,
+                                            (v_adjacentLanelets ||
+                                             inEgo_Lanelet),
+                                            &time_inFrontOfEgo,
+                                            &vehicleBrakeDistance,
+                                            verticesM2[k], shape_area,
+                                            reachableLanes[i]);
 
 					for (m = 0; m < verticesM3.size(); m++) {
 						std::deque<polygon_type> output1;
@@ -954,10 +976,13 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
 
 				// displaying complement of M3
 				mpolygon_t verticesM3;
-				this->M3_safeDistanceOccupancy_Markus(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-							egoVehicle, egoLane_idx,
-							&verticesM3, (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo, &vehicleBrakeDistance,
-							output, shape_area, reachableLanes[i]);
+                                this->M3_safeDistanceOccupancy(
+                                    egoVehicle->getInLane()[egoLane_idx],
+                                    obstacle_timeInterval, k, egoVehicle,
+                                    egoLane_idx, &verticesM3,
+                                    (v_adjacentLanelets || inEgo_Lanelet),
+                                    &time_inFrontOfEgo, &vehicleBrakeDistance,
+                                    output, shape_area, reachableLanes[i]);
 				occMatrix[k][i].vertices = verticesM3;
 				this->setOccType(3); // ToDo: question by Markus: required?
 #if DEBUG == 1
@@ -1533,77 +1558,11 @@ void vehicle::M2_laneFollowingOccupancy(lane* curLane, timeStruct timeInterval,
 	}
 }
 
-void vehicle::M3_safeDistanceOccupancy(lane* curLane, timeStruct timeInterval, size_t k,
-		obstacle* egoVehicle, size_t egoLane_idx,
-		mpolygon_t* occM3, bool overtake, bool changedToEgoLane) {
-
-	// calculate maximum allowed/possible velocity
-	double v_max_comb = min(this->getVmax(),
-			curLane->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
-
-	trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
-
-	// get access to shape values of ego vehicle
-	rectangle* rect = dynamic_cast<rectangle*>(egoVehicle->getShape());
-	double diagonal = sqrt(rect->getLength()*rect->getLength() + rect->getWidth()*rect->getWidth());
-
-
-	// calculate maximal and minimal velocity of vehicle
-	double vehicleVelocity_max = min(
-			maximalVelocity((k + 1) * timeInterval.timeStep + timeInterval.startingTime,
-					this->getAmaxLong(),
-					this->getVelocity() + this->getVelocityError(),
-					this->getVs(), this->getVmax()), v_max_comb);
-
-	double vehicleVelocity_min = minimalVelocity(k * timeInterval.timeStep + timeInterval.startingTime,
-			this->getVelocity() - this->getVelocityError(),
-			-this->getAminLong());
-
-	double delta = 0.3; // reaction delay; under-approximation of human reaction time (1.0s)
-	double xiSafe_back = 0;
-	double xiSafe_front = 0;
-	xiSafe_back =
-			min(
-					-((1.0 / (2.0 * this->getAmaxLong()))
-							* (std::pow(vehicleVelocity_min, 2.0)
-									- std::pow(
-											egoVehicleTrajectory.trajectory[k].velocities[0],
-											2.0))
-							+ vehicleVelocity_min * delta), 0.0);
-
-	if(!changedToEgoLane)
-	{
-		xiSafe_front =
-				max(
-					(1.0 / (2.0 * this->getAmaxLong()))
-							* (std::pow(
-									egoVehicleTrajectory.trajectory[k].velocities[1],
-									2.0)
-									- std::pow(vehicleVelocity_max, 2.0))
-							+ egoVehicleTrajectory.trajectory[k].velocities[1]
-									* delta, 0.0);
-	}
-
-	// add distances
-	double closest = egoVehicleTrajectory.trajectory[k].distances[0]
-			+ xiSafe_back + egoVehicleTrajectory.projectedDist
-			- diagonal / 2.0;
-	double furthest = egoVehicleTrajectory.trajectory[k].distances[1]
-			+ xiSafe_front + egoVehicleTrajectory.projectedDist
-			+ diagonal / 2.0;
-
-	// construct M3 for the current time interval
-	*occM3 = followCenterLine(curLane, egoVehicleTrajectory.iPath,
-				closest, furthest, egoVehicleTrajectory.bounded,
-				egoVehicleTrajectory.trajectory[k].finalBound,
-				egoVehicleTrajectory.trajectory[k].final, !overtake);
-
-}
-
-void vehicle::M3_safeDistanceOccupancy_Markus(lane* egoLane, timeStruct timeInterval, size_t k,
-		obstacle* egoVehicle, size_t egoLane_idx,
-		mpolygon_t* occM3_complement, bool overtakingPossible, ssize_t* time_inFrontOfEgo, double *vehicleBrakeDistance,
-		polygon_type occM1M2, double vehicleShape_area, lane* reachableLanes_i) {
+void vehicle::M3_safeDistanceOccupancy(
+    lane *egoLane, timeStruct timeInterval, size_t k, obstacle *egoVehicle,
+    size_t egoLane_idx, mpolygon_t *occM3_complement, bool overtakingPossible,
+    ssize_t *time_inFrontOfEgo, double *vehicleBrakeDistance,
+    polygon_type occM1M2, double vehicleShape_area, lane *reachableLanes_i) {
 #if DEBUG == 1
 	std::cout << "invoked M3_safeDistanceOccupancy_Markus for lane with id " << egoLane->getId()
 			<< " and *time_inFrontOfEgo = " << *time_inFrontOfEgo

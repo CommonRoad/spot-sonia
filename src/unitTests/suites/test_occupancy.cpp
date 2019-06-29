@@ -489,159 +489,288 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 
 }
 
-TEST_CASE( "M3_safe_distance", "[M3_safe_distance]" )
-{
-	parameters param;
-	param.a_max_vehicles = 8;
-	param.v_max_vehicles = 83.3333;
-	param.v_s_vehicles = 5;
-	param.speedingFactor = 0.2;
-	param.occM1_vehicles = true;
-	param.occM2_vehicles = true;
-	param.occM3_vehicles = true;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
-	mpolygon_t unionLanelets = unify_lanelets(&lanelets);
+TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
+    parameters param;
+    param.a_max_vehicles = 8;
+    param.v_max_vehicles = 83.3333;
+    param.v_s_vehicles = 5;
+    param.speedingFactor = 0.2;
+    param.occM1_vehicles = true;
+    param.occM2_vehicles = true;
+    param.occM3_vehicles = true;
+    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    mpolygon_t unionLanelets = unify_lanelets(&lanelets);
 
 
-	// compute the shortest path for every lane
-	for (size_t i = 0; i < lanelets.size(); i++)
-	{
-		lanelets[i].constructOuterPolygon();
-	}
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i].constructOuterPolygon();
+    }
 
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
+    std::vector<lane> lanes;
+    createLanesFromLanelets(&lanes, &lanelets);
 
-	// compute the shortest path for every lane
-	for (size_t i = 0; i <lanes.size(); i++)
-	{
-		lanes[i].calculateShortestPath();
-		lanes[i].constructOuterPolygon();
-		lanes[i].calcCenterVerticesDistances();
-		lanes[i].calcMaxSpeedLimit();
-	}
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanes.size(); i++) {
+        lanes[i].calculateShortestPath();
+        lanes[i].constructOuterPolygon();
+        lanes[i].calcCenterVerticesDistances();
+        lanes[i].calcMaxSpeedLimit();
+    }
 
-	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 1, false, &lanes);
+    std::vector<obstacle *> obstacles;
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 1, false, &lanes);
 
-	timeStruct timeInterval = {0.0, 0.1, 1.0};
+    timeStruct timeInterval = {0.0, 0.1, 1.0};
 
-	egoVehicle ego_car;
-	rectangle* rect = new rectangle(5, 2);
-	ego_car.setShape(rect);
-	ego_car.setPosition(-11.4238, 58.9059);
-	ego_car.setOrientation(wrapToPi(-1.8411));
-	ego_car.setVelocity(0);
-	ego_car.manageConstraints();
-	ego_car.updateInLane(&lanes);
-	ego_car.calcTrajectory(timeInterval);
-	ego_car.calcM3Bound(&obstacles, timeInterval);
-	ego_car.setAccComfortMin(-1.0);
-	ego_car.setAccComfortMax(4.0);
-	ego_car.constantVelocityPrediction(timeInterval, &lanes);
+    egoVehicle ego_car;
+    rectangle *rect = new rectangle(5, 2);
+    ego_car.setShape(rect);
+    ego_car.setPosition(-11.4238, 58.9059);
+    ego_car.setOrientation(wrapToPi(-1.8411));
+    ego_car.setVelocity(0);
+    ego_car.manageConstraints();
+    ego_car.updateInLane(&lanes);
+    ego_car.calcTrajectory(timeInterval);
+    ego_car.calcM3Bound(&obstacles, timeInterval);
+    ego_car.setAccComfortMin(-1.0);
+    ego_car.setAccComfortMax(4.0);
+    ego_car.constantVelocityPrediction(timeInterval, &lanes);
 
-	vehicle* car = dynamic_cast<vehicle*>(obstacles.front());
-	car->setCompute_Occ_M3(false);
-	car->manageConstraints();
-	car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
+    car->setCompute_Occ_M3(false);
+    car->manageConstraints();
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
 
-	bool safe = verifyTrajectory(&obstacles, &ego_car);
+    bool safe = verifyTrajectory(&obstacles, &ego_car);
 
-	REQUIRE( !safe ); // without M3_calc the car rearward could endanger the ego vehicle
+    REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego vehicle
 
-	car->setCompute_Occ_M3(true);
-	car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    car->setCompute_Occ_M3(true);
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
 
-	safe = verifyTrajectory(&obstacles, &ego_car);
+    safe = verifyTrajectory(&obstacles, &ego_car);
 
-	REQUIRE( safe );
+    REQUIRE(safe);
 
-	while(!(obstacles.empty()))
-	{
-		obstacle* temp = obstacles.back();
-		obstacles.pop_back();
-		if( temp != 0)
-		{
-			delete temp;
-			temp = 0;
-		}
-	}
+    while (!(obstacles.empty())) {
+        obstacle *temp = obstacles.back();
+        obstacles.pop_back();
+        if (temp != 0) {
+            delete temp;
+            temp = 0;
+        }
+    }
 
 }
 
+TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
+    parameters param;
+    param.a_max_vehicles = 8;
+    param.v_max_vehicles = 83.3333;
+    param.v_s_vehicles = 5;
+    param.speedingFactor = 0.2;
+    param.occM1_vehicles = true;
+    param.occM2_vehicles = true;
+    param.occM3_vehicles = true;
+    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    mpolygon_t unionLanelets = unify_lanelets(&lanelets);
 
-TEST_CASE( "M3_safe_distance_2", "[M3_safe_distance_2]" )
-{
-	parameters param;
-	param.a_max_vehicles = 8;
-	param.v_max_vehicles = 83.3333;
-	param.v_s_vehicles = 5;
-	param.speedingFactor = 0.2;
-	param.occM1_vehicles = true;
-	param.occM2_vehicles = true;
-	param.occM3_vehicles = true;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
-	mpolygon_t unionLanelets = unify_lanelets(&lanelets);
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i].constructOuterPolygon();
+    }
 
-	// compute the shortest path for every lane
-	for (size_t i = 0; i < lanelets.size(); i++)
-	{
-		lanelets[i].constructOuterPolygon();
-	}
+    std::vector<lane> lanes;
+    createLanesFromLanelets(&lanes, &lanelets);
 
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanes.size(); i++) {
+        lanes[i].calculateShortestPath();
+        lanes[i].constructOuterPolygon();
+        lanes[i].calcCenterVerticesDistances();
+        lanes[i].calcMaxSpeedLimit();
+    }
 
-	// compute the shortest path for every lane
-	for (size_t i = 0; i <lanes.size(); i++)
-	{
-		lanes[i].calculateShortestPath();
-		lanes[i].constructOuterPolygon();
-		lanes[i].calcCenterVerticesDistances();
-		lanes[i].calcMaxSpeedLimit();
-	}
+    std::vector<obstacle *> obstacles;
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
 
-	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
+    timeStruct timeInterval = {0.0, 0.1, 1.0};
 
-	timeStruct timeInterval = {0.0, 0.1, 1.0};
+    egoVehicle ego_car;
+    rectangle *rect = new rectangle(5, 2);
+    ego_car.setShape(rect);
+    ego_car.setPosition(-11.4238, 58.9059);
+    ego_car.setOrientation(wrapToPi(-1.8411));
+    ego_car.setVelocity(11.1111);
+    ego_car.setAccComfortMin(-1.0);
+    ego_car.setAccComfortMax(4.0);
+    ego_car.manageConstraints();
+    ego_car.updateInLane(&lanes);
+    ego_car.calcTrajectory(timeInterval);
+    ego_car.calcM3Bound(&obstacles, timeInterval);
+    ego_car.constantVelocityPrediction(timeInterval, &lanes);
 
-	egoVehicle ego_car;
-	rectangle* rect = new rectangle(5, 2);
-	ego_car.setShape(rect);
-	ego_car.setPosition(-11.4238, 58.9059);
-	ego_car.setOrientation(wrapToPi(-1.8411));
-	ego_car.setVelocity(15.0);
-	ego_car.setAccComfortMin(-1.0);
-	ego_car.setAccComfortMax(4.0);
-	ego_car.manageConstraints();
-	ego_car.updateInLane(&lanes);
-	ego_car.calcTrajectory(timeInterval);
-	ego_car.calcM3Bound(&obstacles, timeInterval);
-	ego_car.constantVelocityPrediction(timeInterval, &lanes);
+    vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
+    car->setCompute_Occ_M3(true);
+    car->manageConstraints();
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
 
-	vehicle* car = dynamic_cast<vehicle*>(obstacles.front());
-	car->setCompute_Occ_M3(true);
-	car->manageConstraints();
-	car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
-
-	bool safe = verifyTrajectory(&obstacles, &ego_car);
-	safe = verifyTrajectory(&obstacles, &ego_car);
+    bool safe = verifyTrajectory(&obstacles, &ego_car);
+    safe = verifyTrajectory(&obstacles, &ego_car);
 
 
-	// the vehicle is behind anoter car. Therefore, constant velocity motion results in a crash
-	REQUIRE( !safe );
+    // The ego vehicle is behind anoter car. Due to same velocity following ego and preceding car vehicle, the following ego vehicle will not crash with the preceding car.
+    REQUIRE(safe);
 
-	while(!(obstacles.empty()))
-	{
-		obstacle* temp = obstacles.back();
-		obstacles.pop_back();
-		if( temp != 0)
-		{
-			delete temp;
-			temp = 0;
-		}
-	}
+    while (!(obstacles.empty())) {
+        obstacle *temp = obstacles.back();
+        obstacles.pop_back();
+        if (temp != 0) {
+            delete temp;
+            temp = 0;
+        }
+    }
+
+}
+
+TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
+    parameters param;
+    param.a_max_vehicles = 8;
+    param.v_max_vehicles = 83.3333;
+    param.v_s_vehicles = 5;
+    param.speedingFactor = 0.2;
+    param.occM1_vehicles = true;
+    param.occM2_vehicles = true;
+    param.occM3_vehicles = true;
+    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    mpolygon_t unionLanelets = unify_lanelets(&lanelets);
+
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i].constructOuterPolygon();
+    }
+
+    std::vector<lane> lanes;
+    createLanesFromLanelets(&lanes, &lanelets);
+
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanes.size(); i++) {
+        lanes[i].calculateShortestPath();
+        lanes[i].constructOuterPolygon();
+        lanes[i].calcCenterVerticesDistances();
+        lanes[i].calcMaxSpeedLimit();
+    }
+
+    std::vector<obstacle *> obstacles;
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
+
+    timeStruct timeInterval = {0.0, 0.1, 1.0};
+
+    egoVehicle ego_car;
+    rectangle *rect = new rectangle(5, 2);
+    ego_car.setShape(rect);
+    ego_car.setPosition(-11.4238, 58.9059);
+    ego_car.setOrientation(wrapToPi(-1.8411));
+    ego_car.setVelocity(15.0);
+    ego_car.setAccComfortMin(-1.0);
+    ego_car.setAccComfortMax(4.0);
+    ego_car.manageConstraints();
+    ego_car.updateInLane(&lanes);
+    ego_car.calcTrajectory(timeInterval);
+    ego_car.calcM3Bound(&obstacles, timeInterval);
+    ego_car.constantVelocityPrediction(timeInterval, &lanes);
+
+    vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
+    car->setCompute_Occ_M3(true);
+    car->manageConstraints();
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+
+    bool safe = verifyTrajectory(&obstacles, &ego_car);
+    safe = verifyTrajectory(&obstacles, &ego_car);
+
+
+    // The ego vehicle is behind anoter car. Due to not large enough velocity of the follwing ego vehicle, the follwing ego vehicle will not crash with the preceding car.
+    REQUIRE(safe);
+
+    while (!(obstacles.empty())) {
+        obstacle *temp = obstacles.back();
+        obstacles.pop_back();
+        if (temp != 0) {
+            delete temp;
+            temp = 0;
+        }
+    }
+
+}
+
+TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
+    parameters param;
+    param.a_max_vehicles = 8;
+    param.v_max_vehicles = 83.3333;
+    param.v_s_vehicles = 5;
+    param.speedingFactor = 0.2;
+    param.occM1_vehicles = true;
+    param.occM2_vehicles = true;
+    param.occM3_vehicles = true;
+    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    mpolygon_t unionLanelets = unify_lanelets(&lanelets);
+
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i].constructOuterPolygon();
+    }
+
+    std::vector<lane> lanes;
+    createLanesFromLanelets(&lanes, &lanelets);
+
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanes.size(); i++) {
+        lanes[i].calculateShortestPath();
+        lanes[i].constructOuterPolygon();
+        lanes[i].calcCenterVerticesDistances();
+        lanes[i].calcMaxSpeedLimit();
+    }
+
+    std::vector<obstacle *> obstacles;
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
+
+    timeStruct timeInterval = {0.0, 0.1, 1.0};
+
+    egoVehicle ego_car;
+    rectangle *rect = new rectangle(5, 2);
+    ego_car.setShape(rect);
+    ego_car.setPosition(-11.4238, 58.9059);
+    ego_car.setOrientation(wrapToPi(-1.8411));
+    ego_car.setVelocity(25.0);
+    ego_car.setAccComfortMin(-1.0);
+    ego_car.setAccComfortMax(4.0);
+    ego_car.manageConstraints();
+    ego_car.updateInLane(&lanes);
+    ego_car.calcTrajectory(timeInterval);
+    ego_car.calcM3Bound(&obstacles, timeInterval);
+    ego_car.constantVelocityPrediction(timeInterval, &lanes);
+
+    vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
+    car->setCompute_Occ_M3(true);
+    car->manageConstraints();
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+
+    bool safe = verifyTrajectory(&obstacles, &ego_car);
+    safe = verifyTrajectory(&obstacles, &ego_car);
+
+
+    // The ego vehicle is behind anoter car. Due to larger velocity the ego vehicle will crash with the preceding car.
+    REQUIRE(!safe);
+
+    while (!(obstacles.empty())) {
+        obstacle *temp = obstacles.back();
+        obstacles.pop_back();
+        if (temp != 0) {
+            delete temp;
+            temp = 0;
+        }
+    }
 
 }
 

@@ -7,9 +7,14 @@ import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from typing import Union, List, Set, Dict, Tuple
 from collections import defaultdict
-
 from commonroad.planning.planning_problem import PlanningProblem
 
+
+#Needed for Commonroad prediction
+from commonroad.geometry.shape import Rectangle, Circle, ShapeGroup
+from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
+from commonroad.geometry.shape import Polygon
+from numpy import array
 
 #Custom interface
 #from spot import updateScenario
@@ -38,13 +43,65 @@ planning_list = [planning_problem]
 test = registerScenario(1, lanelets, dynamicObstacles, planning_list)
 print('Register Scenario finish with status:', test)
 
-
-test = doOccupancyPrediction(1, 0.0, 0.1, 10.0, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-test = doOccupancyPrediction(1, 0.0, 0.1, 10.0, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-test = doOccupancyPrediction(1, 0.0, 0.1, 10.0, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+# --------------------------- Occupancy calculation ----------------------------------- #
+EndTime = 0.1*30+0.00;
+TimeStepSize = 0.1;
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
+#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
 #In a later step: this function returns the prediction
-print('Occupancy Prediction finish with status:', test)
+#print('Occupancy Prediction give back list', test)
 
+print('Dynamic obstacles')
+print(len(dynamicObstacles))
+for singleObst in dynamicObstacles:
+	print(singleObst.obstacle_id)
+
+print('Number of obstacles:', len(test))
+k = 0
+for Obstacle in test:
+	print('Output for obstacle with ID: ', Obstacle[0])
+	obst = dynamicObstacles[k]
+
+	occupancy_list = []
+	#print(int(EndTime/TimeStepSize))
+	for j in range(int(EndTime/TimeStepSize)):
+		sh = ShapeGroup([])
+		occ = Occupancy(j+1, sh)
+		occupancy_list.append(occ)
+
+	#print(len(occupancy_list))
+	i = 0
+	for TimeStep in Obstacle[1]:
+		#print('Occupancy for timesteps:')
+		#print('Size of vertices: ', len(TimeStep[1]))
+		#print(TimeStep[1])
+		shape_obj = Polygon(array(TimeStep[1])) #All vertices
+		#print(i)
+		occupancy_list[i].shape.shapes.append(shape_obj)
+		i = i+1
+	obst.prediction = SetBasedPrediction(1, occupancy_list[0:])
+	k = k+1
+
+
+# --------------------------- display result ----------------------------------- #
+
+plt.clf()
+plt.cla()
+plt.close()
+fig,ax = plt.subplots(1)
+draw_object(scenario)
+ax.autoscale_view()
+#plt.axis('off')
+plt.gca().set_aspect('equal')
+plt.show()
+
+
+# --------------------------- remove scenario ----------------------------------- #
 test = removeScenario(1)
 print('Remove Scenario finish with status:', test)
 

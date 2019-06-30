@@ -63,7 +63,7 @@ public:
 	std::vector<vehicularLanelet*> getInLanelets() const;
 	shape* getShape() const;
 	const std::vector<std::vector<occTypes> >& getOccupancyMatrix() const;
-	std::vector<std::vector<occTypes> >* getOccupancyMatrixPtr();
+	const std::vector<std::vector<occTypes> >* getOccupancyMatrixPtr();
 	size_t getOccType() const;
 	double getTimeStamp() const;
 	double getClassProb() const;

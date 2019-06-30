@@ -30,6 +30,7 @@ class Spot {
         uint8_t removeScenario(const int& Id);
         uint8_t triggerOccupancyPrediction(const int& ScenarioID, const float& StartTime, const float& TimeStep, const float& EndTime, const int& NumThreads);
         uint8_t writeScenarioToXML(const int& Id, const std::string& FileName);
+        std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> getOccupcancyList(const int& ScenarioID) const;
 
     private:
         //Private constructors and destructors force user to use interfaces

@@ -365,6 +365,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
             double RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
             tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
             std::cout << "Found a rectangle" << std::endl;
+            std::cout << "Length: " << RectLength << std::endl;
+            std::cout << "Width: " << RectWidth << std::endl;
         }
         else if (temp_Shape == "Circle")
         {
@@ -438,7 +440,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         else
         {
             //No uncertainty: get one value
-            tempObstacle->setOrientation(py_singleObstacle.attr("initial_state").attr("velocity").cast<double>());
+            tempObstacle->setVelocity(py_singleObstacle.attr("initial_state").attr("velocity").cast<double>());
         }
 
 
@@ -449,6 +451,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         std::cout << "Obstacle_Shape: " << temp_Shape << std::endl;
         std::cout << "Orientation: " << tempObstacle->getVelocity() <<std::endl;
         std::cout << "Velocity: " << tempObstacle->getOrientation() << std::endl;
+        std::cout << "xPos: " << tempObstacle->getXpos() << std::endl;
+        std::cout << "yPos: " << tempObstacle->getYpos() << std::endl;
         tempDynObstacleContainer.emplace_back(tempObstacle);
     }
 
@@ -514,9 +518,9 @@ uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to do the occupancy prediction
 /// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)
-uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads)
+py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads)
 {
-
+    py::list pyPredictionList{};
     //todo Do occupancy prediction
     //todo Return is a tuple of int, occupancies
     Spot* SpotInterface = Spot::getInstance();
@@ -524,7 +528,109 @@ uint8_t py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py
     uint8_t returnValue;
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, StartTime, TimeStep, EndTime, NumThreads);
 
-    return 0;
+    if (returnValue != 0)
+    {
+        std::cout << "Error while Occupancy prediction " << std::endl; //todo meaningful error handling (give back more information)
+        py::list pyError;
+        pyError.append(1);
+        return py::cast<py::list>(pyError); //Todo change number to meaningful number (numerate some errors
+    }
+
+    std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> OccupancyList(SpotInterface->getOccupcancyList(ScenarioID));
+    /*std::cout << std::endl << std::endl;
+    std::cout << "Occupancies for all obstacles" << std::endl;
+    for (int i = 0; i < OccupancyList.size(); i++)
+    {
+        const std::vector<std::vector<occTypes>>* test2 = std::get<1>(OccupancyList.at(i));
+        std::cout << "Obstacle with ID: " << std::get<0>(OccupancyList.at(i)) << std::endl;
+        std::cout << "Number of timestep prediction: " << test2->size() << std::endl;
+        std::cout << "Size at timestep 0: " << test2->at(0).size() << std::endl;
+        std::cout << "Size at timestep 1: " << test2->at(1).size() << std::endl;
+        std::cout << "Size at timestep 2: " << test2->at(2).size() << std::endl;
+        std::cout << "Size at timestep 3: " << test2->at(3).size() << std::endl;
+        std::cout << "Size at timestep 4: " << test2->at(4).size() << std::endl;
+        std::cout << "Size at timestep 5: " << test2->at(5).size() << std::endl;
+        std::cout << "Occupancies of lanes in first timestep:" << std::endl;
+        std::cout << "Lane1: " << test2->at(0).at(0).vertices.size() << std::endl;
+    } */
+
+    //Go through all obstacles in the list
+    for (auto &OccForObstacle: OccupancyList)
+    {
+        py::list pyOccupancyObstacle{}; //Occupancy information of one obstacle
+        //std::cout << "Obstacle with ID: " << std::get<0>(OccForObstacle) << std::endl;
+        //std::cout << "TimeStep size: " << std::get<1>(OccForObstacle)->size() << std::endl;
+
+        py::list pyOccupanciesAllTime{}; //Occupancy predicition information of one obstacle over all timesteps
+        //For each obstacle: Occupancies for multiple timesteps
+        for (auto &OccAtTimeStep : *(std::get<1>(OccForObstacle)) )
+        {
+            //Each occupancy for each obstacle is done for one timestep: Go through timesteps
+            py::list pyOccupanciesEachTimestep{}; //List that contains: VerticeList and VelocityList
+
+            //std::cout << "Lane size: " << OccAtTimeStep.size() << std::endl;
+            py::list pyListObstacleVertices; //Gather the vertices from the different lanes
+            py::list pyVelocitiesAllLanes; //Gather the velocity information from all different lanes
+            for (auto &OccAtLane : OccAtTimeStep) //Get different occTypes
+            {
+                //Each occupancy is seperated lane-wise: go through all lanes inside hee
+                py::list pyVelocityOneLane{};
+                //OccAtLane is of type "occTypes"
+                //Each occType contains vector with lane-pointers
+                //vector with polygon_type (boost object)
+
+                //-------------------------------------------------------------------
+                if (OccAtLane.forLane.empty())
+                {
+                    //std::vector<lane*> is empty --> Set lane_id = 0
+                    pyVelocityOneLane.append(0); //ID = 0
+                }
+                else
+                {
+                    pyVelocityOneLane.append(OccAtLane.forLane[0]->getId()); //ID = first Lane in vector
+
+                }
+                pyVelocityOneLane.append(OccAtLane.minVelo);
+                pyVelocityOneLane.append(OccAtLane.maxVelo);
+                pyVelocitiesAllLanes.append(pyVelocityOneLane);
+
+
+                //-------------------------------------------------------------------
+                //Convert the vector of boost::polygon_types to a list of of vertices
+                //std::cout << "occTypes vertices size: " << OccAtLane.vertices.size() << std::endl;
+
+                //Go through the vector of polygon_tpyes (member of occTypes)
+                for(size_t i = 0; i < OccAtLane.vertices.size(); i++)
+                {
+                    polygon_type poly = OccAtLane.vertices[i];
+                    //std::cout << "occTypes polygon_type outer size: " << poly.outer().size() << std::endl;
+                    for (size_t m = 0; m < poly.outer().size(); m++)
+                    {
+                        //OccAtLane.vertices is a boost object "polygon_type"
+                        py::list pyListVertices;
+                        pyListVertices.append(poly.outer()[m].x());
+                        pyListVertices.append(poly.outer()[m].y());
+                        //vert_temp.x = poly.outer()[m].x();
+                        //vert_temp.y = poly.outer()[m].y();
+                        //converted_vertices[i].push_back(vert_temp);
+                        pyListObstacleVertices.append(pyListVertices);
+                    }
+                }
+                //py::print(pyListObstacleVertices);
+            }
+
+            //-------------------------------------------------------------------
+            //Add information from each timeStep to list (over all differrent lanes)
+            pyOccupanciesEachTimestep.append(pyVelocitiesAllLanes);
+            pyOccupanciesEachTimestep.append(pyListObstacleVertices);
+            pyOccupanciesAllTime.append(pyOccupanciesEachTimestep);
+        }
+        pyOccupancyObstacle.append(std::get<0>(OccForObstacle)); //Set Id of the obstacle
+        pyOccupancyObstacle.append(pyOccupanciesAllTime);
+        pyPredictionList.append(pyOccupancyObstacle);
+    }
+
+    return pyPredictionList;
 }
 
 

@@ -42,6 +42,9 @@ class Scenario {
         //Function that triggers occupancy calculation of each obstacle member
         uint8_t doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime, const int& NumThreads);
 
+        //Return Occupancy list (these should not be changed by receiver, but information is solely copied by interface in specific ways)
+        std::vector<std::tuple< size_t, const std::vector< std::vector< occTypes>>* >> getOccupcancyMatrices() const;
+
     private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
         std::vector <vehicularLanelet*> findLaneStarts() const;

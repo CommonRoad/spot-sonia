@@ -137,3 +137,30 @@ uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
   }
   return 1;
 }
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> Spot::getOccupcancyList(const int& ScenarioID) const
+{
+    for (auto & i : Spot::ScenarioList)
+    {
+        if (std::get<0>(i) == ScenarioID)
+        {
+            /*std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> temp(std::get<1>(i)->getOccupcancyMatrices());
+            std::cout << "Occupancy List in getOccupcancyList:" << std::endl;
+            for (int test = 0; test < temp.size(); test++)
+            {
+                const std::vector<std::vector<occTypes>>* test2 = std::get<1>(temp[test]);
+                std::cout << "Obstacle with ID: " << std::get<0>(temp[test]) << std::endl;
+                std::cout << "Number of timestep prediction: " << test2->size() << std::endl;
+                std::cout << "Size at timestep 0: " << (*test2)[0].size() << std::endl;
+                std::cout << "Size at timestep 1: " << (*test2)[1].size() << std::endl;
+                std::cout << "Size at timestep 2: " << (*test2)[2].size() << std::endl;
+            }*/
+            return std::get<1>(i)->getOccupcancyMatrices();
+        }
+    }
+    std::cout << "Scenario with ID" << ScenarioID << " not found"<< std::endl; //only for debugging
+    return {};
+
+}

@@ -33,7 +33,7 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
     std::cout << "Create Lanes" << std::endl;
     createLanesFromLanelets();
     std::cout << std::endl << "Created lanes: " << LaneList.size() << std::endl;
-#if 0
+#if 1
     for(std::size_t i=0; i<LaneList.size(); ++i)
     {
         std::cout << i+1 <<"-th lane:" << std::endl;
@@ -71,7 +71,7 @@ void Scenario::createLanesFromLanelets()
         LaneList.emplace_back(std::move(tempLaneObject));
     }
 
-    std::cout << "Created starting lanes" << std::endl;
+    //std::cout << "Created starting lanes" << std::endl;
 
     //The Lanelist contains the curret starting lanelets at this point
     //Go through Lanes and add the successors of the last lanelet
@@ -83,13 +83,13 @@ void Scenario::createLanesFromLanelets()
     //while(ItLaneList != LaneList.end())
     for (std::vector<std::shared_ptr<lane>>::size_type LaneIndex = 0; LaneIndex < size; ++LaneIndex)
     {
-        std::cout << "Number of lanes: " << LaneList.size() << std::endl;
+        //std::cout << "Number of lanes: " << LaneList.size() << std::endl;
         //The number of successors indicate a road fork
         //std::vector <vehicularLanelet*> LastInLane = (*ItLaneList)->getAssLanelets().back()->getSuccessors();
         std::vector <vehicularLanelet*> LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
         while (!LastInLane.empty() && !cycle)
         {
-            std::cout << "Number of successors: " << LastInLane.size() << std::endl;
+            //std::cout << "Number of successors: " << LastInLane.size() << std::endl;
             for (size_t k = 0; k < LastInLane.size(); k++)
             {
                 //One successor (size() = 1) = continue through lanelets
@@ -141,19 +141,19 @@ void Scenario::createLanesFromLanelets()
                     std::vector <double> speedlim(LastInLane.at(k)->getLeftBorder().size()-1, LastInLane.at(k)->getSpeedLimit());
                     LaneList.at(LaneIndex)->addSpeedLimit(std::move(speedlim));
 
-                    std::cout << "Push back fork" << std::endl;
+                    //std::cout << "Push back fork" << std::endl;
                     LaneList.emplace_back(std::move(tempLaneObject));
                     ++size; //Added new lane
-                    std::cout << "Added new road fork" << std::endl;
+                    //std::cout << "Added new road fork" << std::endl;
                 }
             }
-            std::cout << "Next successor: " << std::endl;
+            //std::cout << "Next successor: " << std::endl;
             LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
-            std::cout << "Last in lane size: " << LastInLane.size() << std::endl;
-            std::cout << "Last in lane empty: " << LastInLane.empty() << std::endl;
+            //std::cout << "Last in lane size: " << LastInLane.size() << std::endl;
+            //std::cout << "Last in lane empty: " << LastInLane.empty() << std::endl;
         }
         cycle= false;
-        std::cout << "Next lane: " << std::endl;
+        //std::cout << "Next lane: " << std::endl;
         //ItLaneList++;
     }
 
@@ -249,6 +249,10 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
 
     mpolygon_t unionLanelets = unify_lanelets(TempLaneletlist);
 
+    auto finish = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = finish - start;
+    std::cout << "Elapsed time setup: " << elapsed.count() <<  " s\n\n";
+    start = std::chrono::high_resolution_clock::now();
 
     //compute the occupancy for all obstacles in the map for the time interval
     //parallelize the prediction of each obstacle
@@ -257,15 +261,55 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     {
         DynObstacleList[i]->manageConstraints();
         DynObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
+
+        //Todo rewrite underlying functions so that they use std::vector<unique_ptr<const T>> vec
     }
 
 
 
-    auto finish = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double> elapsed = finish - start;
+    finish = std::chrono::high_resolution_clock::now();
+    elapsed = finish - start;
     std::cout << "Elapsed time: " << elapsed.count() <<  " s\n\n";
 
     PredictionDone = true;
     TimeElapsed = elapsed.count();
     return 0;
+}
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//Note with C++11 the std::vector isn't allowed to hold const or references
+//Other note: std::vector<unique_ptr<const T>> vec; is allowed -->Usable for other containers
+std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> Scenario::getOccupcancyMatrices() const
+//void Scenario::getOccupcancyMatrices() const
+{
+    std::vector<  std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> tempTupleList;
+    for(auto it=DynObstacleList.begin();it!=DynObstacleList.end();++it)
+    {
+        tempTupleList.emplace_back(std::make_tuple((*it)->getId(), (*it)->getOccupancyMatrixPtr()));
+
+        /*auto test = *((*it)->getOccupancyMatrixPtr());
+        std::cout << "Occupancy List in getOccupcancyMatrices:" << std::endl;
+        std::cout << "Number of timestep prediction: " << test.size() << std::endl;
+        std::cout << "Size at timestep 0: " << (test)[0].size() << std::endl;
+        std::cout << "Size at timestep 1: " << (test)[1].size() << std::endl;
+        std::cout << "Size at timestep 2: " << (test)[2].size() << std::endl;
+        std::cout << "Size at timestep 3: " << (test)[3].size() << std::endl;
+        std::cout << "Size at timestep 4: " << (test)[4].size() << std::endl;
+
+        auto tupletest = tempTupleList.back();
+        //std::cout << "Tupllist" << std::endl;
+        //size_t testID = std::get<0>(tupletest);
+        //std::cout << "Tupllist ID:" << testID << std::endl;
+        const std::vector<std::vector<occTypes>>* test2 = std::get<1>(tupletest);
+        std::cout << "Occupancy List in getOccupcancyMatrices afte assignment:" << std::endl;
+        std::cout << "Number of timestep prediction: " << test2->size() << std::endl;
+        std::cout << "Size at timestep 0: " << (*test2)[0].size() << std::endl;
+        std::cout << "Size at timestep 1: " << (*test2)[1].size() << std::endl;
+        std::cout << "Size at timestep 2: " << (*test2)[2].size() << std::endl;
+        std::cout << "Size at timestep 3: " << (*test2)[3].size() << std::endl;
+        std::cout << "Size at timestep 4: " << (*test2)[4].size() << std::endl; */
+    }
+
+    return tempTupleList; //todo: Check if this can be done more efficiently / If it makes more sense to return other information
 }

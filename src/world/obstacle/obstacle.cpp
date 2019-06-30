@@ -229,7 +229,7 @@ const std::vector<std::vector<occTypes> >& obstacle::getOccupancyMatrix() const 
 	return occupancyMatrix;
 }
 
-std::vector<std::vector<occTypes> >* obstacle::getOccupancyMatrixPtr() {
+const std::vector<std::vector<occTypes> >* obstacle::getOccupancyMatrixPtr() {
 	return &occupancyMatrix;
 }
 

@@ -4,20 +4,36 @@
 
 #include "PythonInterface.h"
 
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called from the Python-interface to create a new scenario
 ///
-///     fghjk
+///     Create a new scenarios (multiple ones can be hold by SPOT at the same time
+///     A new instance of the class defined in \ref Scenario.h is build.
+///     Needs information for Lanelets, Obstacles and egoVehicle
 ///
-/// \param[in] ScenarioID
-/// \param[in] py_lanelets
-/// \returns
+///     Exemplary usage:
+///  \code{.py}
+///     scenario, planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
+///     planning_problem = list(planning_problem_set.planning_problem_dict.values())[0]
+///     lanelets = scenario.lanelet_network.lanelets
+///     dynamicObstacles = scenario.dynamic_obstacles
+///     planning_list = [planning_problem]
+///
+///     result = registerScenario(1, lanelets, dynamicObstacles, planning_list)
+/// \endcode
+///
+/// \param[in] ScenarioID = Unique Id for differentiation between different Scenarios
+/// \param[in] py_lanelets = Python-List of instances of the Commonroad class "Lanelet"
+/// \param[in] py_dynamicObstacles = Python-List of instances of the Commonroad class "DynamicObstacle"
+/// \param[in] py_planningProblem = Once instance of the Commonroad class "PlanningProblem" wrapped in a python-list
+///            e.g. scenario, planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
+///                 planning_problem = list(planning_problem_set.planning_problem_dict.values())[0]
+///
+/// \returns Integer, that indicates if function terminated successfully
 /// \note Variables with python specific types contain a "py_" prefix
 uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem)
 {
     std::cout << "Scenario-ID " << ScenarioID << std::endl;
-
-    //iterate over items in list
     std::cout << "Number of given lanelets: " << py_lanelets.size() << std::endl;
 
     //todo With addition of pedestrianLanelets later on:
@@ -28,6 +44,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
     tempLaneletContainer.reserve(py_lanelets.size()); //Already know the size --> Faster memory allocation
 
     //------------------------------- Creating lanelets  -------------------------------
+    //iterate over items in list
     for (py::handle py_SingleLanelet : py_lanelets)
     {
         //how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
@@ -42,7 +59,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
         //-----------------------------------------------------------
         //py_left_vertices is a numpy array with two dimensions
-        //Possible alternative (needs numpy.h
+        //Possible alternative (needs numpy.h)
         //py::array_t<double> py_left_vertices2 = py::getattr(item, "left_vertices");
         py::object py_left_vertices = py_SingleLanelet.attr("left_vertices");
 
@@ -60,7 +77,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 }
                 i++;
             }
-            left_vertices.emplace_back(std::move(temp_vert));
+            left_vertices.emplace_back(temp_vert); //don't use std::move = trivially copyable
         }
 
         //-----------------------------------------------------------
@@ -106,12 +123,11 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
         //-----------------------------------------------------------
         //Assign the information to a lanelet instance
-        //For now it is assumed, that the lanelet is vehicularlanelet
-        //(Like in the old interface)
-        //Later: Compare what distinguishes the lanelets and create right instance
-        //Specific lanelet can both be assigned to general pointer (polymorphism)
-        std::shared_ptr<vehicularLanelet> tempLanelet =  std::make_shared<vehicularLanelet>();
-        //make_shared is faster than (new vehicularLanelet());
+        //For now it is assumed, that the lanelet is vehicularlanelet (Like in the old interface)
+        //Later: Compare what distinguishes the lanelets and create right instance (for addition of pedestrianLanelets)
+        //Specific lanelet then should both be assignable to general pointer (polymorphism)
+        //Alternative: Add container with pedestrianLanelets to Scenario
+        std::shared_ptr<vehicularLanelet> tempLanelet =  std::make_shared<vehicularLanelet>(); //make_shared is faster than (new vehicularLanelet());
         tempLanelet->setId(id);
         tempLanelet->setSpeedLimit(speed_lim);
         tempLanelet->moveLeftBorder(std::move(left_vertices));
@@ -119,14 +135,13 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         tempLanelet->moveCenterVertices(std::move(center_vertices));
         tempLanelet->constructOuterPolygon();
 
-        //Change to lanelet/vehicularlanelet class: double references to allow std::move (avoid copying)
-        //std::cout << "How often ist lanelet pointer used: " << tempLanelet.use_count() << std::endl;
+        //Add final Lanelet to container
         tempLaneletContainer.emplace_back(tempLanelet);
 
     }
 
 
-    //Second loop through lanelets to set pointers correctly
+    //Second loop through lanelets to set pointers of predecessor/successors correctly
     //Todo: Check if this can be done more efficiently (don't loop two times through lanelets, Use std::map?)
     int IndexPointer = 0;
     for (py::handle py_SingleLanelet : py_lanelets)
@@ -237,7 +252,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
     }
 
     //------------------------------- Lane creation  -------------------------------
-    // Lanes are created when constructing the scenario from transfered lanelets (by private member function)
+    // Lanes are now created when constructing the scenario from transfered lanelets (by private member function)
 
 
     //------------------------------- Dynamic obstacles  -------------------------------
@@ -246,6 +261,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
     {
         //-----------------------------------------------------------
         //Differentiate the different types of dynamic obstacles
+        //dynamicObstacle is the base class --> depending on actual obstacles create specific subclasses and store them
+        //inside the base class pointer
         //todo For now only small adaptions on previous functionality --> To clarify: Which types of obstacles should be handled
         //todo (Commonroad differentiates a lot of different types): Currently only CAR, PEDESTRIAN and BICYCLE obstacles
         //todo Additionally clarify how they should be handled on C++-side (currently only create "vehicle" for a car
@@ -255,17 +272,14 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR")))
         {
             tempObstacle = std::make_shared<vehicle>();
-            std::cout << "Found a car" << std::endl;
         }
         else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE")))
         {
             tempObstacle =  std::make_shared<vehicle>(); //Old implmentation used "Bicycle" but to make it uniform vehicle is used here
-            std::cout << "Found a bicycle" << std::endl;
         }
         else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN")))
         {
             tempObstacle =  std::make_shared<pedestrian>();
-            std::cout << "Found a pedestrian" << std::endl;
         }
         else
         {
@@ -275,12 +289,12 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
         //-----------------------------------------------------------
         //Generate values which are handled the same for all obstacle types
-        //Note: Specific assignments have to be added into if-structure above
+        //Note: Specific assignments might have to be added into if-structure above
         size_t temp_ID = py::cast<size_t>(py_singleObstacle.attr("obstacle_id"));
         tempObstacle->setId(temp_ID);
 
         //-----------------------------------------------------------
-        //Get position: Different handling if position is uncertain (than instead of x,y value, we have a shape
+        //Get position: Different handling if position is uncertain (then instead of x,y value, we have a shape)
         double xPos=0, yPos=0;
         double UncertaintyAllDim=0, UncertaintyLength=0, UncertaintyWidth=0;
         std::string temp_Uncertainty = py_singleObstacle.attr("initial_state").attr("position").get_type().attr("__name__").cast<std::string>();
@@ -347,12 +361,11 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
             std::cout << "Unknown uncertainty type for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
             return 2; //Don't know uncertainty type
         }
-        tempObstacle->setPosition(xPos, yPos);
+        tempObstacle->setPosition(xPos, yPos); //set position
 
 
         //-----------------------------------------------------------
-        //todo Level 2 Architecure change: Why does the obstacle hold x- and y-position and orientation, but not the shape itself
-        //todo (this one holds only length and width)
+        //Use extracted uncertainties from above to
         std::unique_ptr<shape> tempShape(nullptr); //Empty pointer (specific object gets assigned depending on obstacle shape)
         std::string temp_Shape = py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
         if (temp_Shape == "Rectangle")
@@ -374,7 +387,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
             //Todo: Current structure with shape as baseclass of circle and rectangle make polymorphic calls very hard
             //todo (basically in occupancy calculation the algorithm needs to know whether this is a rectangle or a circle)
             //todo Suggestion: Add string to subclasses: std::string shape = "Rectangle" or similar
-            //todo Otherwise check if another structure can be found, that uses polymorphism (tell not ask)
+            //todo Otherwise check if another structure can be found, that uses polymorphism (principle "tell not ask")
             //todo E.g. The shapes contain the information of their specific occupancy calculations (= level 2 Architecture change)
 
             //Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve this?
@@ -392,20 +405,20 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         }
         else if (temp_Shape == "Polygon")
         {
-            std::cout << "Currently not supported" << std::endl;
-            //This would basically be a bounding box = rectangle?
-            //Todo: Return != 0
+            std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
+            //Todo This would basically be a bounding box = rectangle?
+            return 4;
         }
         else
         {
             std::cout << "Unknown obstacle shape for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
             return 3; //Don't know obstacle shape
         }
-        tempObstacle->setShape(std::move(tempShape));
+        tempObstacle->setShape(std::move(tempShape)); //Assign created shape to obstacle
 
 
         //-----------------------------------------------------------
-        //Assign orientation (depending if uncertainty)
+        //Assign orientation (depending on uncertainty)
         if(py::hasattr(py_singleObstacle.attr("initial_state").attr("orientation"),"start") &&
            py::hasattr(py_singleObstacle.attr("initial_state").attr("orientation"),"end"))
         {
@@ -425,7 +438,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
 
         //-----------------------------------------------------------
-        //Assign Velocity (depending if uncertainty)
+        //Assign Velocity (depending on uncertainty)
         if(py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"),"start") &&
            py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"),"end"))
         {
@@ -446,18 +459,22 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
         //-----------------------------------------------------------
         //Set values which are handled the same for all obstacle types
-        std::cout << "Converted: " << std::endl;
+        tempDynObstacleContainer.emplace_back(tempObstacle);
+        /*std::cout << "Converted: " << std::endl;
         std::cout << "Id: " << temp_ID << std::endl;
         std::cout << "Obstacle_Shape: " << temp_Shape << std::endl;
         std::cout << "Orientation: " << tempObstacle->getVelocity() <<std::endl;
         std::cout << "Velocity: " << tempObstacle->getOrientation() << std::endl;
         std::cout << "xPos: " << tempObstacle->getXpos() << std::endl;
-        std::cout << "yPos: " << tempObstacle->getYpos() << std::endl;
-        tempDynObstacleContainer.emplace_back(tempObstacle);
+        std::cout << "yPos: " << tempObstacle->getYpos() << std::endl; */
     }
 
 
     //------------------------------- Set ego vehicle -------------------------------
+    //The planning problem contains information about position, velocity and orientation of the egoVehicle
+    //Note, that the information about the size of the rectangular shape is curently by default: width = 1,8 and length = 4,5
+    //To change these values: Use update function
+    //Also information about comfortable accelerations min/max should be updated with updateScenario
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
     for (py::handle pyEgo : py_planningProblem)
     {
@@ -485,9 +502,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
     }
 
 
-
     //------------------------------- Add scenario to Spot  -------------------------------
-    //Create Scenario
+    //Create Scenario --> Move containers to scenario instance
     Spot* SpotInterface = Spot::getInstance();
     return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer), std::move(tempDynObstacleContainer),
             std::move(tempEgo));
@@ -495,19 +511,30 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief This function is called to create an instance of the class.
-/// \note Calling the constructor publicly is not allowed. The constructor
-/// is private and is only called by this Instance function.
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function triggers an update of specified parameters for an existing scenario
+///
+/// A python_list contains the relevant information. The desired update is read from a given parameter and
+/// the information is then forwarded to the relevant updateFunctions
+///
+/// \warning This function is currently not implemented yet
 uint8_t py_updateScenario()
 {
+    //Todo Identify what kind information has to be updated and define approach
+    //Probably do with  py::list(ScenarioID,"What", "Values") as parameters
+    //Here: List, that checks "What" (could be string or number) and calls underlying functions
+    //E.g. UpdateVeocity for obstacle with ID=3
     return 0;
 }
 
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function writes the scenario to XML.
+///
+/// All relevant information is stored: Lanelets, egoVehicle, Obstacles and Occupancies (if predicted)
+///
+/// \param[in] ScenarioID
 /// \param[in] ScenarioID
 uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
   Spot *SpotInterface = Spot::getInstance();
@@ -515,71 +542,76 @@ uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
                                            py::cast<std::string>(FileName));
 }
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to do the occupancy prediction
+///
+///  The information from a previously defined scenario is used predicte the occupancies for the given time intervall
+///  Note, that the information has to be given and updated by the other interface functions before
+///  This can be done in parallel with the usage of multiple threads
+///
+/// \param[in] ScenarioID An existing scenario Id
+/// \param[in] StartTime Start time for which the occupancies shall be predicted
+/// \param[in] TimeStep Intervall dt in timesteps
+/// \param[in] EndTime End time, which is already scaled: TimeStep * NumberOfSteps + StartTime
+/// \param[in] NumThreads Number of parallelized loops to improve temporal response
+///
+/// \param[out] Python-List, that contains the predicted occupancies
+///             Elements in list:
+///              - ObstacleId
+///              - py_list (length = Number of specified timesteps):
+///                 - py_list containing velocity information about the lanes, which are part of the prediction
+///                 - py_list containing all the vertices of the occupancy at the certain timesteps for obstacle
+///
 /// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)
 py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads)
 {
-    py::list pyPredictionList{};
-    //todo Do occupancy prediction
-    //todo Return is a tuple of int, occupancies
+    py::list pyPredictionList{}; //empty list, which will later be returned to caller
     Spot* SpotInterface = Spot::getInstance();
 
     uint8_t returnValue;
+    //Trigger the occupancy predicition (information is stored inside a "Occupancy matrix" for each obstacle
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, StartTime, TimeStep, EndTime, NumThreads);
 
     if (returnValue != 0)
     {
-        std::cout << "Error while Occupancy prediction " << std::endl; //todo meaningful error handling (give back more information)
+        std::cout << "Error during Occupancy prediction " << std::endl; //todo meaningful error handling (give back more information)
         py::list pyError;
         pyError.append(1);
         return py::cast<py::list>(pyError); //Todo change number to meaningful number (numerate some errors
     }
 
+    //Get occupancy prediction results
+    //getOccupcancyList gathers the different predictions from the single obstacles in one container
     std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> OccupancyList(SpotInterface->getOccupcancyList(ScenarioID));
-    /*std::cout << std::endl << std::endl;
-    std::cout << "Occupancies for all obstacles" << std::endl;
-    for (int i = 0; i < OccupancyList.size(); i++)
+    if (OccupancyList.empty())
     {
-        const std::vector<std::vector<occTypes>>* test2 = std::get<1>(OccupancyList.at(i));
-        std::cout << "Obstacle with ID: " << std::get<0>(OccupancyList.at(i)) << std::endl;
-        std::cout << "Number of timestep prediction: " << test2->size() << std::endl;
-        std::cout << "Size at timestep 0: " << test2->at(0).size() << std::endl;
-        std::cout << "Size at timestep 1: " << test2->at(1).size() << std::endl;
-        std::cout << "Size at timestep 2: " << test2->at(2).size() << std::endl;
-        std::cout << "Size at timestep 3: " << test2->at(3).size() << std::endl;
-        std::cout << "Size at timestep 4: " << test2->at(4).size() << std::endl;
-        std::cout << "Size at timestep 5: " << test2->at(5).size() << std::endl;
-        std::cout << "Occupancies of lanes in first timestep:" << std::endl;
-        std::cout << "Lane1: " << test2->at(0).at(0).vertices.size() << std::endl;
-    } */
+        std::cout << "Scenario with ID" << ScenarioID << " not found"<< std::endl;
+        return pyPredictionList; //Return empty list
+    }
 
     //Go through all obstacles in the list
     for (auto &OccForObstacle: OccupancyList)
     {
-        py::list pyOccupancyObstacle{}; //Occupancy information of one obstacle
-        //std::cout << "Obstacle with ID: " << std::get<0>(OccForObstacle) << std::endl;
-        //std::cout << "TimeStep size: " << std::get<1>(OccForObstacle)->size() << std::endl;
-
-        py::list pyOccupanciesAllTime{}; //Occupancy predicition information of one obstacle over all timesteps
+        py::list pyOccupancyObstacle{};     //Occupancy information of one obstacle (pyOccupanciesAllTime + Obstacle Id)
+        py::list pyOccupanciesAllTime{};    //Occupancy predicition information of one obstacle over all timesteps
         //For each obstacle: Occupancies for multiple timesteps
         for (auto &OccAtTimeStep : *(std::get<1>(OccForObstacle)) )
         {
             //Each occupancy for each obstacle is done for one timestep: Go through timesteps
-            py::list pyOccupanciesEachTimestep{}; //List that contains: VerticeList and VelocityList
-
-            //std::cout << "Lane size: " << OccAtTimeStep.size() << std::endl;
-            py::list pyListObstacleVertices; //Gather the vertices from the different lanes
-            py::list pyVelocitiesAllLanes; //Gather the velocity information from all different lanes
-            for (auto &OccAtLane : OccAtTimeStep) //Get different occTypes
+            py::list pyOccupanciesEachTimestep{};   //List that contains: VerticeList and VelocityList
+            py::list pyListObstacleVertices;        //Gather the vertices from the different lanes
+            py::list pyVelocitiesAllLanes;          //Gather the velocity information from all different lanes
+            for (auto &OccAtLane : OccAtTimeStep)   //Get different occTypes
             {
                 //Each occupancy is seperated lane-wise: go through all lanes inside hee
                 py::list pyVelocityOneLane{};
-                //OccAtLane is of type "occTypes"
-                //Each occType contains vector with lane-pointers
-                //vector with polygon_type (boost object)
+                //OccAtLane is of type "occTypes": Each occType contains vector with lane-pointers
+                //and vector with polygon_type (boost object --> Can be used to obtain vertices of occupancies)
 
                 //-------------------------------------------------------------------
+                //Todo this information seems to be currently not used by interface?
                 if (OccAtLane.forLane.empty())
                 {
                     //std::vector<lane*> is empty --> Set lane_id = 0
@@ -597,34 +629,29 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
 
                 //-------------------------------------------------------------------
                 //Convert the vector of boost::polygon_types to a list of of vertices
-                //std::cout << "occTypes vertices size: " << OccAtLane.vertices.size() << std::endl;
-
                 //Go through the vector of polygon_tpyes (member of occTypes)
                 for(size_t i = 0; i < OccAtLane.vertices.size(); i++)
                 {
-                    polygon_type poly = OccAtLane.vertices[i];
-                    //std::cout << "occTypes polygon_type outer size: " << poly.outer().size() << std::endl;
+                    polygon_type poly = OccAtLane.vertices[i]; //temporarily store one polygon_type
                     for (size_t m = 0; m < poly.outer().size(); m++)
                     {
                         //OccAtLane.vertices is a boost object "polygon_type"
                         py::list pyListVertices;
                         pyListVertices.append(poly.outer()[m].x());
                         pyListVertices.append(poly.outer()[m].y());
-                        //vert_temp.x = poly.outer()[m].x();
-                        //vert_temp.y = poly.outer()[m].y();
-                        //converted_vertices[i].push_back(vert_temp);
                         pyListObstacleVertices.append(pyListVertices);
                     }
                 }
-                //py::print(pyListObstacleVertices);
             }
 
             //-------------------------------------------------------------------
-            //Add information from each timeStep to list (over all differrent lanes)
+            //Add information from each timeStep to list (over all different lanes)
             pyOccupanciesEachTimestep.append(pyVelocitiesAllLanes);
             pyOccupanciesEachTimestep.append(pyListObstacleVertices);
             pyOccupanciesAllTime.append(pyOccupanciesEachTimestep);
         }
+        //-------------------------------------------------------------------
+        //Add information from reviewed obstacle
         pyOccupancyObstacle.append(std::get<0>(OccForObstacle)); //Set Id of the obstacle
         pyOccupancyObstacle.append(pyOccupanciesAllTime);
         pyPredictionList.append(pyOccupancyObstacle);
@@ -634,10 +661,18 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
 }
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief This function is called to create an instance of the class.
-/// \note Calling the constructor publicly is not allowed. The constructor
-/// is private and is only called by this Instance function.
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function is called to remove the specified scenario
+///
+/// All occupied memory space is freed upon scenario deletion
+///
+/// \note In a later version it will be possible to copy scenarios: the containers of the scenarios only remove their
+/// shared pointers (reducing index by one). Thus other scenarios will be able to hold the same information, which is
+/// only deleted by the last holder
+///
+/// \param ScenarioID Has to be an existing ID
+/// \return Indicator if removal was successful
 uint8_t py_removeScenario(py::int_& ScenarioID)
 {
     Spot* SpotInterface = Spot::getInstance();

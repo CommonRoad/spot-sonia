@@ -47,13 +47,36 @@ print('Register Scenario finish with status:', test)
 EndTime = 0.1*30+0.00;
 TimeStepSize = 0.1;
 test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#test = doOccupancyPrediction(1, 0.0, 0.1, 0.1*30.0+0.00, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
-#In a later step: this function returns the prediction
+print('2 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
+print('2 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
+print('2 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
+print('2 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
+print('2 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
+print('3 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
+print('3 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
+print('3 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
+print('3 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
+print('4 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
+print('4 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
+print('4 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
+print('4 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
+print('5 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 5)
+print('5 Threads')
+test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 5)
 #print('Occupancy Prediction give back list', test)
 
 print('Dynamic obstacles')
@@ -77,7 +100,7 @@ for Obstacle in test:
 	#print(len(occupancy_list))
 	i = 0
 	for TimeStep in Obstacle[1]:
-		#print('Occupancy for timesteps:')
+		#print('Occupancy for timestep :',i)
 		#print('Size of vertices: ', len(TimeStep[1]))
 		#print(TimeStep[1])
 		shape_obj = Polygon(array(TimeStep[1])) #All vertices

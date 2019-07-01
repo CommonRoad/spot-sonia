@@ -6,18 +6,18 @@
 #include "../output/commonroad/writeToXML.h"
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Global static pointer used to ensure a single instance of the class.
 Spot* Spot::Instance = nullptr; // with static declaration, this can live outside of class instance
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Spot::Spot()
 {
     std::cout << "Constructor of Spot" << std::endl; // only for testing
 }
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief If the Spot collapses (over the interface), all allocated memory
 /// should be given free (this is automaticall done by using smart-pointers)
 /// \note This destructor is private and can only be called over the
@@ -28,7 +28,7 @@ Spot::~Spot()
     std::cout << "Destructor of Spot" << std::endl; // only for testing
 }
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to create an instance of the class.
 /// \note Calling the constructor publicly is not allowed. The constructor
 /// is private and is only called by this Instance function.
@@ -43,7 +43,7 @@ Spot* Spot::getInstance()
     return Spot::Instance;
 }
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Adds a new Scenario, if Id is unused
 /// \param[in] Id = Unique scenario-ID
 /// \param[in] Input
@@ -72,7 +72,7 @@ uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicu
 }
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Remove the Scenario with the given ID from the list
 ///
 ///     Additionally all allocated memory with information regarding the scenario
@@ -97,8 +97,9 @@ uint8_t Spot::removeScenario(const int& Id)
     return 1;
 }
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-uint8_t Spot::triggerOccupancyPrediction(const int& ScenarioID, const float& StartTime, const float& TimeStep, const float& EndTime, const int& NumThreads)
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+uint8_t Spot::triggerOccupancyPrediction(const int& ScenarioID, const float& StartTime, const float& TimeStep,
+        const float& EndTime, const int& NumThreads)
 {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID){
@@ -111,7 +112,7 @@ uint8_t Spot::triggerOccupancyPrediction(const int& ScenarioID, const float& Sta
     return 1;
 }
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Writes a scenario to XML
 /// \param[in] Id = Unique scenario-ID
 /// \param[in] FileName = Name of the file the scenario should be stored to
@@ -139,28 +140,17 @@ uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
 }
 
 
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> Spot::getOccupcancyList(const int& ScenarioID) const
 {
     for (auto & i : Spot::ScenarioList)
     {
         if (std::get<0>(i) == ScenarioID)
         {
-            /*std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> temp(std::get<1>(i)->getOccupcancyMatrices());
-            std::cout << "Occupancy List in getOccupcancyList:" << std::endl;
-            for (int test = 0; test < temp.size(); test++)
-            {
-                const std::vector<std::vector<occTypes>>* test2 = std::get<1>(temp[test]);
-                std::cout << "Obstacle with ID: " << std::get<0>(temp[test]) << std::endl;
-                std::cout << "Number of timestep prediction: " << test2->size() << std::endl;
-                std::cout << "Size at timestep 0: " << (*test2)[0].size() << std::endl;
-                std::cout << "Size at timestep 1: " << (*test2)[1].size() << std::endl;
-                std::cout << "Size at timestep 2: " << (*test2)[2].size() << std::endl;
-            }*/
             return std::get<1>(i)->getOccupcancyMatrices();
         }
     }
     std::cout << "Scenario with ID" << ScenarioID << " not found"<< std::endl; //only for debugging
-    return {};
+    return {}; //Return empty list
 
 }

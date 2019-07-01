@@ -12,7 +12,7 @@
 ///         1. Add one or more scenario with unique IDs (scenario with lanelets and obstacles + egoVehicle)
 ///         2. Calculate Occupancies for specific scenario (for the given road network)
 ///         3. Update scenarios as often as desired (add lanelets, obstacles,...)
-///         4. Delete scnearios from SPOT
+///         4. Delete scenarios from SPOT
 ///
 /// \author Florian Schmucker
 /// \date 28.05.2019
@@ -29,7 +29,7 @@
 
 namespace py = pybind11;
 
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Doxygen documentation of interface
 /// \defgroup group1 Python_Interface
 /// @{
@@ -37,35 +37,35 @@ namespace py = pybind11;
 ///
 /// Functions, that are exposed over pybind11, so that they can be called from Commonroad in Python.
 /// More information can be found here: \ref PythonInterface.h
-/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets);
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem)
 /// - uint8_t py_updateScenario();
-/// - uint8_t py_doOccupancyPrediction();
+/// - uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
+/// - py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads);
 /// - uint8_t py_removeScenario(py::int_& ScenarioID);
 /// @}
 
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
 uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets,
-    py::list& py_dynamicObstacles, py::list& py_planningProblem);        //For now only dummy
+    py::list& py_dynamicObstacles, py::list& py_planningProblem);
 uint8_t py_updateScenario();
 uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
 py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads);
 uint8_t py_removeScenario(py::int_& ScenarioID);
 
 
-//py::list py_obstacles, py::object py_myCar, py::object py_roadNetwork, py::list py_timeInterval, int num_threads);
-//std::tuple<std::vector<obstacle*>, double> py_CalculateOccupancies(); --> Check first how the obstacles are handled/stored in commonrad
-
-
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Define the interface-functions with pybind11:
+// General structure
 // spot = name of the project
 // m =
 // m.def("Name of function in Python",
 //       "Adress of function in C++,
-//       "Description")
+//       "Description", "Ownership")
 PYBIND11_MODULE(spot, m) {
 
+    //Definition of the externally available functions in python
+    //These can be used in Python with e.g. "from spot import removeScenario"
     m.doc() = "SPOT to Python with pybind11";
     m.def("registerScenario", &py_registerScenario, "Add new scenario to SPOT");
     m.def("updateScenario", &py_updateScenario, "Update an existing scenario");

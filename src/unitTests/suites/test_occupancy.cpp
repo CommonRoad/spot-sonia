@@ -498,9 +498,9 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     param.occM1_vehicles = true;
     param.occM2_vehicles = true;
     param.occM3_vehicles = true;
-    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    std::vector<vehicularLanelet> lanelets =
+        createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
     mpolygon_t unionLanelets = unify_lanelets(&lanelets);
-
 
     // compute the shortest path for every lane
     for (size_t i = 0; i < lanelets.size(); i++) {
@@ -519,7 +519,8 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     }
 
     std::vector<obstacle *> obstacles;
-    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 1, false, &lanes);
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml",
+                                      &obstacles, &param, 1, false, &lanes);
 
     timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -540,14 +541,17 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
     car->setCompute_Occ_M3(false);
     car->manageConstraints();
-    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car,
+                              &unionLanelets);
 
     bool safe = verifyTrajectory(&obstacles, &ego_car);
 
-    REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego vehicle
+    REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
+                    // vehicle
 
     car->setCompute_Occ_M3(true);
-    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car,
+                              &unionLanelets);
 
     safe = verifyTrajectory(&obstacles, &ego_car);
 
@@ -561,7 +565,6 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
             temp = 0;
         }
     }
-
 }
 
 TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
@@ -573,7 +576,8 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     param.occM1_vehicles = true;
     param.occM2_vehicles = true;
     param.occM3_vehicles = true;
-    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    std::vector<vehicularLanelet> lanelets =
+        createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
     mpolygon_t unionLanelets = unify_lanelets(&lanelets);
 
     // compute the shortest path for every lane
@@ -593,7 +597,8 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     }
 
     std::vector<obstacle *> obstacles;
-    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml",
+                                      &obstacles, &param, 15, false, &lanes);
 
     timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -614,13 +619,14 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
     car->setCompute_Occ_M3(true);
     car->manageConstraints();
-    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car,
+                              &unionLanelets);
 
     bool safe = verifyTrajectory(&obstacles, &ego_car);
-    safe = verifyTrajectory(&obstacles, &ego_car);
 
-
-    // The ego vehicle is behind anoter car. Due to same velocity following ego and preceding car vehicle, the following ego vehicle will not crash with the preceding car.
+    // The ego vehicle is behind anoter car. Due to same velocity following ego
+    // and preceding car vehicle, the following ego vehicle will not crash with
+    // the preceding car.
     REQUIRE(safe);
 
     while (!(obstacles.empty())) {
@@ -631,7 +637,6 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
             temp = 0;
         }
     }
-
 }
 
 TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
@@ -643,7 +648,8 @@ TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
     param.occM1_vehicles = true;
     param.occM2_vehicles = true;
     param.occM3_vehicles = true;
-    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    std::vector<vehicularLanelet> lanelets =
+        createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
     mpolygon_t unionLanelets = unify_lanelets(&lanelets);
 
     // compute the shortest path for every lane
@@ -663,7 +669,8 @@ TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
     }
 
     std::vector<obstacle *> obstacles;
-    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml",
+                                      &obstacles, &param, 15, false, &lanes);
 
     timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -684,13 +691,14 @@ TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
     vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
     car->setCompute_Occ_M3(true);
     car->manageConstraints();
-    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car,
+                              &unionLanelets);
 
     bool safe = verifyTrajectory(&obstacles, &ego_car);
-    safe = verifyTrajectory(&obstacles, &ego_car);
 
-
-    // The ego vehicle is behind anoter car. Due to not large enough velocity of the follwing ego vehicle, the follwing ego vehicle will not crash with the preceding car.
+    // The ego vehicle is behind anoter car. Due to not large enough velocity of
+    // the follwing ego vehicle, the follwing ego vehicle will not crash with
+    // the preceding car.
     REQUIRE(safe);
 
     while (!(obstacles.empty())) {
@@ -701,7 +709,6 @@ TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
             temp = 0;
         }
     }
-
 }
 
 TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
@@ -713,7 +720,8 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     param.occM1_vehicles = true;
     param.occM2_vehicles = true;
     param.occM3_vehicles = true;
-    std::vector<vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
+    std::vector<vehicularLanelet> lanelets =
+        createLaneletFromXML("unittest_data/DEU_Muc-3_1_T-1.xml");
     mpolygon_t unionLanelets = unify_lanelets(&lanelets);
 
     // compute the shortest path for every lane
@@ -733,7 +741,8 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     }
 
     std::vector<obstacle *> obstacles;
-    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml", &obstacles, &param, 15, false, &lanes);
+    obstacles = createObstacleFromXML("unittest_data/DEU_Muc-3_1_T-1.xml",
+                                      &obstacles, &param, 15, false, &lanes);
 
     timeStruct timeInterval = {0.0, 0.1, 1.0};
 
@@ -754,13 +763,13 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     vehicle *car = dynamic_cast<vehicle *>(obstacles.front());
     car->setCompute_Occ_M3(true);
     car->manageConstraints();
-    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+    car->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car,
+                              &unionLanelets);
 
     bool safe = verifyTrajectory(&obstacles, &ego_car);
-    safe = verifyTrajectory(&obstacles, &ego_car);
 
-
-    // The ego vehicle is behind anoter car. Due to larger velocity the ego vehicle will crash with the preceding car.
+    // The ego vehicle is behind anoter car. Due to larger velocity the ego
+    // vehicle will crash with the preceding car.
     REQUIRE(!safe);
 
     while (!(obstacles.empty())) {
@@ -771,7 +780,6 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
             temp = 0;
         }
     }
-
 }
 
 TEST_CASE( "pedestrian_acc_uncertain", "pedestrian_acc_uncertain" )

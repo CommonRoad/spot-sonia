@@ -67,7 +67,14 @@ cmake --build . --target spot_test && ./spot_test
 
 ## Generate test coverage report
 
-Analogue to running the tests, make sure ```set(PYTHON True)``` is changed to ```set(PYTHON False)``` in *CMakeLists.txt*. Generate the coverage report with
+Analogue to running the tests, make sure ```set(PYTHON True)``` is changed to ```set(PYTHON False)``` in *CMakeLists.txt*. 
+
+*gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run
+```bash
+sudo apt-get install gcovr
+```
+
+Generate the coverage report with
 ```bash
 cmake --build . --target spot_coverage
 ```
@@ -104,5 +111,3 @@ We do not use [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) 
 ## Coding Standards
 
 We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
-
-

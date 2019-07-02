@@ -125,12 +125,9 @@ public:
 	 * The Vienna Convention on Road Traffic demands sufficient distance between two successive vehicles.
 	 * Therefore a safe distance is calculated with respect to the ego vehicle
 	 */
-	void M3_safeDistanceOccupancy(lane* curLane, timeStruct timeInterval, size_t k,
+	void M3_safeDistanceOccupancy(lane* egoLane, timeStruct timeInterval, size_t k,
 			obstacle* egoVehicle, size_t egoLane_idx,
-			mpolygon_t* occM3, bool overtake, bool changedToEgoLane); // bool noFrontSafeDistance);
-	void M3_safeDistanceOccupancy_Markus(lane* egoLane, timeStruct timeInterval, size_t k,
-			obstacle* egoVehicle, size_t egoLane_idx,
-			mpolygon_t* occM3, bool overtakingPossible, ssize_t* time_isInFrontOfEgo, double* vehicleBrakeDistance,
+			mpolygon_t* occM3_complement, bool overtakingPossible, ssize_t* time_inFrontOfEgo, double* vehicleBrakeDistance,
 			polygon_type occM1M2, double vehicleShape_area, lane* reachableLanes_i);
 
 	// takes into account the maximum velocity

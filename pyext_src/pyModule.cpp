@@ -22,13 +22,6 @@ struct roadNetwork {
 	std::vector <lane> lanes;
 };
 
-/*
- * Doesn't work anymore with change of testing
-void run_unittests()
-{
-	run_unitTests();
-} */
-
 std::tuple<std::vector<obstacle*>, double> pass_to_spot(py::list py_obstacles, py::object py_myCar, py::object py_roadNetwork, py::list py_timeInterval, int num_threads)
 {
 	std::vector <obstacle*> obstacles;
@@ -417,8 +410,6 @@ PYBIND11_MODULE(spot, m) {
 		.def("calculateShortestPath", &lane::calculateShortestPath)
 		.def("calculateOptimalVelocityProfile", &lane::calculateOptimalVelocityProfile);
 
-	//m.def("run_unittests", &run_unittests); //For now excluded --> will be included in new interface
-	
 	m.def("getRoadNetwork", [](py::list py_lanelets)
 	{
 		roadNetwork* net = new roadNetwork;

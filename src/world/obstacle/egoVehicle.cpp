@@ -899,8 +899,9 @@ void egoVehicle::calcM3Bound(std::vector<obstacle*>& obstacles, timeStruct timeI
 					continue;
 				}
 				vehicle* tempCar = dynamic_cast<vehicle*>(obstacles[j]);
-				boost::geometry::model::d2::point_xy<double> point2(tempCar->getXpos(), tempCar->getYpos());
-				if(boost::geometry::intersects(point2, this->getInLane()[i]->getOuterPolygon()))
+				mpolygon_t polygonM1;
+				tempCar->M1_fast(timeStruct{0.0, 0.0, 0.0}, &polygonM1);
+				if(boost::geometry::intersects(polygonM1[0], this->getInLane()[i]->getOuterPolygon()))
 				{
 					size_t closestVert_id = findVerticeOfPosition(vertice{tempCar->getXpos(), tempCar->getYpos()}, this->getInLane()[i]->getCenterVertices());
 

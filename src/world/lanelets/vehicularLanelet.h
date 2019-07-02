@@ -13,7 +13,6 @@ class lane;
 class vehicularLanelet : public lanelet
 {
 public:
-
 	struct adjacent {
 		std::vector<vehicularLanelet*> adj;
 		std::string dir;
@@ -27,7 +26,6 @@ public:
 		speedLimit = 99999;
 		adjacentLeft.dir = "";
 		adjacentRight.dir = "";
-        //std::cout << "Constructor of Lanelets" << std::endl; // only for testing
 	}
 
 	/*

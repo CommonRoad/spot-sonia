@@ -45,7 +45,9 @@ class Scenario {
         //Return Occupancy list (these should not be changed by receiver, but information is solely copied by interface in specific ways)
         std::vector<std::tuple< size_t, const std::vector< std::vector< occTypes>>* >> getOccupcancyMatrices() const;
 
-    private:
+        void writeToXML(const std::string& xmlFile); //Write all information into XML
+
+  private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
         std::vector <vehicularLanelet*> findLaneStarts() const; //Called solely during laneCreation
 

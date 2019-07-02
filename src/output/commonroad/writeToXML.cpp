@@ -1,10 +1,12 @@
-#include "../../inputs/pugi_xml/pugixml.hpp"
+//#include "../../inputs/pugi_xml/pugixml.hpp"
 #include "writeToXML.h"
 #include <ctime>
 #include <math.h>
 #include "../../geometry/rectangle.h"
 #include "../../geometry/circle.h"
 
+//Obsolete due to move to Scenario class as member function
+#if 0
 template <typename T>
 std::string ToString(T const & in_val)
 {
@@ -229,3 +231,4 @@ void writeToXML(std::vector <vehicularLanelet> lanelets, std::vector <obstacle*>
 
 	doc.save_file(output_name.c_str());
 }
+#endif

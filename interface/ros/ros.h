@@ -1,15 +1,17 @@
-#ifndef HEADER_MAIN
-#define HEADER_MAIN
+//
+// Created by florian on 02.07.19.
+//
+
+#ifndef SPOT_ROS_H
+#define SPOT_ROS_H
 
 #define ROS 0
 #define BMW 0
 
-#include "world/obstacle/egoVehicle.h"
-
 
 #if ROS == 1
 
-	#include "ros/ros.h"
+    #include "ros/ros.h"
 	#include "std_msgs/Int32.h"
 	#include <sstream>
 	#include <visualization_msgs/MarkerArray.h>
@@ -37,14 +39,8 @@
 		#include "output/rviz/exportToRVIZ.h"
 
 	#endif
-
-#else
-
-	void run_unitTests();
-
 #endif
 
-// expose spot to python interface
-double run_spot(std::vector <vehicularLanelet>* lanelets, std::vector <lane>* lanes, std::vector <obstacle*>* obstacles, egoVehicle* myCar, timeStruct timeInterval, int num_threads);
 
-#endif
+
+#endif //SPOT_ROS_H

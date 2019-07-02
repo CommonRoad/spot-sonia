@@ -152,15 +152,16 @@ uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
   for (auto & i : Spot::ScenarioList) {
     if (std::get<0>(i) == Id) {
 
-      std::vector<std::shared_ptr<vehicularLanelet>> LaneletPtrs =
+/*      std::vector<std::shared_ptr<vehicularLanelet>> LaneletPtrs =
           std::get<1>(i)->getVehicularLaneletList();
 
       std::vector<vehicularLanelet> Lanelets{};
       for (auto &Lanelet : LaneletPtrs) {
         Lanelets.push_back(*Lanelet);
       }
+      */
       std::cout << "Writing scenario to XML" << std::endl;
-      writeToXML(Lanelets, std::vector<obstacle *>{}, FileName, 0.1f);
+        std::get<1>(i)->writeToXML(FileName);
       return 0;
     }
   }

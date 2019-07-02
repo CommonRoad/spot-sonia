@@ -41,7 +41,7 @@ class Spot {
     //-------------- Variables -------------------------------
     private:
         static Spot* Instance;           //self-reference
-        std::vector<  std::tuple<double, std::unique_ptr<Scenario> > > ScenarioList;
+        std::vector<  std::tuple<int, std::unique_ptr<Scenario> > > ScenarioList;
 };
 
 #endif //NEW_INTERFACE_SPOT_H

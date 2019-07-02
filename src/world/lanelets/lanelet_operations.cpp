@@ -12,7 +12,8 @@
 #include <boost/geometry/geometries/polygon.hpp>
 #include <boost/foreach.hpp>
 
-//todo Move this functin to standalone interface implementation
+//todo Move this functin to standalone interface implementation --> Have to adapt unitTests
+//std::string not a reference due to current implementation of unittests
 std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
 {
 	std::vector <vehicularLanelet> lanelets;

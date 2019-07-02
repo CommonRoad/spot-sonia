@@ -1,83 +1,14 @@
-/*
- * main.cpp
- *
- *  Created on: 02.01.2018>
- *      Author: Sebastian
- */
+//
+// Created by Florian Schmucker on 02.07.19.
+//
 
-#include "main.h"
-
-#include "world/lanelets/lanelet_operations.h"
-#include "world/obstacle/obstacle_operations.h"
-#include "world/lane/lane_operations.h"
-#include "world/obstacle/pedestrian.h"
-#include "geometry/rectangle.h"
-#include "geometry/geometricOperations.h"
-#include "prediction/occupancyCalculation.h"
-#include "inputs/pugi_xml/pugixml.hpp"
-#include "output/commonroad/writeToXML.h"
-
-#include <chrono>  // for high_resolution_clock
-#include <omp.h>
-
-std::vector <vehicularLanelet> lanelets;
-std::vector <lane> lanes;
-
-
-// --------------------------- PYTHON - INTERFACE  ----------------------------------- //
-
-//This function becomes obsolete with the new interface
-#if 0
-double run_spot(std::vector <vehicularLanelet>* lanelets1, std::vector <lane>* lanes1, std::vector <obstacle*>* obstacles, egoVehicle* myCar, timeStruct timeInterval, int num_threads)
-{
-    std::cout << "Using Boost "
-              << BOOST_VERSION / 100000     << "."  // major version
-              << BOOST_VERSION / 100 % 1000 << "."  // minor version
-              << BOOST_VERSION % 100                // patch level
-              << std::endl;
-
-	// Record start time
-	auto start = std::chrono::high_resolution_clock::now();
-
-	std::cout << "Number of obstacles: " << obstacles->size() << std::endl;
-	std::cout << "Number of lanelets: " << lanelets1->size() << std::endl;
-	std::cout << "Number of lanes: " << lanes1->size() << std::endl;
-
-	omp_set_num_threads(num_threads); // set number of threads for all regions which are parallized with OpenMP
-
-	// ego vehicle properties
-	myCar->manageConstraints();
-	myCar->updateInLane(lanes1);
-	myCar->updateInLanelets(lanelets1);
-	myCar->calcTrajectory(timeInterval);
-	myCar->calcM3Bound(obstacles, timeInterval);
-
-	mpolygon_t unionLanelets = unify_lanelets(lanelets1);
-
-	/*
-	 * compute the occupancy for all obstacles in the map for the time interval
-	 * parallelize the prediction of each obstacle
-	 */
-	#pragma omp parallel for schedule(guided)
-	for(size_t i = 0; i < (*obstacles).size(); i++)
-	{
-		(*obstacles)[i]->manageConstraints();
-		(*obstacles)[i]->computeOccupancyCore(lanelets1, lanes1, timeInterval, myCar, &unionLanelets);
-	}
-
-	auto finish = std::chrono::high_resolution_clock::now();
-	std::chrono::duration<double> elapsed = finish - start;
-	std::cout << "Elapsed time: " << elapsed.count() <<  " s\n\n";
-	return elapsed.count();
-}
-#endif
+#include "ros.h"
 
 
 // --------------------------- ROS ----------------------------------- //
 
+//Copied information from old main.cpp
 #if ROS == 1
-
-
 parameters param;
 std::vector <obstacle*> obstacleList;
 egoVehicle egoCar;
@@ -431,80 +362,4 @@ int main(int argc, char **argv)
 }
 
 #endif
-
-#else
-
-int main()
-{
-    //Todo: some of the subfunctions get different parameters now (adapt here)
-#if 0
-	egoVehicle egoCar; // empty ego vehicle
-
-	timeStruct timeHorizon{0.0, 0.1, 1.0};
-
-
-	std::string xmlInput = "NGSIM/US101/USA_US101-5_1_T-1.xml";
-	std::string xmlFile = "Scenarios/Release_2018b/";
-	xmlFile += xmlInput;
-
-	lanelets = createLaneletFromXML(xmlFile);
-	createLanesFromLanelets(&lanes, &lanelets);
-
-	#pragma omp parallel for schedule(guided)
-	for (size_t i = 0; i < lanes.size(); i++)
-	{
-		lanes[i].calculateShortestPath();
-		lanes[i].constructOuterPolygon();
-		lanes[i].calcCenterVerticesDistances();
-		lanes[i].calcMaxSpeedLimit();
-	}
-
-	mpolygon_t unionLanelets = unify_lanelets(&lanelets);
-
-	std::cout << "Number of lanelets: " << lanelets.size() << std::endl;
-	std::cout << "Number of lanes: " << lanes.size() << std::endl;
-
-	parameters param;
-
-	std::vector <obstacle*> obstacleVector;
-	obstacleVector = createObstacleFromXML(xmlFile, &obstacleVector, &param, 0, false, &lanes);
-
-	// Record start time
-	auto start = std::chrono::high_resolution_clock::now();
-
-	/*
-	 * compute the occupancy for all obstacles in the map for the time interval
-	 * parallelize the prediction of each obstacle
-	 */
-	#pragma omp parallel for schedule(guided)
-	for(size_t i = 0; i < obstacleVector.size(); i++)
-	{
-		obstacleVector[i]->manageConstraints();
-		obstacleVector[i]->computeOccupancyCore(&lanelets, &lanes, timeHorizon, &egoCar, &unionLanelets);
-	}
-
-	std::cout << "Number of obstacles: " << obstacleVector.size() << std::endl;
-
-	auto finish = std::chrono::high_resolution_clock::now();
-	std::chrono::duration<double> elapsed = finish - start;
-	std::cout << "Elapsed time: " << elapsed.count() <<  " s\n\n";
-
-	writeToXML(lanelets, obstacleVector, xmlInput, timeHorizon.timeStep);
-
-	while(!(obstacleVector.empty()))
-	{
-		obstacle* temp = obstacleVector.back();
-		obstacleVector.pop_back();
-		if( temp != 0)
-		{
-			delete temp;
-			temp = 0;
-		}
-	}
-
-    return 1;
 #endif
-}
-
-#endif
-

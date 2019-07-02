@@ -8,10 +8,26 @@
 #include "vehicularLanelet.h"
 #include "../lane/lane.h"
 
+// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Copy-Constructor
+/*
+vehicularLanelet::vehicularLanelet(vehicularLanelet const& VehLanelet)
+: lanelet(VehLanelet)
+{
+    speedLimit = VehLanelet.speedLimit;
+    predecessorLanelets = VehLanelet.predecessorLanelets;
+    successorLanelets = VehLanelet.successorLanelets;
+    adjacentLeft = VehLanelet.adjacentLeft;
+    adjacentRight = VehLanelet.adjacentRight;
+} */
+
+
+
+/* Redefinition of struct in vehicularLanelet.h --> Obsolete?
 struct adjacent {
 		lanelet* adj;
 		std::string dir;
-	};
+	}; */
 
 void vehicularLanelet::setSpeedLimit(const double& lim)
 {

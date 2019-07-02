@@ -2,10 +2,10 @@
 //#include <limits>
 #include <boost/math/tools/precision.hpp>
 
-struct adjacent {
+/*struct adjacent {
 		lanelet* adj;
 		std::string dir;
-	};
+	}; */
 
 lanelet::lanelet()
 {

@@ -1,11 +1,11 @@
 // ######################################################################################################################
 /// \file This file contains the declaration of the Scenario class
 /// \class Scenario Scenario.h
-/// \brief Container for all relevant information for one specific prediction setting
+/// \brief Container for all relevant information for one specific scenario setting
 ///
 ///        The Spot-class contains different scenario instances. Each scenario instance
 ///        contains a distinctive parameter set for the occupancy predicition and holds
-///        its own set of lanelets...
+///        its own set of lanelets, lanes, obstacles and the egoVehicle
 ///
 /// \author Florian Schmucker
 /// \date 28.05.2019
@@ -47,7 +47,7 @@ class Scenario {
 
     private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
-        std::vector <vehicularLanelet*> findLaneStarts() const;
+        std::vector <vehicularLanelet*> findLaneStarts() const; //Called solely during laneCreation
 
     //-------------- Variables -------------------------------
     private:

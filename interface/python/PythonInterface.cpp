@@ -33,9 +33,6 @@
 /// \note Variables with python specific types contain a "py_" prefix
 uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem)
 {
-    std::cout << "Scenario-ID " << ScenarioID << std::endl;
-    std::cout << "Number of given lanelets: " << py_lanelets.size() << std::endl;
-
     //todo With addition of pedestrianLanelets later on:
     //todo Clarify whether this should be a vector regular Lanlet pointers or if both types are seperated
     //todo This has implications on e.g. addPredecessor (currently only available in derived class VehicularLanelet
@@ -55,7 +52,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
         //-----------------------------------------------------------
         size_t id = py::cast<size_t>(py_SingleLanelet.attr("lanelet_id"));
-        std::cout << "ID: " << id << std::endl;
 
         //-----------------------------------------------------------
         //py_left_vertices is a numpy array with two dimensions
@@ -158,7 +154,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 //Search specified predecessor id and store its pointer
                 if ((*it)->getId() == py_item.cast<size_t>())
                 {
-                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
                     tempLaneletContainer.at(IndexPointer)->addPredecessor((*it).get()); //give raw pointer (no ownership only access)
                     break; //Id's are unique
                 }
@@ -178,7 +173,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 //Search specified successor id and store its pointer
                 if ((*it)->getId() == py_item.cast<size_t>())
                 {
-                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
                     tempLaneletContainer.at(IndexPointer)->addSuccessor((*it).get());  //give raw pointer (no ownership only access)
                     break; //Id's are unique
                 }
@@ -198,7 +192,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 if ((*it)->getId() == py_AdjLeft.cast<size_t>())
                 {
                     //Found lanelet which is adjacent left
-                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
                     //Same or opposite direction:
                     py::object py_AdjLeftSameDir = py_SingleLanelet.attr("adj_left_same_direction");
                     if (py_AdjLeftSameDir.cast<bool>())
@@ -229,7 +222,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 if ((*it)->getId() == py_AdjRight.cast<size_t>())
                 {
                     //Found lanelet which is adjacent left
-                    //std::cout << "Found one:" << (*it)->getId() << std::endl;
                     //Same or opposite direction:
                     py::object py_AdjRightSameDir = py_SingleLanelet.attr("adj_right_same_direction");
                     if (py_AdjRightSameDir.cast<bool>())
@@ -377,9 +369,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
             double RectLength = RawLength + UncertaintyAllDim + UncertaintyLength;
             double RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
             tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
-            std::cout << "Found a rectangle" << std::endl;
-            std::cout << "Length: " << RectLength << std::endl;
-            std::cout << "Width: " << RectWidth << std::endl;
         }
         else if (temp_Shape == "Circle")
         {
@@ -535,7 +524,7 @@ uint8_t py_updateScenario()
 /// All relevant information is stored: Lanelets, egoVehicle, Obstacles and Occupancies (if predicted)
 ///
 /// \param[in] ScenarioID
-/// \param[in] ScenarioID
+/// \param[in] FileName
 uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
   Spot *SpotInterface = Spot::getInstance();
   return SpotInterface->writeScenarioToXML(py::cast<int>(ScenarioID),
@@ -547,7 +536,7 @@ uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to do the occupancy prediction
 ///
-///  The information from a previously defined scenario is used predicte the occupancies for the given time intervall
+///  The information from a previously defined scenario is used predict the occupancies for the given time intervall
 ///  Note, that the information has to be given and updated by the other interface functions before
 ///  This can be done in parallel with the usage of multiple threads
 ///
@@ -587,7 +576,7 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
     std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> OccupancyList(SpotInterface->getOccupcancyList(ScenarioID));
     if (OccupancyList.empty())
     {
-        std::cout << "Scenario with ID" << ScenarioID << " not found"<< std::endl;
+        //ID was not found
         return pyPredictionList; //Return empty list
     }
 

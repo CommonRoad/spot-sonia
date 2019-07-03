@@ -418,9 +418,7 @@ void Scenario::writeToXML(const std::string& xmlFile)
         speedLimit.append_child(pugi::node_pcdata).set_value(ToString(VehLaneletList[i]->getSpeedLimit()).c_str());
     }
 
-    //Todo add only if PredictionDone = true?
-
-    // write dynamic obstacles
+    // write dynamic obstacles (always write them, leave out occupancy if prediction is not done)
     for (size_t i = 0; i < DynObstacleList.size(); i++)
     {
         // add lanelet node with id
@@ -455,39 +453,51 @@ void Scenario::writeToXML(const std::string& xmlFile)
             exact2.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<dynamicObstacle*>(DynObstacleList[i].get())->getVelocity()).c_str());
 
         }
-        pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
 
-        std::vector <std::vector <occTypes> > occupancyMatrix = DynObstacleList[i]->getOccupancyMatrix();
-        // add occupancy objetcs
-        for (size_t k = 0; k < occupancyMatrix.size(); k++)
-        {
-            pugi::xml_node occupancy = occupancySet.append_child("occupancy");
-            pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
+        // Only create occupancy node if prediction has been made
+        if (PredictionDone) {
+            pugi::xml_node occupancySet =
+                curObstacle.append_child("occupancySet");
 
-            for (size_t l = 0; l < occupancyMatrix[k].size(); l++)
-            {
-                for(size_t n = 0; n < occupancyMatrix[k][l].vertices.size(); n++)
-                {
-                    if(occupancyMatrix[k][l].vertices[n].outer().empty())
-                    {
-                        continue;
-                    }
-                    pugi::xml_node poly = shapeOfObstacle.append_child("polygon");
-                    for (size_t m = 0; m < occupancyMatrix[k][l].vertices[n].outer().size(); m++)
-                    {
-                        pugi::xml_node point = poly.append_child("point");
-                        point_type tempVertice = occupancyMatrix[k][l].vertices[n].outer()[m];
-                        pugi::xml_node x = point.append_child("x");
-                        x.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.x()).c_str());
-                        pugi::xml_node y = point.append_child("y");
-                        y.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.y()).c_str());
+            std::vector<std::vector<occTypes>> occupancyMatrix =
+                DynObstacleList[i]->getOccupancyMatrix();
+            // add occupancy objetcs
+            for (size_t k = 0; k < occupancyMatrix.size(); k++) {
+                pugi::xml_node occupancy =
+                    occupancySet.append_child("occupancy");
+                pugi::xml_node shapeOfObstacle =
+                    occupancy.append_child("shape");
+
+                for (size_t l = 0; l < occupancyMatrix[k].size(); l++) {
+                    for (size_t n = 0;
+                         n < occupancyMatrix[k][l].vertices.size(); n++) {
+                        if (occupancyMatrix[k][l].vertices[n].outer().empty()) {
+                            continue;
+                        }
+                        pugi::xml_node poly =
+                            shapeOfObstacle.append_child("polygon");
+                        for (size_t m = 0;
+                             m <
+                             occupancyMatrix[k][l].vertices[n].outer().size();
+                             m++) {
+                            pugi::xml_node point = poly.append_child("point");
+                            point_type tempVertice =
+                                occupancyMatrix[k][l].vertices[n].outer()[m];
+                            pugi::xml_node x = point.append_child("x");
+                            x.append_child(pugi::node_pcdata)
+                                .set_value(ToString(tempVertice.x()).c_str());
+                            pugi::xml_node y = point.append_child("y");
+                            y.append_child(pugi::node_pcdata)
+                                .set_value(ToString(tempVertice.y()).c_str());
+                        }
                     }
                 }
-            }
 
-            pugi::xml_node time = occupancy.append_child("time");
-            pugi::xml_node exact = time.append_child("exact");
-            exact.append_child(pugi::node_pcdata).set_value(ToString(k+1).c_str());
+                pugi::xml_node time = occupancy.append_child("time");
+                pugi::xml_node exact = time.append_child("exact");
+                exact.append_child(pugi::node_pcdata)
+                    .set_value(ToString(k + 1).c_str());
+            }
         }
     }
 

@@ -17,10 +17,11 @@ from commonroad.geometry.shape import Polygon
 from numpy import array
 
 #Custom interface
+import spot
 #from spot import updateScenario
-from spot import removeScenario
-from spot import doOccupancyPrediction
-from spot import registerScenario
+#from spot import removeScenario
+#from spot import doOccupancyPrediction
+#from spot import registerScenario
 
 
 # ------------------------------- open scenario----- ---------------------------#
@@ -40,44 +41,14 @@ count = 1
 
 planning_list = [planning_problem]
 
-test = registerScenario(1, lanelets, dynamicObstacles, planning_list)
+test = spot.registerScenario(1, lanelets, dynamicObstacles, planning_list)
 print('Register Scenario finish with status:', test)
 
 # --------------------------- Occupancy calculation ----------------------------------- #
 EndTime = 0.1*30+0.00;
 TimeStepSize = 0.1;
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
 print('2 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
-print('2 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
-print('2 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
-print('2 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
-print('2 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)
-print('3 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
-print('3 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
-print('3 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
-print('3 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 3)
-print('4 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
-print('4 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
-print('4 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
-print('4 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 4)
-print('5 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 5)
-print('5 Threads')
-test = doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 5)
-#print('Occupancy Prediction give back list', test)
+test = spot.doOccupancyPrediction(1, 0.0, TimeStepSize, EndTime, 2)#py::int_& ScenarioID, py::int_& StartTime, py::int_& TimeStep, py::int_& EndTime, py::int_& NumThreads);
 
 print('Dynamic obstacles')
 print(len(dynamicObstacles))
@@ -110,6 +81,8 @@ for Obstacle in test:
 	obst.prediction = SetBasedPrediction(1, occupancy_list[0:])
 	k = k+1
 
+test = spot.writeScenarioToXML(1, "DEU_Muc-3_1_T-1.xml")
+print('writeScenarioToXML:', test)
 
 # --------------------------- display result ----------------------------------- #
 
@@ -125,7 +98,7 @@ plt.show()
 
 
 # --------------------------- remove scenario ----------------------------------- #
-test = removeScenario(1)
+test = spot.removeScenario(1)
 print('Remove Scenario finish with status:', test)
 
 

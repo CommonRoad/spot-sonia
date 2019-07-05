@@ -148,7 +148,7 @@ uint8_t Spot::triggerOccupancyPrediction(const int& ScenarioID, const float& Sta
 /// \returns 0 = success
 ///          1 = Scenario not found
 uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
-  std::cout << "writeScenarioToXML called with id " << Id;
+  std::cout << "writeScenarioToXML called with id " << Id << std::endl;
   for (auto & i : Spot::ScenarioList) {
     if (std::get<0>(i) == Id) {
 

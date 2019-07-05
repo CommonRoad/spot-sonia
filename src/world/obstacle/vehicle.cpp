@@ -1635,20 +1635,21 @@ void vehicle::M3_safeDistanceOccupancy(
 		}
 	}
 
-	// update the minimal distance the other vehicle has traveled after it was allowed to brake
-	//(but only if it has not reached zero velocity yet, so that driving backwards is not considered)
-	double vehicleVelocity_min = minimalVelocity(t * timeInterval.timeStep + timeInterval.startingTime,
-			this->getVelocity() - this->getVelocityError(),
-			- this->getAminLong());
-	if (*time_inFrontOfEgo >= 0 && (vehicleVelocity_min + this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime) > 0))
-	{
-		*vehicleBrakeDistance = vehicleVelocity_min * ((k - t) * timeInterval.timeStep + timeInterval.startingTime)
-				+ this->getAminLong() / 2.0 * std::pow(((k - t) * timeInterval.timeStep + timeInterval.startingTime), 2.0);
-	}
+	// update the minimal distance the other vehicle has traveled (without driving backwards) after it was allowed to brake
+	if (*time_inFrontOfEgo >= 0) {
+        double vehicleVelocity_min = minimalVelocity(t * timeInterval.timeStep + timeInterval.startingTime,
+                                                     this->getVelocity() - this->getVelocityError(),
+                                                     - this->getAminLong()); // ToDo: use vehicleVelocity_max at t?
+        double k_stoppped = min(k, ((- vehicleVelocity_min / this->getAminLong()) - timeInterval.startingTime) / timeInterval.timeStep);
+        *vehicleBrakeDistance = vehicleVelocity_min * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime)
+                                + this->getAminLong() / 2.0 *
+                                  std::pow(((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime), 2.0);
 #if DEBUG == 1
 	std::cout << "vehicleBrakeDistance = " << *vehicleBrakeDistance << " with vehicleVelocity_min = " << vehicleVelocity_min
-			<< " while v(k) = " << vehicleVelocity_min + this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime) << std::endl;
+			<< " while v(k) = " << vehicleVelocity_min + this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime)
+			<< ", k_stoppped = " << k_stoppped << ", v(k_stoppped) = " << vehicleVelocity_min + this->getAminLong() * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime) << std::endl;
 #endif
+    }
 
 	// get access to shape values of ego vehicle
 	rectangle* rect = dynamic_cast<rectangle*>(egoVehicle->getShape());

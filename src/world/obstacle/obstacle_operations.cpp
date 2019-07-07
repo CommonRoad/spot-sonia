@@ -14,6 +14,8 @@
 #pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 
+//Moved function to inputs/XMLRReader
+#if 0
 std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 		std::vector<obstacle*>* previousObstacles, parameters* param,
 		int timeStamp, bool noInit, std::vector<lane*>& lanes) {
@@ -166,6 +168,7 @@ std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 
 	return obstacleList;
 }
+#endif
 
 obstacle* getObstacleByIdAndRemove(std::vector<obstacle*>* obstacleList,
 		size_t id) {

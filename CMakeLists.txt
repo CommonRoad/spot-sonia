@@ -3,7 +3,7 @@ project(spot)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 
 # Set to true for building python lib instead of executable
-set(PYTHON True)
+set(PYTHON False)
 
 find_package(OpenMP)
 if (OPENMP_FOUND)
@@ -40,7 +40,7 @@ else()
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
     set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
-    add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
+    add_executable(spot_exec ${spot_files} interface/standalone/main.cpp interface/standalone/main.h src/inputs/XMLReader.cpp src/inputs/XMLReader.h)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
 
 

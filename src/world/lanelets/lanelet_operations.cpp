@@ -12,8 +12,9 @@
 #include <boost/geometry/geometries/polygon.hpp>
 #include <boost/foreach.hpp>
 
-//todo Move this functin to standalone interface implementation --> Have to adapt unitTests
+//Moved function to XMLReader.cpp
 //std::string not a reference due to current implementation of unittests
+#if 0
 std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
 {
 	std::vector <vehicularLanelet> lanelets;
@@ -169,7 +170,7 @@ std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
 	}
 	return lanelets;
 }
-
+#endif
 
 //Moved to priate member function in scenario
 std::vector <vehicularLanelet*> noPredecessorLanelets(std::vector <vehicularLanelet>* lanelets)

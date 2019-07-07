@@ -42,8 +42,8 @@ public:
 		in_road_network = false;
 	}
 
-	vehicle(double& amax, double& vmax, double& vs, double& factor, bool& occM1,
-			bool& occM2, bool& occM3) :
+	vehicle(const double& amax, const double& vmax, const double& vs, const double& factor, const bool& occM1,
+			const bool& occM2, const bool& occM3) :
 			dynamicObstacle() {
 		v_s = vs;
 		v_max = vmax;

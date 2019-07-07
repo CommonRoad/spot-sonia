@@ -6,7 +6,6 @@
 #include "lanelets/lanelet_operations.h"
 #include <ctime>
 #include "../inputs/pugi_xml/pugixml.hpp"
-#include <boost/filesystem.hpp> //For check if directory exists
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Constructor of Scenario class
@@ -563,27 +562,38 @@ void Scenario::writeToXML(const std::string& xmlFile)
     size_t found = temp.find_last_of("/");
     output_name += temp.substr(found+1);
 
-    //Addition: Check if the directory exists:
-    //If not, the Results folder is created
+    //Addition: Check if the directory exists: If not, the Results folder is created
     //With C++17 can simply used std::filesystem for system independent check
-    const char* Path = "Results/"; //output_name.c_str();
-    boost::filesystem::path CheckDir(Path);
-    if(!boost::filesystem::is_directory(CheckDir))
-    {
-        std::cout << "Directory Results doesn't exist" << std::endl;
-        if(boost::filesystem::create_directory(CheckDir))
-        {
-            std::cout << "Directory Created: Results/" << std::endl;
-        }
-        else
-        {
-            std::cout << "Error creating directory: Results/" << std::endl;
-            //Todo Throw some kind of error in this case?
-        }
-    }
+    //Reverted: Assume Results folder exists (otherwise only give an error)
+    //
+    //If one wants to readd possibilities to create directories with boost::filestystem:
+    //#include <boost/filesystem.hpp> //For check if directory exists
+    //+
+    //Inside CmakeLists.txt: Add linker
+    // find_package(Boost COMPONENTS system filesystem REQUIRED)
+    // For Pybind: target_link_libraries(spot PRIVATE ${Boost_FILESYSTEM_LIBRARY}  ${Boost_SYSTEM_LIBRARY} )
+    //    target_link_libraries(spot_exec  ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY})
+    //    target_link_libraries(spot_test ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} )
+    //
+    //const char* Path = "Results/"; //output_name.c_str();
+    //boost::filesystem::path CheckDir(Path);
+    //if(!boost::filesystem::is_directory(CheckDir))
+    //{
+    //    std::cout << "Directory Results doesn't exist" << std::endl;
+    //    if(boost::filesystem::create_directory(CheckDir))
+    //    {
+    //        std::cout << "Directory Created: Results/" << std::endl;
+    //    }
+    //    else
+    //    {
+    //        std::cout << "Error creating directory: Results/" << std::endl;
+    //        //Throw some kind of error in this case?
+    //    }
+    //}
+
     if(!doc.save_file(output_name.c_str()))
     {
-        std::cout << "File couldn't be saved" << std::endl;
+        std::cout << "File couldn't be saved: Does the Results directory exist?" << std::endl;
     }
 }
 

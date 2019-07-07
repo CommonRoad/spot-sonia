@@ -22,6 +22,7 @@
 #include "obstacle/egoVehicle.h"
 #include "obstacle/pedestrian.h"
 #include "../geometry/rectangle.h"
+#include "../geometry/circle.h"
 
 #include <memory>
 #include <vector>

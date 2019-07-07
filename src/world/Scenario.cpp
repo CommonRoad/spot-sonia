@@ -452,7 +452,28 @@ void Scenario::writeToXML(const std::string& xmlFile)
             pugi::xml_node velocity = initial_st.append_child("velocity");
             pugi::xml_node exact2 = velocity.append_child("exact");
             exact2.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<dynamicObstacle*>(DynObstacleList[i].get())->getVelocity()).c_str());
-
+        }
+        else if(dynamic_cast<pedestrian*>(DynObstacleList[i].get()))
+        {
+            pugi::xml_node type = curObstacle.append_child("type");
+            type.append_child(pugi::node_pcdata).set_value("pedestrian");
+            pugi::xml_node shape_obst = curObstacle.append_child("shape");
+            pugi::xml_node circle_sh = shape_obst.append_child("circle");
+            pugi::xml_node radius = circle_sh.append_child("radius");
+            radius.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<circle*>(DynObstacleList[i]->getShape())->getRadius()).c_str());
+            pugi::xml_node initial_st = curObstacle.append_child("initialState");
+            pugi::xml_node pos = initial_st.append_child("position");
+            pugi::xml_node point = pos.append_child("point");
+            pugi::xml_node x = point.append_child("x");
+            x.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getXpos()).c_str());
+            pugi::xml_node y = point.append_child("y");
+            y.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getYpos()).c_str());
+            pugi::xml_node orientation = initial_st.append_child("orientation");
+            pugi::xml_node exact1 = orientation.append_child("exact");
+            exact1.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getOrientation()).c_str());
+            pugi::xml_node velocity = initial_st.append_child("velocity");
+            pugi::xml_node exact2 = velocity.append_child("exact");
+            exact2.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<dynamicObstacle*>(DynObstacleList[i].get())->getVelocity()).c_str());
         }
 
         // Only create occupancy node if prediction has been made
@@ -502,7 +523,6 @@ void Scenario::writeToXML(const std::string& xmlFile)
         }
     }
 
-
     //Static obstacles
     //Todo clarify where to add static obstacles (currently not part of Scenario)
 #if 0
@@ -536,32 +556,6 @@ void Scenario::writeToXML(const std::string& xmlFile)
         pugi::xml_node exact = time.append_child("exact");
         exact.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
     }
-#endif
-
-    //Todo Clarifiy where to put pedestrians:
-#if 0
-    else if(dynamic_cast<pedestrian*>(DynObstacleList[i].get()))
-        {
-            pugi::xml_node type = curObstacle.append_child("type");
-            type.append_child(pugi::node_pcdata).set_value("pedestrian");
-            pugi::xml_node shape_obst = curObstacle.append_child("shape");
-            pugi::xml_node circle_sh = shape_obst.append_child("circle");
-            pugi::xml_node radius = circle_sh.append_child("radius");
-            radius.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<circle*>(DynObstacleList[i]->getShape())->getRadius()).c_str());
-            pugi::xml_node initial_st = curObstacle.append_child("initialState");
-            pugi::xml_node pos = initial_st.append_child("position");
-            pugi::xml_node point = pos.append_child("point");
-            pugi::xml_node x = point.append_child("x");
-            x.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getXpos()).c_str());
-            pugi::xml_node y = point.append_child("y");
-            y.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getYpos()).c_str());
-            pugi::xml_node orientation = initial_st.append_child("orientation");
-            pugi::xml_node exact1 = orientation.append_child("exact");
-            exact1.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getOrientation()).c_str());
-            pugi::xml_node velocity = initial_st.append_child("velocity");
-            pugi::xml_node exact2 = velocity.append_child("exact");
-            exact2.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<dynamicObstacle*>(DynObstacleList[i].get())->getVelocity()).c_str());
-        }
 #endif
 
     std::string output_name = "Results/Output_";

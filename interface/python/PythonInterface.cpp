@@ -3,6 +3,7 @@
 //######################################################################################################################
 
 #include "PythonInterface.h"
+#include <cmath>
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called from the Python-interface to create a new scenario
@@ -93,7 +94,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 }
                 i++;
             }
-            right_vertices.emplace_back(std::move(temp_vert));
+            right_vertices.emplace_back(temp_vert);
         }
 
 
@@ -114,7 +115,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
                 }
                 i++;
             }
-            center_vertices.emplace_back(std::move(temp_vert));
+            center_vertices.emplace_back(temp_vert); //no std::move as trivially copyable
         }
 
         //-----------------------------------------------------------
@@ -261,17 +262,38 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         //todo (Why even need different subclasses, if not used (what is intuition?))
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
         std::shared_ptr<dynamicObstacle> tempObstacle(nullptr); //Empty pointer (specific object gets assigned depending on obstacle type)
+
+        //Vehicles get the shape rectangular and pedestrian a circle in SPOT
+        //The the subclasses of dynamicObstacle: vehicle and pedestrian have their own specific
+        //implementations of "Compute occupancy core --> There either a rectangle or a circle is extracted from shape
+        //Todo this implicit handling might not be advisable for the future (needs assumption, that here the corect subclass of shape is assigned)
+        //Todo Is this assumption even needed? (Why not let also pedestrian be rectangles if they were like this in Commonroad)
+        //Todo might be interesting to look at with level 2 architecture change
+
+        //Todo: Current structure with shape as baseclass of circle and rectangle make polymorphic calls very hard
+        //todo (basically in occupancy calculation the algorithm needs to know whether this is a rectangle or a circle)
+        //todo Suggestion: Add string to subclasses: std::string shape = "Rectangle" or similar
+        //todo Otherwise check if another structure can be found, that uses polymorphism (principle "tell not ask")
+        //todo E.g. The shapes contain the information of their specific occupancy calculations (= level 2 Architecture change)
+
+        //Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve this?
+        //todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian = circle)
+        bool IsRectangle = true;
+
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR")))
         {
             tempObstacle = std::make_shared<vehicle>();
+            IsRectangle = true;
         }
         else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE")))
         {
             tempObstacle =  std::make_shared<vehicle>(); //Old implmentation used "Bicycle" but to make it uniform vehicle is used here
+            IsRectangle = true;
         }
         else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN")))
         {
             tempObstacle =  std::make_shared<pedestrian>();
+            IsRectangle = false; //Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
         }
         else
         {
@@ -319,7 +341,6 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
             }
             UncertaintyLength = py_singleObstacle.attr("initial_state").attr("position").attr("length").cast<double>();
             UncertaintyWidth = py_singleObstacle.attr("initial_state").attr("position").attr("width").cast<double>();
-            //todo orientation of uncertainty not included?
         }
         else if (temp_Uncertainty == "Circle")
         {
@@ -359,49 +380,97 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         //-----------------------------------------------------------
         //Use extracted uncertainties from above to
         std::unique_ptr<shape> tempShape(nullptr); //Empty pointer (specific object gets assigned depending on obstacle shape)
-        std::string temp_Shape = py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
-        if (temp_Shape == "Rectangle")
-        {
-            double RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
-            double RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
 
-            //If there were uncertainties, one has to add these to length and width
-            double RectLength = RawLength + UncertaintyAllDim + UncertaintyLength;
-            double RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
+        //Get the shape of the obstacle in commonRoad
+        std::string CommonroadShape = py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
+
+        //SPOT handles the shapes a little differently
+        //Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
+        if (IsRectangle)
+        {
+            //This means, that this obstacle is some kind of vehicle
+            double RectLength = 0;
+            double RectWidth = 0;
+            double RawLength = 0;
+            double RawWidth = 0;
+
+            if (CommonroadShape == "Rectangle")
+            {
+                RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
+                RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
+
+                //If there were uncertainties, one has to add these to length and width
+                RectLength = RawLength + UncertaintyAllDim + UncertaintyLength;
+                RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
+            }
+            else if (CommonroadShape == "Circle")
+            {
+                std::cout << "Commonroad vehicles of shape circle currently not supported" << std::endl;
+                return 5;
+            }
+            else if (CommonroadShape == "Polygon")
+            {
+                std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
+                //Todo This would basically be a bounding box = rectangle?
+                return 4;
+            }
+            else
+            {
+                std::cout << "Unknown obstacle shape for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
+                return 3; //Don't know obstacle shape
+            }
+
             tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
-        }
-        else if (temp_Shape == "Circle")
-        {
-            std::cout << "Currently not supported" << std::endl;
-            //Todo: Current structure with shape as baseclass of circle and rectangle make polymorphic calls very hard
-            //todo (basically in occupancy calculation the algorithm needs to know whether this is a rectangle or a circle)
-            //todo Suggestion: Add string to subclasses: std::string shape = "Rectangle" or similar
-            //todo Otherwise check if another structure can be found, that uses polymorphism (principle "tell not ask")
-            //todo E.g. The shapes contain the information of their specific occupancy calculations (= level 2 Architecture change)
-
-            //Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve this?
-            //todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian = circle)
-            //if isinstance(item._obstacle_shape, Circle):
-            //  circ = cpp_circle()
-            //  circ.setRadius(item._obstacle_shape.radius + position_uncertainty)
-            //  circ.setCenter(item._obstacle_shape.center[0], item.obstacle_shape.center[1])
-            //elif isinstance(item._obstacle_shape, Rectangle):
-            //  circ = cpp_circle()
-            //  circ.setRadius(math.sqrt(item._obstacle_shape.length**2+item._obstacle_shape.width**2)/2.0 + position_uncertainty)
-            //else:
-            //  raise TypeError('Pedestrian with ID %s must have appropriate shape. Got shape: %s' % (
-            //        (item._obstacle_id, item._obstacle_shape.__class__)))
-        }
-        else if (temp_Shape == "Polygon")
-        {
-            std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
-            //Todo This would basically be a bounding box = rectangle?
-            return 4;
         }
         else
         {
-            std::cout << "Unknown obstacle shape for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
-            return 3; //Don't know obstacle shape
+            //This means that the obstacle is a pedestrian
+            //Small corrections for uncertainties needed if circular shape is used
+            UncertaintyAllDim = UncertaintyAllDim/2.0; //Radius instead of diameter from before
+            double UncertaintyRadius = sqrt(pow(UncertaintyLength,2)+pow(UncertaintyWidth,2))/2.0;
+            double Radius = 0; //Radius assigned to circular shape
+
+            if (CommonroadShape == "Rectangle")
+            {
+                double RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
+                double RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
+
+                Radius = sqrt(pow(RawLength,2)+pow(RawWidth,2))/2.0 + UncertaintyAllDim + UncertaintyRadius;
+            }
+            else if (CommonroadShape == "Circle")
+            {
+                double RawRadius = py_singleObstacle.attr("obstacle_shape").attr("radius").cast<double>();
+
+                Radius = RawRadius + UncertaintyAllDim + UncertaintyRadius + UncertaintyAllDim;
+            }
+            else if (CommonroadShape == "Polygon")
+            {
+                std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
+                //Todo This would basically be a bounding box = rectangle?
+                return 4;
+            }
+            else
+            {
+                std::cout << "Unknown obstacle shape for ID: " << temp_ID << " (only circles, polygons and rectangles supported)" << std::endl;
+                return 3; //Don't know obstacle shape
+            }
+
+            //Center point can be assinged independent from Commonroad Shape (all use center attribute
+            vertice CenterPoint; //Center point assigned to circular shape
+            py::object pyCenter = py_singleObstacle.attr("obstacle_shape").attr("center");
+            int XorY = 0; //Fo selection of x or y in struct
+            for (auto &el : pyCenter)
+            {
+                //not possible to loop over struct --> use i as counter to differentiate
+                if (XorY == 0) {
+                    CenterPoint.x = el.cast<double>();
+                } else {
+                    CenterPoint.y = el.cast<double>();
+                }
+                XorY++;
+            }
+            tempShape = std::make_unique<circle>(Radius,CenterPoint);
+
         }
         tempObstacle->setShape(std::move(tempShape)); //Assign created shape to obstacle
 

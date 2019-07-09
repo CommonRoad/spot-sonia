@@ -18,9 +18,9 @@
 /// \param[in] tempDynObstacle = rvalue-Reference to container with dynamicObstacles (gets plundered)
 /// \param[in] tempEgoCar = rvalue-Reference to egoVehicle pointer
 Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
-        std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
+        std::vector<std::shared_ptr<obstacle>>&& tempObstacle,
         std::shared_ptr<egoVehicle>&& tempEgoCar):
-        VehLaneletList(std::move(tempLanelet)), DynObstacleList(std::move(tempDynObstacle)), EgoCar(std::move(tempEgoCar))
+        VehLaneletList(std::move(tempLanelet)), ObstacleList(std::move(tempObstacle)), EgoCar(std::move(tempEgoCar))
 {
     PredictionDone = false;
     Scenario::timeInterval.startingTime = 0;
@@ -230,7 +230,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
 
     auto start = std::chrono::high_resolution_clock::now(); // Record start time
 
-    std::cout << "Number of obstacles: " << DynObstacleList.size() << std::endl;
+    std::cout << "Number of obstacles: " << ObstacleList.size() << std::endl;
     std::cout << "Number of lanelets: " << VehLaneletList.size() << std::endl;
     std::cout << "Number of lanes: " << LaneList.size() << std::endl;
 
@@ -263,7 +263,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     }
 
     std::vector<obstacle*> TempObstacleList;
-    for (auto &ObstPtr : DynObstacleList) {
+    for (auto &ObstPtr : ObstacleList) {
         TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
     }
 
@@ -284,11 +284,11 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     //compute the occupancy for all obstacles in the map for the time interval
     //parallelize the prediction of each obstacle
     #pragma omp parallel for schedule(guided)
-    for(size_t i = 0; i < DynObstacleList.size(); i++)
+    for(size_t i = 0; i < ObstacleList.size(); i++)
     {
-        //DynObstacleList[i]->updateInLane(TempLaneletlist); //Needed?
-        DynObstacleList[i]->manageConstraints();
-        DynObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
+        //ObstacleList[i]->updateInLane(TempLaneletlist); //Needed?
+        ObstacleList[i]->manageConstraints();
+        ObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
 
         //Todo rewrite underlying functions so that they use std::vector<unique_ptr<const T>> vec
     }
@@ -315,7 +315,7 @@ std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> Sce
 {
     if (PredictionDone) {
         std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> * >> tempTupleList;
-        for (auto it = DynObstacleList.begin(); it != DynObstacleList.end(); ++it) {
+        for (auto it = ObstacleList.begin(); it != ObstacleList.end(); ++it) {
             tempTupleList.emplace_back(std::make_tuple((*it)->getId(), (*it)->getOccupancyMatrixPtr()));
         }
         return tempTupleList; //todo: Check if this can be done more efficiently / If it makes more sense to return other information
@@ -431,143 +431,146 @@ void Scenario::writeToXML(const std::string& xmlFile)
     }
 
     // write dynamic obstacles (always write them, leave out occupancy if prediction is not done)
-    for (size_t i = 0; i < DynObstacleList.size(); i++)
+    for (size_t i = 0; i < ObstacleList.size(); i++)
     {
         // add lanelet node with id
         pugi::xml_node curObstacle = commonRoad.append_child("obstacle");
-        curObstacle.append_attribute("id") = DynObstacleList[i]->getId();
+        curObstacle.append_attribute("id") = ObstacleList[i]->getId();
 
         //Go through obstacle
-        pugi::xml_node role = curObstacle.append_child("role");
-        role.append_child(pugi::node_pcdata).set_value("dynamic");
-        if (dynamic_cast<vehicle*>(DynObstacleList[i].get()))
+        if (dynamic_cast<staticObstacle*>(ObstacleList[i].get()))
         {
+            pugi::xml_node role = curObstacle.append_child("role");
+            role.append_child(pugi::node_pcdata).set_value("static");
             pugi::xml_node type = curObstacle.append_child("type");
-            type.append_child(pugi::node_pcdata).set_value("car");
-            pugi::xml_node shape_obst = curObstacle.append_child("shape");
-            pugi::xml_node rect_shape = shape_obst.append_child("rectangle");
-            pugi::xml_node length = rect_shape.append_child("length");
-            length.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<rectangle*>(DynObstacleList[i]->getShape())->getLength()).c_str());
-            pugi::xml_node width = rect_shape.append_child("width");
-            width.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<rectangle*>(DynObstacleList[i]->getShape())->getWidth()).c_str());
-            pugi::xml_node initial_st = curObstacle.append_child("initialState");
-            pugi::xml_node pos = initial_st.append_child("position");
-            pugi::xml_node point = pos.append_child("point");
-            pugi::xml_node x = point.append_child("x");
-            x.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getXpos()).c_str());
-            pugi::xml_node y = point.append_child("y");
-            y.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getYpos()).c_str());
-            pugi::xml_node orientation = initial_st.append_child("orientation");
-            pugi::xml_node exact1 = orientation.append_child("exact");
-            exact1.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getOrientation()).c_str());
-            pugi::xml_node velocity = initial_st.append_child("velocity");
-            pugi::xml_node exact2 = velocity.append_child("exact");
-            exact2.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<dynamicObstacle*>(DynObstacleList[i].get())->getVelocity()).c_str());
-        }
-        else if(dynamic_cast<pedestrian*>(DynObstacleList[i].get()))
-        {
-            pugi::xml_node type = curObstacle.append_child("type");
-            type.append_child(pugi::node_pcdata).set_value("pedestrian");
-            pugi::xml_node shape_obst = curObstacle.append_child("shape");
-            pugi::xml_node circle_sh = shape_obst.append_child("circle");
-            pugi::xml_node radius = circle_sh.append_child("radius");
-            radius.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<circle*>(DynObstacleList[i]->getShape())->getRadius()).c_str());
-            pugi::xml_node initial_st = curObstacle.append_child("initialState");
-            pugi::xml_node pos = initial_st.append_child("position");
-            pugi::xml_node point = pos.append_child("point");
-            pugi::xml_node x = point.append_child("x");
-            x.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getXpos()).c_str());
-            pugi::xml_node y = point.append_child("y");
-            y.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getYpos()).c_str());
-            pugi::xml_node orientation = initial_st.append_child("orientation");
-            pugi::xml_node exact1 = orientation.append_child("exact");
-            exact1.append_child(pugi::node_pcdata).set_value(ToString(DynObstacleList[i]->getOrientation()).c_str());
-            pugi::xml_node velocity = initial_st.append_child("velocity");
-            pugi::xml_node exact2 = velocity.append_child("exact");
-            exact2.append_child(pugi::node_pcdata).set_value(ToString(dynamic_cast<dynamicObstacle*>(DynObstacleList[i].get())->getVelocity()).c_str());
-        }
+            type.append_child(pugi::node_pcdata).set_value("parkedVehicle");
+            pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
+            pugi::xml_node occupancy = occupancySet.append_child("occupancy");
+            pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
+            pugi::xml_node poly = shapeOfObstacle.append_child("polygon");
+            std::vector <std::vector <occTypes> > occupancyMatrix = ObstacleList[i]->getOccupancyMatrix();
 
-        // Only create occupancy node if prediction has been made
-        if (PredictionDone) {
-            pugi::xml_node occupancySet =
-                curObstacle.append_child("occupancySet");
 
-            std::vector<std::vector<occTypes>> occupancyMatrix =
-                DynObstacleList[i]->getOccupancyMatrix();
-            // add occupancy objetcs
-            for (size_t k = 0; k < occupancyMatrix.size(); k++) {
-                pugi::xml_node occupancy =
-                    occupancySet.append_child("occupancy");
-                pugi::xml_node shapeOfObstacle =
-                    occupancy.append_child("shape");
-
-                for (size_t l = 0; l < occupancyMatrix[k].size(); l++) {
-                    for (size_t n = 0;
-                         n < occupancyMatrix[k][l].vertices.size(); n++) {
-                        if (occupancyMatrix[k][l].vertices[n].outer().empty()) {
-                            continue;
-                        }
-                        pugi::xml_node poly =
-                            shapeOfObstacle.append_child("polygon");
-                        for (size_t m = 0;
-                             m <
-                             occupancyMatrix[k][l].vertices[n].outer().size();
-                             m++) {
-                            pugi::xml_node point = poly.append_child("point");
-                            point_type tempVertice =
-                                occupancyMatrix[k][l].vertices[n].outer()[m];
-                            pugi::xml_node x = point.append_child("x");
-                            x.append_child(pugi::node_pcdata)
-                                .set_value(ToString(tempVertice.x()).c_str());
-                            pugi::xml_node y = point.append_child("y");
-                            y.append_child(pugi::node_pcdata)
-                                .set_value(ToString(tempVertice.y()).c_str());
-                        }
-                    }
+            // Only create occupancy node if prediction has been made
+            if (PredictionDone)
+            {
+                // add occupancy object vertices
+                for (size_t m = 0; m < occupancyMatrix[0][0].vertices[0].outer().size(); m++)
+                {
+                    pugi::xml_node point = poly.append_child("point");
+                    point_type tempVertice = occupancyMatrix[0][0].vertices[0].outer()[m];
+                    pugi::xml_node x = point.append_child("x");
+                    x.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.x()).c_str());
+                    pugi::xml_node y = point.append_child("y");
+                    y.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.y()).c_str());
                 }
-
                 pugi::xml_node time = occupancy.append_child("time");
                 pugi::xml_node exact = time.append_child("exact");
-                exact.append_child(pugi::node_pcdata)
-                    .set_value(ToString(k + 1).c_str());
+                exact.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+            }
+        }
+        else if (dynamic_cast<dynamicObstacle*>(ObstacleList[i].get()))
+        {
+            pugi::xml_node role = curObstacle.append_child("role");
+            role.append_child(pugi::node_pcdata).set_value("dynamic");
+            if (dynamic_cast<vehicle *>(ObstacleList[i].get()))
+            {
+                pugi::xml_node type = curObstacle.append_child("type");
+                type.append_child(pugi::node_pcdata).set_value("car");
+                pugi::xml_node shape_obst = curObstacle.append_child("shape");
+                pugi::xml_node rect_shape = shape_obst.append_child("rectangle");
+                pugi::xml_node length = rect_shape.append_child("length");
+                length.append_child(pugi::node_pcdata)
+                    .set_value(
+                        ToString(dynamic_cast<rectangle *>(ObstacleList[i]->getShape())->getLength()).c_str());
+                pugi::xml_node width = rect_shape.append_child("width");
+                width.append_child(pugi::node_pcdata)
+                    .set_value(ToString(dynamic_cast<rectangle *>(ObstacleList[i]->getShape())->getWidth()).c_str());
+                pugi::xml_node initial_st = curObstacle.append_child("initialState");
+                pugi::xml_node pos = initial_st.append_child("position");
+                pugi::xml_node point = pos.append_child("point");
+                pugi::xml_node x = point.append_child("x");
+                x.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getXpos()).c_str());
+                pugi::xml_node y = point.append_child("y");
+                y.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getYpos()).c_str());
+                pugi::xml_node orientation = initial_st.append_child("orientation");
+                pugi::xml_node exact1 = orientation.append_child("exact");
+                exact1.append_child(pugi::node_pcdata)
+                    .set_value(ToString(ObstacleList[i]->getOrientation()).c_str());
+                pugi::xml_node velocity = initial_st.append_child("velocity");
+                pugi::xml_node exact2 = velocity.append_child("exact");
+                exact2.append_child(pugi::node_pcdata)
+                    .set_value(
+                        ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+            }
+            else if (dynamic_cast<pedestrian *>(ObstacleList[i].get()))
+            {
+                pugi::xml_node type = curObstacle.append_child("type");
+                type.append_child(pugi::node_pcdata).set_value("pedestrian");
+                pugi::xml_node shape_obst = curObstacle.append_child("shape");
+                pugi::xml_node circle_sh = shape_obst.append_child("circle");
+                pugi::xml_node radius = circle_sh.append_child("radius");
+                radius.append_child(pugi::node_pcdata)
+                    .set_value(ToString(dynamic_cast<circle *>(ObstacleList[i]->getShape())->getRadius()).c_str());
+                pugi::xml_node initial_st = curObstacle.append_child("initialState");
+                pugi::xml_node pos = initial_st.append_child("position");
+                pugi::xml_node point = pos.append_child("point");
+                pugi::xml_node x = point.append_child("x");
+                x.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getXpos()).c_str());
+                pugi::xml_node y = point.append_child("y");
+                y.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getYpos()).c_str());
+                pugi::xml_node orientation = initial_st.append_child("orientation");
+                pugi::xml_node exact1 = orientation.append_child("exact");
+                exact1.append_child(pugi::node_pcdata)
+                    .set_value(ToString(ObstacleList[i]->getOrientation()).c_str());
+                pugi::xml_node velocity = initial_st.append_child("velocity");
+                pugi::xml_node exact2 = velocity.append_child("exact");
+                exact2.append_child(pugi::node_pcdata)
+                    .set_value(
+                        ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+            }
+
+            // Only create occupancy node if prediction has been made
+            if (PredictionDone)
+            {
+                pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
+
+                std::vector<std::vector<occTypes>> occupancyMatrix = ObstacleList[i]->getOccupancyMatrix();
+                // add occupancy objetcs
+                for (size_t k = 0; k < occupancyMatrix.size(); k++)
+                {
+                    pugi::xml_node occupancy = occupancySet.append_child("occupancy");
+                    pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
+
+                    for (size_t l = 0; l < occupancyMatrix[k].size(); l++)
+                    {
+                        for (size_t n = 0; n < occupancyMatrix[k][l].vertices.size(); n++)
+                        {
+                            if (occupancyMatrix[k][l].vertices[n].outer().empty())
+                            {
+                                continue;
+                            }
+                            pugi::xml_node poly = shapeOfObstacle.append_child("polygon");
+                            for (size_t m = 0; m < occupancyMatrix[k][l].vertices[n].outer().size(); m++)
+                            {
+                                pugi::xml_node point = poly.append_child("point");
+                                point_type tempVertice = occupancyMatrix[k][l].vertices[n].outer()[m];
+                                pugi::xml_node x = point.append_child("x");
+                                x.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.x()).c_str());
+                                pugi::xml_node y = point.append_child("y");
+                                y.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.y()).c_str());
+                            }
+                        }
+                    }
+
+                    pugi::xml_node time = occupancy.append_child("time");
+                    pugi::xml_node exact = time.append_child("exact");
+                    exact.append_child(pugi::node_pcdata).set_value(ToString(k + 1).c_str());
+                }
             }
         }
     }
 
-    //Static obstacles
-    //Todo clarify where to add static obstacles (currently not part of Scenario)
-#if 0
-    for (size_t i = 0; i < StaticObstacleList.size(); i++)
-    {
-        pugi::xml_node role = curObstacle.append_child("role");
-        role.append_child(pugi::node_pcdata).set_value("static");
-        pugi::xml_node type = curObstacle.append_child("type");
-        type.append_child(pugi::node_pcdata).set_value("parkedVehicle");
-        pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
-        pugi::xml_node occupancy = occupancySet.append_child("occupancy");
-        pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
-        pugi::xml_node poly = shapeOfObstacle.append_child("polygon");
-        std::vector<std::vector<occTypes>> occupancyMatrix =
-            obstacles[i]->getOccupancyMatrix();
-        // add occupancy object vertices
-        for (size_t m = 0; m < occupancyMatrix[0][0].vertices[0].outer().size();
-             m++)
-        {
-            pugi::xml_node point = poly.append_child("point");
-            point_type tempVertice =
-                occupancyMatrix[0][0].vertices[0].outer()[m];
-            pugi::xml_node x = point.append_child("x");
-            x.append_child(pugi::node_pcdata)
-                .set_value(ToString(tempVertice.x()).c_str());
-            pugi::xml_node y = point.append_child("y");
-            y.append_child(pugi::node_pcdata)
-                .set_value(ToString(tempVertice.y()).c_str());
-        }
-        pugi::xml_node time = occupancy.append_child("time");
-        pugi::xml_node exact = time.append_child("exact");
-        exact.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
-    }
-#endif
 
     std::string output_name = "Results/Output_";
     std::string temp = xmlFile;

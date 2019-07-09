@@ -39,6 +39,7 @@
 import rospy
 from std_msgs.msg import Int32
 
+
 def talker():
     pub = rospy.Publisher('chatter', Int32, queue_size=1)
     rospy.init_node('talker', anonymous=True)
@@ -47,12 +48,14 @@ def talker():
     while not rospy.is_shutdown():
         timestamp = timestamp + 1
         if timestamp > 80:
-            timestamp = 0     
-	while pub.get_num_connections() < 1:
-		rospy.loginfo_throttle(60, "No subscriber!")
-	rospy.loginfo(timestamp/10.0)
+            timestamp = 0
+
+        while pub.get_num_connections() < 1:
+            rospy.loginfo_throttle(60, "No subscriber!")
+        rospy.loginfo(timestamp/10.0)
         pub.publish(timestamp)
         rate.sleep()
+
 
 if __name__ == '__main__':
     try:

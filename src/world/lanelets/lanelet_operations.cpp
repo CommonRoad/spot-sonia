@@ -172,19 +172,29 @@ std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
 }
 #endif
 
-//Moved to priate member function in scenario
-std::vector <vehicularLanelet*> noPredecessorLanelets(std::vector <vehicularLanelet>* lanelets)
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Search lanelets from a vector that don't have any predecessors
+///
+///  This function mirrors the functionality from the private function
+///  "Scenario::findLaneStarts" and is only used for the test cases to test if the lanelets were
+///  read in correctly
+///
+/// \param lanelets
+/// \return lanelets which have no predecssor as raw pointers (indicates no responsibility for memory)
+/// \note This function may become obsolete with some restructuring of the unit tests
+std::vector <vehicularLanelet*> noPredecessorLanelets(const std::vector< std::shared_ptr<vehicularLanelet> >& lanelets)
 {
+    //Potentially also use: const std::vector< std::shared_ptr<const vehicularLanelet> >
+    //But then have to use const vehicularLanelet* as return
 	std::vector <vehicularLanelet*> noPredLanelets;
-	for (size_t i = 0; i < (*lanelets).size(); i++) {
-		if((*lanelets)[i].getPredecessors().size() == 0) // lanelet has no predecessor
+	for (size_t i = 0; i < lanelets.size(); i++) {
+		if(lanelets[i]->getPredecessors().empty()) // lanelet has no predecessor
 		{
-			noPredLanelets.push_back(&(*lanelets)[i]);
+			noPredLanelets.emplace_back(lanelets[i].get());
 		}
 	}
 	return noPredLanelets;
 }
-
 
 std::vector <vehicularLanelet*> findAllSuccessorLanelets(vehicularLanelet* lanelets)
 {

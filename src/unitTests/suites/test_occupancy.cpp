@@ -12,6 +12,8 @@
 #include "../../world/obstacle/egoVehicle.h"
 #include "../../world/obstacle/obstacle_operations.h"
 #include "../../world/obstacle/pedestrian.h"
+#include "../../inputs/XMLReader.h"
+#include "../../world/Scenario.h"
 #include "../catch.hpp"
 
 #if TESTOCCUPANCY==1
@@ -159,15 +161,19 @@ TEST_CASE( "M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]")
 	param.occM1_vehicles = true;
 	param.occM2_vehicles = true;
 	param.occM3_vehicles = true;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
-	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+
+    //Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
+    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    //std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+
+    //std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    std::vector<std::shared_ptr<dynamicObstacle>> obstacles = XMLReader::createDynObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    //Scenario TestScenario(std::move(lanelets),std::move(EmptyObstacle),std::move(EmpytEgo));
+    //std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
-	vehicle* car = dynamic_cast<vehicle*>(obstacles[1]);
+	vehicle* car = dynamic_cast<vehicle*>(obstacles[1].get());
 	mpolygon_t M1_withoutUncertainties, M1_withUncertainties;
 
 	car->setOrientationError(0.0);
@@ -206,17 +212,6 @@ TEST_CASE( "M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]")
 	REQUIRE( boost::geometry::area(M1_withoutUncertainties[9]) <= boost::geometry::area(M1_withUncertainties[9]));
 	REQUIRE( boost::geometry::within(M1_withoutUncertainties[9], M1_withUncertainties[9]));
 
-
-	while(!(obstacles.empty()))
-	{
-		obstacle* temp = obstacles.back();
-		obstacles.pop_back();
-		if( temp != 0)
-		{
-			delete temp;
-			temp = 0;
-		}
-	 }
 }
 
 TEST_CASE( "M1_Occupancy_basic", "[M1_Occupancy_basic]")
@@ -231,16 +226,20 @@ TEST_CASE( "M1_Occupancy_basic", "[M1_Occupancy_basic]")
 	param.occM2_vehicles = true;
 	param.occM3_vehicles = true;
 	param.a_max_vehicles = 0.6;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
-	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+
+    //Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
+    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    //std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+
+    //std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    std::vector<std::shared_ptr<dynamicObstacle>> obstacles = XMLReader::createDynObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    //Scenario TestScenario(std::move(lanelets),std::move(EmptyObstacle),std::move(EmpytEgo));
+    //std::vector<std::shared_ptr<const lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
 	mpolygon_t result;
-	dynamic_cast<vehicle*>(obstacles[1])->M1_accelerationBasedOccupancy(timeInterval, &result);
+	dynamic_cast<vehicle*>(obstacles[1].get())->M1_accelerationBasedOccupancy(timeInterval, &result);
 
 	mpolygon_t enlarged_M1;
 	enlarged_M1.resize(10);
@@ -278,62 +277,58 @@ TEST_CASE( "M1_Occupancy_basic", "[M1_Occupancy_basic]")
 	REQUIRE( boost::geometry::within(result[8], enlarged_M1[8]));
 	REQUIRE( boost::geometry::within(result[9], enlarged_M1[9]));
 
-	while(!(obstacles.empty()))
-	{
-		obstacle* temp = obstacles.back();
-		obstacles.pop_back();
-		if( temp != 0)
-		{
-			delete temp;
-			temp = 0;
-		}
-	 }
-
 }
 
 TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 {
 	parameters param;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
+
+    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
 	// compute the shortest path for every lane
 	for (size_t i = 0; i < lanelets.size(); i++)
 	{
-		lanelets[i].constructOuterPolygon();
+		lanelets[i]->constructOuterPolygon();
 	}
 
+    std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    std::vector<std::shared_ptr<dynamicObstacle>> obstacles = XMLReader::createDynObstacleFromXML(xmlFileDirectory, &param, 0.0);
 
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
-	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
+    //The lanes are only created during construction of a scenario: Normally the memory from both lanelets and obstacles
+    // is moved, but here want to use it later --> copy
+    std::vector<std::shared_ptr<dynamicObstacle>> ObstacleCopy = obstacles;
+    std::vector <std::shared_ptr<vehicularLanelet>> LaneletsCopy = lanelets;
+    Scenario TestScenario(std::move(LaneletsCopy),std::move(ObstacleCopy),std::move(EmpytEgo));
+    std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
+
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
-	vehicle* car = dynamic_cast<vehicle*>(obstacles[1]);
+	vehicle* car = dynamic_cast<vehicle*>(obstacles[1].get());
 	mpolygon_t M2_withoutUncertainties, M2_withUncertainties;
 
 	std::vector<size_t> reachabelLanelet_ids;
 	for(size_t i = 0; i < lanelets.size(); i++)
 	{
-		reachabelLanelet_ids.emplace_back(lanelets[i].getId());
+		reachabelLanelet_ids.emplace_back(lanelets[i]->getId());
 	}
 
 	// compute the shortest path for every lane
 	for (size_t i = 0; i <lanes.size(); i++)
 	{
-		lanes[i].calculateShortestPath();
-		lanes[i].constructOuterPolygon();
-		lanes[i].calcCenterVerticesDistances();
-		lanes[i].calcMaxSpeedLimit();
+		lanes[i]->calculateShortestPath();
+		lanes[i]->constructOuterPolygon();
+		lanes[i]->calcCenterVerticesDistances();
+		lanes[i]->calcMaxSpeedLimit();
 	}
 
 
 	car->setOrientationError(0.0);
 	car->setVelocityError(0.0);
 	car->setAccelerationError(0.0);
-
-	car->M2_laneFollowingOccupancy(&lanes[0], timeInterval, &reachabelLanelet_ids, &M2_withoutUncertainties);
+        //car->updateInLane(lanes);
+	car->M2_laneFollowingOccupancy(lanes[0].get(), timeInterval, &reachabelLanelet_ids, &M2_withoutUncertainties);
 
 
 
@@ -341,7 +336,7 @@ TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 	car->setVelocityError(1.0);
 	car->setAccelerationError(1.0);
 
-	car->M2_laneFollowingOccupancy(&lanes[0], timeInterval, &reachabelLanelet_ids, &M2_withUncertainties);
+	car->M2_laneFollowingOccupancy(lanes[0].get(), timeInterval, &reachabelLanelet_ids, &M2_withUncertainties);
 
 
 	REQUIRE( M2_withUncertainties.size() == M2_withoutUncertainties.size());
@@ -361,7 +356,7 @@ TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 	car->setVelocityError(0.0);
 	car->setAccelerationError(0.0);
 
-	car->M2_laneFollowingOccupancy(&lanes[1], timeInterval, &reachabelLanelet_ids, &M2_withoutUncertainties);
+	car->M2_laneFollowingOccupancy(lanes[1].get(), timeInterval, &reachabelLanelet_ids, &M2_withoutUncertainties);
 
 
 
@@ -369,7 +364,7 @@ TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 	car->setVelocityError(1.0);
 	car->setAccelerationError(1.0);
 
-	car->M2_laneFollowingOccupancy(&lanes[1], timeInterval, &reachabelLanelet_ids, &M2_withUncertainties);
+	car->M2_laneFollowingOccupancy(lanes[1].get(), timeInterval, &reachabelLanelet_ids, &M2_withUncertainties);
 
 
 	REQUIRE( M2_withUncertainties.size() == M2_withoutUncertainties.size());
@@ -385,16 +380,6 @@ TEST_CASE( "M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
 	REQUIRE( boost::geometry::area(M2_withoutUncertainties[8]) <= boost::geometry::area(M2_withUncertainties[8]));
 	REQUIRE( boost::geometry::area(M2_withoutUncertainties[9]) <= boost::geometry::area(M2_withUncertainties[9]));
 
-	while(!(obstacles.empty()))
-	{
-		obstacle* temp = obstacles.back();
-		obstacles.pop_back();
-		if( temp != 0)
-		{
-			delete temp;
-			temp = 0;
-		}
-	 }
 }
 
 
@@ -408,40 +393,50 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 	param.occM1_vehicles = true;
 	param.occM2_vehicles = true;
 	param.occM3_vehicles = true;
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/XML_commonRoad_minimalExample.xml");
 
-	// compute the shortest path for every lane
+    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+
+
+    std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    std::vector<std::shared_ptr<staticObstacles>> obstacles = XMLReader::createStatObstacleFromXML(xmlFileDirectory, &param, 0.0);
+
+    //The lanes are only created during construction of a scenario: Normally the memory from both lanelets and obstacles
+    // is moved, but here want to use it later --> copy
+    std::vector<std::shared_ptr<dynamicObstacle>> ObstacleCopy = obstacles;
+    std::vector <std::shared_ptr<vehicularLanelet>> LaneletsCopy = lanelets;
+    Scenario TestScenario(std::move(LaneletsCopy),std::move(ObstacleCopy),std::move(EmpytEgo));
+    std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
+
+    // compute the shortest path for every lane
 	for (size_t i = 0; i < lanelets.size(); i++)
 	{
-		lanelets[i].constructOuterPolygon();
+		lanelets[i]->constructOuterPolygon();
 	}
-
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
 
 	// compute the shortest path for every lane
 	for (size_t i = 0; i <lanes.size(); i++)
 	{
-		lanes[i].calculateShortestPath();
-		lanes[i].constructOuterPolygon();
-		lanes[i].calcCenterVerticesDistances();
-		lanes[i].calcMaxSpeedLimit();
+		lanes[i]->calculateShortestPath();
+		lanes[i]->constructOuterPolygon();
+		lanes[i]->calcCenterVerticesDistances();
+		lanes[i]->calcMaxSpeedLimit();
 	}
-
-	std::vector <obstacle*> obstacles;
-	obstacles = createObstacleFromXML("unittest_data/XML_commonRoad_minimalExample.xml", &obstacles, &param, 0.0, false, &lanes);
 
 	timeStruct timeInterval = {0.0, 0.1, 1.0};
 
+    //doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime,
+    //const int& NumThreads)
+
 	egoVehicle ego_car;
-	rectangle* rect = new rectangle(5, 2);
+	//rectangle* rect = new rectangle(5, 2);
+        std::unique_ptr<shape> rect = std::make_unique<rectangle>(5,2);
 	ego_car.setShape(rect);
 
-	mpolygon_t unionLanelets = unify_lanelets(&lanelets);
-
+	mpolygon_t unionLanelets = unify_lanelets(lanelets);
 
 	obstacles.front()->manageConstraints();
-	obstacles.front()->computeOccupancyCore(&lanelets, &lanes, timeInterval, &ego_car, &unionLanelets);
+	obstacles.front()->computeOccupancyCore(lanelets, &lanes, timeInterval, ego_car, unionLanelets);
 	const std::vector <std::vector <occTypes> >& occMatrix = obstacles.front()->getOccupancyMatrix();
 
 

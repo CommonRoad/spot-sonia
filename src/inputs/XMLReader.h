@@ -16,11 +16,11 @@ namespace XMLReader {
 // creates all dynamic obstacles objects from the XML input
 std::vector<std::shared_ptr<dynamicObstacle>>
 createDynObstacleFromXML(const std::string &xmlFile, const parameters *param,
-                         const int &timeStamp);
+                         const double &timeStamp);
 
 // creates all dynamic obstacles objects from the XML input
 std::vector<std::shared_ptr<staticObstacle>> createStatObstacleFromXML(const std::string &xmlFile,
-                                                                       const parameters *param, const int &timeStamp);
+                                                                       const parameters *param, const double &timeStamp);
 
 // creates all vehicular lanelet objects from the XML input
 std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::string& xmlFile);

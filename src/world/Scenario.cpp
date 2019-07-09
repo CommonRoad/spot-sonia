@@ -19,7 +19,7 @@
 /// \param[in] tempEgoCar = rvalue-Reference to egoVehicle pointer
 Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
         std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
-                   std::shared_ptr<egoVehicle>&& tempEgoCar):
+        std::shared_ptr<egoVehicle>&& tempEgoCar):
         VehLaneletList(std::move(tempLanelet)), DynObstacleList(std::move(tempDynObstacle)), EgoCar(std::move(tempEgoCar))
 {
     PredictionDone = false;
@@ -161,12 +161,23 @@ void Scenario::createLanesFromLanelets()
 
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//Todo WriteScenario to XML is moved from SPOT to Scenario class making this function obsolete (for now)
-std::vector<std::shared_ptr<vehicularLanelet>>
-Scenario::getVehicularLaneletList() {
-  return Scenario::VehLaneletList;
-}
+/// \brief Get the stored list of lanes
+///
+///  The receiver is not allowed to change the values from the different lane instances
+///  This function is solely used for testing inside unit tests and shouldn't be used otherwise
+///
+std::vector<std::shared_ptr<lane>> Scenario::getLaneList() const
+{
+    //Later: std::vector<std::shared_ptr<const lane>> Scenario::getLaneList() const
+    //Ensure, that values of pointers cannot be changed by caller
+    //std::vector<std::shared_ptr<const lane>> returnLanes;
+    //returnLanes.assign(Scenario::LaneList.begin(), Scenario::LaneList.end());
+    //return returnLanes;
+    //alternatively could also return a const reference to the member itself
 
+    //For now: unitTests change lane instances thus:
+    return Scenario::LaneList;
+}
 
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -275,6 +286,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     #pragma omp parallel for schedule(guided)
     for(size_t i = 0; i < DynObstacleList.size(); i++)
     {
+        //DynObstacleList[i]->updateInLane(TempLaneletlist); //Needed?
         DynObstacleList[i]->manageConstraints();
         DynObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
 

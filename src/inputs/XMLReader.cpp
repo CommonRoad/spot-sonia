@@ -13,7 +13,7 @@ namespace XMLReader
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 std::vector<std::shared_ptr<dynamicObstacle>> createDynObstacleFromXML(const std::string &xmlFile,
-                                                                       const parameters *param, const int &timeStamp)
+                                                                       const parameters *param, const double &timeStamp)
 {
 
     std::vector<std::shared_ptr<dynamicObstacle>> obstacleList{};
@@ -110,7 +110,7 @@ std::vector<std::shared_ptr<dynamicObstacle>> createDynObstacleFromXML(const std
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 std::vector<std::shared_ptr<staticObstacle>> createStatObstacleFromXML(const std::string &xmlFile,
-                                                                       const parameters *param, const int &timeStamp)
+                                                                       const parameters *param, const double &timeStamp)
 {
 
     std::vector<std::shared_ptr<staticObstacle>> obstacleList{};

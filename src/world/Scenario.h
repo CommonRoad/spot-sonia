@@ -21,6 +21,7 @@
 //#include "obstacle/vehicle.h" //todo change to subclasses?
 #include "obstacle/egoVehicle.h"
 #include "obstacle/pedestrian.h"
+#include "obstacle/staticObstacle.h"
 #include "../geometry/rectangle.h"
 #include "../geometry/circle.h"
 
@@ -37,8 +38,8 @@ class Scenario {
                  std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
                  std::shared_ptr<egoVehicle>&& tempEgoCar);
         ~Scenario();
-        std::vector<std::shared_ptr<vehicularLanelet>>
-        getVehicularLaneletList();
+        std::vector<std::shared_ptr<lane>> getLaneList() const; //Only used for unit tests
+        //Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do changes in lane)
 
         //Function that triggers occupancy calculation of each obstacle member
         uint8_t doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime, const int& NumThreads);
@@ -48,7 +49,7 @@ class Scenario {
 
         void writeToXML(const std::string& xmlFile); //Write all information into XML
 
-  private:
+    private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
         std::vector <vehicularLanelet*> findLaneStarts() const; //Called solely during laneCreation
 
@@ -61,6 +62,7 @@ class Scenario {
     std::vector< std::shared_ptr<vehicularLanelet> >VehLaneletList;
     std::vector< std::shared_ptr<lane> >LaneList;
     std::vector< std::shared_ptr<dynamicObstacle> > DynObstacleList; //todo check if parentClass Obstacle to use
+    //std::vector< std::shared_ptr<staticObstacle> > StatObstacleList;
     std::shared_ptr<egoVehicle> EgoCar;
 
     bool PredictionDone;

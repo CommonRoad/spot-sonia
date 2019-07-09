@@ -73,36 +73,12 @@ int main()
     std::string xmlFile = "unittest_data/";
     xmlFile += xmlInput;
 
-    //Todo Change createLaneletFromXML so that it correpsonds to Scenario definition
     std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFile);
-    /*
-    std::vector <std::shared_ptr<vehicularLanelet> > tempLaneletContainer{};
-    for (auto &lanelet : lanelets)
-    {
-        std::shared_ptr<vehicularLanelet> tempLanelet = std::make_shared<vehicularLanelet>(lanelet); //no copy constructor, but shallow copy here sufficient (desired)
-        tempLaneletContainer.emplace_back(tempLanelet);
-    } */
 
-    //Todo Change createObstacleFromXML so that it correpsonds to Scenario definition
-    //std::vector <lane*> EmptyLanes{}; //New interface creates lanes internally in Scenario
     std::vector<std::shared_ptr<dynamicObstacle>> obstacleVector{};
     parameters param;
     int timeStamp = 0;
     obstacleVector = XMLReader::createDynObstacleFromXML(xmlFile, &param, timeStamp);
-
-
-    /*std::vector <std::shared_ptr<dynamicObstacle>> tempDynObstacleContainer{};
-    for (auto& SingleObstacle : obstacleVector)
-    {
-        dynamicObstacle* CastedObstacle = dynamic_cast<dynamicObstacle*>(SingleObstacle);
-
-        if (CastedObstacle != nullptr) //Obstacle FormXML contains also static Obstacles (then here nullptr)
-        {
-            std::shared_ptr<dynamicObstacle> tempObstacle(CastedObstacle);
-            tempDynObstacleContainer.emplace_back(tempObstacle);
-        }
-
-    }*/
 
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
     Spot* SpotInterface = Spot::getInstance();

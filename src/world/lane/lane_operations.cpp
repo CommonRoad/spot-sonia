@@ -10,7 +10,7 @@
 #pragma omp declare reduction(merge_lanes : std::vector <lane> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 
-//This function is moved to prrivate member function in Scenario
+//This function is moved to private member function in Scenario
 #if 0
 void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
 {

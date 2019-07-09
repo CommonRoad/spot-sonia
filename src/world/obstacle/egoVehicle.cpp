@@ -430,7 +430,7 @@ void egoVehicle::M1_accelerationBasedOccupancy(timeStruct& timeInterval,
 	}
 }
 
-void egoVehicle::constantVelocityPrediction(timeStruct timeInterval, std::vector <lane>* lanes) {
+void egoVehicle::constantVelocityPrediction(timeStruct& timeInterval) {
 
 		occupancyMatrix.clear();
 		occupancyMatrix.shrink_to_fit();
@@ -593,7 +593,7 @@ void egoVehicle::constantVelocityPrediction(timeStruct timeInterval, std::vector
 
 		this->setOccupancyMatrix(std::move(occMatrix));
 }
-void egoVehicle::constantAccelerationPrediction(timeStruct timeInterval, std::vector <lane>* lanes) {
+void egoVehicle::constantAccelerationPrediction(timeStruct& timeInterval) {
 
 	occupancyMatrix.clear();
 	occupancyMatrix.shrink_to_fit();

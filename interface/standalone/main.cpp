@@ -75,10 +75,10 @@ int main()
 
     std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFile);
 
-    std::vector<std::shared_ptr<dynamicObstacle>> obstacleVector{};
+    std::vector<std::shared_ptr<obstacle>> obstacleVector{};
     parameters param;
     int timeStamp = 0;
-    obstacleVector = XMLReader::createDynObstacleFromXML(xmlFile, &param, timeStamp);
+    obstacleVector = XMLReader::createObstacleFromXML(xmlFile, &param, timeStamp);
 
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
     Spot* SpotInterface = Spot::getInstance();

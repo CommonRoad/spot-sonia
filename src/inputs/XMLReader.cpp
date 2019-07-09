@@ -8,15 +8,15 @@
 #include "../inputs/pugi_xml/pugixml.hpp"
 #include "../world/obstacle/vehicle.h"
 
-namespace XMLReader
-{
+//namespace XMLReader
+//{
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-std::vector<std::shared_ptr<dynamicObstacle>> createDynObstacleFromXML(const std::string &xmlFile,
-                                                                       const parameters *param, const double &timeStamp)
+std::vector<std::shared_ptr<obstacle>> XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *param,
+                                                             const double &timeStamp)
 {
 
-    std::vector<std::shared_ptr<dynamicObstacle>> obstacleList{};
+    std::vector<std::shared_ptr<obstacle>> obstacleList{};
     pugi::xml_document doc;
     if (!doc.load_file(xmlFile.c_str()))
     {
@@ -99,34 +99,7 @@ std::vector<std::shared_ptr<dynamicObstacle>> createDynObstacleFromXML(const std
                 }
             }
             // Todo Add other obstacles than cars
-        }
-    }
-
-    return obstacleList;
-}
-
-
-
-
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-std::vector<std::shared_ptr<staticObstacle>> createStatObstacleFromXML(const std::string &xmlFile,
-                                                                       const parameters *param, const double &timeStamp)
-{
-
-    std::vector<std::shared_ptr<staticObstacle>> obstacleList{};
-    pugi::xml_document doc;
-    if (!doc.load_file(xmlFile.c_str()))
-    {
-        throw std::runtime_error("Couldn't load XML-File");
-    }
-
-    pugi::xml_node commonRoad = doc.child("commonRoad");
-    for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
-         roadElements = roadElements.next_sibling())
-    {
-        if (!(strcmp(roadElements.name(), "obstacle")))
-        {
-            if (!(strcmp(roadElements.first_child().text().as_string(), "static")))
+            else if (!(strcmp(roadElements.first_child().text().as_string(), "static")))
             {
                 std::shared_ptr<staticObstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
                 // depending on obstacle type)
@@ -139,7 +112,7 @@ std::vector<std::shared_ptr<staticObstacle>> createStatObstacleFromXML(const std
                         pugi::xml_node var = child.first_child();
                         tempObstacle->setOrientation(var.child("orientation").text().as_double());
                         tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
-                                          var.child("center").child("y").text().as_double());
+                                                  var.child("center").child("y").text().as_double());
                         std::unique_ptr<shape> rect = std::make_unique<rectangle>(
                             var.child("length").text().as_double(), var.child("width").text().as_double());
                         tempObstacle->setShape(std::move(rect));
@@ -150,18 +123,19 @@ std::vector<std::shared_ptr<staticObstacle>> createStatObstacleFromXML(const std
             }
         }
     }
+
     return obstacleList;
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::string& xmlFile)
+std::vector<std::shared_ptr<vehicularLanelet>> XMLReader::createLaneletFromXML(const std::string &xmlFile)
 {
-    //temporary pointer which stores translated lanelets
-    std::vector <std::shared_ptr<vehicularLanelet> > tempLaneletContainer{};
-
+    // temporary pointer which stores translated lanelets
+    std::vector<std::shared_ptr<vehicularLanelet>> tempLaneletContainer{};
 
     pugi::xml_document doc;
-    if (!doc.load_file(xmlFile.c_str())) throw std::runtime_error("Couldn't load XML-File");
+    if (!doc.load_file(xmlFile.c_str()))
+        throw std::runtime_error("Couldn't load XML-File");
 
     pugi::xml_node commonRoad = doc.child("commonRoad");
     if ((strcmp(commonRoad.attribute("commonRoad").value(), "2017a")))
@@ -169,7 +143,7 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
         // get the number of lanelets
         size_t n = std::distance(commonRoad.children("lanelet").begin(), commonRoad.children("lanelet").end());
         tempLaneletContainer.clear();
-        tempLaneletContainer.reserve(n); //Already know the size --> Faster memory allocation
+        tempLaneletContainer.reserve(n); // Already know the size --> Faster memory allocation
 
         /*
          * all lanelets must be initialized first because they are referencing
@@ -180,16 +154,17 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
         {
             vehicularLanelet newLanelet;
 
-            //make_shared is faster than (new vehicularLanelet());
-            std::shared_ptr<vehicularLanelet> tempLanelet =  std::make_shared<vehicularLanelet>();
+            // make_shared is faster than (new vehicularLanelet());
+            std::shared_ptr<vehicularLanelet> tempLanelet = std::make_shared<vehicularLanelet>();
             tempLaneletContainer.emplace_back(tempLanelet);
         }
 
         size_t arrayIndex = 0;
         // set id of the lanelets
-        for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements; roadElements = roadElements.next_sibling())
+        for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
+             roadElements = roadElements.next_sibling())
         {
-            if(!(strcmp(roadElements.name(), "lanelet")))
+            if (!(strcmp(roadElements.name(), "lanelet")))
             {
                 tempLaneletContainer[arrayIndex]->setId(roadElements.first_attribute().as_int());
                 arrayIndex++;
@@ -198,18 +173,19 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
 
         // get the other values of the lanelets
         arrayIndex = 0;
-        for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements; roadElements = roadElements.next_sibling())
+        for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
+             roadElements = roadElements.next_sibling())
         {
-            if(!(strcmp(roadElements.name(), "lanelet")))
+            if (!(strcmp(roadElements.name(), "lanelet")))
             {
                 for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling())
                 {
                     // set left bound
-                    if(!(strcmp(child.name(), "leftBound")))
+                    if (!(strcmp(child.name(), "leftBound")))
                     {
                         for (pugi::xml_node points = child.first_child(); points; points = points.next_sibling())
                         {
-                            if(!(strcmp(points.name(), "point")))
+                            if (!(strcmp(points.name(), "point")))
                             {
                                 vertice newVertice;
                                 newVertice.x = points.child("x").text().as_double();
@@ -220,11 +196,11 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
                         continue;
                     }
                     // set right bound
-                    if(!(strcmp(child.name(), "rightBound")))
+                    if (!(strcmp(child.name(), "rightBound")))
                     {
                         for (pugi::xml_node points = child.first_child(); points; points = points.next_sibling())
                         {
-                            if(!(strcmp(points.name(), "point")))
+                            if (!(strcmp(points.name(), "point")))
                             {
                                 vertice newVertice;
                                 newVertice.x = points.child("x").text().as_double();
@@ -235,12 +211,12 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
                         continue;
                     }
                     // set successor lanelets
-                    if(!(strcmp(child.name(), "successor")))
+                    if (!(strcmp(child.name(), "successor")))
                     {
                         size_t successorId = child.first_attribute().as_int();
                         for (size_t i = 0; i < n; i++)
                         {
-                            if(tempLaneletContainer[i]->getId() == successorId)
+                            if (tempLaneletContainer[i]->getId() == successorId)
                             {
                                 tempLaneletContainer[arrayIndex]->addSuccessor(tempLaneletContainer[i].get());
                                 break;
@@ -249,12 +225,12 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
                         continue;
                     }
                     // set predecessor lanelets
-                    if(!(strcmp(child.name(), "predecessor")))
+                    if (!(strcmp(child.name(), "predecessor")))
                     {
                         size_t predecessorId = child.first_attribute().as_int();
                         for (size_t i = 0; i < n; i++)
                         {
-                            if(tempLaneletContainer[i]->getId() == predecessorId)
+                            if (tempLaneletContainer[i]->getId() == predecessorId)
                             {
                                 tempLaneletContainer[arrayIndex]->addPredecessor(tempLaneletContainer[i].get());
                                 break;
@@ -263,14 +239,14 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
                         continue;
                     }
                     // set left adjacent lanelets
-                    if(!(strcmp(child.name(), "adjacentLeft")))
+                    if (!(strcmp(child.name(), "adjacentLeft")))
                     {
                         size_t adjacentId = child.attribute("ref").as_int();
                         std::string dir = child.attribute("drivingDir").as_string();
                         // std::cout << "string_dir: " << dir << std::endl;
                         for (size_t i = 0; i < n; i++)
                         {
-                            if(tempLaneletContainer[i]->getId() == adjacentId)
+                            if (tempLaneletContainer[i]->getId() == adjacentId)
                             {
                                 tempLaneletContainer[arrayIndex]->setLeftAdjacent(tempLaneletContainer[i].get(), dir);
                                 break;
@@ -279,13 +255,13 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
                         continue;
                     }
                     // set right adjacent lanelets
-                    if(!(strcmp(child.name(), "adjacentRight")))
+                    if (!(strcmp(child.name(), "adjacentRight")))
                     {
                         size_t adjacentId = child.attribute("ref").as_int();
                         std::string dir = child.attribute("drivingDir").as_string();
                         for (size_t i = 0; i < n; i++)
                         {
-                            if(tempLaneletContainer[i]->getId() == adjacentId)
+                            if (tempLaneletContainer[i]->getId() == adjacentId)
                             {
                                 tempLaneletContainer[arrayIndex]->setRightAdjacent(tempLaneletContainer[i].get(), dir);
                                 break;
@@ -294,7 +270,7 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
                         continue;
                     }
                     // set speed limit
-                    if(!(strcmp(child.name(), "speedLimit")))
+                    if (!(strcmp(child.name(), "speedLimit")))
                     {
                         for (size_t i = 0; i < n; i++)
                         {
@@ -316,5 +292,4 @@ std::vector <std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::
     return tempLaneletContainer;
 }
 
-
-} // namespace XMLReader
+//}; // namespace XMLReader

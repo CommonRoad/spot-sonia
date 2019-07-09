@@ -29,6 +29,8 @@ file(GLOB_RECURSE spot_files
     "src/inputs/pugi_xml/*.h"
     "src/inputs/pugi_xml/*.cpp"
     "src/auxiliaryDefs/*.h"
+    "src/inputs/XMLReader.cpp"
+    "src/inputs/XMLReader.h"
 )
 
 if (PYTHON)
@@ -40,7 +42,7 @@ else()
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
     set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
-    add_executable(spot_exec ${spot_files} interface/standalone/main.cpp interface/standalone/main.h src/inputs/XMLReader.cpp src/inputs/XMLReader.h)
+    add_executable(spot_exec ${spot_files} interface/standalone/main.cpp interface/standalone/main.h)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
 
 

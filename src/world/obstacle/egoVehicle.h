@@ -55,9 +55,10 @@ public:
 	void calcTrajectory(timeStruct timeInterval);
 
 
-	// motion of the ego vehicle with constant acceleration/velocity
-	void constantVelocityPrediction(timeStruct timeInterval, std::vector<lane>* lanes);
-	void constantAccelerationPrediction(timeStruct timeInterval, std::vector <lane>* lanes);
+	// motion of the ego vehicle with constant acceleration/velocity: lane from member is used (previously also unused
+	//lane* parameter given
+	void constantVelocityPrediction(timeStruct& timeInterval);
+	void constantAccelerationPrediction(timeStruct& timeInterval);
 
 	// the front bound of the safe-distance occ is the clostest travelled distance at time t
 	void calcM3Bound(std::vector<obstacle*>& obstacles, timeStruct timeInterval); //Todo: Finalize handling of parameters: const obstacles possible?

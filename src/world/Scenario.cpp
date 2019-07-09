@@ -273,6 +273,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     EgoCar->updateInLanelets(TempLaneletlist);
     EgoCar->calcTrajectory(timeInterval);
     EgoCar->calcM3Bound(TempObstacleList, timeInterval);
+    EgoCar->constantVelocityPrediction(timeInterval); //Todo is included in some test cases --> should do here too?
 
     mpolygon_t unionLanelets = unify_lanelets(TempLaneletlist);
 
@@ -286,7 +287,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     #pragma omp parallel for schedule(guided)
     for(size_t i = 0; i < ObstacleList.size(); i++)
     {
-        //ObstacleList[i]->updateInLane(TempLaneletlist); //Needed?
+        ObstacleList[i]->updateInLane(TempLanelist); //Needed?
         ObstacleList[i]->manageConstraints();
         ObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
 

@@ -672,7 +672,6 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
                 //and vector with polygon_type (boost object --> Can be used to obtain vertices of occupancies)
 
                 //-------------------------------------------------------------------
-                //Todo this information seems to be currently not used by interface?
                 if (OccAtLane.forLane.empty())
                 {
                     //std::vector<lane*> is empty --> Set lane_id = 0
@@ -681,6 +680,8 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
                 else
                 {
                     pyVelocityOneLane.append(OccAtLane.forLane[0]->getId()); //ID = first Lane in vector
+                    //Todo Discussed: instead of lane ids give list of lanelet ids back (Commonroad has no notion
+                    // of lanes
 
                 }
                 pyVelocityOneLane.append(OccAtLane.minVelo);

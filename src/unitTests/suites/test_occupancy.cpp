@@ -487,12 +487,13 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
 
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 1);
+    std::shared_ptr<egoVehicle> CopyEgo = tempEgo;
     std::vector<obstacle*> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
     }
 
-    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(tempEgo));
+    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo)); //dont use the three variables later
 
     float GiveStartTime = 0.0;
     float GiveTimeStep = 0.1;
@@ -547,11 +548,12 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 15);
+    std::shared_ptr<egoVehicle> CopyEgo = tempEgo; //Need tempEgo for later
     std::vector<obstacle*> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(tempEgo));
+    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo)); //dont use the three variables later
 
     float GiveStartTime = 0.0;
     float GiveTimeStep = 0.1;
@@ -604,11 +606,12 @@ TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
 
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 15);
+    std::shared_ptr<egoVehicle> CopyEgo = tempEgo; //Need tempEgo for later
     std::vector<obstacle*> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(tempEgo));
+    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo));
 
     float GiveStartTime = 0.0;
     float GiveTimeStep = 0.1;
@@ -661,11 +664,12 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
 
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 15);
+    std::shared_ptr<egoVehicle> CopyEgo = tempEgo; //Need tempEgo for later
     std::vector<obstacle*> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(tempEgo));
+    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo));
 
     float GiveStartTime = 0.0;
     float GiveTimeStep = 0.1;
@@ -674,7 +678,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
-    vehicle *car = dynamic_cast<vehicle*>(obstacles.front().get());
+    vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
     car->setCompute_Occ_M3(true);
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);

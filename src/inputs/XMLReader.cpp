@@ -110,12 +110,21 @@ std::vector<std::shared_ptr<obstacle>> XMLReader::createObstacleFromXML(const st
                     if (!(strcmp(child.name(), "shape")))
                     {
                         pugi::xml_node var = child.first_child();
-                        tempObstacle->setOrientation(var.child("orientation").text().as_double());
-                        tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
-                                                  var.child("center").child("y").text().as_double());
+                        //tempObstacle->setOrientation(var.child("orientation").text().as_double());
+                        //tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
+                        //                         var.child("center").child("y").text().as_double());
                         std::unique_ptr<shape> rect = std::make_unique<rectangle>(
                             var.child("length").text().as_double(), var.child("width").text().as_double());
                         tempObstacle->setShape(std::move(rect));
+                    }
+                    else if(!(strcmp(child.name(), "initialState")))
+                    {
+                        pugi::xml_node states = child;
+                        //tempObstacle->setTimeStamp(timeStamp / 10.0);
+                        //tempObstacle->setOffset(0.0);
+                        tempObstacle->setPosition(states.child("position").child("point").child("x").text().as_double(),
+                                                  states.child("position").child("point").child("y").text().as_double());
+                        tempObstacle->setOrientation(states.child("orientation").child("exact").text().as_double());
                     }
                 }
                 // obst->updateInLane(lanes);

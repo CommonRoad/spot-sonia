@@ -95,7 +95,10 @@ void Scenario::createLanesFromLanelets()
         std::vector <vehicularLanelet*> LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
         while (!LastInLane.empty() && !cycle)
         {
-            for (size_t k = 0; k < LastInLane.size(); k++)
+            //for (size_t k = 0; k < LastInLane.size(); k++)
+            //Go backwards through vector (so that no new element is asserted before copying the lanes
+            //This makes the copying approach a lot easier
+            for (int k = LastInLane.size() - 1; k >= 0 ; k--) //need signed int (before used size_t)
             {
                 //One successor (size() = 1) = continue through lanelets
                 //Multiple successors (size() > 1) = first successor is the current lane, the others build a new one
@@ -144,7 +147,8 @@ void Scenario::createLanesFromLanelets()
                     std::vector <double> speedlim(LastInLane.at(k)->getLeftBorder().size()-1, LastInLane.at(k)->getSpeedLimit());
                     LaneList.at(LaneIndex)->addSpeedLimit(std::move(speedlim));
 
-                    LaneList.emplace_back(std::move(tempLaneObject)); //push back fork
+                    //LaneList.emplace_back(std::move(tempLaneObject)); //push back fork
+                    LaneList.insert(LaneList.begin()+LaneIndex+1, std::move(tempLaneObject)); //Insert after current lane
                     ++size; //Added new lane --> Outer loop is increased by one
                 }
             }
@@ -284,7 +288,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
 
     //compute the occupancy for all obstacles in the map for the time interval
     //parallelize the prediction of each obstacle
-    #pragma omp parallel for schedule(guided)
+    //#pragma omp parallel for schedule(guided) //Todo uncomment
     for(size_t i = 0; i < ObstacleList.size(); i++)
     {
         ObstacleList[i]->updateInLane(TempLanelist); //Needed?

@@ -1,11 +1,11 @@
-cmake_minimum_required(VERSION 2.8.3)
-project(set_based_prediction)
+cmake_minimum_required(VERSION 2.8.12)
+project(spot)
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 
 ## Compile as C++11, supported in ROS Kinetic and newer
 #SET(CMAKE_C_COMPILER /usr/bin/clang-6.0)
 #SET(CMAKE_CXX_COMPILER /usr/bin/clang++-6.0)
 add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
-
 find_package(OpenMP)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
@@ -13,93 +13,132 @@ if (OPENMP_FOUND)
     set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${OpenMP_EXE_LINKER_FLAGS} -lboost_system")
 endif()
 
-## Find catkin macros and libraries
-## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
-## is used, also find other catkin packages
-find_package(catkin REQUIRED COMPONENTS
-  roscpp
-  rospy
-  std_msgs
-  visualization_msgs
-  dynamic_reconfigure
-  actionlib
-  message_generation
-  tf
-)
-
-## System dependencies are found with CMake's conventions
-#find_package(Boost REQUIRED COMPONENTS system)
-
-################################################
-## Declare ROS dynamic reconfigure parameters ##
-################################################
-
-## To declare and build dynamic reconfigure parameters within this
-## package, follow these steps:
-## * In the file package.xml:
-##   * add a build_depend and a exec_depend tag for "dynamic_reconfigure"
-## * In this file (CMakeLists.txt):
-##   * add "dynamic_reconfigure" to
-##     find_package(catkin REQUIRED COMPONENTS ...)
-##   * uncomment the "generate_dynamic_reconfigure_options" section below
-##     and list every .cfg file to be processed
-
-## Generate dynamic reconfigure parameters in the 'cfg' folder
-generate_dynamic_reconfigure_options(
-  cfg/Tutorials.cfg
-  #...
-)
-
-###################################
-## catkin specific configuration ##
-###################################
-## The catkin_package macro generates cmake config files for your package
-## Declare things to be passed to dependent projects
-## INCLUDE_DIRS: uncomment this if your package contains header files
-## LIBRARIES: libraries you create in this project that dependent projects also need
-## CATKIN_DEPENDS: catkin_packages dependent projects also need
-## DEPENDS: system dependencies of this project that dependent projects also need
-catkin_package(
-#  INCLUDE_DIRS include
-#  LIBRARIES beginner_tutorials
-#  CATKIN_DEPENDS roscpp rospy std_msgs
-#  DEPENDS system_lib
-)
-
-###########
-## Build ##
-###########
-
-## Specify additional locations of header files
-## Your package locations should be listed before other locations
-include_directories(
-# include
-  ${catkin_INCLUDE_DIRS}
-)
+#Boost is generally required by occupancy prediction
+find_package(Boost COMPONENTS system filesystem REQUIRED)
 
 file(GLOB_RECURSE spot_files
-    "src/spot/src/inputs/pugi_xml/*.h"
-    "src/spot/src/inputs/pugi_xml/*.cpp"
-    "src/spot/src/world/*.h"
-    "src/spot/src/world/*.cpp"
-    "src/spot/src/main.h"
-    "src/spot/src/main.cpp"
-    "src/spot/src/geometry/*.h"
-    "src/spot/src/geometry/*.cpp"
-    "src/spot/src/prediction/*.h"
-    "src/spot/src/prediction/*.cpp"
-    "src/spot/src/unitTests/*.hpp"
-    "src/spot/src/unitTests/*.cpp"
-    "src/spot/src/output/*.h"
-    "src/spot/src/output/*.cpp"
-    "src/spot/src/inputs/pugi_xml/*.h"
-    "src/spot/src/inputs/pugi_xml/*.cpp"
-    "src/spot/src/auxiliaryDefs/*.h"
+    "src/world/*.h"
+    "src/world/*.cpp"
+    "src/geometry/*.h"
+    "src/geometry/*.cpp"
+    "src/prediction/*.h"
+    "src/prediction/*.cpp"
+    "src/output/commonroad/*.h"
+    "src/output/commonroad/*.cpp"
+    "src/inputs/pugi_xml/*.h"
+    "src/inputs/pugi_xml/*.cpp"
+    "src/auxiliaryDefs/*.h"
 )
 
-add_executable(spot ${spot_files})
-add_dependencies(spot set_based_prediction_gencfg ${catkin_EXPORTED_TARGETS})
-target_link_libraries(spot ${catkin_LIBRARIES} ${Boost_LIBRARIES})
+set(VARIANT "EXEC" CACHE STRING "Variant to build. Can be one of DEFAULT, ROS, ROSBMW, PYTHON")
+if (VARIANT STREQUAL DEFAULT)
+    file(GLOB_RECURSE spot_tests
+        "src/unitTests/*.hpp"
+        "src/unitTests/suites/*.cpp"
+    )
+
+    # Set the output folder where your program will be created
+    set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
+    set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
+
+    add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
+    add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
+
+    #To be able to use boost::filesystem --> add linker
+    target_link_libraries(spot_exec  ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY})
+    target_link_libraries(spot_test ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} )
+
+    if(CMAKE_COMPILER_IS_GNUCXX)
+        # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage -fPIC -O0")
+        add_executable(spot_test_coverage ${spot_files} ${spot_tests} src/unitTests/runners/test_exit_zero.cpp)
+        target_compile_options(spot_test_coverage PRIVATE -fprofile-arcs -ftest-coverage -fPIC -O0)
+        target_link_options(spot_test_coverage PRIVATE -fprofile-arcs -ftest-coverage -fPIC -O0)
+
+        include(CodeCoverage)
+        SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
+                EXECUTABLE spot_test_coverage
+                DEPENDENCIES spot_test_coverage)
+    endif()
+elseif (VARIANT STREQUAL PYTHON)
+    add_subdirectory(interface/python/pybind11)
+    pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
+
+    target_link_libraries(spot PRIVATE ${Boost_FILESYSTEM_LIBRARY}  ${Boost_SYSTEM_LIBRARY} )
+elseif (VARIANT STREQUAL ROS)
+    ## Find catkin macros and libraries
+    ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
+    ## is used, also find other catkin packages
+    find_package(catkin REQUIRED COMPONENTS
+        roscpp
+        rospy
+        std_msgs
+        visualization_msgs
+        dynamic_reconfigure
+        actionlib
+        message_generation
+        tf
+    )
+
+    file(GLOB_RECURSE ros_files
+        "interface/ros/ros.h"
+        "interface/ros/ros.cpp"
+    )
+
+    ## System dependencies are found with CMake's conventions
+    #find_package(Boost REQUIRED COMPONENTS system)
+
+    ################################################
+    ## Declare ROS dynamic reconfigure parameters ##
+    ################################################
+
+    ## To declare and build dynamic reconfigure parameters within this
+    ## package, follow these steps:
+    ## * In the file package.xml:
+    ##   * add a build_depend and a exec_depend tag for "dynamic_reconfigure"
+    ## * In this file (CMakeLists.txt):
+    ##   * add "dynamic_reconfigure" to
+    ##     find_package(catkin REQUIRED COMPONENTS ...)
+    ##   * uncomment the "generate_dynamic_reconfigure_options" section below
+    ##     and list every .cfg file to be processed
+
+    ## Generate dynamic reconfigure parameters in the 'cfg' folder
+    generate_dynamic_reconfigure_options(
+            cfg/Tutorials.cfg
+            #...
+    )
+
+    ###################################
+    ## catkin specific configuration ##
+    ###################################
+    ## The catkin_package macro generates cmake config files for your package
+    ## Declare things to be passed to dependent projects
+    ## INCLUDE_DIRS: uncomment this if your package contains header files
+    ## LIBRARIES: libraries you create in this project that dependent projects also need
+    ## CATKIN_DEPENDS: catkin_packages dependent projects also need
+    ## DEPENDS: system dependencies of this project that dependent projects also need
+    catkin_package(
+            #  INCLUDE_DIRS include
+            #  LIBRARIES beginner_tutorials
+            #  CATKIN_DEPENDS roscpp rospy std_msgs
+            #  DEPENDS system_lib
+    )
+
+    ###########
+    ## Build ##
+    ###########
+
+    ## Specify additional locations of header files
+    ## Your package locations should be listed before other locations
+    include_directories(
+            # include
+            ${catkin_INCLUDE_DIRS}
+    )
+
+    add_executable(spot ${spot_files} ${ros_files})
+    add_dependencies(spot set_based_prediction_gencfg ${catkin_EXPORTED_TARGETS})
+    target_link_libraries(spot ${catkin_LIBRARIES} ${Boost_LIBRARIES})
+
+endif()
 
 
 

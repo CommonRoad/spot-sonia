@@ -1,0 +1,34 @@
+stages:
+  - build
+  - test
+build:
+  stage: build
+  image: lukass1/spotcmake
+  script:
+    - sed -i 's/set(PYTHON True)/set(PYTHON False)/' CMakeLists.txt
+    - cmake .
+    - cmake --build . --target spot_exec
+
+test:
+  stage: test
+  image: lukass1/spotcmake
+  script:
+    - sed -i 's/set(PYTHON True)/set(PYTHON False)/' CMakeLists.txt
+    - cmake .
+    - cmake --build . --target spot_test
+    - ./spot_test -r junit > test_results.xml
+  artifacts:
+    reports:
+      junit: test_results.xml
+
+coverage:
+  stage: test
+  image: lukass1/spotcmake
+  script:
+    - sed -i 's/set(PYTHON True)/set(PYTHON False)/' CMakeLists.txt
+    - cmake .
+    - cmake --build . --target spot_coverage
+    - gcovr
+  artifacts:
+    paths:
+      - spot_coverage

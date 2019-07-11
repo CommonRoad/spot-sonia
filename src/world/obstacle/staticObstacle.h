@@ -37,10 +37,10 @@ public:
 	virtual bool possibleIntersection(polygon_type* egoM1Polygon,
 			timeStruct& timeInterval);
 
-	// virtual methods
-	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-			std::vector<lane>* lanes, timeStruct timeInterval,
-			obstacle* egoVehicle, mpolygon_t* unionLanelets);
+	// virtual methods: Why is this virtual?
+	virtual void computeOccupancyCore(
+            std::vector<vehicularLanelet*>& lanelets, std::vector<lane*>& lanes,
+            timeStruct& timeInterval, obstacle* egoVehicle, mpolygon_t& unionLanelets);
 
 private:
 

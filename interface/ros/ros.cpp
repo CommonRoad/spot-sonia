@@ -4,13 +4,11 @@
 
 #include "ros.h"
 
-#include "../../src/world/obstacle/obstacle_operations.h"
-#include "../../src/world/lanelets/lanelet_operations.h"
 
 #include <chrono>  // for high_resolution_clock
 #include <omp.h>
 
-std::vector <vehicularLanelet> lanelets;
+std::vector<std::shared_ptr<vehicularLanelet> > lanelets;
 std::vector <vehicularLanelet*> LaneletPointers;
 std::vector <lane> lanes;
 std::vector <lane*> LanePointers;
@@ -20,7 +18,7 @@ std::vector <lane*> LanePointers;
 //Copied information from old main.cpp
 #if ROS == 1
 parameters param;
-std::vector <obstacle*> obstacleList;
+std::vector<std::shared_ptr<obstacle>> obstacleList;
 egoVehicle egoCar;
 
 // dynamic reconfigure
@@ -91,14 +89,17 @@ int test_spot(std::string xmlInput, publisher_array* pub_array, int timeStamp)
 	if(noInit == false)
 	{
 
-		lanelets = createLaneletFromXML(xmlFile);
+		lanelets = XMLReader::createLaneletFromXML(xmlFile);
 		// TODO: fix it to make this step not necessary
-                for (int i = 0; i < lanelets.size(); i++) {
-                    LaneletPointers.push_back(&lanelets[i]);
-                }
+        for (int i = 0; i < lanelets.size(); i++) {
+            LaneletPointers.push_back(&(*lanelets[i]));
+        }
 		unionLanelets = unify_lanelets(LaneletPointers);
-		createLanesFromLanelets(lanes, lanelets);
-		// compute the shortest path for every lane
+                std::vector<vehicularLanelet> LaneletsCopy;
+                for (int i = 0; i < LaneletPointers.size(); i++) {
+                    LaneletsCopy.push_back(*LaneletPointers[i]);
+                }
+		createLanesFromLanelets(&lanes, &LaneletsCopy);
 		#pragma omp parallel for schedule(guided)
 		for (size_t i = 0; i < lanes.size(); i++)
 		{
@@ -117,13 +118,10 @@ int test_spot(std::string xmlInput, publisher_array* pub_array, int timeStamp)
 	{
 		  while(!(obstacleList.empty()))
 		  {
-				obstacle* temp = obstacleList.back();
+                std::shared_ptr<obstacle> temp = obstacleList.back();
 				obstacleList.pop_back();
-				if( temp != 0)
-				{
-					delete temp;
-					temp = 0;
-				}
+				// TODO: Before it was changed to a shared pointer, we deleted the pointer here.
+				//  It should be evaluated whether this was necessary and if so, be reimplemented.
 		  }
 	}
 
@@ -131,7 +129,7 @@ int test_spot(std::string xmlInput, publisher_array* pub_array, int timeStamp)
 	for (int i = 0; i < lanes.size(); i++) {
 	    LanePointers.push_back(&lanes[i]);
 	}
-	obstacleList = createObstacleFromXML(xmlFile, &obstacleList, &param, (double)timeStamp, noInit, LanePointers);
+	obstacleList = XMLReader::createObstacleFromXML(xmlFile, &param, (double)timeStamp);
 
 	noInit = true;
 
@@ -150,8 +148,16 @@ int test_spot(std::string xmlInput, publisher_array* pub_array, int timeStamp)
 
 	visualization_msgs::MarkerArray marker_array, lanelets_array, occupancy_array;
 	jsk_recognition_msgs::BoundingBoxArray obstacles_initial;
-	exportRVIZ_obstacles(&obstacles_initial, &marker_array, &obstacleList, &occupancy_array);
-	exportRVIZ_lanelets(&lanelets_array, &lanelets);
+	std::vector<obstacle*> ObstaclesCopy;
+	std::vector<vehicularLanelet> LaneletsCopy;
+	for (int i = 0; i < obstacleList.size(); i++) {
+            ObstaclesCopy.push_back(&(*obstacleList[i]));
+	}
+	for (int i = 0; i < lanelets.size(); i++) {
+            LaneletsCopy.push_back(*lanelets[i]);
+	}
+	exportRVIZ_obstacles(&obstacles_initial, &marker_array, &ObstaclesCopy, &occupancy_array);
+	exportRVIZ_lanelets(&lanelets_array, &LaneletsCopy);
 
 	visualization_msgs::Marker marker1;
 	visualization_msgs::Marker text_marker;

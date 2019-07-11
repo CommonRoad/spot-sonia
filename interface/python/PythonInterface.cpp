@@ -248,8 +248,8 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
     // Lanes are now created when constructing the scenario from transfered lanelets (by private member function)
 
 
+    std::vector <std::shared_ptr<obstacle> > tempObstacleContainer; //temporary pointer which stores translated dynamic obstacles
     //------------------------------- Dynamic obstacles  -------------------------------
-    std::vector <std::shared_ptr<dynamicObstacle> > tempDynObstacleContainer; //temporary pointer which stores translated dynamic obstacles
     for (py::handle py_singleObstacle : py_dynamicObstacles)
     {
         //-----------------------------------------------------------
@@ -517,7 +517,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
 
         //-----------------------------------------------------------
         //Set values which are handled the same for all obstacle types
-        tempDynObstacleContainer.emplace_back(tempObstacle);
+        tempObstacleContainer.emplace_back(tempObstacle);
         /*std::cout << "Converted: " << std::endl;
         std::cout << "Id: " << temp_ID << std::endl;
         std::cout << "Obstacle_Shape: " << temp_Shape << std::endl;
@@ -527,6 +527,9 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
         std::cout << "yPos: " << tempObstacle->getYpos() << std::endl; */
     }
 
+    //------------------------------- Static obstacles  -------------------------------
+    //Would be a new parameter given to function
+    //Creates only staticObstacles and pushes them to tempObstacleContainer (obstacle = parentClass)
 
     //------------------------------- Set ego vehicle -------------------------------
     //The planning problem contains information about position, velocity and orientation of the egoVehicle
@@ -563,7 +566,7 @@ uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::lis
     //------------------------------- Add scenario to Spot  -------------------------------
     //Create Scenario --> Move containers to scenario instance
     Spot* SpotInterface = Spot::getInstance();
-    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer), std::move(tempDynObstacleContainer),
+    return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer), std::move(tempObstacleContainer),
             std::move(tempEgo));
 }
 
@@ -669,7 +672,6 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
                 //and vector with polygon_type (boost object --> Can be used to obtain vertices of occupancies)
 
                 //-------------------------------------------------------------------
-                //Todo this information seems to be currently not used by interface?
                 if (OccAtLane.forLane.empty())
                 {
                     //std::vector<lane*> is empty --> Set lane_id = 0
@@ -678,6 +680,8 @@ py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, p
                 else
                 {
                     pyVelocityOneLane.append(OccAtLane.forLane[0]->getId()); //ID = first Lane in vector
+                    //Todo Discussed: instead of lane ids give list of lanelet ids back (Commonroad has no notion
+                    // of lanes
 
                 }
                 pyVelocityOneLane.append(OccAtLane.minVelo);

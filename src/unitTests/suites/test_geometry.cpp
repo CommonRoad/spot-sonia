@@ -978,7 +978,8 @@ TEST_CASE( "encloseByPolygon", "[encloseByPolygon]")
 {
 	std::vector <vertice> vertices;
 
-	circle circle_obj(1);
+        double radius = 1.0;
+	circle circle_obj(radius);
 
 	vertices = encloseByPolygon(&circle_obj, 8, 0.0);
 

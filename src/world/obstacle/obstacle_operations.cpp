@@ -14,6 +14,8 @@
 #pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 
+//Moved function to inputs/XMLRReader
+#if 0
 std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 		std::vector<obstacle*>* previousObstacles, parameters* param,
 		int timeStamp, bool noInit, std::vector<lane*>& lanes) {
@@ -38,18 +40,6 @@ std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 					bool timeStampAvailable = false;
 					bool inPrevious = false;
 					if (noInit) {
-						/*
-						 for(size_t i = 0; i < previousObstacles->size(); i++)
-						 {
-						 if((*previousObstacles)[i]->getId() == roadElements.first_attribute().as_int())
-						 {
-						 obst = dynamic_cast<vehicle*>((*previousObstacles)[i]);
-						 previousObstacles->erase(previousObstacles->begin()+i);
-						 inPrevious = true;
-						 break;
-						 }
-						 }
-						 */
 						if (!inPrevious) {
 							obst = new vehicle(param->a_max_vehicles,
 									param->v_max_vehicles, param->v_s_vehicles,
@@ -166,6 +156,7 @@ std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 
 	return obstacleList;
 }
+#endif
 
 obstacle* getObstacleByIdAndRemove(std::vector<obstacle*>* obstacleList,
 		size_t id) {

@@ -9,7 +9,9 @@
 #define BMW 0
 
 #include "../../src/world/obstacle/egoVehicle.h"
-
+#include "../../src/world/obstacle/obstacle_operations.h"
+#include "../../src/world/lanelets/lanelet_operations.h"
+#include "../../src/inputs/XMLReader.h"
 
 #if ROS == 1
 

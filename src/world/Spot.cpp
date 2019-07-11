@@ -63,7 +63,7 @@ Spot* Spot::getInstance()
 /// \note The given std::vectors are rvalue references and the information plundered with std::move in the process.
 /// Thus, the caller shouldn't use the std::vectors anymore
 uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanelet,
-                               std::vector<std::shared_ptr<dynamicObstacle>>&& tempDynObstacle,
+                               std::vector<std::shared_ptr<obstacle>>&& tempObstacle,
                                std::shared_ptr<egoVehicle>&& tempEgoCar)
 {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
@@ -76,7 +76,7 @@ uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicu
     }
 
     std::cout << "Unique ID: " << Id << std::endl;
-    Spot::ScenarioList.emplace_back(std::make_tuple(Id, new Scenario(std::move(tempLanelet), std::move(tempDynObstacle),
+    Spot::ScenarioList.emplace_back(std::make_tuple(Id, new Scenario(std::move(tempLanelet), std::move(tempObstacle),
             std::move(tempEgoCar))));
 
     return 0;

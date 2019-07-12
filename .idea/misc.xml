@@ -5,6 +5,8 @@
     <sourceRoots>
       <file path="$PROJECT_DIR$/interface/ros" />
       <file path="$PROJECT_DIR$/pyext_src" />
+      <file path="$PROJECT_DIR$/src" />
+      <file path="$PROJECT_DIR$/src/output" />
     </sourceRoots>
     <libraryRoots>
       <file path="$PROJECT_DIR$/pybind11" />

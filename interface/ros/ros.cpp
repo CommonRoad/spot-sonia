@@ -9,11 +9,6 @@
 #include <chrono> // for high_resolution_clock
 #include <omp.h>
 
-std::vector<std::shared_ptr<vehicularLanelet>> lanelets;
-std::vector<vehicularLanelet *> LaneletPointers;
-std::vector<lane> lanes;
-std::vector<lane *> LanePointers;
-
 // --------------------------- ROS ----------------------------------- //
 
 // Copied information from old main.cpp
@@ -70,6 +65,7 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
 // --------------------------- ROS - CommonRoad ----------------------------------- //
 
 typedef ros::Publisher publisher_array[4];
+std::vector <std::shared_ptr<vehicularLanelet>> lanelets;
 bool isInitialized = false;
 mpolygon_t unionLanelets;
 
@@ -85,27 +81,31 @@ int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp
     auto start = std::chrono::high_resolution_clock::now();
 
     Spot* SpotInterface = Spot::getInstance();
-    std::vector<std::shared_ptr<obstacle>> obstacleVector =
-        XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
 
-    uint8_t returnValue;
     if (!isInitialized) {
-        // Only do this for the first iteration -- Initialize Scenario
-        std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
-
-        std::vector<std::shared_ptr<obstacle>> obstacleVectorCpy(obstacleVector);
-        std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
-        returnValue = SpotInterface->registerScenario(ScenarioID, std::move(lanelets), std::move(obstacleVectorCpy),
-                                                              std::move(tempEgo));
-
-        if (returnValue)
-        {
-            std::cout << "Creation of Scenario terminated with error: " << returnValue << std::endl;
-            return 1;
-        }
+        lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
         isInitialized = true;
+    } else {
+        SpotInterface->removeScenario(ScenarioID);
     }
 
+    // This has to be done each step, since we need to use different obstacles (timestep) each time.
+    std::vector<std::shared_ptr<obstacle>> obstacleVector =
+        XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
+    std::vector<std::shared_ptr<obstacle>> obstacleVectorCpy(obstacleVector);
+    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
+    tempEgo->setPosition(-100000, -100000); // hacky - we need it out of the frame but need to include an ego vehicle into scenario
+
+    if (isInitialized) {
+    }
+    std::vector<std::shared_ptr<vehicularLanelet>> laneletsCpy(lanelets);
+    uint8_t returnValue = SpotInterface->registerScenario(ScenarioID, std::move(laneletsCpy), std::move(obstacleVectorCpy),
+                                                  std::move(tempEgo));
+    if (returnValue)
+    {
+        std::cout << "Creation of Scenario terminated with error: " << returnValue << std::endl;
+        return 1;
+    }
 
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, param.timeHorizon.startingTime,
         param.timeHorizon.timeStep, param.timeHorizon.ending, 2);

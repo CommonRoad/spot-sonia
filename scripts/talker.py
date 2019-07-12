@@ -51,6 +51,7 @@ def talker():
             timestamp = 0
 
         while pub.get_num_connections() < 1:
+            timestamp = 0
             rospy.loginfo_throttle(60, "No subscriber!")
         rospy.loginfo(timestamp/10.0)
         pub.publish(timestamp)

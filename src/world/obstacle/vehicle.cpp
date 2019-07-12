@@ -8,7 +8,7 @@
 
 #include <chrono>
 
-#define DEBUG 1
+#define DEBUG 0
 
 #ifndef M_PI
 #define M_PI    3.14159265358979323846f
@@ -224,13 +224,9 @@ void vehicle::updateParameters(double& amax, double& vmax, double& vs,
 void vehicle::computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
 		std::vector<lane*>& lanes, timeStruct& timeInterval,
 		obstacle* egoVehicle, mpolygon_t& unionLanelets) {
-    std::cout << "computeOccupancyCore in vehicle called" << std::endl;
-    std::cout << "lanelets length: " << lanelets.size() << std::endl;
-    std::cout << "lanes length: " << lanes.size() << std::endl;
-    std::cout << "timeInterval: " << timeInterval.startingTime << " - " << timeInterval.ending << std::endl;
-    std::cout << std::endl;
 
-    /*
+
+        /*
 	 * if the uncertainties of an obstacle for the current obstacle is too high we use
 	 * a state froma previous time stamp for calculations.
 	 * Therefore we have to add an offset to the time horizon

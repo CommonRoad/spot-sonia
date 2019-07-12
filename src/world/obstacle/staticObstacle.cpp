@@ -9,7 +9,6 @@
 void staticObstacle::computeOccupancyCore(
 		std::vector<vehicularLanelet*>& lanelets, std::vector<lane*>& lanes,
 		timeStruct& timeInterval, obstacle* egoVehicle, mpolygon_t& unionLanelets) {
-    std::cout << "computeOccupancyCore of staticObstacle called" << std::endl;
     size_t timeLength = round(
 			(timeInterval.ending - timeInterval.startingTime)
 					/ timeInterval.timeStep);

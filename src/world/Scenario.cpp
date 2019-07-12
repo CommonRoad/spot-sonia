@@ -271,8 +271,6 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
         TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
     }
 
-    std::cout << "update vehicle properties" << std::endl;
-
     //Update ego vehicle properties
     EgoCar->manageConstraints();
     EgoCar->updateInLane(TempLanelist);
@@ -293,11 +291,8 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     //#pragma omp parallel for schedule(guided) //Todo uncomment
     for(size_t i = 0; i < ObstacleList.size(); i++)
     {
-        std::cout << "updateInLane" << std::endl;
         ObstacleList[i]->updateInLane(TempLanelist); //Needed?
-        std::cout << "manageConstraints" << std::endl;
         ObstacleList[i]->manageConstraints();
-        std::cout << "computeOccupancyCore" << std::endl;
         ObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
 
         //Todo rewrite underlying functions so that they use std::vector<unique_ptr<const T>> vec

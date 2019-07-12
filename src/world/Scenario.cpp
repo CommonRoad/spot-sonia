@@ -277,7 +277,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
     EgoCar->updateInLanelets(TempLaneletlist);
     EgoCar->calcTrajectory(timeInterval);
     EgoCar->calcM3Bound(TempObstacleList, timeInterval);
-    EgoCar->constantVelocityPrediction(timeInterval); //Todo is included in some test cases --> should do here too?
+    // EgoCar->constantVelocityPrediction(timeInterval); //Todo is included in some test cases --> should do here too?
 
     mpolygon_t unionLanelets = unify_lanelets(TempLaneletlist);
 

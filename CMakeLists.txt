@@ -19,6 +19,10 @@ find_package(Boost COMPONENTS system filesystem REQUIRED)
 file(GLOB_RECURSE spot_files
     "src/world/*.h"
     "src/world/*.cpp"
+    "src/world/lane/*.cpp"
+    "src/world/lane/*.h"
+    "src/world/lanelets/*.h"
+    "src/world/lanelets/*.cpp"
     "src/geometry/*.h"
     "src/geometry/*.cpp"
     "src/prediction/*.h"
@@ -27,7 +31,13 @@ file(GLOB_RECURSE spot_files
     "src/output/commonroad/*.cpp"
     "src/inputs/pugi_xml/*.h"
     "src/inputs/pugi_xml/*.cpp"
+    "src/inputs/XMLReader.h"
+    "src/inputs/XMLReader.cpp"
     "src/auxiliaryDefs/*.h"
+    "src/output/rviz/*.h"
+    "src/output/rviz/*.cpp"
+    "interface/ros/ros.h"
+    "interface/ros/ros.cpp"
 )
 
 set(VARIANT "EXEC" CACHE STRING "Variant to build. Can be one of DEFAULT, ROS, ROSBMW, PYTHON")
@@ -104,7 +114,6 @@ elseif (VARIANT STREQUAL ROS)
     ## Generate dynamic reconfigure parameters in the 'cfg' folder
     generate_dynamic_reconfigure_options(
             cfg/Tutorials.cfg
-            #...
     )
 
     ###################################
@@ -134,7 +143,7 @@ elseif (VARIANT STREQUAL ROS)
             ${catkin_INCLUDE_DIRS}
     )
 
-    add_executable(spot ${spot_files} ${ros_files})
+    add_executable(spot ${spot_files})
     add_dependencies(spot set_based_prediction_gencfg ${catkin_EXPORTED_TARGETS})
     target_link_libraries(spot ${catkin_LIBRARIES} ${Boost_LIBRARIES})
 

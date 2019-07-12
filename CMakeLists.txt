@@ -34,14 +34,11 @@ file(GLOB_RECURSE spot_files
     "src/inputs/XMLReader.h"
     "src/inputs/XMLReader.cpp"
     "src/auxiliaryDefs/*.h"
-    "src/output/rviz/*.h"
-    "src/output/rviz/*.cpp"
-    "interface/ros/ros.h"
-    "interface/ros/ros.cpp"
 )
 
-set(VARIANT "EXEC" CACHE STRING "Variant to build. Can be one of DEFAULT, ROS, ROSBMW, PYTHON")
+set(VARIANT "DEFAULT" CACHE STRING "Variant to build. Can be one of DEFAULT, ROS, ROSBMW, PYTHON")
 if (VARIANT STREQUAL DEFAULT)
+    message("USING VARIANT DEFAULT")
     file(GLOB_RECURSE spot_tests
         "src/unitTests/*.hpp"
         "src/unitTests/suites/*.cpp"
@@ -70,11 +67,13 @@ if (VARIANT STREQUAL DEFAULT)
                 DEPENDENCIES spot_test_coverage)
     endif()
 elseif (VARIANT STREQUAL PYTHON)
+    message("USING VARIANT PYTHON")
     add_subdirectory(interface/python/pybind11)
     pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
 
     target_link_libraries(spot PRIVATE ${Boost_FILESYSTEM_LIBRARY}  ${Boost_SYSTEM_LIBRARY} )
 elseif (VARIANT STREQUAL ROS)
+    message("USING VARIANT ROS")
     ## Find catkin macros and libraries
     ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
     ## is used, also find other catkin packages
@@ -90,6 +89,8 @@ elseif (VARIANT STREQUAL ROS)
     )
 
     file(GLOB_RECURSE ros_files
+        "src/output/rviz/*.h"
+        "src/output/rviz/*.cpp"
         "interface/ros/ros.h"
         "interface/ros/ros.cpp"
     )
@@ -143,10 +144,11 @@ elseif (VARIANT STREQUAL ROS)
             ${catkin_INCLUDE_DIRS}
     )
 
-    add_executable(spot ${spot_files})
+    add_executable(spot ${spot_files} ${ros_files})
     add_dependencies(spot set_based_prediction_gencfg ${catkin_EXPORTED_TARGETS})
     target_link_libraries(spot ${catkin_LIBRARIES} ${Boost_LIBRARIES})
-
+else()
+    message("INVALID VARIANT")
 endif()
 
 

@@ -32,12 +32,12 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/commonroad/root/blob/develop/tools/commonroad_io/Python/README_develop.rst).
 
 3. Replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
-```
+    ```
 	./commonroad-io/spot_prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
 	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
 	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
 	./commonroad-io/obstacle.py --> path/to/commonroad_io/Python/commonroad/scenario
-```
+    ```
 
 4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
 
@@ -65,40 +65,56 @@ Because using sudo uses a different PATH than your user environment, you need to
 
 1. Configure a ROS environment.
 
-2. Install JSK Rviz plugins: sudo apt-get install ros-melodic-jsk-rviz-plugins or sudo apt-get install ros-kinetic-jsk-rviz-plugins
+2. Install JSK Rviz plugins: 
+    ```bash
+    sudo apt-get install ros-melodic-jsk-rviz-plugins
+    ```
+    or 
+    ```bash
+    sudo apt-get install ros-kinetic-jsk-rviz-plugins
+    ```
 
 3. Place this framework in the source folder of your ROS environment.
 
-4. Open <ROS-Env>/src/set_based_prediction/src/spot/src/main.h and set the define-values as follows:
+4. Open *<ROS-Env>/src/spot-cpp/interface/ros/ros.h* and set the define-values as follows:
 
-	- define ROS 1
-	- define BMW 0
+	- `define ROS 1`
+	- `define BMW 0`
 
-5. Set your C++ compiler: export CXX=/path/to/compiler
+5. (not always necessary) Set your C++ compiler: `export CXX=/path/to/compiler`
 
-6. Build spot: catkin build set_based_prediction.
+6. Build spot: 
+    ```bash
+    catkin_make -DVARIANT=ROS
+    ```
 
-7. Source your ROS environment in every terminal: source <ROS-Env>/devel/setup.bash. Or add it in .bashrc.
+7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.
 
-8. Start ROS: roscore
+8. Start ROS: `roscore`
 
-7. Go to <ROS-Env>/src/set_based_prediction/src/spot and start spot: rosrun set_based_prediction spot
+7. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
+    ```
+    rosrun set_based_prediction spot
+    ```
 
-8. Start a talker node: rosrun set_based_predition talker.py
+8. Start a talker node: 
+    ```
+    rosrun set_based_predition talker.py
+    ```
 
 9. Start RVIZ and change the fixed_frame to my_frame. Moreover, add the following markers:
 
 	- jsk_recognition_msgs/BoundingBoxArray with topic /initial_array
-
 	- MarkerArray with topic /occupancy_array
-
 	- MarkerArray with topic /marker_viz
-
 	- MarkerArray with topic /lanelet_viz
 
-If RVIZ gives the the error 'No tf data. Actual error: Fixed Frame [world] does not exist', start a new terminal and execute: rosrun tf static_transform_publisher 0 0 0 0 0 0 1 map my_frame 10.
+    If RVIZ gives the the error 'No tf data. Actual error: Fixed Frame [world] does not exist', start a new terminal and execute: 
+    ```
+    rosrun tf static_transform_publisher 0 0 0 0 0 0 1 map my_frame 10
+    ```
 
-10. Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
+**Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
 
 # Development
 

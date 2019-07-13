@@ -288,7 +288,7 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
 
     //compute the occupancy for all obstacles in the map for the time interval
     //parallelize the prediction of each obstacle
-    //#pragma omp parallel for schedule(guided) //Todo uncomment
+    #pragma omp parallel for schedule(guided)
     for(size_t i = 0; i < ObstacleList.size(); i++)
     {
         ObstacleList[i]->updateInLane(TempLanelist); //Needed?

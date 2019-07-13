@@ -458,6 +458,8 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 	REQUIRE( std::abs(boost::geometry::area(occMatrix[0][0].vertices[0]) - boost::geometry::area(occMatrix[9][0].vertices[0])) < EPSILON);
 }
 
+//Todo diversify the tests and reduce the 4 testcases to one (only egoVehicle speed changes)
+// do this after addition of update function (allows easy use of update of ego Vehicle speed)
 TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     parameters param;
     param.a_max_vehicles = 8;
@@ -488,11 +490,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 1);
     std::shared_ptr<egoVehicle> CopyEgo = tempEgo;
-    std::vector<obstacle*> TempObstacleList;
-    for (auto &ObstPtr : obstacles) {
-        TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
-    }
-
+    std::vector<obstacle*> TempObstacleList = {obstacles[0].get()}; //Store only first obstacle
     Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo)); //dont use the three variables later
 
     float GiveStartTime = 0.0;
@@ -507,7 +505,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
-
+    //only the first obstacle is checked against egoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
     REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
                     // vehicle
@@ -549,10 +547,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 15);
     std::shared_ptr<egoVehicle> CopyEgo = tempEgo; //Need tempEgo for later
-    std::vector<obstacle*> TempObstacleList;
-    for (auto &ObstPtr : obstacles) {
-        TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
-    }
+    std::vector<obstacle*> TempObstacleList = {obstacles[0].get()}; //Store only first obstacle
     Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo)); //dont use the three variables later
 
     float GiveStartTime = 0.0;
@@ -563,74 +558,14 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
-    car->setCompute_Occ_M3(true);
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
-
+    //Only first obstacle is checked against egoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
     // The ego vehicle is behind anoter car. Due to same velocity following ego
     // and preceding car vehicle, the following ego vehicle will not crash with
-    // the preceding car.
-    REQUIRE(safe);
-}
-
-TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
-    parameters param;
-    param.a_max_vehicles = 8;
-    param.v_max_vehicles = 83.3333;
-    param.v_s_vehicles = 5;
-    param.speedingFactor = 0.2;
-    param.occM1_vehicles = true;
-    param.occM2_vehicles = true;
-    param.occM3_vehicles = true;
-
-
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-    std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
-    // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
-        lanelets[i]->constructOuterPolygon();
-    }
-
-    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2); //Create rectangle with standard width (1,8) and length (4,5)
-    tempEgo->setShape(std::move(tempShape));
-    tempEgo->setPosition(-11.4238, 58.9059);
-    tempEgo->setOrientation(wrapToPi(-1.8411));
-    tempEgo->setVelocity(15.0);
-    tempEgo->setAccComfortMin(-1.0);
-    tempEgo->setAccComfortMax(4.0);
-
-
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 15);
-    std::shared_ptr<egoVehicle> CopyEgo = tempEgo; //Need tempEgo for later
-    std::vector<obstacle*> TempObstacleList;
-    for (auto &ObstPtr : obstacles) {
-        TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
-    }
-    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo));
-
-    float GiveStartTime = 0.0;
-    float GiveTimeStep = 0.1;
-    float GiveEndTime = 1.0;
-    int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
-
-    //First dynamic vehicle shouldn't keep safety distance
-    vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
-    car->setCompute_Occ_M3(true);
-    //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
-    TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
-
-
-    bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
-
-
-    // The ego vehicle is behind anoter car. Due to not large enough velocity of
-    // the follwing ego vehicle, the follwing ego vehicle will not crash with
     // the preceding car.
     REQUIRE(safe);
 }
@@ -665,10 +600,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 15);
     std::shared_ptr<egoVehicle> CopyEgo = tempEgo; //Need tempEgo for later
-    std::vector<obstacle*> TempObstacleList;
-    for (auto &ObstPtr : obstacles) {
-        TempObstacleList.push_back(ObstPtr.get()); //Store raw pointers from share_ptrs (should only be a temporary solution)
-    }
+    std::vector<obstacle*> TempObstacleList = {obstacles[0].get()}; //Store only first obstacle
     Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(CopyEgo));
 
     float GiveStartTime = 0.0;
@@ -679,11 +611,10 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
-    car->setCompute_Occ_M3(true);
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
-
+    //only first obstacle is checked against egoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
     // The ego vehicle is behind anoter car. Due to larger velocity the ego

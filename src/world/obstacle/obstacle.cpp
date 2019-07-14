@@ -30,6 +30,75 @@ obstacle::~obstacle() {
 	}*/
 }
 
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update this obstacle's properties according to an update map.
+///
+///     This will go through the keys in the given update map and update the corresponding obstacle property
+///     with the corresponding update map value. If the obstacle does not support an update for a given update map key,
+///     this function returns the error code 2.
+///
+///     This function should probably not be overridden.
+///
+/// \param[in] UpdateMap = Map where keys denote a property to be updated and value the according values to set.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t obstacle::updateProperties(std::map<std::string, std::variant<bool, float>> UpdateMap)
+{
+    for (auto const &[key, val] : UpdateMap)
+    {
+        uint8_t res = updateProperty(key, val);
+        if (res) {
+            return res;
+        }
+    }
+    return 0; // Everything bueno
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update a specific property of this obstacle.
+///
+///     Classes inheriting from obstacle can implement their own version of `updateProperty` and add their custom
+///     supported update operations. **Always call <parent>::updateProperty last if no corresponding update property
+///     was found in the child classes function.**
+///
+/// \param[in] name = Name of the property to be updated.
+/// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
+///                    that matches the field type.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t obstacle::updateProperty(std::string name, std::variant<bool, float> value)
+{
+    std::cout << "obstacle::updateProperty called" << std::endl;
+    /*
+     * As far as my limited knowledge goes, these have to be hardcoded since there is no reflection in C++.
+     * These definitions can possibly also be done using a recursion loop in preprocessor statements or the boost
+     * preprocessor library as well,
+     * have a look at https://stackoverflow.com/questions/319328/how-to-write-a-while-loop-with-the-c-preprocessor
+     */
+    if (name == "orientation_error")
+    {
+        obstacle::orientation_error = std::get<float>(value);
+    }
+    else if (name == "xPosition")
+    {
+        obstacle::xPosition = std::get<float>(value);
+    }
+    else if (name == "yPosition")
+    {
+        obstacle::yPosition = std::get<float>(value);
+    }
+    else
+    {
+        std::cout << "Obstacle " << std::to_string(obstacle::id) << " does not support updating property \"" << name
+                  << "\"" << std::endl;
+        return 2; // Obstacle property not found
+    }
+    return 0;
+}
+
 void obstacle::setNewObst(const bool val)
 {
 	newObst = val;

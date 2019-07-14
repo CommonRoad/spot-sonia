@@ -35,6 +35,7 @@ file(GLOB_RECURSE spot_files
 
 if (PYTHON)
     add_subdirectory(interface/python/pybind11)
+    set(PYBIND11_CPP_STANDARD -std=c++17)
     pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
 
 else()

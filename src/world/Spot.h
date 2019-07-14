@@ -18,6 +18,7 @@
 #define NEW_INTERFACE_SPOT_H
 
 #include <tuple>
+#include <variant>
 #include "Scenario.h"
 
 class Spot {
@@ -27,6 +28,10 @@ class Spot {
         uint8_t registerScenario(const int& Id, std::vector<std::shared_ptr<vehicularLanelet>>&& tempLanlet,
                                  std::vector<std::shared_ptr<obstacle>>&& tempObstacle,
                                  std::shared_ptr<egoVehicle>&& tempEgoCar);
+        uint8_t
+        updateProperties(const int &ScenarioID,
+                         const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>&
+                             UpdateParams);
         uint8_t removeScenario(const int& Id);
         uint8_t triggerOccupancyPrediction(const int& ScenarioID, const float& StartTime, const float& TimeStep, const float& EndTime, const int& NumThreads);
         uint8_t writeScenarioToXML(const int& Id, const std::string& FileName);

@@ -163,6 +163,16 @@ void Scenario::createLanesFromLanelets()
 }
 
 
+std::shared_ptr<obstacle> Scenario::findObstacleById(const int& Id)
+{
+    for (auto obstacle : Scenario::ObstacleList) {
+        if (obstacle->getId() == Id) {
+            return obstacle;
+        }
+    }
+
+    return nullptr;
+}
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Get the stored list of lanes
@@ -304,6 +314,45 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
 
     PredictionDone = true;
     TimeElapsed = elapsed.count();
+    return 0;
+}
+
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief updates properties of a scenario
+///
+/// \param[in] UpdateParams Update parameter map, see \link Spot.cpp::updateProperties Spot.cpp::updateProperties
+///     \endlink for more information
+///
+/// \returns Number that indicates if update was successful
+///          0 = success
+///          1 = obstacle not found
+///          2 = obstacle property not found
+///          more returnvalues to be defined
+uint8_t Scenario::updateProperties(
+        std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>
+        UpdateParams)
+{
+    if (UpdateParams.count("obstacles")) {
+        std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate =
+                UpdateParams["obstacles"];
+
+        for (auto const& [key, val] : ObstUpdate)
+        {
+            std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(key);
+            std::cout << "type of Obstacle is: " << typeid(Obstacle).name() << std::endl;
+
+            if (!Obstacle) {
+                std::cout << "obstacle with id "  << std::to_string(key) << " not found!" << std::endl;
+                return 1;
+            }
+            uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
+            if (ObstacleUpdateResult > 0) {
+                return ObstacleUpdateResult;
+            }
+        }
+    }
+
     return 0;
 }
 

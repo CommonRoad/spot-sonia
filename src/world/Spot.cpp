@@ -84,6 +84,46 @@ uint8_t Spot::registerScenario(const int& Id, std::vector<std::shared_ptr<vehicu
 }
 
 
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Updates scenario properties according to Update map
+///
+/// Updates scenario properties using the supplied update map. The update map is a nested map with three levels:
+/// UpdateTargetType->UpdateInstanceId->(InstancePropertyName, Value)
+///
+/// "obstacles" is the only valid UpdateTargetType as of now.
+///
+/// An example for the structure of the update map:
+///
+///     {
+///         "obstacles":
+///         {
+///             58:
+///             {
+///                 "xPosition": 0.0,
+///                 "v_max": 100.0,
+///                 "compute_occ_m1": False,
+///                 "compute_occ_m2": True,
+///                 "compute_occ_m3": False
+///             }
+///         }
+///     }
+///
+/// \param ScenarioID Has to be an existing ID
+/// \param UpdateParams Nested map of attributes to update
+/// \return 0 if operation was successful, else error code
+uint8_t Spot::updateProperties(const int &ScenarioID,
+                 const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>&
+                 UpdateParams)
+{
+    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
+        if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID){
+            std::cout << "Do predicition for scenario: " << ScenarioID << std::endl; //only for debugging
+            return std::get<1>(Spot::ScenarioList.at(i))->updateProperties(UpdateParams);
+        }
+    }
+    std::cout << "Scenario with ID" << ScenarioID << " not found"<< std::endl; //only for debugging
+    return 1;
+}
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Remove the Scenario with the given ID from the list

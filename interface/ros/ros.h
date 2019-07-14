@@ -20,7 +20,7 @@
 	#include <sstream>
 	#include <visualization_msgs/MarkerArray.h>
 	#include <dynamic_reconfigure/server.h>
-	#include <set_based_prediction/TutorialsConfig.h>
+	#include <spot/TutorialsConfig.h>
 	#include <tf/transform_listener.h>
 	#include <message_filters/subscriber.h>
 	#include <message_filters/time_synchronizer.h>

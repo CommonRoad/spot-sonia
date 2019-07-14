@@ -37,7 +37,12 @@
 ///          0 = success
 ///          2 = property not found
 uint8_t vehicle::updateProperty(std::string name, std::variant<bool, float> value) {
-    std::cout << "vehicle::updateProperty called" << std::endl;
+    /*
+     * As far as my limited knowledge goes, these have to be hardcoded since there is no reflection in C++.
+     * These definitions can possibly also be done using a recursion loop in preprocessor statements or the boost
+     * preprocessor library as well,
+     * have a look at https://stackoverflow.com/questions/319328/how-to-write-a-while-loop-with-the-c-preprocessor
+     */
     if (name == "v_max")
     {
         v_max = std::get<float>(value);

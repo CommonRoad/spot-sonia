@@ -71,32 +71,9 @@ uint8_t obstacle::updateProperties(std::map<std::string, std::variant<bool, floa
 ///          2 = property not found
 uint8_t obstacle::updateProperty(std::string name, std::variant<bool, float> value)
 {
-    std::cout << "obstacle::updateProperty called" << std::endl;
-    /*
-     * As far as my limited knowledge goes, these have to be hardcoded since there is no reflection in C++.
-     * These definitions can possibly also be done using a recursion loop in preprocessor statements or the boost
-     * preprocessor library as well,
-     * have a look at https://stackoverflow.com/questions/319328/how-to-write-a-while-loop-with-the-c-preprocessor
-     */
-    if (name == "orientation_error")
-    {
-        obstacle::orientation_error = std::get<float>(value);
-    }
-    else if (name == "xPosition")
-    {
-        obstacle::xPosition = std::get<float>(value);
-    }
-    else if (name == "yPosition")
-    {
-        obstacle::yPosition = std::get<float>(value);
-    }
-    else
-    {
-        std::cout << "Obstacle " << std::to_string(obstacle::id) << " does not support updating property \"" << name
-                  << "\"" << std::endl;
-        return 2; // Obstacle property not found
-    }
-    return 0;
+    std::cout << "Obstacle " << std::to_string(obstacle::id) << " does not support updating property \"" << name
+              << "\"" << std::endl;
+    return 2; // Obstacle property not found
 }
 
 void obstacle::setNewObst(const bool val)

@@ -10,11 +10,8 @@ find_package(OpenMP)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
-    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${OpenMP_EXE_LINKER_FLAGS} -lboost_system")
+    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${OpenMP_EXE_LINKER_FLAGS}")
 endif()
-
-#Boost is generally required by occupancy prediction
-find_package(Boost COMPONENTS system filesystem REQUIRED)
 
 file(GLOB_RECURSE spot_files
     "src/world/*.h"
@@ -51,10 +48,6 @@ if (VARIANT STREQUAL DEFAULT)
     add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
 
-    #To be able to use boost::filesystem --> add linker
-    target_link_libraries(spot_exec  ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY})
-    target_link_libraries(spot_test ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} )
-
     if(CMAKE_COMPILER_IS_GNUCXX)
         # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage -fPIC -O0")
         add_executable(spot_test_coverage ${spot_files} ${spot_tests} src/unitTests/runners/test_exit_zero.cpp)
@@ -70,8 +63,6 @@ elseif (VARIANT STREQUAL PYTHON)
     message("USING VARIANT PYTHON")
     add_subdirectory(interface/python/pybind11)
     pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
-
-    target_link_libraries(spot PRIVATE ${Boost_FILESYSTEM_LIBRARY}  ${Boost_SYSTEM_LIBRARY} )
 elseif (VARIANT STREQUAL ROS)
     message("USING VARIANT ROS")
     ## Find catkin macros and libraries

@@ -15,7 +15,7 @@ build-ros:
     - export SPOTDIR=$PWD
     - echo $PWD
     - cd ~/ws
-    - mv $SPOTDIR src/
+    - cp $SPOTDIR src/
     - rosdep install --from-paths src -y -i
     - catkin_make -DVARIANT=ROS
 

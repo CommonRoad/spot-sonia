@@ -66,9 +66,25 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
 
 typedef ros::Publisher publisher_array[4];
 std::vector <std::shared_ptr<vehicularLanelet>> lanelets;
-bool isInitialized = false;
+bool isInitialized = false;     // keeps track of whether the first initialization step in test_spot should be executed
 mpolygon_t unionLanelets;
 
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Loads a scenario from XML and calculates & publishes occupancies to ros
+///
+/// This function will load the scenario file supplied as the xmlFileName parameter and create a scenario instance
+/// with it. Obstacles will be read from the xml file as well and their current state will be the state of each obstacle
+/// at timeStep. This function will then calculate obstacle occupancies and publish them in a format that can be
+/// displayed by rviz via multiple ros::Publisher.
+///
+/// \param[in] xmlFileName = Name of the XML file to load (last path segment only)
+/// \param[in] pub_array = array of 4 publishers to publish obstacles, occupancies, lanelets and markers to
+/// \param[in] timeStamp = timeStep at which obstacles should be in their trajectory for the calculation
+/// \returns Number that indicates if the test run was successful
+///          0 = success
+///          1 = scenario creation failed
+///          2 = occupancy prediction failed
 int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp) {
     ros::Publisher *obstacles_pub = &((*pub_array)[0]);
     ros::Publisher *occupancy_pub = &((*pub_array)[1]);
@@ -83,21 +99,27 @@ int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp
     Spot* SpotInterface = Spot::getInstance();
 
     if (!isInitialized) {
+        // We only need to read lanelets once, at the first call of this function during runtime
         lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
         isInitialized = true;
     } else {
+        // If this is not the first runtime call of this function, we need to remove the previous scenario
         SpotInterface->removeScenario(ScenarioID);
     }
 
     // This has to be done each step, since we need to use different obstacles (timestep) each time.
     std::vector<std::shared_ptr<obstacle>> obstacleVector =
         XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
+    // We need a reference to obstacles later on to publish via ros, however the rvalue constructor requires the
+    // use of std::move, which empties the supplied reference. This is why we create a copy here
     std::vector<std::shared_ptr<obstacle>> obstacleVectorCpy(obstacleVector);
-    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
-    tempEgo->setPosition(-100000, -100000); // hacky - we need it out of the frame but need to include an ego vehicle into scenario
 
-    if (isInitialized) {
-    }
+    // This part is a little hacky - we need to supply an ego vehicle to SpotInterface::registerScenario,
+    // which is why we initialize a default one here and mvoe it out of the relevant frame.
+    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
+    tempEgo->setPosition(-100000, -100000);
+
+    // See reasoning for copying obstacles above
     std::vector<std::shared_ptr<vehicularLanelet>> laneletsCpy(lanelets);
     uint8_t returnValue = SpotInterface->registerScenario(ScenarioID, std::move(laneletsCpy), std::move(obstacleVectorCpy),
                                                   std::move(tempEgo));
@@ -121,6 +143,7 @@ int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp
     visualization_msgs::MarkerArray marker_array, lanelets_array, occupancy_array;
     jsk_recognition_msgs::BoundingBoxArray obstacles_initial;
 
+    // Parse our native obstacles, occupancies and lanelets to an rviz readable format
     exportRVIZ_obstacles(&obstacles_initial, &marker_array, &obstacleVector, &occupancies, &occupancy_array);
     exportRVIZ_lanelets(&lanelets_array, &lanelets);
 

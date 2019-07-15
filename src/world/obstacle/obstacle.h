@@ -32,8 +32,8 @@ public:
 	 */
 	virtual ~obstacle();
 
-	uint8_t updateProperties(std::map<std::string, std::variant<bool, float>> UpdateMap);
-        virtual uint8_t updateProperty(std::string name, std::variant<bool, float> value);
+	uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
+        virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
 
 	/*
 	 * setter functions

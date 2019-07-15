@@ -21,6 +21,110 @@ boost::geometry::strategy::buffer::end_round end_strategy;
 boost::geometry::strategy::buffer::point_circle point_strategy;
 boost::geometry::strategy::buffer::side_straight side_strategy;
 
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update a specific property of this pedestrian.
+///
+///     See \link obstacle.cpp::updateProperty obstacle.cpp::updateProperty \endlink for documentation.
+///
+/// \param[in] name = Name of the property to be updated.
+/// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
+///                    that matches the field type.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t pedestrian::updateProperty(const std::string &name, const std::variant<bool, float> &value)
+{
+    /*
+     * As far as my limited knowledge goes, these have to be hardcoded since there is no reflection in C++.
+     * These definitions can possibly also be done using a recursion loop in preprocessor statements or the boost
+     * preprocessor library as well,
+     * have a look at https://stackoverflow.com/questions/319328/how-to-write-a-while-loop-with-the-c-preprocessor
+     */
+    if (name == "num_vert")
+    {
+        num_vert = std::get<float>(value);
+    }
+    else if (name == "computeOccDynamicBased")
+    {
+        computeOccDynamicBased = std::get<bool>(value);
+    }
+    else if (name == "computeOccRuleBased")
+    {
+        computeOccRuleBased = std::get<bool>(value);
+    }
+    else if (name == "bstop")
+    {
+        bstop = std::get<bool>(value);
+    }
+    else if (name == "bcross")
+    {
+        bcross = std::get<bool>(value);
+    }
+    else if (name == "bslack")
+    {
+        bslack = std::get<bool>(value);
+    }
+    else if (name == "bprio")
+    {
+        bprio = std::get<bool>(value);
+    }
+    else if (name == "a_max")
+    {
+        a_max = std::get<float>(value);
+    }
+    else if (name == "a_stop")
+    {
+        a_stop = std::get<float>(value);
+    }
+    else if (name == "v_max")
+    {
+        v_max = std::get<float>(value);
+    }
+    else if (name == "dperp")
+    {
+        dperp = std::get<float>(value);
+    }
+    else if (name == "compute_bSlack")
+    {
+        compute_bSlack = std::get<bool>(value);
+    }
+    else if (name == "compute_bStop")
+    {
+        compute_bStop = std::get<bool>(value);
+    }
+    else if (name == "compute_bPerp")
+    {
+        compute_bPerp = std::get<bool>(value);
+    }
+    else if (name == "notOnRoad")
+    {
+        notOnRoad = std::get<bool>(value);
+    }
+    else if (name == "alpha_perp")
+    {
+        alpha_perp = std::get<float>(value);
+    }
+    else if (name == "prev_maxVelo")
+    {
+        prev_maxVelo = std::get<float>(value);
+    }
+    else if (name == "firstOccurence")
+    {
+        firstOccurence = std::get<bool>(value);
+    }
+    else
+    {
+        uint8_t result = dynamicObstacle::updateProperty(name, value);
+        if (result)
+        {
+            return result;
+        }
+    }
+    return 0;
+}
+
+
 /*
  * getter functions
  */

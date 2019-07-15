@@ -73,7 +73,7 @@ public:
 	{
 	}
 
-	uint8_t updateProperty(std::string name, std::variant<bool, float> value) override;
+	uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
 	/*
 	 * setter functions

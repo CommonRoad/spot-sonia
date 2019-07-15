@@ -330,8 +330,8 @@ uint8_t Scenario::doOccupancyPrediction(const float& GiveStartTime, const float&
 ///          2 = obstacle property not found
 ///          more returnvalues to be defined
 uint8_t Scenario::updateProperties(
-        std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>
-        UpdateParams)
+        const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>
+        &UpdateParams)
 {
     if (UpdateParams.count("obstacles")) {
         std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate =

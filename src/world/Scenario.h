@@ -45,8 +45,8 @@ class Scenario {
         //Function that triggers occupancy calculation of each obstacle member
         uint8_t doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime, const int& NumThreads);
         uint8_t updateProperties(
-            std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>
-            UpdateParams);
+            const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>
+            &UpdateParams);
         //Return Occupancy list (these should not be changed by receiver, but information is solely copied by interface in specific ways)
         std::vector<std::tuple< size_t, const std::vector< std::vector< occTypes>>* >> getOccupcancyMatrices() const;
 

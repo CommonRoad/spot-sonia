@@ -40,11 +40,51 @@ obstacle::~obstacle() {
 ///
 ///     This function should probably not be overridden.
 ///
+///     List of updatable properties by type:
+///
+///     **vehicle**:
+///
+///        - v_s
+///        - v_max
+///        - a_max
+///        - a_max_long
+///        - a_min_long
+///        - constraint3
+///        - constraint5
+///        - compute_occ_m1
+///        - compute_occ_m2
+///        - compute_occ_m3
+///        - speedingFactor
+///        - onlyInLane
+///        - wheelbase
+///        - alphaMax
+///
+///    **pedestrian**:
+///
+///        - num_vert
+///        - computeOccDynamicBased
+///        - computeOccRuleBased
+///        - bstop
+///        - bcross
+///        - bslack
+///        - bprio
+///        - a_max
+///        - a_stop
+///        - v_max
+///        - dperp
+///        - compute_bSlack
+///        - compute_bStop
+///        - compute_bPerp
+///        - notOnRoad
+///        - alpha_perp
+///        - prev_maxVelo
+///        - firstOccurence
+///
 /// \param[in] UpdateMap = Map where keys denote a property to be updated and value the according values to set.
 /// \returns Number that indicates if run was successful
 ///          0 = success
 ///          2 = property not found
-uint8_t obstacle::updateProperties(std::map<std::string, std::variant<bool, float>> UpdateMap)
+uint8_t obstacle::updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap)
 {
     for (auto const &[key, val] : UpdateMap)
     {
@@ -69,7 +109,7 @@ uint8_t obstacle::updateProperties(std::map<std::string, std::variant<bool, floa
 /// \returns Number that indicates if run was successful
 ///          0 = success
 ///          2 = property not found
-uint8_t obstacle::updateProperty(std::string name, std::variant<bool, float> value)
+uint8_t obstacle::updateProperty(const std::string &name, const std::variant<bool, float> &value)
 {
     std::cout << "Obstacle " << std::to_string(obstacle::id) << " does not support updating property \"" << name
               << "\"" << std::endl;

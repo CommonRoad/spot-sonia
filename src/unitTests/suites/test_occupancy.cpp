@@ -499,7 +499,6 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
@@ -507,6 +506,10 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
     REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
@@ -559,7 +562,6 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
@@ -567,6 +569,10 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
@@ -617,7 +623,11 @@ TEST_CASE("M3_safe_distance_3", "[M3_safe_distance_3]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
+
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
@@ -675,7 +685,6 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
@@ -683,6 +692,10 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 

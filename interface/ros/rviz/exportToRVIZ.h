@@ -1,12 +1,12 @@
-#include "../../../interface/ros/ros.h"
+#include "../ros.h"
 #include <visualization_msgs/MarkerArray.h>
 #include <visualization_msgs/Marker.h>
 #include <geometry_msgs/PolygonStamped.h>
-#include "../../world/lanelets/vehicularLanelet.h"
-#include "../../world/obstacle/dynamicObstacle.h"
-#include "../../world/obstacle/staticObstacle.h"
-#include "../../geometry/geometricOperations.h"
-#include "../../geometry/rectangle.h"
+#include "../../../src/world/lanelets/vehicularLanelet.h"
+#include "../../../src/world/obstacle/dynamicObstacle.h"
+#include "../../../src/world/obstacle/staticObstacle.h"
+#include "../../../src/geometry/geometricOperations.h"
+#include "../../../src/geometry/rectangle.h"
 
 #include <jsk_recognition_msgs/BoundingBoxArray.h>
 

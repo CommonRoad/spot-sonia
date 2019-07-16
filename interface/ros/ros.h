@@ -40,7 +40,7 @@
 
 	#else
 
-		#include "../../src/output/rviz/exportToRVIZ.h"
+		#include "rviz/exportToRVIZ.h"
 
 	#endif
 #endif

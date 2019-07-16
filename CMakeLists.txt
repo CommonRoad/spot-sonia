@@ -80,8 +80,8 @@ elseif (VARIANT STREQUAL ROS)
     )
 
     file(GLOB_RECURSE ros_files
-        "src/output/rviz/*.h"
-        "src/output/rviz/*.cpp"
+        "interface/ros/rviz/*.h"
+        "interface/ros/rviz/*.cpp"
         "interface/ros/ros.h"
         "interface/ros/ros.cpp"
     )
@@ -105,7 +105,7 @@ elseif (VARIANT STREQUAL ROS)
 
     ## Generate dynamic reconfigure parameters in the 'cfg' folder
     generate_dynamic_reconfigure_options(
-            cfg/Tutorials.cfg
+            interface/ros/cfg/Tutorials.cfg
     )
 
     ###################################

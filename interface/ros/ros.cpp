@@ -4,7 +4,7 @@
 
 #include "ros.h"
 #include "../../src/world/Spot.h"
-#include "../../src/output/rviz/exportToRVIZ.h"
+#include "rviz/exportToRVIZ.h"
 
 #include <chrono> // for high_resolution_clock
 #include <omp.h>

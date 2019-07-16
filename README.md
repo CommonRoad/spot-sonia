@@ -63,6 +63,30 @@ Because using sudo uses a different PATH than your user environment, you need to
 
 ## Installation for ROS
 
+#### Setting up ROS
+
+Before being able to configure the spot package for ROS, you will need to have ROS installed and set up a catkin workspace. If you know how that is done, you can skip to **Configuring the ROS package**. We offer a quick description on the ROS setup (for Ubuntu) here, it is explained in more detail in the official ROS guides: [http://wiki.ros.org/melodic/Installation/Ubuntu](http://wiki.ros.org/melodic/Installation/Ubuntu) and [http://wiki.ros.org/catkin/Tutorials/create_a_workspace](
+http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
+
+1. Install ROS
+    ```bash
+    sudo apt update
+    sudo apt install ros-melodic-desktop-full
+    sudo apt-get install python-rospkg
+    ```
+2. Setup your environment
+    ```bash
+    echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc
+    source ~/.bashrc
+    ```
+3. Create a Catkin workspace
+    ```bash
+    mkdir -p catkin_ws/src && cd catkin_ws
+    catkin_make
+    ```
+
+#### Configuring the ROS package
+
 1. Configure a ROS environment.
 
 2. Install JSK Rviz plugins: 
@@ -90,19 +114,23 @@ Because using sudo uses a different PATH than your user environment, you need to
 
 7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.
 
-8. Start ROS: `roscore`
-
-7. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
+8. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
     ```
-    rosrun set_based_prediction spot
+    rosrun spot spot
     ```
 
-8. Start a talker node: 
+9. Start a talker node: 
     ```
-    rosrun set_based_predition talker.py
+    rosrun spot talker.py
     ```
+    
+10. Start ROS: `roscore`
 
-9. Start RVIZ and change the fixed_frame to my_frame. Moreover, add the following markers:
+11. Start RVIZ and change the fixed_frame to my_frame. We need to configure rviz and can do this using the configuration file *interface/ros/rviz_config* by starting rviz with 
+    ```bash
+    rviz -d interface/ros/rviz_config.rviz
+    ```
+    Alternatively, you can add the following markers manually:
 
 	- jsk_recognition_msgs/BoundingBoxArray with topic /initial_array
 	- MarkerArray with topic /occupancy_array

@@ -335,7 +335,7 @@ uint8_t Scenario::updateProperties(
 {
     if (UpdateParams.count("obstacles")) {
         std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate =
-                UpdateParams["obstacles"];
+                UpdateParams.at("obstacles");
 
         for (auto const& [key, val] : ObstUpdate)
         {

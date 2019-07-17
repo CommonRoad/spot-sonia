@@ -40,18 +40,6 @@ std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
 					bool timeStampAvailable = false;
 					bool inPrevious = false;
 					if (noInit) {
-						/*
-						 for(size_t i = 0; i < previousObstacles->size(); i++)
-						 {
-						 if((*previousObstacles)[i]->getId() == roadElements.first_attribute().as_int())
-						 {
-						 obst = dynamic_cast<vehicle*>((*previousObstacles)[i]);
-						 previousObstacles->erase(previousObstacles->begin()+i);
-						 inPrevious = true;
-						 break;
-						 }
-						 }
-						 */
 						if (!inPrevious) {
 							obst = new vehicle(param->a_max_vehicles,
 									param->v_max_vehicles, param->v_s_vehicles,

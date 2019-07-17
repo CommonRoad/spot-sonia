@@ -5,9 +5,13 @@
 #ifndef SPOT_ROS_H
 #define SPOT_ROS_H
 
-#define ROS 0
+#define ROS 1
 #define BMW 0
 
+#include "../../src/world/obstacle/egoVehicle.h"
+#include "../../src/world/obstacle/obstacle_operations.h"
+#include "../../src/world/lanelets/lanelet_operations.h"
+#include "../../src/inputs/XMLReader.h"
 
 #if ROS == 1
 
@@ -16,7 +20,7 @@
 	#include <sstream>
 	#include <visualization_msgs/MarkerArray.h>
 	#include <dynamic_reconfigure/server.h>
-	#include <set_based_prediction/TutorialsConfig.h>
+	#include <spot/TutorialsConfig.h>
 	#include <tf/transform_listener.h>
 	#include <message_filters/subscriber.h>
 	#include <message_filters/time_synchronizer.h>
@@ -36,7 +40,7 @@
 
 	#else
 
-		#include "output/rviz/exportToRVIZ.h"
+		#include "rviz/exportToRVIZ.h"
 
 	#endif
 #endif

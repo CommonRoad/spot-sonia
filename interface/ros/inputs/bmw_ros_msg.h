@@ -14,18 +14,17 @@
 #include <set_based_prediction/TutorialsConfig.h>
 #include <tf/transform_listener.h>
 
-
-#include "../world/lanelets/lanelet_operations.h"
-#include "../world/obstacle/obstacle_operations.h"
-#include "../world/lane/lane_operations.h"
-#include "../world/obstacle/pedestrian.h"
-#include "../world/obstacle/egoVehicle.h"
-#include <typeinfo>
-#include "../geometry/rectangle.h"
-#include "../geometry/geometricOperations.h"
-#include "../prediction/occupancyCalculation.h"
-#include "bmw_em_msgs/ObjectDynamicList.h"
+#include "../../../src/geometry/geometricOperations.h"
+#include "../../../src/geometry/rectangle.h"
+#include "../../../src/prediction/occupancyCalculation.h"
+#include "../../../src/world/lane/lane_operations.h"
+#include "../../../src/world/lanelets/lanelet_operations.h"
+#include "../../../src/world/obstacle/egoVehicle.h"
+#include "../../../src/world/obstacle/obstacle_operations.h"
+#include "../../../src/world/obstacle/pedestrian.h"
 #include "bmw_em_msgs/CommonRoad.h"
+#include "bmw_em_msgs/ObjectDynamicList.h"
+#include <typeinfo>
 
 #include <chrono>  // for high_resolution_clock
 

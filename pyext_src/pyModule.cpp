@@ -1,3 +1,6 @@
+//This file becomes obsolete with the new interface and shall be deleted after successfully merging to master
+#if 0
+
 #include "../src/main.h"
 #include "../src/geometry/circle.h"
 #include "../src/geometry/rectangle.h"
@@ -455,3 +458,5 @@ PYBIND11_MODULE(spot, m) {
     m.attr("__version__") = "dev";
 #endif
 }
+
+#endif

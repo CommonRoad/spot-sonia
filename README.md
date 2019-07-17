@@ -33,7 +33,6 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 
 3. Replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
     ```
-	./commonroad-io/spot_prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
 	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
 	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
 	./commonroad-io/obstacle.py --> path/to/commonroad_io/Python/commonroad/scenario

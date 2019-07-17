@@ -1,3 +1,5 @@
+#This file becomes obsolete
+
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
 from spot import *
 from commonroad.scenario.obstacle import Obstacle, DynamicObstacle, StaticObstacle, ObstacleType

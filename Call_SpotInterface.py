@@ -44,6 +44,21 @@ planning_list = [planning_problem]
 test = spot.registerScenario(1, lanelets, dynamicObstacles, planning_list)
 print('Register Scenario finish with status:', test)
 
+# --------------------------- Update obstacle params ----------------------------------- #
+# Play around a bit with these params and see what happens..
+update_dict = {
+	"obstacles": {
+		2: {
+			"v_max": 100.0,
+			"compute_occ_m1": True,
+			"compute_occ_m2": True,
+			"compute_occ_m3": True
+		}
+	}
+}
+test = spot.updateProperties(1, update_dict)
+print(f"updateProperties returned {test}")
+
 # --------------------------- Occupancy calculation ----------------------------------- #
 EndTime = 0.1*30+0.00;
 TimeStepSize = 0.1;

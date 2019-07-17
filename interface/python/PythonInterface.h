@@ -24,6 +24,7 @@
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include <variant>
 #include "../../src/world/Spot.h"
 #include "../../src/auxiliaryDefs/structs.h"
 
@@ -52,6 +53,9 @@ uint8_t py_updateScenario();
 uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
 py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads);
 uint8_t py_removeScenario(py::int_& ScenarioID);
+uint8_t py_updateProperties(
+    py::int_ &ScenarioId,
+    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams);
 
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -72,6 +76,7 @@ PYBIND11_MODULE(spot, m) {
     m.def("writeScenarioToXML", &py_writeScenarioToXML,
           "Export scenario to XML");
     m.def("removeScenario", &py_removeScenario, "Remove an existing scenario from SPOT");
+    m.def("updateProperties", &py_updateProperties, "Update scenario properties");
     m.def("doOccupancyPrediction", &py_doOccupancyPrediction, "Do the occupancy prediction for a specific scenario", py::return_value_policy::take_ownership);
 
 #ifdef VERSION_INFO

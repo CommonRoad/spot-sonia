@@ -25,6 +25,92 @@
      _a < _b ? _a : _b; })
 
 
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update a specific property of this vehicle.
+///
+///     See \link obstacle.cpp::updateProperty obstacle.cpp::updateProperty \endlink for documentation.
+///
+/// \param[in] name = Name of the property to be updated.
+/// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
+///                    that matches the field type.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool, float> &value)
+{
+    /*
+     * As far as my limited knowledge goes, these have to be hardcoded since there is no reflection in C++.
+     * These definitions can possibly also be done using a recursion loop in preprocessor statements or the boost
+     * preprocessor library as well,
+     * have a look at https://stackoverflow.com/questions/319328/how-to-write-a-while-loop-with-the-c-preprocessor
+     */
+    if (name == "v_s")
+    {
+        v_s = std::get<float>(value);
+    }
+    else if (name == "v_max")
+    {
+        v_max = std::get<float>(value);
+    }
+    else if (name == "a_max")
+    {
+        a_max = std::get<float>(value);
+    }
+    else if (name == "a_max_long")
+    {
+        a_max_long = std::get<float>(value);
+    }
+    else if (name == "a_min_long")
+    {
+        a_min_long = std::get<float>(value);
+    }
+    else if (name == "constraint3")
+    {
+        constraint3 = std::get<bool>(value);
+    }
+    else if (name == "constraint5")
+    {
+        constraint5 = std::get<bool>(value);
+    }
+    else if (name == "compute_occ_m1")
+    {
+        compute_occ_m1 = std::get<bool>(value);
+    }
+    else if (name == "compute_occ_m2")
+    {
+        compute_occ_m2 = std::get<bool>(value);
+    }
+    else if (name == "compute_occ_m3")
+    {
+        compute_occ_m3 = std::get<bool>(value);
+    }
+    else if (name == "speedingFactor")
+    {
+        speedingFactor = std::get<float>(value);
+    }
+    else if (name == "onlyInLane")
+    {
+        onlyInLane = std::get<float>(value);
+    }
+    else if (name == "wheelbase")
+    {
+        wheelbase = std::get<float>(value);
+    }
+    else if (name == "alphaMax")
+    {
+        alphaMax = std::get<float>(value);
+    }
+    else
+    {
+        uint8_t result = dynamicObstacle::updateProperty(name, value);
+        if (result) {
+            return result;
+        }
+    }
+    return 0;
+}
+
+
 double vehicle::getWheelbase() const
 {
 	return wheelbase;

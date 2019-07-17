@@ -5,6 +5,7 @@
 #include "../lanelets/vehicularLanelet.h"
 #include "../../geometry/shape.h"
 #include "../../auxiliaryDefs/structs.h"
+#include <variant>
 
 enum class classType {
 	Truck = 1, Car, Motorcycle, Cyclist, Pedestrian, Static
@@ -30,6 +31,9 @@ public:
 	 *
 	 */
 	virtual ~obstacle();
+
+	uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
+        virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
 
 	/*
 	 * setter functions

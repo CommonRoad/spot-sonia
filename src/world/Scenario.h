@@ -16,6 +16,7 @@
 #define NEW_INTERFACE_SCENARIO_H
 
 #include <iostream>
+#include <variant>
 #include "lanelets/vehicularLanelet.h"
 #include "lane/lane.h"
 //#include "obstacle/vehicle.h" //todo change to subclasses?
@@ -43,7 +44,9 @@ class Scenario {
 
         //Function that triggers occupancy calculation of each obstacle member
         uint8_t doOccupancyPrediction(const float& GiveStartTime, const float& GiveTimeStep, const float& GiveEndTime, const int& NumThreads);
-
+        uint8_t updateProperties(
+            const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>>
+            &UpdateParams);
         //Return Occupancy list (these should not be changed by receiver, but information is solely copied by interface in specific ways)
         std::vector<std::tuple< size_t, const std::vector< std::vector< occTypes>>* >> getOccupcancyMatrices() const;
 
@@ -51,6 +54,7 @@ class Scenario {
 
     private:
         void createLanesFromLanelets(); //Called during construction of class or after lanelet update
+        std::shared_ptr<obstacle> findObstacleById(const int& Id);
         std::vector <vehicularLanelet*> findLaneStarts() const; //Called solely during laneCreation
 
     //-------------- Variables -------------------------------

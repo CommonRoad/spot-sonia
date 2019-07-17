@@ -597,7 +597,8 @@ uint8_t py_updateScenario()
 ///
 /// \param[in] ScenarioID
 /// \param[in] FileName
-uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
+uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName)
+{
   Spot *SpotInterface = Spot::getInstance();
   return SpotInterface->writeScenarioToXML(py::cast<int>(ScenarioID),
                                            py::cast<std::string>(FileName));
@@ -739,4 +740,20 @@ uint8_t py_removeScenario(py::int_& ScenarioID)
 {
     Spot* SpotInterface = Spot::getInstance();
     return SpotInterface->removeScenario(py::cast<int>(ScenarioID));
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Updates scenario properties according to Update dictionary
+///
+///     See \link Spot.cpp::updateProperties Spot::updateProperties \endlink
+///
+/// \param ScenarioID Has to be an existing ID
+/// \param UpdateParams Dictionary of attributes to update
+/// \return Indicator if removal was successful
+uint8_t py_updateProperties(
+    py::int_ &ScenarioID,
+    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams)
+{
+    Spot* SpotInterface = Spot::getInstance();
+    return SpotInterface->updateProperties(ScenarioID, UpdateParams);
 }

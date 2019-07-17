@@ -30,6 +30,92 @@ obstacle::~obstacle() {
 	}*/
 }
 
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update this obstacle's properties according to an update map.
+///
+///     This will go through the keys in the given update map and update the corresponding obstacle property
+///     with the corresponding update map value. If the obstacle does not support an update for a given update map key,
+///     this function returns the error code 2.
+///
+///     This function should probably not be overridden.
+///
+///     List of updatable properties by type:
+///
+///     **vehicle**:
+///
+///        - v_s
+///        - v_max
+///        - a_max
+///        - a_max_long
+///        - a_min_long
+///        - constraint3
+///        - constraint5
+///        - compute_occ_m1
+///        - compute_occ_m2
+///        - compute_occ_m3
+///        - speedingFactor
+///        - onlyInLane
+///        - wheelbase
+///        - alphaMax
+///
+///    **pedestrian**:
+///
+///        - num_vert
+///        - computeOccDynamicBased
+///        - computeOccRuleBased
+///        - bstop
+///        - bcross
+///        - bslack
+///        - bprio
+///        - a_max
+///        - a_stop
+///        - v_max
+///        - dperp
+///        - compute_bSlack
+///        - compute_bStop
+///        - compute_bPerp
+///        - notOnRoad
+///        - alpha_perp
+///        - prev_maxVelo
+///        - firstOccurence
+///
+/// \param[in] UpdateMap = Map where keys denote a property to be updated and value the according values to set.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t obstacle::updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap)
+{
+    for (auto const &[key, val] : UpdateMap)
+    {
+        uint8_t res = updateProperty(key, val);
+        if (res) {
+            return res;
+        }
+    }
+    return 0; // Everything bueno
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update a specific property of this obstacle.
+///
+///     Classes inheriting from obstacle can implement their own version of `updateProperty` and add their custom
+///     supported update operations. **Always call <parent>::updateProperty last if no corresponding update property
+///     was found in the child classes function.**
+///
+/// \param[in] name = Name of the property to be updated.
+/// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
+///                    that matches the field type.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t obstacle::updateProperty(const std::string &name, const std::variant<bool, float> &value)
+{
+    std::cout << "Obstacle " << std::to_string(obstacle::id) << " does not support updating property \"" << name
+              << "\"" << std::endl;
+    return 2; // Obstacle property not found
+}
+
 void obstacle::setNewObst(const bool val)
 {
 	newObst = val;

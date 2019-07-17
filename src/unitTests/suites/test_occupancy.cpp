@@ -407,7 +407,7 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 
 
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2); //Create rectangle with standard width (1,8) and length (4,5)
+    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2);
     tempEgo->setShape(std::move(tempShape)); //To change sizes use updateScenario
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
@@ -458,13 +458,8 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 	REQUIRE( std::abs(boost::geometry::area(occMatrix[0][0].vertices[0]) - boost::geometry::area(occMatrix[9][0].vertices[0])) < EPSILON);
 }
 
-//Todo diversify the tests and reduce the 4 testcases to one (only egoVehicle speed changes)
-// do this after addition of update function (allows easy use of update of ego Vehicle speed)
-//
-// Note from Lukas:
-// I feel we should keep them separate. The purpose of unit tests is generally to have a single point of failure for
-// each of them to make locating the issue easier once one fails. I think we already have quite bloated unit tests
-// that often check multiple things, but should strive to reduce this in the future.
+//Todo test the different velocities within one test now (by running the prediction once for each velocity setup and use
+// multiple "Requires")?
 TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     parameters param;
     param.a_max_vehicles = 8;
@@ -484,7 +479,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2); //Create rectangle with standard width (1,8) and length (4,5)
+    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2);
     tempEgo->setShape(std::move(tempShape));
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
@@ -545,7 +540,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2); //Create rectangle with standard width (1,8) and length (4,5)
+    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2);
     tempEgo->setShape(std::move(tempShape));
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
@@ -602,7 +597,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2); //Create rectangle with standard width (1,8) and length (4,5)
+    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5,2);
     tempEgo->setShape(std::move(tempShape));
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));

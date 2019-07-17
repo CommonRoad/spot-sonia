@@ -63,7 +63,8 @@ elseif (VARIANT STREQUAL PYTHON)
     message("USING VARIANT PYTHON")
     add_subdirectory(interface/python/pybind11)
     set(PYBIND11_CPP_STANDARD -std=c++17)
-    pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h)
+    pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h
+            interface/python/TranslatePythonTypes.cpp interface/python/TranslatePythonTypes.h)
 elseif (VARIANT STREQUAL ROS)
     message("USING VARIANT ROS")
     ## Find catkin macros and libraries

@@ -460,6 +460,11 @@ TEST_CASE( "M1_staticObstacle", "[M1_staticObstacle]" )
 
 //Todo diversify the tests and reduce the 4 testcases to one (only egoVehicle speed changes)
 // do this after addition of update function (allows easy use of update of ego Vehicle speed)
+//
+// Note from Lukas:
+// I feel we should keep them separate. The purpose of unit tests is generally to have a single point of failure for
+// each of them to make locating the issue easier once one fails. I think we already have quite bloated unit tests
+// that often check multiple things, but should strive to reduce this in the future.
 TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     parameters param;
     param.a_max_vehicles = 8;
@@ -497,13 +502,17 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
     car->setCompute_Occ_M3(false);
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
+
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     //only the first obstacle is checked against egoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
@@ -554,12 +563,16 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
+
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     //Only first obstacle is checked against egoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
@@ -607,12 +620,16 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
-    //timeStruct timeIntervall = {GiveStartTime,GiveTimeStep,GiveEndTime};
 
     //First dynamic vehicle shouldn't keep safety distance
     vehicle *car = dynamic_cast<vehicle*>(TempObstacleList.front());
     //This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
+
+    // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
+    // (otherwise there would be no ego trajectory)
+    timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     //only first obstacle is checked against egoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());

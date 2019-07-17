@@ -225,7 +225,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
 		std::vector<lane*>& lanes, timeStruct& timeInterval,
 		obstacle* egoVehicle, mpolygon_t& unionLanelets) {
 
-	/*
+
+        /*
 	 * if the uncertainties of an obstacle for the current obstacle is too high we use
 	 * a state froma previous time stamp for calculations.
 	 * Therefore we have to add an offset to the time horizon

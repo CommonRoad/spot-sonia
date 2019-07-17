@@ -1,19 +1,28 @@
 stages:
   - build
   - test
-build:
+build-standalone:
   stage: build
   image: lukass1/spotcmake
   script:
-    - sed -i 's/set(PYTHON True)/set(PYTHON False)/' CMakeLists.txt
     - cmake .
     - cmake --build . --target spot_exec
+
+build-ros:
+  stage: build
+  image: lukass1/spotros
+  script:
+    - export SPOTDIR=$PWD
+    - echo $PWD
+    - cd ~/ws
+    - cp -r $SPOTDIR src/
+    - rosdep install --from-paths src -y -i
+    - catkin_make -DVARIANT=ROS
 
 test:
   stage: test
   image: lukass1/spotcmake
   script:
-    - sed -i 's/set(PYTHON True)/set(PYTHON False)/' CMakeLists.txt
     - cmake .
     - cmake --build . --target spot_test
     - ./spot_test -r junit > test_results.xml
@@ -25,7 +34,6 @@ coverage:
   stage: test
   image: lukass1/spotcmake
   script:
-    - sed -i 's/set(PYTHON True)/set(PYTHON False)/' CMakeLists.txt
     - cmake .
     - cmake --build . --target spot_coverage
     - gcovr

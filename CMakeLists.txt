@@ -24,8 +24,6 @@ file(GLOB_RECURSE spot_files
     "src/geometry/*.cpp"
     "src/prediction/*.h"
     "src/prediction/*.cpp"
-    "src/output/commonroad/*.h"
-    "src/output/commonroad/*.cpp"
     "src/inputs/pugi_xml/*.h"
     "src/inputs/pugi_xml/*.cpp"
     "src/inputs/XMLReader.h"

@@ -40,7 +40,7 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 
 4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
 
-5. Run `spot_test.py` for testing.
+5. Run `Call_SpotInterface.py` for testing.
 
 
 ## Installation SPOT-Standalone
@@ -177,9 +177,10 @@ pip install nose
 
 With nose installed, you can execute 
 ```bash
-nosetests python_interface_test.py
+nosetests src/unitTests/python_interface_test.py
 ```
 to run the interface tests.
+Remember to have the conda environment activated (conda activate commonroad-py36).
 
 ## Generate automatic documentation from source code (with doxygen)
 1. Open terminal in sub-directory "doc"

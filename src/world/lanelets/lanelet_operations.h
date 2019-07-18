@@ -11,11 +11,6 @@
 
 class obstacle;
 
-//Function moved to XMLReader.cpp
-#if 0
-//creates all lanelets objects from the XML input
-std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile);
-#endif
 
 // find the lanelets which have no predecessor
 std::vector <vehicularLanelet*> noPredecessorLanelets(const std::vector< std::shared_ptr<vehicularLanelet> >& lanelets);

@@ -791,8 +791,7 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 
 INPUT      = ../src/ \
-             ../interface/python/PythonInterface.cpp \
-	     ../interface/python/PythonInterface.h \
+             ../interface/ \
 	     "mainpage.hpp"
 
 # This tag can be used to specify the character encoding of the source files
@@ -877,6 +876,7 @@ RECURSIVE              = YES
 # run.
 
 EXCLUDE                = ../src/unitTests \
+			 ../interface/python/pybind11 \
 
 # The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
 # directories that are symbolic links (a Unix file system feature) are excluded

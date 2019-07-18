@@ -8,12 +8,6 @@
 #include "../obstacle/obstacle.h"
 #include "lane.h"
 
-//creates lane objects from lanelet input.
-void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* lanelets);
-
-//creates lane objects from lanelet input. Old version. Sequential and determines adjent lanes for lanes
-void createLanesFromLanelets_old(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets);
-
 // get specific lane from list
 //lane* getSpecificLane(std::vector <lane*> lanes, size_t id);
 

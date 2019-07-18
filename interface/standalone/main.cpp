@@ -10,59 +10,7 @@
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
-#include "../../src/output/commonroad/writeToXML.h"
-
 #include "../../src/inputs/XMLReader.h"
-
-
-
-// --------------------------- PYTHON - INTERFACE  ----------------------------------- //
-//This function becomes obsolete with the new interface
-#if 0
-double run_spot(std::vector <vehicularLanelet>* lanelets1, std::vector <lane>* lanes1, std::vector <obstacle*>* obstacles, egoVehicle* myCar, timeStruct timeInterval, int num_threads)
-{
-    std::cout << "Using Boost "
-              << BOOST_VERSION / 100000     << "."  // major version
-              << BOOST_VERSION / 100 % 1000 << "."  // minor version
-              << BOOST_VERSION % 100                // patch level
-              << std::endl;
-
-	// Record start time
-	auto start = std::chrono::high_resolution_clock::now();
-
-	std::cout << "Number of obstacles: " << obstacles->size() << std::endl;
-	std::cout << "Number of lanelets: " << lanelets1->size() << std::endl;
-	std::cout << "Number of lanes: " << lanes1->size() << std::endl;
-
-	omp_set_num_threads(num_threads); // set number of threads for all regions which are parallized with OpenMP
-
-	// ego vehicle properties
-	myCar->manageConstraints();
-	myCar->updateInLane(lanes1);
-	myCar->updateInLanelets(lanelets1);
-	myCar->calcTrajectory(timeInterval);
-	myCar->calcM3Bound(obstacles, timeInterval);
-
-	mpolygon_t unionLanelets = unify_lanelets(lanelets1);
-
-	/*
-	 * compute the occupancy for all obstacles in the map for the time interval
-	 * parallelize the prediction of each obstacle
-	 */
-	#pragma omp parallel for schedule(guided)
-	for(size_t i = 0; i < (*obstacles).size(); i++)
-	{
-		(*obstacles)[i]->manageConstraints();
-		(*obstacles)[i]->computeOccupancyCore(lanelets1, lanes1, timeInterval, myCar, &unionLanelets);
-	}
-
-	auto finish = std::chrono::high_resolution_clock::now();
-	std::chrono::duration<double> elapsed = finish - start;
-	std::cout << "Elapsed time: " << elapsed.count() <<  " s\n\n";
-	return elapsed.count();
-}
-#endif
-
 
 
 int main()

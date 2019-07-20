@@ -2,11 +2,9 @@
 
 A tool for the set-based prediction of traffic participants. **This code is for internal use only!** (A public version with license file will be released later.)
 
-The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported.
+The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported, where the latter also fascilates a visualization by RVIZ.
 
 References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/).
-
-A tool for set-based prediction of traffic participants. The tool is implemented in C++. The software is tested on Linux. This framework also fascilates the visualization of the calculated occuapncies by RVIZ.
 
 # Getting Started
 
@@ -31,7 +29,7 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 
 2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/commonroad/root/blob/develop/tools/commonroad_io/Python/README_develop.rst).
 
-3. Replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
+3. Optionally (for handling uncertain intial states), replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
     ```
 	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
 	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
@@ -40,7 +38,7 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 
 4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
 
-5. Run `Call_SpotInterface.py` for testing.
+5. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
 
 
 ## Installation SPOT-Standalone

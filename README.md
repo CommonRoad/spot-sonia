@@ -2,7 +2,7 @@
 
 A tool for the set-based prediction of traffic participants. **This code is for internal use only!** (A public version with license file will be released later.)
 
-The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported, where the latter also fascilates a visualization by RVIZ.
+The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported, where the latter also facilitates a visualization by RVIZ.
 
 References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/).
 

@@ -10,6 +10,8 @@
 #include "../../world/lane/lane_operations.h"
 #include "../../world/lanelets/lanelet_operations.h"
 #include "../../world/obstacle/obstacle_operations.h"
+#include "../../inputs/XMLReader.h"
+#include "../../world/Scenario.h"
 #include "../catch.hpp"
 
 #if TESTSHORTESTPATH==1
@@ -19,20 +21,20 @@ TEST_CASE( "Ger_Muc_1a_shortestPath", "[shortestPath]" )
 	std::cout << "shortest path unittests executed" << std::endl;
 	double epsilon = 0.00000001;
 
-	std::vector <vehicularLanelet> lanelets = createLaneletFromXML("unittest_data/GER_Muc_1a_lanelets.xml");
-	std::vector <lane> lanes;
-	createLanesFromLanelets(&lanes, &lanelets);
+    std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
+    std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+
+    std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    std::vector<std::shared_ptr<obstacle>> obstacles{}; //only test lanes and lanelets here
+    Scenario TestScenario(std::move(lanelets),std::move(obstacles),std::move(EmpytEgo));
+    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
 
 	size_t i;
-	for (i = 0; i < lanes.size(); i++)
+    shortestPath shPath[Lanes.size()];
+	for (i = 0; i < Lanes.size(); i++)
 	{
-		lanes[i].calculateShortestPath();
-	}
-
-	shortestPath shPath[lanes.size()];
-	for (i = 0; i < lanes.size(); i++)
-	{
-		shPath[i] = lanes[i].getShortestPath();
+		Lanes[i]->calculateShortestPath();
+		shPath[i] = Lanes[i]->getShortestPath();
 	}
 
 	// test side of shortestPath according to the lane

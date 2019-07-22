@@ -45,18 +45,15 @@ public:
 	void setRightBorder(const std::vector <vertice>& vertices,
 						const std::vector <double>& distances,
 						const std::vector <double>& curvature);
-	void setLeftBorderVertices(const std::vector <vertice> vertices);
-	void addLeftBorderVertices(const std::vector <vertice>&& vertices);
-	void addRightBorderVertices(const std::vector <vertice>&& vertices);
-	void setRightBorderVertices(const std::vector <vertice> vertices);
+	void setLeftBorderVertices(const std::vector <vertice>& vertices);
+	void setRightBorderVertices(const std::vector <vertice>& vertices);
 	void addAssemblingLanelet(vehicularLanelet* ass);
 	void setAssemblingLanelets(std::vector <vehicularLanelet*> ass);
 	void setSpeedLimit(const std::vector <double> lim);
 	void setAdjacentLeft(lane* adjLane, const std::string drv);
 	void setAdjacentRight(lane* adjLane, const std::string drv);
 	void setCenterVertices(const std::vector <vertice>& centerVer);
-	void addCenterVertices(const std::vector <vertice>&& centerVer);
-	void addCenterVertice(const vertice centerVer);
+	void addCenterVertice(const vertice & centerVer);
 	void setLeftBorderDistances(const std::vector <double>& distances);
 	void setRightBorderDistances(const std::vector <double>& distances);
 	void setLeftBorderCurvature(const std::vector <double>& curvature);
@@ -64,7 +61,13 @@ public:
 	void setBorders(const border lBorder, const border rBorder);
 	void setShortestPath(shortestPath shortest);
 
-	// Copy constructor
+    //Move operations (moves information from parameter to member variables)
+    void addCenterVertices(std::vector <vertice>&& centerVer); //Moves content to class variable
+    void addLeftBorderVertices(std::vector <vertice>&& vertices); //Moves content to class variable
+    void addRightBorderVertices(std::vector <vertice>&& vertices); //Moves content to class variable
+    void addSpeedLimit(std::vector <double>&& lim);
+
+	// Copy constructor (actual copy function) //todo change to copyConstructor
 	void copyLane(lane& copiedLane);
 
 	/*
@@ -97,6 +100,11 @@ public:
 	void calcCenterVerticesDistances(); // distances between neighboring center vertices
 	void calculateOptimalVelocityProfile(); // calculate the maximal feasible velocity at every point of the shortest path
 	void calcMaxSpeedLimit(); // maximum speed of all assemling lanelets
+
+    //Overloaded << operator to directly print whole lanelet
+    friend std::ostream& operator<<(std::ostream& os, const lane& LaneToPrint);
+
+
 
 	static size_t laneIdCount;
 	static bool initialized;

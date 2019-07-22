@@ -42,8 +42,8 @@ public:
 		in_road_network = false;
 	}
 
-	vehicle(double& amax, double& vmax, double& vs, double& factor, bool& occM1,
-			bool& occM2, bool& occM3) :
+	vehicle(const double& amax, const double& vmax, const double& vs, const double& factor, const bool& occM1,
+			const bool& occM2, const bool& occM3) :
 			dynamicObstacle() {
 		v_s = vs;
 		v_max = vmax;
@@ -72,6 +72,8 @@ public:
 	virtual ~vehicle()
 	{
 	}
+
+	uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
 	/*
 	 * setter functions
@@ -147,9 +149,9 @@ public:
 
 
 	// virtual functions
-	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-			std::vector<lane>* lanes, timeStruct timeInterval,
-			obstacle* egoVehicle, mpolygon_t* unionLanelets);
+	virtual void computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
+			std::vector<lane*>& lanes, timeStruct& timeInterval,
+			obstacle* egoVehicle, mpolygon_t& unionLanelets);
 	virtual bool possibleIntersection(polygon_type* egoM1Polygon,
 			timeStruct& timeInterval);
 	virtual void M1_accelerationBasedOccupancy(timeStruct& timeInterval,

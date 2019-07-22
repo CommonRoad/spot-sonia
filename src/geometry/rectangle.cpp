@@ -3,13 +3,13 @@
 
 rectangle::rectangle() : shape()
 {
-	length = 0;
-	width = 0;
+	length = 4.5;
+	width = 1.8;
 	raw_length = 0;
 	raw_width = 0;
 }
 
-rectangle::rectangle(const double l, const double w) : shape()
+rectangle::rectangle(const double& l, const double& w) : shape()
 {
 	length = l;
 	width = w;
@@ -17,7 +17,7 @@ rectangle::rectangle(const double l, const double w) : shape()
 	raw_width = 0;
 }
 
-rectangle::rectangle(const double l, const double w, const double raw_l, const double raw_w) : shape()
+rectangle::rectangle(const double& l, const double& w, const double& raw_l, const double& raw_w) : shape()
 {
 	length = l;
 	width = w;
@@ -25,22 +25,22 @@ rectangle::rectangle(const double l, const double w, const double raw_l, const d
 	raw_width = raw_w;
 }
 
-void rectangle::setLength(const double l)
+void rectangle::setLength(const double& l)
 {
 	length = l;
 }
 
-void rectangle::setWidth(const double w)
+void rectangle::setWidth(const double& w)
 {
 	width = w;
 }
 
-void rectangle::setLength_raw(const double raw_l)
+void rectangle::setLength_raw(const double& raw_l)
 {
 	raw_length = raw_l;
 }
 
-void rectangle::setWidth_raw(const double raw_w)
+void rectangle::setWidth_raw(const double& raw_w)
 {
 	raw_width = raw_w;
 }

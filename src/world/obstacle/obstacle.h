@@ -5,6 +5,7 @@
 #include "../lanelets/vehicularLanelet.h"
 #include "../../geometry/shape.h"
 #include "../../auxiliaryDefs/structs.h"
+#include <variant>
 
 enum class classType {
 	Truck = 1, Car, Motorcycle, Cyclist, Pedestrian, Static
@@ -31,6 +32,9 @@ public:
 	 */
 	virtual ~obstacle();
 
+	uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
+        virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
+
 	/*
 	 * setter functions
 	 */
@@ -40,7 +44,7 @@ public:
 	void setOrientationError(const double& value);
 	void addInLane(lane* l);
 	void addInLanelet(vehicularLanelet* l);
-	void setShape(shape* gShape);
+	void setShape(std::unique_ptr<shape> gShape);
 	void setOccType(const size_t type);
 	void setTimeStamp(const double stamp);
 	void setOccupancyMatrix(
@@ -63,7 +67,7 @@ public:
 	std::vector<vehicularLanelet*> getInLanelets() const;
 	shape* getShape() const;
 	const std::vector<std::vector<occTypes> >& getOccupancyMatrix() const;
-	std::vector<std::vector<occTypes> >* getOccupancyMatrixPtr();
+	const std::vector<std::vector<occTypes> >* getOccupancyMatrixPtr();
 	size_t getOccType() const;
 	double getTimeStamp() const;
 	double getClassProb() const;
@@ -72,16 +76,16 @@ public:
 	bool getNewObst() const;
 
 	// finds all lanes in which the obstacle is positioned in.
-	virtual void updateInLane(std::vector<lane>* lanes);
-	virtual void updateInLanelets(std::vector<vehicularLanelet>* lanelets);
+	virtual void updateInLane(std::vector<lane*>& lanes);
+	virtual void updateInLanelets(std::vector<vehicularLanelet*>& lanelets);
 
 	/*
 	 * predicts the occupancy of the obstacle on the
 	 * given map for the given time interval
 	 */
-	virtual void computeOccupancyCore(std::vector<vehicularLanelet>* lanelets,
-			std::vector<lane>* lanes, timeStruct timeInterval,
-			obstacle* egoVehicle, mpolygon_t* unionLanelets);
+	virtual void computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
+			std::vector<lane*>& lanes, timeStruct& timeInterval,
+			obstacle* egoVehicle, mpolygon_t& unionLanelets);
 
 	// determine if obstacle is relevant for the occupancy calculation
 	virtual bool possibleIntersection(polygon_type* egoM1Polygon,
@@ -101,7 +105,7 @@ private:
 	double yPosition; // y-coordinate of the obstacle
 	double orientation; // orientation of the obstacle
 	double orientation_error; // measurment uncertainty regarding orientation
-	shape* geoShape; // geometric shape of the object
+    std::unique_ptr<shape> geoShape; // geometric shape of the object
 
 	size_t occType;
 	double timeStamp;

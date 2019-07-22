@@ -13,7 +13,6 @@ class lane;
 class vehicularLanelet : public lanelet
 {
 public:
-
 	struct adjacent {
 		std::vector<vehicularLanelet*> adj;
 		std::string dir;
@@ -40,7 +39,7 @@ public:
 	/*
 	 * setter functions
 	 */
-	void setSpeedLimit(const double lim);
+	void setSpeedLimit(const double& lim);
 	void addPredecessor(vehicularLanelet* pre);
 	void addSuccessor(vehicularLanelet* suc);
 	void setLeftAdjacent(vehicularLanelet* left, std::string dir);
@@ -56,6 +55,9 @@ public:
 	std::vector<vehicularLanelet*> getAdjacentLeft() const;
 	std::string getAdjacentRightDir() const;
 	std::string getAdjacentLeftDir() const;
+
+	//Overloaded << operator to directly print whole lanelet
+    friend std::ostream& operator<<(std::ostream& os, const vehicularLanelet& vehicle);
 
 private:
 	double speedLimit; // official speed limit of the lanelet

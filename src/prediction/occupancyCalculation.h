@@ -8,17 +8,16 @@
 #ifndef HEADER_OCCUPANCYCALCULATIONS
 #define HEADER_OCCUPANCYCALCULATIONS
 
-#include "../world/obstacle/obstacle.h"
+#include "../geometry/geometricOperations.h"
+#include "../geometry/rectangle.h"
 #include "../world/lane/lane_operations.h"
+#include "../world/obstacle/obstacle.h"
 #include "../world/obstacle/staticObstacle.h"
 #include "../world/obstacle/vehicle.h"
-#include "../geometry/rectangle.h"
-#include "../geometry/geometricOperations.h"
-
 
 // finds all reachable lanelets based on the initial lanelets, adjacencies and if it is in the set of lanelts which intersects with the big M1
 void findAllReachableLaneletsAndLanes(vehicularLanelet* laneletPointer, std::vector<size_t>* reachableLanelets_ids,
-		std::vector<vehicularLanelet*>* intersectionLanelets, std::vector<lane*>* reachableLanes, std::vector <lane>* lanes, bool* v_adjacentLanelets);
+		std::vector<vehicularLanelet*>& intersectionLanelets, std::vector<lane*>& reachableLanes, std::vector <lane*>& lanes, bool* v_adjacentLanelets);
 
 /*
  * compute the shortest possible travelled

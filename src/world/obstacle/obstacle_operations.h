@@ -12,11 +12,6 @@ struct p_segment {
 	vehicularLanelet* laneletPtr;
 };
 
-//creates all obstacle objects from the XML input
-std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
-		std::vector<obstacle*>* previousObstacles, parameters* param,
-		int timeStamp, bool noInit, std::vector<lane>* lanes);
-
 // find obstacle by id
 obstacle* getObstacleById(std::vector<obstacle*>* obstacleList, size_t id);
 

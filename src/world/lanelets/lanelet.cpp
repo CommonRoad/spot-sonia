@@ -2,10 +2,10 @@
 //#include <limits>
 #include <boost/math/tools/precision.hpp>
 
-struct adjacent {
+/*struct adjacent {
 		lanelet* adj;
 		std::string dir;
-	};
+	}; */
 
 lanelet::lanelet()
 {
@@ -34,6 +34,24 @@ void lanelet::setRightBorder(const std::vector<vertice>& rightBorderVertices)
 void lanelet::setCenterVertices(const std::vector<vertice>& center)
 {
 	centerVertices = center;
+}
+
+
+//Newly added functions which potentiall make setLeftBorder,... obsolete
+//Move the information instead of a copy
+void lanelet::moveLeftBorder(std::vector<vertice>&& leftBorderVertices)
+{
+    leftBorder = std::move(leftBorderVertices);
+}
+
+void lanelet::moveRightBorder(std::vector<vertice>&& rightBorderVertices)
+{
+    rightBorder = std::move(rightBorderVertices);
+}
+
+void lanelet::moveCenterVertices(std::vector<vertice>&& center)
+{
+    centerVertices = std::move(center);
 }
 
 void lanelet::addLeftVertice(const vertice left)
@@ -125,9 +143,10 @@ void lanelet::constructOuterPolygon()
 		boost::geometry::simplify(poly, polyTemp, 0.01); // very small epsilon value(vertices);
 		boost::geometry::unique(polyTemp);
 		boost::geometry::correct(polyTemp);
-		outerPolygon = polyTemp;
+		outerPolygon = polyTemp; //Assign polyTemp to class member
+		//todo why not directly use outerPolygon?
 
-		boost::geometry::envelope(polyTemp, boundingBox);
+		boost::geometry::envelope(polyTemp, boundingBox); //set bounding box
 
 	}
 }

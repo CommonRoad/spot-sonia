@@ -14,160 +14,6 @@
 #pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 
-std::vector<obstacle*> createObstacleFromXML(std::string xmlFile,
-		std::vector<obstacle*>* previousObstacles, parameters* param,
-		int timeStamp, bool noInit, std::vector<lane>* lanes) {
-
-	std::vector<obstacle*> obstacleList;
-	pugi::xml_document doc;
-	if (!doc.load_file(xmlFile.c_str()))
-		throw std::runtime_error("Couldn't load XML-File");
-	;
-
-	pugi::xml_node commonRoad = doc.child("commonRoad");
-		size_t n = 0;
-		for (pugi::xml_node roadElements = commonRoad.first_child();
-				roadElements; roadElements = roadElements.next_sibling()) {
-			if (!(strcmp(roadElements.name(), "obstacle"))) {
-				if (!(strcmp(roadElements.first_child().text().as_string(),
-						"dynamic"))
-						&& !(strcmp(
-								roadElements.first_child().next_sibling().text().as_string(),
-								"car"))) {
-					vehicle* obst;
-					bool timeStampAvailable = false;
-					bool inPrevious = false;
-					if (noInit) {
-						/*
-						 for(size_t i = 0; i < previousObstacles->size(); i++)
-						 {
-						 if((*previousObstacles)[i]->getId() == roadElements.first_attribute().as_int())
-						 {
-						 obst = dynamic_cast<vehicle*>((*previousObstacles)[i]);
-						 previousObstacles->erase(previousObstacles->begin()+i);
-						 inPrevious = true;
-						 break;
-						 }
-						 }
-						 */
-						if (!inPrevious) {
-							obst = new vehicle(param->a_max_vehicles,
-									param->v_max_vehicles, param->v_s_vehicles,
-									param->speedingFactor,
-									param->occM1_vehicles,
-									param->occM2_vehicles,
-									param->occM3_vehicles);
-						}
-					} else {
-						obst = new vehicle(param->a_max_vehicles,
-								param->v_max_vehicles, param->v_s_vehicles,
-								param->speedingFactor, param->occM1_vehicles,
-								param->occM2_vehicles, param->occM3_vehicles);
-					}
-
-					obst->setId(roadElements.first_attribute().as_int());
-					for (pugi::xml_node child = roadElements.first_child();
-							child; child = child.next_sibling()) {
-						if (!(strcmp(child.name(), "shape"))) {
-							if (!(strcmp(child.first_child().name(),
-									"rectangle"))) {
-								rectangle* rect =
-										new rectangle(
-												child.first_child().child(
-														"length").text().as_double(),
-												child.first_child().child(
-														"width").text().as_double());
-								obst->setShape(rect);
-							}
-							continue;
-						}
-						if(timeStamp == 0 && !(strcmp(child.name(), "initialState")))
-						{
-							pugi::xml_node states = child;
-							obst->setTimeStamp(timeStamp / 10.0);
-							obst->setOffset(0.0);
-							obst->setPosition(states.child("position").child("point").child("x").text().as_double(),states.child("position").child("point").child("y").text().as_double());
-							obst->setOrientation(states.child("orientation").child("exact").text().as_double());
-							obst->setVelocity(states.child("velocity").child("exact").text().as_double());
-							obst->setAcceleration(states.child("acceleration").child("exact").text().as_double());
-							timeStampAvailable = true;
-
-						}
-						else if (!(strcmp(child.name(), "trajectory"))) {
-							for (pugi::xml_node states = child.first_child();
-									states; states = states.next_sibling()) {
-								if ((int)states.child("time").child("exact").text().as_double()
-										== timeStamp) {
-									obst->setTimeStamp(timeStamp / 10.0);
-									obst->setOffset(0.0);
-									obst->setPosition(
-											states.child("position").child(
-													"point").child("x").text().as_double(),
-											states.child("position").child(
-													"point").child("y").text().as_double());
-									obst->setOrientation(
-											states.child("orientation").child(
-													"exact").text().as_double());
-									obst->setVelocity(
-											states.child("velocity").child(
-													"exact").text().as_double());
-									obst->setAcceleration(
-											states.child("acceleration").child(
-													"exact").text().as_double());
-									timeStampAvailable = true;
-									break;
-								}
-							}
-
-							continue;
-						}
-					}
-					if (timeStampAvailable) {
-						obst->updateInLane(lanes);
-						obstacleList.push_back(obst);
-					} else {
-						delete obst;
-					}
-				} else if (!(strcmp(
-						roadElements.first_child().text().as_string(), "static"))) {
-					staticObstacle* obst = new staticObstacle;
-					obst->setId(roadElements.first_attribute().as_int());
-					for (pugi::xml_node child = roadElements.first_child();
-							child; child = child.next_sibling()) {
-						if (!(strcmp(child.name(), "shape"))) {
-							pugi::xml_node var = child.first_child();
-							obst->setOrientation(
-									var.child("orientation").text().as_double());
-							obst->setPosition(
-									var.child("center").child("x").text().as_double(),
-									var.child("center").child("y").text().as_double());
-							rectangle* rect = new rectangle(
-									var.child("length").text().as_double(),
-									var.child("width").text().as_double());
-							obst->setShape(rect);
-						}
-					}
-					obst->updateInLane(lanes);
-					obstacleList.push_back(obst);
-				}
-				n++; // counter for previous obstacles
-			}
-		}
-		if (noInit) {
-			while (!(previousObstacles->empty())) {
-				obstacle* temp = previousObstacles->back();
-				previousObstacles->pop_back();
-				if (temp != 0) {
-					delete temp;
-					temp = 0;
-				}
-			}
-			previousObstacles->clear();
-		}
-
-	return obstacleList;
-}
-
 obstacle* getObstacleByIdAndRemove(std::vector<obstacle*>* obstacleList,
 		size_t id) {
 	obstacle* temp = 0;
@@ -315,14 +161,14 @@ std::vector<obstacle*> addPhantomObstacles(
 			{
 				width = 1;
 			}
-			rectangle* rect = new rectangle(length, width);
+            std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
 
 			car->setPosition(
 					(phantomSegments[i].segment.first.x()
 							+ phantomSegments[i].segment.second.x()) / 2.0,
 					(phantomSegments[i].segment.first.y()
 							+ phantomSegments[i].segment.second.y()) / 2.0);
-			car->setShape(rect);
+			car->setShape(std::move(rect));
 			double laneletSpeedLimit =
 					phantomSegments[i].laneletPtr->getSpeedLimit();
 			double speedLimit = std::min(
@@ -360,7 +206,7 @@ std::vector<obstacle*> addPhantomObstacles(
 			{
 				width = 0.5;
 			}
-			rectangle* rect = new rectangle(length, width);
+            std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
 
 			staticObj->setPosition(
 					(phantomSegments[i].segment.first.x()
@@ -368,7 +214,7 @@ std::vector<obstacle*> addPhantomObstacles(
 					(phantomSegments[i].segment.first.y()
 							+ phantomSegments[i].segment.second.y()) / 2.0);
 
-			staticObj->setShape(rect);
+			staticObj->setShape(std::move(rect));
 			staticObj->setOrientation(orientation + M_PI / 2.0);
 			staticObj->setId(i + 1);
 

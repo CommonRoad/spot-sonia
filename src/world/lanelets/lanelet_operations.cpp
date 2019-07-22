@@ -12,169 +12,26 @@
 #include <boost/geometry/geometries/polygon.hpp>
 #include <boost/foreach.hpp>
 
-std::vector <vehicularLanelet> createLaneletFromXML(std::string xmlFile)
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Search lanelets from a vector that don't have any predecessors
+///
+///  This function mirrors the functionality from the private function
+///  "Scenario::findLaneStarts" and is only used for the test cases to test if the lanelets were
+///  read in correctly
+///
+/// \param lanelets
+/// \return lanelets which have no predecssor as raw pointers (indicates no responsibility for memory)
+/// \note This function may become obsolete with some restructuring of the unit tests
+std::vector <vehicularLanelet*> noPredecessorLanelets(const std::vector< std::shared_ptr<vehicularLanelet> >& lanelets)
 {
-	std::vector <vehicularLanelet> lanelets;
-
-	pugi::xml_document doc;
-	if (!doc.load_file(xmlFile.c_str())) throw std::runtime_error("Couldn't load XML-File");
-
-	pugi::xml_node commonRoad = doc.child("commonRoad");
-	if ((strcmp(commonRoad.attribute("commonRoad").value(), "2017a")))
-	{
-
-	// get the number of lanelets
-	size_t n = std::distance(commonRoad.children("lanelet").begin(), commonRoad.children("lanelet").end());
-
-
-	/*
-	 * all lanelets must be initilized first because they are referencing
-	 * each other
-	 */
-
-	for (size_t i = 0; i < n; i++)
-	{
-		vehicularLanelet newLanelet;
-		lanelets.push_back(newLanelet);
-	}
-	size_t arrayIndex = 0;
-	// set id of the lanelets
-	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements; roadElements = roadElements.next_sibling())
-	{
-	    if(!(strcmp(roadElements.name(), "lanelet")))
-	    {
-	    	lanelets[arrayIndex].setId(roadElements.first_attribute().as_int());
-	    	arrayIndex++;
-	    }
-	}
-
-	// get the other values of the lanelets
-	arrayIndex = 0;
-	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements; roadElements = roadElements.next_sibling())
-	{
-	    if(!(strcmp(roadElements.name(), "lanelet")))
-	    {
-	    	for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling())
-	    		{
-	    		// set left bound
-	    		if(!(strcmp(child.name(), "leftBound")))
-	    		{
-	    		    for (pugi::xml_node points = child.first_child(); points; points = points.next_sibling())
-	    		    {
-	    		    	if(!(strcmp(points.name(), "point")))
-	    		    	{
-	    		    		vertice newVertice;
-	    		    		newVertice.x = points.child("x").text().as_double();
-	    		    		newVertice.y = points.child("y").text().as_double();
-	    		    		lanelets[arrayIndex].addLeftVertice(newVertice);
-	    		    	}
-	    		    }
-	    		    continue;
-	    		}
-	    		// set right bound
-	    		if(!(strcmp(child.name(), "rightBound")))
-	    		{
-	    			for (pugi::xml_node points = child.first_child(); points; points = points.next_sibling())
-	    			{
-	    		    	if(!(strcmp(points.name(), "point")))
-	    		    	{
-	    		    		vertice newVertice;
-	    		    		newVertice.x = points.child("x").text().as_double();
-	    		    		newVertice.y = points.child("y").text().as_double();
-	    		    		lanelets[arrayIndex].addRightVertice(newVertice);
-	    		    	}
-	    		    }
-	    			continue;
-	    		}
-	    		// set successor lanelets
-	    		if(!(strcmp(child.name(), "successor")))
-	    		{
-	    			size_t successorId = child.first_attribute().as_int();
-	    			for (size_t i = 0; i < n; i++)
-	    			{
-	    				if(lanelets[i].getId() == successorId)
-	    				{
-	    					lanelets[arrayIndex].addSuccessor(&lanelets[i]);
-	    					break;
-	    				}
-	    			}
-	    			continue;
-	    		}
-	    		// set predecessor lanelets
-	    		if(!(strcmp(child.name(), "predecessor")))
-	    		{
-	    			size_t predecessorId = child.first_attribute().as_int();
-	    			for (size_t i = 0; i < n; i++)
-	    			{
-	    				if(lanelets[i].getId() == predecessorId)
-	    				{
-	    					lanelets[arrayIndex].addPredecessor(&lanelets[i]);
-	    					break;
-	    				}
-	    			}
-	    			continue;
-	    		}
-	    		// set left adjacent lanelets
-	    		if(!(strcmp(child.name(), "adjacentLeft")))
-	    		{
-	    			size_t adjacentId = child.attribute("ref").as_int();
-	    			std::string dir = child.attribute("drivingDir").as_string();
-	    			// std::cout << "string_dir: " << dir << std::endl;
-	    			for (size_t i = 0; i < n; i++)
-	    			{
-	    			    if(lanelets[i].getId() == adjacentId)
-	    			    {
-	    			    	lanelets[arrayIndex].setLeftAdjacent(&lanelets[i], dir);
-	    			    	break;
-	    			    }
-	    			}
-	    			continue;
-	    		}
-	    		// set right adjacent lanelets
-	    		if(!(strcmp(child.name(), "adjacentRight")))
-	    		{
-	    			size_t adjacentId = child.attribute("ref").as_int();
-	    			std::string dir = child.attribute("drivingDir").as_string();
-	    			for (size_t i = 0; i < n; i++)
-	    			{
-	    			    if(lanelets[i].getId() == adjacentId)
-	    			    {
-	    			    	lanelets[arrayIndex].setRightAdjacent(&lanelets[i], dir);
-	    			    	break;
-	    			    }
-	    			}
-	    			continue;
-	    		}
-	    		// set speed limit
-	    		if(!(strcmp(child.name(), "speedLimit")))
-	    		{
-	    			for (size_t i = 0; i < n; i++)
-	    			{
-	    			    lanelets[arrayIndex].setSpeedLimit(child.text().as_double());
-	    			}
-	    			continue;
-	    		}
-	    	}
-	    	lanelets[arrayIndex].createCenterVertices();
-	    	lanelets[arrayIndex].constructOuterPolygon();
-	    	arrayIndex++;
-	    }
-	}
-	}
-	else
-	{
-		throw std::runtime_error("Wrong CommonRoad Version!");
-	}
-	return lanelets;
-}
-
-std::vector <vehicularLanelet*> noPredecessorLanelets(std::vector <vehicularLanelet>* lanelets)
-{
+    //Potentially also use: const std::vector< std::shared_ptr<const vehicularLanelet> >
+    //But then have to use const vehicularLanelet* as return
 	std::vector <vehicularLanelet*> noPredLanelets;
-	for (size_t i = 0; i < (*lanelets).size(); i++) {
-		if((*lanelets)[i].getPredecessors().size() == 0) // lanelet has no predecessor
+	for (size_t i = 0; i < lanelets.size(); i++) {
+		if(lanelets[i]->getPredecessors().empty()) // lanelet has no predecessor
 		{
-			noPredLanelets.push_back(&(*lanelets)[i]);
+			noPredLanelets.emplace_back(lanelets[i].get());
 		}
 	}
 	return noPredLanelets;
@@ -191,18 +48,18 @@ std::vector <vehicularLanelet*> findAllSuccessorLanelets(vehicularLanelet* lanel
 }
 
 
-std::vector <vehicularLanelet*> findInLaneletByShape(std::vector <vehicularLanelet>* lanelets, polygon_type* polygonShape)
+std::vector <vehicularLanelet*> findInLaneletByShape(std::vector <vehicularLanelet*>& lanelets, polygon_type* polygonShape)
 {
 
 	std::vector<vehicularLanelet*> inLanelet;
 
 	size_t i;
 
-	for (i = 0; i < lanelets->size(); i++)
+	for (i = 0; i < lanelets.size(); i++)
 	{
-		if(boost::geometry::intersects(*polygonShape, (*lanelets)[i].getOuterPolygon()))
+		if(boost::geometry::intersects(*polygonShape, lanelets[i]->getOuterPolygon()))
 		{
-			inLanelet.emplace_back(&(*lanelets)[i]);
+			inLanelet.emplace_back(lanelets[i]);
 		}
 	}
 
@@ -285,21 +142,21 @@ bool findInLaneletByShape(std::vector <vehicularLanelet*>* lanelets, std::vector
 	return false;
 }
 
-std::vector <vehicularLanelet*> findLaneletByPosition(std::vector <vehicularLanelet>* lanelets, double xPos, double yPos)
+std::vector <vehicularLanelet*> findLaneletByPosition(std::vector <vehicularLanelet*>& lanelets, double xPos, double yPos)
 {
 
 	 // Construct
 	point_type pos =  point_type {xPos, yPos};
 
 	std::vector <vehicularLanelet*> cutedLanes;
-	for (size_t i = 0; i < (*lanelets).size(); i++)
+	for (size_t i = 0; i < lanelets.size(); i++)
 	{
-		if(boost::geometry::intersects(pos, (*lanelets)[i].getBoundingBox()))
+		if(boost::geometry::intersects(pos, lanelets[i]->getBoundingBox()))
 		{
-			if(boost::geometry::intersects(pos, (*lanelets)[i].getOuterPolygon()))
+			if(boost::geometry::intersects(pos, lanelets[i]->getOuterPolygon()))
 			{
 
-				cutedLanes.emplace_back(&(*lanelets)[i]);
+				cutedLanes.emplace_back(lanelets[i]);
 			}
 		}
 	}
@@ -397,7 +254,7 @@ std::vector<vertice> chaikins_corner_cutting(std::vector <vertice> polyline)
 	return newPolyline;
 }
 
-mpolygon_t unify_lanelets(std::vector <vehicularLanelet>* lanelets)
+mpolygon_t unify_lanelets(std::vector <vehicularLanelet*>& lanelets)
 {
     // Declare strategies
     boost::geometry::strategy::buffer::distance_symmetric<double> distance_strategy(0.01);
@@ -410,13 +267,13 @@ mpolygon_t unify_lanelets(std::vector <vehicularLanelet>* lanelets)
 
     size_t i;
 
-	for(i = 0; i < lanelets->size(); i++)
+	for(i = 0; i < lanelets.size(); i++)
 	{
 	    // Declare output
 	    mpolygon_t result;
 
 	    // Create the buffer of a linestring
-	    boost::geometry::buffer((*lanelets)[i].getOuterPolygon(), result,
+	    boost::geometry::buffer(lanelets[i]->getOuterPolygon(), result,
 	                distance_strategy, side_strategy,
 	                join_strategy, end_strategy, circle_strategy);
 

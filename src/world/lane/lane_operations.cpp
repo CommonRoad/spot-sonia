@@ -9,154 +9,6 @@
 
 #pragma omp declare reduction(merge_lanes : std::vector <lane> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
-
-void createLanesFromLanelets(std::vector <lane>* lanes, std::vector <vehicularLanelet>* vehicularLanelets)
-{
-	std::vector <vehicularLanelet*> firstLanelets = noPredecessorLanelets(vehicularLanelets);
-	size_t size = firstLanelets.size();
-	size_t m;
-
-	for (size_t i = 1; i <= size; i++)
-	{
-
-		/* the size of laneStruct might have changed after the recursive function
-	    *  combinevehicularLaneletAndSuccessors(). hence, set the new variable m to write
-	    *  into the next empty row of the struct
-	    */
-
-		m = lanes->size() + 1;
-
-		//set the vehicularLanelet properties of the ith first vehicularLanelet into the list
-		lane laneObject;
-		laneObject.setLeftBorderVertices(firstLanelets[i-1]->getLeftBorder());
-		laneObject.setRightBorderVertices(firstLanelets[i-1]->getRightBorder());
-		laneObject.setAssemblingLanelets(std::vector<vehicularLanelet*>{firstLanelets[i-1]});
-		std::vector <double> speedLim(firstLanelets[i-1]->getLeftBorder().size(), firstLanelets[i-1]->getSpeedLimit());
-		laneObject.setSpeedLimit(speedLim);
-		laneObject.setCenterVertices(firstLanelets[i-1]->getCenter());
-
-		lanes->emplace_back(laneObject);
-
-		/*
-		 * copy the first properties in the next field of the laneStruct, if
-		 * there is a road fork
-		 */
-		for (size_t e = m+1; e <= m+firstLanelets[i-1]->getSuccessors().size()-1; e++)
-		{
-				lane aNewLane;
-				aNewLane.copyLane((*lanes)[m-1]);
-				lanes->emplace_back(aNewLane);
-		}
-
-
-		for (size_t k = 1; k <= firstLanelets[i-1]->getSuccessors().size(); k++)
-		{
-
-			if (((*lanes)[m+k-2].getAssLanelets().size()
-					> (*lanes)[m-1].getAssLanelets().size()) ||
-					((*lanes)[m+k-2].getAssLanelets().back()->getId() !=
-					(*lanes)[m-1].getAssLanelets()[(*lanes)[m+k-2].getAssLanelets().size()-1]->getId()))
-			{
-				lane newLane;
-				lane* specificLane = &(*lanes)[m-1];
-				newLane.setAssemblingLanelets(std::vector<vehicularLanelet*>{specificLane->getAssLanelets().front()});
-				newLane.setLeftBorderVertices(specificLane->getAssLanelets().front()->getLeftBorder());
-				newLane.setRightBorderVertices(specificLane->getAssLanelets().front()->getRightBorder());
-				std::vector <double> lim(specificLane->getAssLanelets().front()->getLeftBorder().size(),
-						specificLane->getAssLanelets().front()->getSpeedLimit());
-				newLane.setSpeedLimit(lim);
-				newLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenter());
-				lanes->emplace_back(newLane);
-
-				combineLaneletAndSuccessors(lanes, firstLanelets[i-1]->getSuccessors()[k-1], lanes->size());
-			}
-			else
-			{
-				combineLaneletAndSuccessors(lanes, firstLanelets[i-1]->getSuccessors()[k-1], m+k-1);
-			}
-		}
-
-	}
-}
-
-#if 0
-void createLanesFromLanelets(std::vector <lane>* finalLanes, std::vector <vehicularLanelet>* vehicularLanelets)
-{
-	const std::vector <vehicularLanelet*> firstLanelets = noPredecessorLanelets(vehicularLanelets);
-	const size_t size = firstLanelets.size();
-
-	size_t i; // outer itaerator
-
-
-	std::vector <lane> lanes;
-
-	//#pragma omp parallel for schedule(dynamic,1) private(i) reduction(merge_lanes : lanes)
-	for (i = 1; i <= size; i++)
-	{
-
-		/* the size of laneStruct might have changed after the recursive function
-	    *  combinevehicularLaneletAndSuccessors(). hence, set the new variable m to write
-	    *  into the next empty row of the struct
-	    */size_t m;
-
-		m = lanes.size() + 1;
-
-		//set the vehicularLanelet properties of the ith first vehicularLanelet into the list
-		lane laneObject;
-		laneObject.setLeftBorderVertices(firstLanelets[i-1]->getLeftBorder());
-		laneObject.setRightBorderVertices(firstLanelets[i-1]->getRightBorder());
-		laneObject.addAssemblingLanelet(firstLanelets[i-1]);
-		std::vector <double> speedLim(firstLanelets[i-1]->getLeftBorder().size(), firstLanelets[i-1]->getSpeedLimit());
-		laneObject.setSpeedLimit(speedLim);
-		laneObject.setCenterVertices(firstLanelets[i-1]->getCenter());
-
-		lanes.push_back(laneObject);
-
-		/*
-		 * copy the first properties in the next field of the laneStruct, if
-		 * there is a road fork
-		 */
-		for (size_t e = m+1; e <= m+firstLanelets[i-1]->getSuccessors().size()-1; e++)
-		{
-				lane aNewLane;
-				aNewLane.copyLane(lanes[m-1]);
-				lanes.push_back(aNewLane);
-		}
-
-
-		for (size_t k = 1; k <= firstLanelets[i-1]->getSuccessors().size(); k++)
-		{
-
-			if ((lanes[m+k-2].getAssLanelets().size()
-					> lanes[m-1].getAssLanelets().size()) ||
-					(lanes[m+k-2].getAssLanelets().back()->getId() !=
-					lanes[m-1].getAssLanelets()[lanes[m+k-2].getAssLanelets().size()-1]->getId()))
-			{
-				lane newLane;
-				lane* specificLane = &lanes[m-1];
-				newLane.addAssemblingLanelet(specificLane->getAssLanelets().front());
-				newLane.setLeftBorderVertices(specificLane->getAssLanelets().front()->getLeftBorder());
-				newLane.setRightBorderVertices(specificLane->getAssLanelets().front()->getRightBorder());
-				std::vector <double> lim(specificLane->getAssLanelets().front()->getLeftBorder().size(),
-						specificLane->getAssLanelets().front()->getSpeedLimit());
-				newLane.setSpeedLimit(lim);
-				newLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenter());
-				lanes.push_back(newLane);
-
-				combineLaneletAndSuccessors(&lanes, firstLanelets[i-1]->getSuccessors()[k-1], lanes.size());
-			}
-			else
-			{
-				combineLaneletAndSuccessors(&lanes, firstLanelets[i-1]->getSuccessors()[k-1], m+k-1);
-			}
-		}
-
-	}
-
-	*finalLanes = std::move(lanes);
-}
-#endif
-
 void combineLaneletAndSuccessors(std::vector <lane>* laneList, vehicularLanelet* curLanelet, const size_t k)
 {
 
@@ -302,16 +154,16 @@ void combineLaneletAndSuccessors(std::vector <lane>* laneList, vehicularLanelet*
 
 }
 
-std::vector <lane*> findLaneByLanelet(std::vector <lane>* laneList, size_t vehicularLaneletId)
+std::vector <lane*> findLaneByLanelet(std::vector <lane*>& laneList, size_t vehicularLaneletId)
 {
 	std::vector <lane*> newLanes;
-	for (size_t i = 0; i < (*laneList).size(); i++)
+	for (size_t i = 0; i < laneList.size(); i++)
 	{
-		for (size_t j = 0; j < (*laneList)[i].getAssLanelets().size(); j++)
+		for (size_t j = 0; j < laneList[i]->getAssLanelets().size(); j++)
 		{
-			if((*laneList)[i].getAssLanelets()[j]->getId() == vehicularLaneletId)
+			if(laneList[i]->getAssLanelets()[j]->getId() == vehicularLaneletId)
 			{
-				newLanes.emplace_back(&(*laneList)[i]);
+				newLanes.emplace_back(laneList[i]);
 			}
 		}
 	}
@@ -319,20 +171,20 @@ std::vector <lane*> findLaneByLanelet(std::vector <lane>* laneList, size_t vehic
 }
 
 
-void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane>* laneList, std::vector <lane*>* reachableLanes)
+void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane*>& laneList, std::vector <lane*>& reachableLanes)
 {
 
 	size_t vehicularLaneletId = laneletPtr->getId();
 
 	// find all lanes which are constructed based on the current lanelet
 	std::vector <lane*> newLanes;
-	for (size_t i = 0; i < (*laneList).size(); i++)
+	for (size_t i = 0; i < laneList.size(); i++)
 	{
-		for (size_t j = 0; j < (*laneList)[i].getAssLanelets().size(); j++)
+		for (size_t j = 0; j < laneList[i]->getAssLanelets().size(); j++)
 		{
-			if((*laneList)[i].getAssLanelets()[j]->getId() == vehicularLaneletId)
+			if(laneList[i]->getAssLanelets()[j]->getId() == vehicularLaneletId)
 			{
-				newLanes.emplace_back(&(*laneList)[i]);
+				newLanes.emplace_back(laneList[i]);
 			}
 		}
 	}
@@ -340,9 +192,9 @@ void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane>* lan
 	// determine if any lane of newLanes is already in the set of reachable lanes
 	for(size_t i = 0; i < newLanes.size(); i++)
 	{
-		for(size_t j = 0; j < reachableLanes->size(); j++)
+		for(size_t j = 0; j < reachableLanes.size(); j++)
 		{
-			if(newLanes[i] == (*reachableLanes)[j])
+			if(newLanes[i] == reachableLanes[j])
 			{
 				return;
 			}
@@ -353,41 +205,43 @@ void insertLaneFromLanelet(vehicularLanelet* laneletPtr, std::vector <lane>* lan
 	// add lane if no lane of the lanelet is already in the set of reachable lanelets
 	if(newLanes.size() > 0)
 	{
-		reachableLanes->emplace_back(newLanes[0]);
+		reachableLanes.emplace_back(newLanes[0]);
 	}
 }
 
-std::vector <lane*> findLaneByPosition(std::vector <lane>* lanes, double xPos, double yPos)
+//Todo: Verify handling structure (const lane pointer possible?)
+std::vector <lane*> findLaneByPosition(std::vector<lane*>& lanes, double xPos, double yPos)
 {
 
 	std::vector <lane*> cutedLanes;
 	#pragma omp parallel for schedule(guided)
-	for (size_t i = 0; i < (*lanes).size(); i++)
+	for (size_t i = 0; i < lanes.size(); i++)
 	{
 		polygon_type polygonPos;
 
 		boost::geometry::append(polygonPos, point_type {xPos, yPos});
 
-		if(boost::geometry::intersects(polygonPos, (*lanes)[i].getOuterPolygon()))
+		if(boost::geometry::intersects(polygonPos, lanes[i]->getOuterPolygon()))
 		{
 			#pragma omp critical
-			cutedLanes.push_back(&((*lanes)[i]));
+			cutedLanes.push_back(lanes[i]);
 		}
 	}
 	return cutedLanes;
 }
 
-std::vector <lane*> findLaneByShape(std::vector <lane>* lanes, polygon_type* shape_poly)
+//Todo: Verify handling structure (const lane pointer possible?)
+std::vector <lane*> findLaneByShape(std::vector<lane*>& lanes, polygon_type* shape_poly)
 {
 	std::vector <lane*> cutedLanes;
 	#pragma omp parallel for schedule(guided)
-	for (size_t i = 0; i < (*lanes).size(); i++)
+	for (size_t i = 0; i < lanes.size(); i++)
 	{
 
-		if(boost::geometry::intersects(*shape_poly, (*lanes)[i].getOuterPolygon()))
+		if(boost::geometry::intersects(*shape_poly, lanes[i]->getOuterPolygon()))
 		{
 			#pragma omp critical
-			cutedLanes.push_back(&((*lanes)[i]));
+			cutedLanes.push_back(lanes[i]);
 		}
 	}
 	return cutedLanes;
@@ -412,6 +266,326 @@ lane* flipLane(lane* tempPointer)
 
 	return temp;
 }
+
+std::vector <lane*> findReachableLanes(std::vector <lane*>& lanes, bool& constraint5, const std::vector <vehicularLanelet*>& vehicularLanelets, size_t inLaneSize, std::string side)
+{
+	std::vector <lane*> reachableByLanelets;
+	std::vector <lane*> leftLane, rightLane;
+
+	// find all vehicularLanelets which are left or right adjacent to the vehicularLanelet(s)
+	for (size_t i = 0; i < vehicularLanelets.size(); i++)
+	{
+		// search left
+		if (((inLaneSize == 1 && side == "") || side == "left") && vehicularLanelets[i]->getAdjacentLeft().size() != 0 &&
+				(vehicularLanelets[i]->getAdjacentLeftDir() == "same" ||
+				(vehicularLanelets[i]->getAdjacentLeftDir() == "opposite" && !constraint5)))
+		{
+			if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentLeft()[0]->getId())
+			{
+				std::cout << "left adjacent vehicularLanelet is also searchLanelet" << std::endl;
+				// warning
+			}
+			std::vector <lane*> adjacentLeftLane = findLaneByLanelet(lanes, vehicularLanelets[i]->getAdjacentLeft()[0]->getId());
+			if (adjacentLeftLane.size() >= 2 && i == vehicularLanelets.size() - 1)
+			{
+				// try to detect and remove merged lanes
+				lane* temp = adjacentLeftLane[0];
+				adjacentLeftLane.clear();
+				adjacentLeftLane.push_back(temp);
+			}
+			// recursively continue the search
+			std::vector <lane*> furtherAdjacentLeftLanes;
+			if (vehicularLanelets[i]->getAdjacentLeft().size() != 0 && vehicularLanelets[i]->getAdjacentLeftDir() == "same")
+			{
+				furtherAdjacentLeftLanes = findReachableLanes(lanes, constraint5, adjacentLeftLane[0]->getAssLanelets(), 1, "left");
+			}
+			// add only new adjacent lanes
+			for (size_t x = 0; x < adjacentLeftLane.size(); x++)
+			{
+
+				bool inserted = false;
+				if (leftLane.empty())
+				{
+					leftLane.push_back(adjacentLeftLane[x]);
+				}
+				else
+				{
+					for (size_t y = 0; y < leftLane.size(); y++)
+					{
+						if (leftLane[y]->getId() == adjacentLeftLane[x]->getId())
+						{
+							inserted = true;
+						}
+					}
+					if (!inserted)
+					{
+						leftLane.push_back(adjacentLeftLane[x]);
+					}
+				}
+			}
+			for (size_t x = 0; x < furtherAdjacentLeftLanes.size(); x++)
+			{
+				bool inserted = false;
+				for (size_t y = 0; y < leftLane.size(); y++)
+				{
+					if (leftLane[y]->getId() == furtherAdjacentLeftLanes[x]->getId())
+					{
+						inserted = true;
+					}
+					}
+				if (!inserted)
+				{
+					leftLane.push_back(furtherAdjacentLeftLanes[x]);
+				}
+			}
+		}
+		// search right
+		if (((inLaneSize == 1 && side == "") || side == "right") && vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
+				(vehicularLanelets[i]->getAdjacentRightDir() == "same" ||
+				(vehicularLanelets[i]->getAdjacentRightDir() == "opposite" && !constraint5)))
+		{
+			if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentRight()[0]->getId())
+			{
+					std::cout << "right adjacent vehicularLanelet is also searchLanet" << std::endl;
+			}
+			std::vector <lane*> adjacentRightLane = findLaneByLanelet(lanes, vehicularLanelets[i]->getAdjacentRight()[0]->getId());
+			if (adjacentRightLane.size() >= 2 && i == vehicularLanelets.size() - 1)
+			{
+				// try to detect and remove merged lanes
+				lane* temp = adjacentRightLane[0];
+				adjacentRightLane.clear();
+				adjacentRightLane.push_back(temp);
+			}
+			// recursively continue the search
+			std::vector <lane*> furtherAdjacentRightLanes;
+			if (vehicularLanelets[i]->getAdjacentRight().size() != 0 && vehicularLanelets[i]->getAdjacentRightDir() == "same")
+			{
+				furtherAdjacentRightLanes = findReachableLanes(lanes, constraint5, adjacentRightLane[0]->getAssLanelets(), 1, "right");
+			}
+			// add only new adjacent lanes
+			for (size_t x = 0; x < adjacentRightLane.size(); x++)
+			{
+				bool inserted = false;
+				if (rightLane.empty())
+				{
+					rightLane.push_back(adjacentRightLane[x]);
+				}
+				else
+				{
+					for (size_t y = 0; y < rightLane.size(); y++)
+					{
+						if (rightLane[y]->getId() == adjacentRightLane[x]->getId())
+						{
+							inserted = true;
+						}
+					}
+					if (!inserted)
+					{
+						rightLane.push_back(adjacentRightLane[x]);
+					}
+				}
+			}
+			for (size_t x = 0; x < furtherAdjacentRightLanes.size(); x++)
+			{
+				bool inserted = false;
+				for (size_t y = 0; y < rightLane.size(); y++)
+				{
+					if (rightLane[y]->getId() == furtherAdjacentRightLanes[x]->getId())
+					{
+						inserted = true;
+					}
+					}
+				if (!inserted)
+				{
+					rightLane.push_back(furtherAdjacentRightLanes[x]);
+				}
+			}
+		}
+	}
+	reachableByLanelets = leftLane;
+	for (size_t x = 0; x < rightLane.size(); x++)
+	{
+		bool inserted = false;
+		for (size_t y = 0; y < reachableByLanelets.size(); y++)
+		{
+			if (reachableByLanelets[y]->getId() == rightLane[x]->getId())
+			{
+				inserted = true;
+			}
+			}
+		if (!inserted)
+		{
+			reachableByLanelets.push_back(rightLane[x]);
+		}
+	}
+	return reachableByLanelets;
+}
+
+std::vector <lane*> findReachableLanes_new(std::vector <lane*>& lanes, bool& constraint5, std::vector <vehicularLanelet*>& vehicularLanelets,
+		std::vector <size_t>* reachableLanelets_ids, int flag, std::string side)
+{
+
+	std::vector <lane*> reachableByLanelets;
+	std::vector <lane*> leftLane, rightLane;
+	// find all vehicularLanelets which are left or right adjacent to the vehicularLanelet(s)
+	for (size_t i = 0; i < vehicularLanelets.size(); i++)
+	{
+		(*reachableLanelets_ids).push_back(vehicularLanelets[i]->getId());
+		// search left
+		if ((side == "" || side == "left") && vehicularLanelets[i]->getAdjacentLeft().size() != 0 &&
+				(vehicularLanelets[i]->getAdjacentLeftDir() == "same" ||
+				(vehicularLanelets[i]->getAdjacentLeftDir() == "opposite" && !constraint5)))
+		{
+			if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentLeft()[0]->getId())
+			{
+				std::cout << "left adjacent vehicularLanelet is also searchLanelet" << std::endl;
+				// warning
+			}
+			if(!constraint5 && vehicularLanelets[i]->getAdjacentLeftDir() == "opposite")
+			{
+				flag *= -1;
+			}
+			vehicularLanelet* laneletPointer = vehicularLanelets[i]->getAdjacentLeft()[0];
+
+			std::vector <lane*> adjacentLeftLane = findLaneByLanelet(lanes, laneletPointer->getId());
+			if (adjacentLeftLane.size() >= 2 && i == vehicularLanelets.size() - 1)
+			{
+				// try to detect and remove merged lanes
+				lane* temp = adjacentLeftLane[0];
+				adjacentLeftLane.clear();
+				adjacentLeftLane.push_back(temp);
+			}
+			else if(adjacentLeftLane.size() >= 2 && laneletPointer->getSuccessors().size() == 1)
+			{
+				vehicularLanelet* temp = laneletPointer->getSuccessors()[0];
+				while(temp->getSuccessors().size() == 1)
+				{
+					temp = temp->getSuccessors()[0];
+				}
+				if(temp->getSuccessors().size() < 2)
+				{
+					// try to detect and remove merged lanes
+					lane* tempLane = adjacentLeftLane[0];
+					adjacentLeftLane.clear();
+					adjacentLeftLane.push_back(tempLane);
+				}
+			}
+			// recursively continue the search
+			std::vector <lane*> furtherAdjacentLeftLanes;
+			if (vehicularLanelets[i]->getAdjacentLeftDir() == "same")
+			{
+				size_t r;
+				std::vector<vehicularLanelet*> newSearchLanelets;
+				for(r = 0; r < adjacentLeftLane[0]->getAssLanelets().size(); r++)
+				{
+					if (adjacentLeftLane[0]->getAssLanelets()[r]->getId() == laneletPointer->getId())
+					{
+						for(size_t t = r; t < adjacentLeftLane[0]->getAssLanelets().size(); t++)
+						{
+							if(std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
+									adjacentLeftLane[0]->getAssLanelets()[t]->getId()) == (*reachableLanelets_ids).end())
+							{
+								newSearchLanelets.push_back(adjacentLeftLane[0]->getAssLanelets()[t]);
+							}
+						}
+						break;
+					}
+				}
+				if(newSearchLanelets.size() > 0)
+				{
+					furtherAdjacentLeftLanes = findReachableLanes_new(lanes, constraint5, newSearchLanelets, reachableLanelets_ids, flag, "left");
+				}
+			}
+			for (size_t x = 0; x < adjacentLeftLane.size(); x++)
+			{
+					leftLane.push_back(adjacentLeftLane[x]);
+			}
+			for (size_t x = 0; x < furtherAdjacentLeftLanes.size(); x++)
+			{
+					leftLane.push_back(furtherAdjacentLeftLanes[x]);
+			}
+		}
+		// search right
+		if ((side == "" || side == "right") && vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
+				(vehicularLanelets[i]->getAdjacentRightDir() == "same" ||
+				(vehicularLanelets[i]->getAdjacentRightDir() == "opposite" && !constraint5)))
+		{
+			if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentRight()[0]->getId())
+			{
+					std::cout << "right adjacent vehicularLanelet is also searchLanet" << std::endl;
+			}
+			if(!constraint5 && vehicularLanelets[i]->getAdjacentRightDir() == "opposite")
+			{
+				flag *= -1;
+			}
+			vehicularLanelet* laneletPointer = vehicularLanelets[i]->getAdjacentRight()[0];
+			std::vector <lane*> adjacentRightLane = findLaneByLanelet(lanes, laneletPointer->getId());
+			if (adjacentRightLane.size() >= 2 && i == vehicularLanelets.size() - 1)
+			{
+				// try to detect and remove merged lanes
+				lane* temp = adjacentRightLane[0];
+				adjacentRightLane.clear();
+				adjacentRightLane.push_back(temp);
+			}
+			else if(adjacentRightLane.size() >= 2 && laneletPointer->getSuccessors().size() == 1)
+			{
+				vehicularLanelet* temp =  laneletPointer->getSuccessors()[0];
+				while(temp->getSuccessors().size() == 1)
+				{
+					temp = temp->getSuccessors()[0];
+				}
+				if(temp->getSuccessors().size() < 2)
+				{
+					// try to detect and remove merged lanes
+					lane* tempLane = adjacentRightLane[0];
+					adjacentRightLane.clear();
+					adjacentRightLane.push_back(tempLane);
+				}
+			}
+			// recursively continue the search
+			std::vector <lane*> furtherAdjacentRightLanes;
+			if (vehicularLanelets[i]->getAdjacentRightDir() == "same")
+			{
+				size_t r;
+				std::vector<vehicularLanelet*> newSearchLanelets;
+				for(r = 0; r < adjacentRightLane[0]->getAssLanelets().size(); r++)
+				{
+					if (adjacentRightLane[0]->getAssLanelets()[r]->getId() == laneletPointer->getId())
+					{
+						for(size_t t = r; t < adjacentRightLane[0]->getAssLanelets().size(); t++)
+						{
+							if(std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
+									adjacentRightLane[0]->getAssLanelets()[t]->getId()) == (*reachableLanelets_ids).end())
+							{
+								newSearchLanelets.push_back(adjacentRightLane[0]->getAssLanelets()[t]);
+							}
+						}
+						break;
+					}
+				}
+				if(newSearchLanelets.size() > 0)
+				{
+					furtherAdjacentRightLanes = findReachableLanes_new(lanes, constraint5, newSearchLanelets, reachableLanelets_ids, flag, "right");
+				}
+			}
+			for (size_t x = 0; x < adjacentRightLane.size(); x++)
+			{
+				rightLane.push_back(adjacentRightLane[x]);
+			}
+			for (size_t x = 0; x < furtherAdjacentRightLanes.size(); x++)
+			{
+				rightLane.push_back(furtherAdjacentRightLanes[x]);
+			}
+		}
+	}
+	reachableByLanelets = leftLane;
+	for (size_t x = 0; x < rightLane.size(); x++)
+	{
+		reachableByLanelets.push_back(rightLane[x]);
+	}
+	return reachableByLanelets;
+}
+
 
 shortestPath findShortestPath(border leftBorder, border rightBorder)
 {

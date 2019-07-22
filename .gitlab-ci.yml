@@ -36,7 +36,7 @@ coverage:
   script:
     - cmake .
     - cmake --build . --target spot_coverage
-    - gcovr
+    - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
   artifacts:
     paths:
       - spot_coverage

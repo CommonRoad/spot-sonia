@@ -52,6 +52,12 @@ if (VARIANT STREQUAL DEFAULT)
         target_compile_options(spot_test_coverage PRIVATE -fprofile-arcs -ftest-coverage -fPIC -O0)
         target_link_options(spot_test_coverage PRIVATE -fprofile-arcs -ftest-coverage -fPIC -O0)
 
+        set(COVERAGE_GCOVR_EXCLUDES
+                src/inputs/pugi_xml/pugixml.hpp
+                src/inputs/pugi_xml/pugixml.cpp
+                src/unitTests/*
+        )
+
         include(CodeCoverage)
         SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
                 EXECUTABLE spot_test_coverage

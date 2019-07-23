@@ -9,35 +9,20 @@
 
 circle::circle() : shape()
 {
-	radius = 0;
-	center = vertice {.x = 0, .y = 0};
+    radius = 0;
+    center = vertice{.x = 0, .y = 0};
 }
 
 /* setter functions */
 
-void circle::setRadius(const double rad)
-{
-	radius = rad;
-}
+void circle::setRadius(const double rad) { radius = rad; }
 
-void circle::setCenter(const double x, const double y)
-{
-	center = vertice {.x = x, .y = y};
-}
+void circle::setCenter(const double x, const double y) { center = vertice{.x = x, .y = y}; }
 
 /* getter functions */
 
-double circle::getRadius() const
-{
-	return radius;
-}
+double circle::getRadius() const { return radius; }
 
-vertice circle::getCenter() const
-{
-	return center;
-}
+vertice circle::getCenter() const { return center; }
 
-void circle::scaleShape(double factor)
-{
-	this->setRadius(this->getRadius()*factor);
-}
+void circle::scaleShape(double factor) { this->setRadius(this->getRadius() * factor); }

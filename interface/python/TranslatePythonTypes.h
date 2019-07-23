@@ -10,11 +10,11 @@
 #ifndef SPOT_TRANSLATEPYTHONTYPES_H
 #define SPOT_TRANSLATEPYTHONTYPES_H
 
+#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/world/Spot.h"
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <variant>
-#include "../../src/world/Spot.h"
-#include "../../src/auxiliaryDefs/structs.h"
 
 namespace py = pybind11;
 

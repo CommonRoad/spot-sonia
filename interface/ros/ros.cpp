@@ -65,10 +65,9 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
 // --------------------------- ROS - CommonRoad ----------------------------------- //
 
 typedef ros::Publisher publisher_array[4];
-std::vector <std::shared_ptr<vehicularLanelet>> lanelets;
-bool isInitialized = false;     // keeps track of whether the first initialization step in test_spot should be executed
+std::vector<std::shared_ptr<vehicularLanelet>> lanelets;
+bool isInitialized = false; // keeps track of whether the first initialization step in test_spot should be executed
 mpolygon_t unionLanelets;
-
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Loads a scenario from XML and calculates & publishes occupancies to ros
@@ -85,7 +84,8 @@ mpolygon_t unionLanelets;
 ///          0 = success
 ///          1 = scenario creation failed
 ///          2 = occupancy prediction failed
-int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp) {
+int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp)
+{
     ros::Publisher *obstacles_pub = &((*pub_array)[0]);
     ros::Publisher *occupancy_pub = &((*pub_array)[1]);
     ros::Publisher *lanelets_pub = &((*pub_array)[2]);
@@ -96,13 +96,16 @@ int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp
 
     auto start = std::chrono::high_resolution_clock::now();
 
-    Spot* SpotInterface = Spot::getInstance();
+    Spot *SpotInterface = Spot::getInstance();
 
-    if (!isInitialized) {
+    if (!isInitialized)
+    {
         // We only need to read lanelets once, at the first call of this function during runtime
         lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
         isInitialized = true;
-    } else {
+    }
+    else
+    {
         // If this is not the first runtime call of this function, we need to remove the previous scenario
         SpotInterface->removeScenario(ScenarioID);
     }
@@ -116,13 +119,13 @@ int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp
 
     // This part is a little hacky - we need to supply an ego vehicle to SpotInterface::registerScenario,
     // which is why we initialize a default one here and mvoe it out of the relevant frame.
-    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>();
+    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
     tempEgo->setPosition(-100000, -100000);
 
     // See reasoning for copying obstacles above
     std::vector<std::shared_ptr<vehicularLanelet>> laneletsCpy(lanelets);
-    uint8_t returnValue = SpotInterface->registerScenario(ScenarioID, std::move(laneletsCpy), std::move(obstacleVectorCpy),
-                                                  std::move(tempEgo));
+    uint8_t returnValue = SpotInterface->registerScenario(ScenarioID, std::move(laneletsCpy),
+                                                          std::move(obstacleVectorCpy), std::move(tempEgo));
     if (returnValue)
     {
         std::cout << "Creation of Scenario terminated with error: " << returnValue << std::endl;
@@ -130,14 +133,14 @@ int test_spot(std::string xmlFileName, publisher_array* pub_array, int timeStamp
     }
 
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, param.timeHorizon.startingTime,
-        param.timeHorizon.timeStep, param.timeHorizon.ending, 2);
+                                                            param.timeHorizon.timeStep, param.timeHorizon.ending, 2);
     if (returnValue)
     {
         std::cout << "Prediction of Scenario terminated with error: " << returnValue << std::endl;
         return 2;
     }
 
-    std::vector<std::tuple< size_t, const std::vector<std::vector<occTypes>>* >> occupancies =
+    std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> occupancies =
         SpotInterface->getOccupcancyList(ScenarioID);
 
     visualization_msgs::MarkerArray marker_array, lanelets_array, occupancy_array;

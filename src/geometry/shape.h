@@ -7,39 +7,29 @@
 
 class shape
 {
-public:
-	/*
-	 * constructor
-	 */
-	shape()
-	{
+  public:
+    /*
+     * constructor
+     */
+    shape() {}
 
-	}
+    /*
+     * destructor
+     */
+    virtual ~shape() {}
 
-	/*
-	 * destructor
-	 */
-	virtual ~shape()
-	{
+    /*
+     * setter functions
+     */
 
-	}
+    /*
+     * getter functions
+     */
 
-	/*
-	 * setter functions
-	 */
+    virtual void scaleShape(double factor) {}
+    virtual void printParameters(){};
 
-	/*
-	* getter functions
-	*/
-
-	virtual void scaleShape(double factor){}
-	virtual void printParameters(){};
-
-private:
-
+  private:
 };
-
-
-
 
 #endif

@@ -22,11 +22,11 @@
 #ifndef SPOT_PYTHONINTERFACE_H
 #define SPOT_PYTHONINTERFACE_H
 
+#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/world/Spot.h"
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <variant>
-#include "../../src/world/Spot.h"
-#include "../../src/auxiliaryDefs/structs.h"
 
 namespace py = pybind11;
 
@@ -38,25 +38,27 @@ namespace py = pybind11;
 ///
 /// Functions, that are exposed over pybind11, so that they can be called from Commonroad in Python.
 /// More information can be found here: \ref PythonInterface.h
-/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem)
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list&
+/// py_planningProblem)
 /// - uint8_t py_updateScenario();
 /// - uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
-/// - py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads);
+/// - py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_&
+/// EndTime, py::int_& NumThreads);
 /// - uint8_t py_removeScenario(py::int_& ScenarioID);
 /// @}
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
-uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets,
-    py::list& py_dynamicObstacles, py::list& py_planningProblem);
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+                            py::list &py_planningProblem);
 uint8_t py_updateScenario();
-uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
-py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads);
-uint8_t py_removeScenario(py::int_& ScenarioID);
+uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName);
+py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep,
+                                  py::float_ &EndTime, py::int_ &NumThreads);
+uint8_t py_removeScenario(py::int_ &ScenarioID);
 uint8_t py_updateProperties(
     py::int_ &ScenarioId,
     std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams);
-
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Define the interface-functions with pybind11:
@@ -66,26 +68,25 @@ uint8_t py_updateProperties(
 // m.def("Name of function in Python",
 //       "Adress of function in C++,
 //       "Description", "Ownership")
-PYBIND11_MODULE(spot, m) {
+PYBIND11_MODULE(spot, m)
+{
 
-    //Definition of the externally available functions in python
-    //These can be used in Python with e.g. "from spot import removeScenario"
+    // Definition of the externally available functions in python
+    // These can be used in Python with e.g. "from spot import removeScenario"
     m.doc() = "SPOT to Python with pybind11";
     m.def("registerScenario", &py_registerScenario, "Add new scenario to SPOT");
     m.def("updateScenario", &py_updateScenario, "Update an existing scenario");
-    m.def("writeScenarioToXML", &py_writeScenarioToXML,
-          "Export scenario to XML");
+    m.def("writeScenarioToXML", &py_writeScenarioToXML, "Export scenario to XML");
     m.def("removeScenario", &py_removeScenario, "Remove an existing scenario from SPOT");
     m.def("updateProperties", &py_updateProperties, "Update scenario properties");
-    m.def("doOccupancyPrediction", &py_doOccupancyPrediction, "Do the occupancy prediction for a specific scenario", py::return_value_policy::take_ownership);
+    m.def("doOccupancyPrediction", &py_doOccupancyPrediction, "Do the occupancy prediction for a specific scenario",
+          py::return_value_policy::take_ownership);
 
 #ifdef VERSION_INFO
-m.attr("__version__") = VERSION_INFO;
+    m.attr("__version__") = VERSION_INFO;
 #else
-m.attr("__version__") = "dev";
+    m.attr("__version__") = "dev";
 #endif
 }
 
-
-
-#endif //SPOT_PYTHONINTERFACE_H
+#endif // SPOT_PYTHONINTERFACE_H

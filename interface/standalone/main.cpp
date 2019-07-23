@@ -6,12 +6,11 @@
  */
 
 #include "main.h"
-#include "../../src/world/Spot.h"
 #include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/inputs/XMLReader.h"
+#include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
-#include "../../src/inputs/XMLReader.h"
-
 
 int main()
 {
@@ -21,26 +20,28 @@ int main()
     std::string xmlFile = "unittest_data/";
     xmlFile += xmlInput;
 
-    std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFile);
+    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFile);
 
     std::vector<std::shared_ptr<obstacle>> obstacleVector{};
     parameters param;
     int timeStamp = 0;
     obstacleVector = XMLReader::createObstacleFromXML(xmlFile, &param, timeStamp);
 
-    std::shared_ptr<egoVehicle> tempEgo =  std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
-    Spot* SpotInterface = Spot::getInstance();
+    std::shared_ptr<egoVehicle> tempEgo =
+        std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
+    Spot *SpotInterface = Spot::getInstance();
     int ScenarioID = 1;
 
-    uint8_t returnValue = SpotInterface->registerScenario(ScenarioID, std::move(lanelets), std::move(obstacleVector),
-                                           std::move(tempEgo));
+    uint8_t returnValue =
+        SpotInterface->registerScenario(ScenarioID, std::move(lanelets), std::move(obstacleVector), std::move(tempEgo));
     if (returnValue)
     {
         std::cout << "Creation of Scenario terminated with error: " << returnValue << std::endl;
         return 1;
     }
 
-    returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID,timeHorizon.startingTime, timeHorizon.timeStep, timeHorizon.ending, 2);
+    returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, timeHorizon.startingTime, timeHorizon.timeStep,
+                                                            timeHorizon.ending, 2);
     if (returnValue)
     {
         std::cout << "Prediction of Scenario terminated with error: " << returnValue << std::endl;
@@ -56,8 +57,5 @@ int main()
         return 3;
     }
 
-
     return 0;
 }
-
-

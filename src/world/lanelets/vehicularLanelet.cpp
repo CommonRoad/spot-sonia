@@ -21,75 +21,43 @@ vehicularLanelet::vehicularLanelet(vehicularLanelet const& VehLanelet)
     adjacentRight = VehLanelet.adjacentRight;
 } */
 
-
-
 /* Redefinition of struct in vehicularLanelet.h --> Obsolete?
 struct adjacent {
-		lanelet* adj;
-		std::string dir;
-	}; */
+                lanelet* adj;
+                std::string dir;
+        }; */
 
-void vehicularLanelet::setSpeedLimit(const double& lim)
+void vehicularLanelet::setSpeedLimit(const double &lim) { speedLimit = lim; }
+
+void vehicularLanelet::addPredecessor(vehicularLanelet *pre) { predecessorLanelets.push_back(pre); }
+
+void vehicularLanelet::addSuccessor(vehicularLanelet *suc) { successorLanelets.push_back(suc); }
+
+void vehicularLanelet::setLeftAdjacent(vehicularLanelet *left, std::string dir)
 {
-	speedLimit = lim;
+    adjacentLeft.adj.push_back(left);
+    adjacentLeft.dir = dir;
 }
 
-void vehicularLanelet::addPredecessor(vehicularLanelet* pre)
+void vehicularLanelet::setRightAdjacent(vehicularLanelet *right, std::string dir)
 {
-	predecessorLanelets.push_back(pre);
+    adjacentRight.adj.push_back(right);
+    adjacentRight.dir = dir;
 }
 
-void vehicularLanelet::addSuccessor(vehicularLanelet* suc)
-{
-	successorLanelets.push_back(suc);
-}
+double vehicularLanelet::getSpeedLimit() const { return speedLimit; }
 
-void vehicularLanelet::setLeftAdjacent(vehicularLanelet* left, std::string dir)
-{
-	adjacentLeft.adj.push_back(left);
-	adjacentLeft.dir = dir;
-}
+std::vector<vehicularLanelet *> vehicularLanelet::getPredecessors() const { return predecessorLanelets; }
 
-void vehicularLanelet::setRightAdjacent(vehicularLanelet* right, std::string dir)
-{
-	adjacentRight.adj.push_back(right);
-	adjacentRight.dir = dir;
-}
+std::vector<vehicularLanelet *> vehicularLanelet::getSuccessors() const { return successorLanelets; }
 
-double vehicularLanelet::getSpeedLimit() const
-{
-	return speedLimit;
-}
+std::vector<vehicularLanelet *> vehicularLanelet::getAdjacentLeft() const { return adjacentLeft.adj; }
 
-std::vector <vehicularLanelet*> vehicularLanelet::getPredecessors() const
-{
-	return predecessorLanelets;
-}
+std::vector<vehicularLanelet *> vehicularLanelet::getAdjacentRight() const { return adjacentRight.adj; }
 
-std::vector <vehicularLanelet*> vehicularLanelet::getSuccessors() const
-{
-	return successorLanelets;
-}
+std::string vehicularLanelet::getAdjacentLeftDir() const { return adjacentLeft.dir; }
 
-std::vector<vehicularLanelet*> vehicularLanelet::getAdjacentLeft() const
-{
-	return adjacentLeft.adj;
-}
-
-std::vector<vehicularLanelet*> vehicularLanelet::getAdjacentRight() const
-{
-	return adjacentRight.adj;
-}
-
-std::string vehicularLanelet::getAdjacentLeftDir() const
-{
-	return adjacentLeft.dir;
-}
-
-std::string vehicularLanelet::getAdjacentRightDir() const
-{
-	return adjacentRight.dir;
-}
+std::string vehicularLanelet::getAdjacentRightDir() const { return adjacentRight.dir; }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Overloading of the <<-opeator for debugging purposes
@@ -101,13 +69,13 @@ std::string vehicularLanelet::getAdjacentRightDir() const
 /// \param vehicle
 /// \return
 /// Note: This function is not a member of the class vehicularLanlet, but only a friend
-std::ostream& operator<<(std::ostream& os, const vehicularLanelet& vehicle)
+std::ostream &operator<<(std::ostream &os, const vehicularLanelet &vehicle)
 {
     os << "Print elements of VehicularLanelet with ID: " << vehicle.getId() << std::endl;
     os << "Speed limit: " << vehicle.speedLimit << std::endl;
 
     //-----------------------------------------------------------
-    //Remove these pointer outputs later on
+    // Remove these pointer outputs later on
     os << "Print predecessors: ";
     for (auto it = vehicle.predecessorLanelets.begin(); it != vehicle.predecessorLanelets.end(); ++it)
     {
@@ -141,26 +109,26 @@ std::ostream& operator<<(std::ostream& os, const vehicularLanelet& vehicle)
     //-----------------------------------------------------------
     os << std::endl;
     os << "Left Border vertices [x  -  y]:" << std::endl;
-    std::vector <vertice> tempLeftBorder = vehicle.getLeftBorder();
-    for(std::size_t i=0; i<tempLeftBorder.size(); ++i)
+    std::vector<vertice> tempLeftBorder = vehicle.getLeftBorder();
+    for (std::size_t i = 0; i < tempLeftBorder.size(); ++i)
     {
-        os << i+1 <<"-th vertice: " << tempLeftBorder.at(i).x << "  -  " << tempLeftBorder.at(i).y << std::endl;
+        os << i + 1 << "-th vertice: " << tempLeftBorder.at(i).x << "  -  " << tempLeftBorder.at(i).y << std::endl;
     }
     os << std::endl;
 
     os << "Right Border vertices [x  -  y]:" << std::endl;
-    std::vector <vertice> tempRightBorder = vehicle.getRightBorder();
-    for(std::size_t i=0; i<tempRightBorder.size(); ++i)
+    std::vector<vertice> tempRightBorder = vehicle.getRightBorder();
+    for (std::size_t i = 0; i < tempRightBorder.size(); ++i)
     {
-        os << i+1 <<"-th vertice: " << tempRightBorder.at(i).x << "  -  " << tempRightBorder.at(i).y << std::endl;
+        os << i + 1 << "-th vertice: " << tempRightBorder.at(i).x << "  -  " << tempRightBorder.at(i).y << std::endl;
     }
     os << std::endl;
 
     os << "Center vertices [x  -  y]:" << std::endl;
-    std::vector <vertice> tempCenter = vehicle.getCenter();
-    for(std::size_t i=0; i<tempCenter.size(); ++i)
+    std::vector<vertice> tempCenter = vehicle.getCenter();
+    for (std::size_t i = 0; i < tempCenter.size(); ++i)
     {
-        os << i+1 <<"-th vertice: " << tempCenter.at(i).x << "  -  " << tempCenter.at(i).y << std::endl;
+        os << i + 1 << "-th vertice: " << tempCenter.at(i).x << "  -  " << tempCenter.at(i).y << std::endl;
     }
     os << std::endl << std::endl;
 

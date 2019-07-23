@@ -144,14 +144,13 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 ## Running the tests
 
-To run the spot unit-tests, change ```set(PYTHON True)``` to ```set(PYTHON False)``` in the *CMakeLists.txt* and use the *spot_test* build target to build and run the tests using 
+To run the spot unit-tests, use the *spot_test* build target to build and run the tests using 
 ```bash
+cmake .
 cmake --build . --target spot_test && ./spot_test
 ```
 
 ## Generate test coverage report
-
-Analogue to running the tests, make sure ```set(PYTHON True)``` is changed to ```set(PYTHON False)``` in *CMakeLists.txt*. 
 
 *gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run
 ```bash
@@ -160,6 +159,7 @@ sudo apt-get install gcovr
 
 Generate the coverage report with
 ```bash
+cmake .
 cmake --build . --target spot_coverage
 ```
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.

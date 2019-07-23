@@ -40,23 +40,22 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 
 5. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
 
+**If you need superuser rights (sudo):**
+
+Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter: `sudo /path/to/anaconda/bin/python setup.py build_ext -i`.
+
 
 ## Installation SPOT-Standalone
 
 This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./Results.
 
-1. Open CMakeLists.txt and change the value of the 5th line to: `set(PYTHON False)`.
+1. Compile the project: 
+    ```bash
+    cmake .
+    cmake --build . --target spot_exec
+    ```
 
-2. Compile the project: `python3.6 setup.py build_ext -i`.
-
-3. Run spot: `./spot_exec`.
-
-4. Compile the extension of spot for commonroad with python3.6 setup.py build_ext -i. The spot folder has to be on your path. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 11):
-
-If you need superuser rights (sudo):
-
-Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter: `sudo /path/to/anaconda/bin/python setup.py build_ext -i`.
-
+2. Run spot: `./spot_exec`.
 
 ## Installation for ROS
 
@@ -145,14 +144,13 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 ## Running the tests
 
-To run the spot unit-tests, change ```set(PYTHON True)``` to ```set(PYTHON False)``` in the *CMakeLists.txt* and use the *spot_test* build target to build and run the tests using 
+To run the spot unit-tests, use the *spot_test* build target to build and run the tests using 
 ```bash
+cmake .
 cmake --build . --target spot_test && ./spot_test
 ```
 
 ## Generate test coverage report
-
-Analogue to running the tests, make sure ```set(PYTHON True)``` is changed to ```set(PYTHON False)``` in *CMakeLists.txt*. 
 
 *gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run
 ```bash
@@ -161,6 +159,7 @@ sudo apt-get install gcovr
 
 Generate the coverage report with
 ```bash
+cmake .
 cmake --build . --target spot_coverage
 ```
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.

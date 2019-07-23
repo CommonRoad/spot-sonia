@@ -49,15 +49,13 @@ Because using sudo uses a different PATH than your user environment, you need to
 
 This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./Results.
 
-1. Open CMakeLists.txt and change the value of the 5th line to: `set(PYTHON False)`.
-
-2. Compile the project: 
+1. Compile the project: 
     ```bash
     cmake .
     cmake --build . --target spot_exec
     ```
 
-3. Run spot: `./spot_exec`.
+2. Run spot: `./spot_exec`.
 
 ## Installation for ROS
 

@@ -31,9 +31,9 @@ file(GLOB_RECURSE spot_files
     "src/auxiliaryDefs/*.h"
 )
 
-set(VARIANT "DEFAULT" CACHE STRING "Variant to build. Can be one of DEFAULT, ROS, ROSBMW, PYTHON")
-if (VARIANT STREQUAL DEFAULT)
-    message("USING VARIANT DEFAULT")
+set(VARIANT "STANDALONE" CACHE STRING "Variant to build. Can be one of STANDALONE, ROS, ROSBMW (not yet implemented), PYTHON")
+if (VARIANT STREQUAL STANDALONE)
+    message("USING VARIANT STANDALONE")
     file(GLOB_RECURSE spot_tests
         "src/unitTests/*.hpp"
         "src/unitTests/suites/*.cpp"

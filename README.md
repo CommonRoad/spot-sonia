@@ -40,6 +40,10 @@ This guide demonstrates how to compile spot as dynamic library in order to use f
 
 5. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
 
+**If you need superuser rights (sudo):**
+
+Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter: `sudo /path/to/anaconda/bin/python setup.py build_ext -i`.
+
 
 ## Installation SPOT-Standalone
 
@@ -47,16 +51,13 @@ This guide demonstrates how to compile spot as standalone executable. For a give
 
 1. Open CMakeLists.txt and change the value of the 5th line to: `set(PYTHON False)`.
 
-2. Compile the project: `python3.6 setup.py build_ext -i`.
+2. Compile the project: 
+    ```bash
+    cmake .
+    cmake --build . --target spot_exec
+    ```
 
 3. Run spot: `./spot_exec`.
-
-4. Compile the extension of spot for commonroad with python3.6 setup.py build_ext -i. The spot folder has to be on your path. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 11):
-
-If you need superuser rights (sudo):
-
-Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter: `sudo /path/to/anaconda/bin/python setup.py build_ext -i`.
-
 
 ## Installation for ROS
 

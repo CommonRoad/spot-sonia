@@ -23,8 +23,7 @@ void lanelet::setCenterVertices(const std::vector<vertice> &center) { centerVert
 // Move the information instead of a copy
 void lanelet::moveLeftBorder(std::vector<vertice> &&leftBorderVertices) { leftBorder = std::move(leftBorderVertices); }
 
-void lanelet::moveRightBorder(std::vector<vertice> &&rightBorderVertices)
-{
+void lanelet::moveRightBorder(std::vector<vertice> &&rightBorderVertices) {
     rightBorder = std::move(rightBorderVertices);
 }
 
@@ -36,13 +35,11 @@ void lanelet::addRightVertice(const vertice right) { rightBorder.push_back(right
 
 void lanelet::addCenterVertice(const vertice center) { centerVertices.push_back(center); }
 
-void lanelet::createCenterVertices()
-{
+void lanelet::createCenterVertices() {
     // initialise
     size_t numVertices = leftBorder.size();
 
-    for (size_t i = 0; i < numVertices; i++)
-    {
+    for (size_t i = 0; i < numVertices; i++) {
         /*
          * calculate a center vertex as the arithmetic mean between the opposite
          * vertex on the left and right border
@@ -67,21 +64,17 @@ box lanelet::getBoundingBox() const { return boundingBox; }
 
 polygon_type lanelet::getOuterPolygon() const { return outerPolygon; }
 
-void lanelet::constructOuterPolygon()
-{
-    if (!leftBorder.empty())
-    {
+void lanelet::constructOuterPolygon() {
+    if (!leftBorder.empty()) {
         int i;
         int idx = 0;
         polygon_type poly;
         poly.outer().resize(leftBorder.size() + rightBorder.size() + 1);
-        for (i = 0; i < (int)leftBorder.size(); i++)
-        {
+        for (i = 0; i < (int)leftBorder.size(); i++) {
             poly.outer()[idx] = point_type{leftBorder[i].x, leftBorder[i].y};
             idx++;
         }
-        for (i = rightBorder.size() - 1; i >= 0; i--)
-        {
+        for (i = rightBorder.size() - 1; i >= 0; i--) {
             poly.outer()[idx] = point_type{rightBorder[i].x, rightBorder[i].y};
             idx++;
         }

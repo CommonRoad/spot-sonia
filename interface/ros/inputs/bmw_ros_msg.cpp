@@ -78,8 +78,7 @@ const float color_static[3] = {0.86, 0.86, 0.86};
 const float color_phantom[3] = {0.4117, 0.4117, 0.4117};
 
 void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonRoad> &msg, ros::Publisher *marker_pub,
-                              road_network *rNetwork, parameters param)
-{
+                              road_network *rNetwork, parameters param) {
     // Record start time
     auto start = boost::chrono::high_resolution_clock::now();
     std::cout << "num lanelets: " << msg->lanelets.size() << std::endl;
@@ -95,26 +94,22 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
 
 // initialize lanelet with borders and center line
 #pragma omp parallel for schedule(guided) private(msg_idx)
-    for (msg_idx = 0; msg_idx < msg->lanelets.size(); msg_idx++)
-    {
+    for (msg_idx = 0; msg_idx < msg->lanelets.size(); msg_idx++) {
         vehicularLanelet newLanelet;
         newLanelet.setId(msg->lanelets[msg_idx].id);
 
         int i;
 
         std::vector<vertice> centerVertices(msg->lanelets[msg_idx].centerLine_x.size());
-        for (size_t i = 0; i < msg->lanelets[msg_idx].centerLine_x.size(); i++)
-        {
+        for (size_t i = 0; i < msg->lanelets[msg_idx].centerLine_x.size(); i++) {
             centerVertices[i] = vertice{msg->lanelets[msg_idx].centerLine_x[i], msg->lanelets[msg_idx].centerLine_y[i]};
         }
         newLanelet.setCenterVertices(centerVertices);
 
-        if (msg->lanelets[msg_idx].direction == 2)
-        {
+        if (msg->lanelets[msg_idx].direction == 2) {
             std::vector<vertice> leftBorder(msg->lanelets[msg_idx].leftBoundary_x.size());
             std::vector<vertice> rightBorder(msg->lanelets[msg_idx].leftBoundary_x.size());
-            for (i = 0; i < msg->lanelets[msg_idx].leftBoundary_x.size(); i++)
-            {
+            for (i = 0; i < msg->lanelets[msg_idx].leftBoundary_x.size(); i++) {
                 leftBorder[i] =
                     vertice{msg->lanelets[msg_idx].leftBoundary_x[i], msg->lanelets[msg_idx].leftBoundary_y[i]};
                 rightBorder[i] =
@@ -123,14 +118,11 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
 
             newLanelet.setLeftBorder(leftBorder);
             newLanelet.setRightBorder(rightBorder);
-        }
-        else
-        {
+        } else {
             std::vector<vertice> leftBorder(msg->lanelets[msg_idx].leftBoundary_x.size());
             std::vector<vertice> rightBorder(msg->lanelets[msg_idx].leftBoundary_x.size());
             int idx = 0;
-            for (i = msg->lanelets[msg_idx].leftBoundary_x.size() - 1; i >= 0; i--)
-            {
+            for (i = msg->lanelets[msg_idx].leftBoundary_x.size() - 1; i >= 0; i--) {
                 leftBorder[idx] =
                     vertice{msg->lanelets[msg_idx].leftBoundary_x[i], msg->lanelets[msg_idx].leftBoundary_y[i]};
                 rightBorder[idx] =
@@ -149,61 +141,42 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
 
 // add adjacencies between lanelets
 #pragma omp parallel for schedule(guided) private(i)
-    for (i = 0; i < (*rNetwork).lanelets.size(); i++)
-    {
+    for (i = 0; i < (*rNetwork).lanelets.size(); i++) {
         size_t j, k;
-        for (j = 0; j < msg->lanelets[i].predecessor_lanelets.size(); j++)
-        {
-            for (k = 0; k < (*rNetwork).lanelets.size(); k++)
-            {
-                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].predecessor_lanelets[j])
-                {
+        for (j = 0; j < msg->lanelets[i].predecessor_lanelets.size(); j++) {
+            for (k = 0; k < (*rNetwork).lanelets.size(); k++) {
+                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].predecessor_lanelets[j]) {
                     (*rNetwork).lanelets[i].addPredecessor(&(*rNetwork).lanelets[k]);
                     break;
                 }
             }
         }
-        for (j = 0; j < msg->lanelets[i].successor_lanelets.size(); j++)
-        {
-            for (k = 0; k < (*rNetwork).lanelets.size(); k++)
-            {
-                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].successor_lanelets[j])
-                {
+        for (j = 0; j < msg->lanelets[i].successor_lanelets.size(); j++) {
+            for (k = 0; k < (*rNetwork).lanelets.size(); k++) {
+                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].successor_lanelets[j]) {
                     (*rNetwork).lanelets[i].addSuccessor(&(*rNetwork).lanelets[k]);
                     break;
                 }
             }
         }
-        if (msg->lanelets[i].left_lanelet_id != 0)
-        {
-            for (k = 0; k < (*rNetwork).lanelets.size(); k++)
-            {
-                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].left_lanelet_id)
-                {
-                    if (msg->lanelets[i].direction == msg->lanelets[k].direction)
-                    {
+        if (msg->lanelets[i].left_lanelet_id != 0) {
+            for (k = 0; k < (*rNetwork).lanelets.size(); k++) {
+                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].left_lanelet_id) {
+                    if (msg->lanelets[i].direction == msg->lanelets[k].direction) {
                         (*rNetwork).lanelets[i].setLeftAdjacent(&(*rNetwork).lanelets[k], "same");
-                    }
-                    else
-                    {
+                    } else {
                         (*rNetwork).lanelets[i].setLeftAdjacent(&(*rNetwork).lanelets[k], "opposite");
                     }
                     break;
                 }
             }
         }
-        if (msg->lanelets[i].right_lanelet_id != 0)
-        {
-            for (k = 0; k < (*rNetwork).lanelets.size(); k++)
-            {
-                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].right_lanelet_id)
-                {
-                    if (msg->lanelets[i].direction == msg->lanelets[k].direction)
-                    {
+        if (msg->lanelets[i].right_lanelet_id != 0) {
+            for (k = 0; k < (*rNetwork).lanelets.size(); k++) {
+                if ((*rNetwork).lanelets[k].getId() == msg->lanelets[i].right_lanelet_id) {
+                    if (msg->lanelets[i].direction == msg->lanelets[k].direction) {
                         (*rNetwork).lanelets[i].setRightAdjacent(&(*rNetwork).lanelets[k], "same");
-                    }
-                    else
-                    {
+                    } else {
                         (*rNetwork).lanelets[i].setRightAdjacent(&(*rNetwork).lanelets[k], "opposite");
                     }
                     break;
@@ -221,9 +194,7 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
 
 // create w_forbidden (union of all lanelets)
 #pragma omp single
-        {
-            rNetwork->unionLanelets = unify_lanelets(&(*rNetwork).lanelets);
-        }
+        { rNetwork->unionLanelets = unify_lanelets(&(*rNetwork).lanelets); }
     }
 
     std::cout << "number of lanes: " << (*rNetwork).lanes.size() << std::endl;
@@ -233,12 +204,10 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
     std::vector<visualization_msgs::Marker> markers;
 
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_markers : markers)
-    for (i = 0; i < (*rNetwork).lanes.size(); i++)
-    {
+    for (i = 0; i < (*rNetwork).lanes.size(); i++) {
         const std::vector<vertice> &leftBoundary = (*rNetwork).lanes[i].getLeftBorderVertices();
         const std::vector<vertice> &rightBoundary = (*rNetwork).lanes[i].getRightBorderVertices();
-        if (leftBoundary.size() > 0)
-        {
+        if (leftBoundary.size() > 0) {
             visualization_msgs::Marker marker;
             marker.ns = "aLanelet";
             marker.id = (*rNetwork).lanes[i].getId();
@@ -257,8 +226,7 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
             marker.points.resize(leftBoundary.size() * 2 + 1);
             int idx = 0;
 
-            for (size_t idx_3 = 0; idx_3 < leftBoundary.size(); idx_3++)
-            {
+            for (size_t idx_3 = 0; idx_3 < leftBoundary.size(); idx_3++) {
                 geometry_msgs::Point tmp_p;
 
                 tmp_p.x = leftBoundary[idx_3].x;
@@ -267,8 +235,7 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
                 idx++;
             }
 
-            for (int idx_4 = rightBoundary.size() - 1; idx_4 >= 0; idx_4--)
-            {
+            for (int idx_4 = rightBoundary.size() - 1; idx_4 >= 0; idx_4--) {
                 geometry_msgs::Point tmp_p;
 
                 tmp_p.x = rightBoundary[idx_4].x;
@@ -305,8 +272,7 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
 
 // calculate properties of lanes
 #pragma omp parallel for schedule(guided) private(i)
-    for (i = 0; i < (*rNetwork).lanes.size(); i++)
-    {
+    for (i = 0; i < (*rNetwork).lanes.size(); i++) {
         (*rNetwork).lanes[i].calculateShortestPath();
         (*rNetwork).lanes[i].constructOuterPolygon();
         (*rNetwork).lanes[i].calcCenterVerticesDistances();
@@ -320,8 +286,7 @@ void bmwInput::newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonR
 }
 
 bmw_em_msgs::EgoInfo publishEgoInfo(ros::Publisher *ego_info_pub, egoVehicle *egoCar,
-                                    visualization_msgs::MarkerArray occ, mpolygon_t *poly)
-{
+                                    visualization_msgs::MarkerArray occ, mpolygon_t *poly) {
     bmw_em_msgs::EgoInfo ego_inf;
 
     ego_inf.header.stamp = ros::Time::now();
@@ -338,8 +303,7 @@ bmw_em_msgs::EgoInfo publishEgoInfo(ros::Publisher *ego_info_pub, egoVehicle *eg
     ego_inf.inLanelet_id = 0;
     vehicularLanelet *laneletPtr = egoCar->getInLanelet();
 
-    if (laneletPtr != NULL)
-    {
+    if (laneletPtr != NULL) {
         size_t num_lanelets = 0;
         size_t start_id = laneletPtr->getId();
         ego_inf.inLanelet_id = laneletPtr->getId();
@@ -347,8 +311,7 @@ bmw_em_msgs::EgoInfo publishEgoInfo(ros::Publisher *ego_info_pub, egoVehicle *eg
         laneletObj.id = laneletPtr->getId();
         laneletObj.speedLimit = laneletPtr->getSpeedLimit();
         egoLanelets.emplace_back(laneletPtr->getOuterPolygon());
-        for (size_t i = 0; i < laneletPtr->getLeftBorder().size(); i++)
-        {
+        for (size_t i = 0; i < laneletPtr->getLeftBorder().size(); i++) {
             laneletObj.leftBoundary_x.emplace_back(laneletPtr->getLeftBorder()[i].x);
             laneletObj.leftBoundary_y.emplace_back(laneletPtr->getLeftBorder()[i].y);
             laneletObj.rightBoundary_x.emplace_back(laneletPtr->getRightBorder()[i].x);
@@ -358,10 +321,8 @@ bmw_em_msgs::EgoInfo publishEgoInfo(ros::Publisher *ego_info_pub, egoVehicle *eg
         }
         ego_inf.lanelets.emplace_back(laneletObj);
 
-        while (!laneletPtr->getSuccessors().empty())
-        {
-            if (start_id == laneletPtr->getSuccessors()[0]->getId() || num_lanelets > 20)
-            {
+        while (!laneletPtr->getSuccessors().empty()) {
+            if (start_id == laneletPtr->getSuccessors()[0]->getId() || num_lanelets > 20) {
                 break;
             }
             ego_inf.lanelets.back().successor_lanelets.emplace_back(laneletPtr->getSuccessors()[0]->getId());
@@ -371,8 +332,7 @@ bmw_em_msgs::EgoInfo publishEgoInfo(ros::Publisher *ego_info_pub, egoVehicle *eg
             laneletObj.id = laneletPtr->getId();
             laneletObj.speedLimit = laneletPtr->getSpeedLimit();
             egoLanelets.emplace_back(laneletPtr->getOuterPolygon());
-            for (size_t i = 0; i < laneletPtr->getLeftBorder().size(); i++)
-            {
+            for (size_t i = 0; i < laneletPtr->getLeftBorder().size(); i++) {
                 laneletObj.leftBoundary_x.emplace_back(laneletPtr->getLeftBorder()[i].x);
                 laneletObj.leftBoundary_y.emplace_back(laneletPtr->getLeftBorder()[i].y);
                 laneletObj.rightBoundary_x.emplace_back(laneletPtr->getRightBorder()[i].x);
@@ -494,8 +454,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                           ros::Publisher *marker_pub, ros::Publisher *rel_marker_pub, ros::Publisher *egoViz_pub,
                           ros::Publisher *ego_info_pub, tf::TransformListener *listener,
                           std::vector<obstacle *> *obstacleList, road_network *net, egoVehicle *egoCar,
-                          parameters param)
-{
+                          parameters param) {
 
     // counter for number of calculations
     num_calc++;
@@ -543,8 +502,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
     std::vector<obstacle *> phantomObstacles;
 
     // create phantom obstacles at boundaries of sensor range
-    if (param.phantomObstacles)
-    {
+    if (param.phantomObstacles) {
         phantomObstacles = addPhantomObstacles(&(net->lanelets), vertice{egoCar->getXpos(), egoCar->getYpos()},
                                                egoCar->getOrientation(), &param, &egoPolygonM1[0]);
     }
@@ -558,8 +516,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
             determineRelevantLanes(&(net->lanes), &egoPolygonM1[0], &relevantLanes); // intersect lanes by O_{1,ego}
             egoCar->lanes_of_position(&relevantLanes, &(net->lanelets));
             egoCar->calcTrajectory(param.timeHorizon); // calculate
-            if (param.constVelPred_ego)
-            {
+            if (param.constVelPred_ego) {
                 egoCar->constantVelocityPrediction(param.timeHorizon, &relevantLanes);
             }
         }
@@ -570,8 +527,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                                                                            : obstacles)                                \
     reduction(merge_relevantObstacles                                                                                  \
               : relevantObstacles)
-        for (i = 0; i < msg->dynamic_objects.size(); i++)
-        {
+        for (i = 0; i < msg->dynamic_objects.size(); i++) {
 
             // class probabilities of membership
             std::vector<int> classProbs{
@@ -606,50 +562,38 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
             double yaw = atan2(2 * (q0 * q3 + q1 * q2), 1 - 2 * (q2 * q2 + q3 * q3));
 
             /* plausibility checks */
-            if (intClass < 5 && *maxElem < 50)
-            {
+            if (intClass < 5 && *maxElem < 50) {
 
                 // check if obstacle behaves like a pedestrian
-                if (intClass != 4 && intClass != 3 && (int)msg->dynamic_objects[i].class_prob_pedestrian > 15)
-                {
+                if (intClass != 4 && intClass != 3 && (int)msg->dynamic_objects[i].class_prob_pedestrian > 15) {
 
                     std::vector<vehicularLanelet *> inLanelets =
                         findLaneletByPosition(&(net->lanelets), poseOut.pose.position.x, poseOut.pose.position.y);
-                    if (inLanelets.empty())
-                    {
+                    if (inLanelets.empty()) {
                         intClass = 4;
-                    }
-                    else if (inLanelets.size() == 1)
-                    {
+                    } else if (inLanelets.size() == 1) {
                         // calculate orientation of lanelet at obstacle position
                         double orientation = calcAngleOfVerticesAtPosition(
                             inLanelets[0]->getCenter(), vertice{poseOut.pose.position.x, poseOut.pose.position.y});
 
                         double orientationDiff = M_PI - std::abs(std::abs(yaw - orientation) - M_PI);
                         // obstacle is only in a lanelet if it has approx. the same orientation
-                        if (orientationDiff > M_PI / 5 && orientationDiff < 4 * M_PI / 5)
-                        {
+                        if (orientationDiff > M_PI / 5 && orientationDiff < 4 * M_PI / 5) {
                             intClass = 4;
                         }
                     }
                 }
-            }
-            else if (intClass >= 5)
-            {
+            } else if (intClass >= 5) {
                 /*
                  *  check if static obstacle was dynamic in previous messages.
                  *  If an static obstacle was dynamic in a previous measurement it is also considered as dynamic in the
                  * current one.
                  */
-                if (prevObstInstance != oldObstacles.end())
-                {
-                    if (dynamic_cast<dynamicObstacle *>(*prevObstInstance))
-                    {
+                if (prevObstInstance != oldObstacles.end()) {
+                    if (dynamic_cast<dynamicObstacle *>(*prevObstInstance)) {
                         if ((msg->header.stamp.toSec() -
-                             dynamic_cast<dynamicObstacle *>(*prevObstInstance)->getTimeStamp()) < 1)
-                        {
-                            if (dynamic_cast<truck *>(*prevObstInstance))
-                            {
+                             dynamic_cast<dynamicObstacle *>(*prevObstInstance)->getTimeStamp()) < 1) {
+                            if (dynamic_cast<truck *>(*prevObstInstance)) {
                                 truck *oldTruck = dynamic_cast<truck *>(*prevObstInstance);
                                 truck *newTruck = new truck(
                                     param.a_max_vehicles, param.a_long_max_vehicles, param.a_long_min_vehicles,
@@ -687,15 +631,12 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
 
                                 obstacles.emplace_back(newTruck);
 
-                                if (newTruck->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                                {
+                                if (newTruck->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                                     relevantObstacles.emplace_back(newTruck, color);
                                 }
 
                                 continue;
-                            }
-                            else if (dynamic_cast<passengerCar *>(*prevObstInstance))
-                            {
+                            } else if (dynamic_cast<passengerCar *>(*prevObstInstance)) {
                                 passengerCar *oldCar = dynamic_cast<passengerCar *>(*prevObstInstance);
                                 passengerCar *newCar = new passengerCar(
                                     param.a_max_vehicles, param.a_long_max_vehicles, param.a_long_min_vehicles,
@@ -733,14 +674,11 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
 
                                 obstacles.emplace_back(newCar);
 
-                                if (newCar->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                                {
+                                if (newCar->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                                     relevantObstacles.emplace_back(newCar, color);
                                 }
                                 continue;
-                            }
-                            else if (dynamic_cast<motorcycle *>(*prevObstInstance))
-                            {
+                            } else if (dynamic_cast<motorcycle *>(*prevObstInstance)) {
                                 motorcycle *oldMotorcycle = dynamic_cast<motorcycle *>(*prevObstInstance);
                                 motorcycle *newMotorcycle = new motorcycle(
                                     param.a_max_vehicles, param.a_long_max_vehicles, param.a_long_min_vehicles,
@@ -780,15 +718,12 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
 
                                 obstacles.emplace_back(newMotorcycle);
 
-                                if (newMotorcycle->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                                {
+                                if (newMotorcycle->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                                     relevantObstacles.emplace_back(newMotorcycle, color);
                                 }
 
                                 continue;
-                            }
-                            else if (dynamic_cast<cyclist *>(*prevObstInstance))
-                            {
+                            } else if (dynamic_cast<cyclist *>(*prevObstInstance)) {
                                 cyclist *oldCyclist = dynamic_cast<cyclist *>(*prevObstInstance);
                                 cyclist *newCyclist =
                                     new cyclist(param.a_max_cyclist, param.a_long_max_cyclist, param.a_long_min_cyclist,
@@ -828,15 +763,12 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                                 obstacles.emplace_back(newCyclist);
 
                                 // check if obstacle is relevant for trajectory planning
-                                if (newCyclist->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                                {
+                                if (newCyclist->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                                     relevantObstacles.emplace_back(newCyclist, color);
                                 }
 
                                 continue;
-                            }
-                            else if (dynamic_cast<pedestrian *>(*prevObstInstance))
-                            {
+                            } else if (dynamic_cast<pedestrian *>(*prevObstInstance)) {
                                 pedestrian *oldPedestrian = dynamic_cast<pedestrian *>(*prevObstInstance);
                                 pedestrian *newPedo =
                                     new pedestrian(param.a_max_pedestrians, param.a_stop_pedestrians,
@@ -858,8 +790,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                                     dynamic_cast<circle *>(dynamic_cast<pedestrian *>(*prevObstInstance)->getShape());
                                 circle *circ = new circle(old_circ->getRadius());
 
-                                if (!oldPedestrian->getbCross())
-                                {
+                                if (!oldPedestrian->getbCross()) {
                                     newPedo->setOperp(oldPedestrian->getOperp());
                                 }
                                 newPedo->setVmax(oldPedestrian->getVmax());
@@ -875,8 +806,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                                 // check if constraints and upper/lower bounds are still valid
                                 newPedo->manageConstraints();
 
-                                if (newPedo->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                                {
+                                if (newPedo->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                                     relevantObstacles.emplace_back(newPedo, color);
                                 }
                                 continue;
@@ -888,8 +818,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
             /* plausibility checks end*/
 
             /* create obstacles */
-            if (intClass == 0)
-            {
+            if (intClass == 0) {
                 // get uncertainties
                 double vel_error = msg->dynamic_objects[i].err_v_lon;
                 double or_error = msg->dynamic_objects[i].err_orientation;
@@ -923,26 +852,22 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 length = msg->dynamic_objects[i].length;
                 width = msg->dynamic_objects[i].width;
 
-                if (prevObstInstance != oldObstacles.end())
-                {
+                if (prevObstInstance != oldObstacles.end()) {
                     // take the biggest shape of all occurences of the obstacle
-                    if (dynamic_cast<vehicle *>(*prevObstInstance) || dynamic_cast<staticObstacle *>(*prevObstInstance))
-                    {
+                    if (dynamic_cast<vehicle *>(*prevObstInstance) ||
+                        dynamic_cast<staticObstacle *>(*prevObstInstance)) {
                         rectangle *old_rect =
                             dynamic_cast<rectangle *>(dynamic_cast<obstacle *>(*prevObstInstance)->getShape());
-                        if (msg->dynamic_objects[i].length < old_rect->getRawLength())
-                        {
+                        if (msg->dynamic_objects[i].length < old_rect->getRawLength()) {
                             length = old_rect->getRawLength();
                         }
-                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth())
-                        {
+                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth()) {
                             width = old_rect->getRawWidth();
                         }
                     }
 
                     // if a constriant was violated in the last measuremnet, use updated variables
-                    if (dynamic_cast<passengerCar *>(*prevObstInstance))
-                    {
+                    if (dynamic_cast<passengerCar *>(*prevObstInstance)) {
                         vehicle *prevInst = dynamic_cast<vehicle *>(*prevObstInstance);
                         newCar->setVmax(prevInst->getVmax());
                         newCar->setAmax(prevInst->getAmax());
@@ -968,13 +893,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 newCar->manageConstraints();
 
                 // check if obstacle is relevant for trajectory planning
-                if (newCar->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                {
+                if (newCar->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                     relevantObstacles.emplace_back(newCar, color);
                 }
-            }
-            else if (intClass == 1)
-            {
+            } else if (intClass == 1) {
                 // get uncertainties
                 double vel_error = msg->dynamic_objects[i].err_v_lon;
                 double or_error = msg->dynamic_objects[i].err_orientation;
@@ -1007,24 +929,20 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 length = msg->dynamic_objects[i].length;
                 width = msg->dynamic_objects[i].width;
 
-                if (prevObstInstance != oldObstacles.end())
-                {
-                    if (dynamic_cast<vehicle *>(*prevObstInstance) || dynamic_cast<staticObstacle *>(*prevObstInstance))
-                    {
+                if (prevObstInstance != oldObstacles.end()) {
+                    if (dynamic_cast<vehicle *>(*prevObstInstance) ||
+                        dynamic_cast<staticObstacle *>(*prevObstInstance)) {
                         rectangle *old_rect =
                             dynamic_cast<rectangle *>(dynamic_cast<obstacle *>(*prevObstInstance)->getShape());
-                        if (msg->dynamic_objects[i].length < old_rect->getRawLength())
-                        {
+                        if (msg->dynamic_objects[i].length < old_rect->getRawLength()) {
                             length = old_rect->getRawLength();
                         }
-                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth())
-                        {
+                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth()) {
                             width = old_rect->getRawWidth();
                         }
                     }
 
-                    if (dynamic_cast<truck *>(*prevObstInstance))
-                    {
+                    if (dynamic_cast<truck *>(*prevObstInstance)) {
                         vehicle *prevInst = dynamic_cast<vehicle *>(*prevObstInstance);
                         newTruck->setVmax(prevInst->getVmax());
                         newTruck->setAmax(prevInst->getAmax());
@@ -1050,13 +968,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 newTruck->manageConstraints();
 
                 // check if obstacle is relevant for trajectory planning
-                if (newTruck->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                {
+                if (newTruck->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                     relevantObstacles.emplace_back(newTruck, color);
                 }
-            }
-            else if (intClass == 2)
-            {
+            } else if (intClass == 2) {
 
                 // get uncertainties
                 double vel_error = msg->dynamic_objects[i].err_v_lon;
@@ -1091,24 +1006,20 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 length = msg->dynamic_objects[i].length;
                 width = msg->dynamic_objects[i].width;
 
-                if (prevObstInstance != oldObstacles.end())
-                {
-                    if (dynamic_cast<vehicle *>(*prevObstInstance) || dynamic_cast<staticObstacle *>(*prevObstInstance))
-                    {
+                if (prevObstInstance != oldObstacles.end()) {
+                    if (dynamic_cast<vehicle *>(*prevObstInstance) ||
+                        dynamic_cast<staticObstacle *>(*prevObstInstance)) {
                         rectangle *old_rect =
                             dynamic_cast<rectangle *>(dynamic_cast<obstacle *>(*prevObstInstance)->getShape());
-                        if (msg->dynamic_objects[i].length < old_rect->getRawLength())
-                        {
+                        if (msg->dynamic_objects[i].length < old_rect->getRawLength()) {
                             length = old_rect->getRawLength();
                         }
-                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth())
-                        {
+                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth()) {
                             width = old_rect->getRawWidth();
                         }
                     }
 
-                    if (dynamic_cast<motorcycle *>(*prevObstInstance))
-                    {
+                    if (dynamic_cast<motorcycle *>(*prevObstInstance)) {
                         vehicle *prevInst = dynamic_cast<vehicle *>(*prevObstInstance);
                         newMotorcycle->setVmax(prevInst->getVmax());
                         newMotorcycle->setAmax(prevInst->getAmax());
@@ -1134,13 +1045,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 newMotorcycle->manageConstraints();
 
                 // check if obstacle is relevant for trajectory planning
-                if (newMotorcycle->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                {
+                if (newMotorcycle->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                     relevantObstacles.emplace_back(newMotorcycle, color);
                 }
-            }
-            else if (intClass == 3)
-            {
+            } else if (intClass == 3) {
                 // get uncertainties
                 double vel_error = msg->dynamic_objects[i].err_v_lon;
                 double or_error = msg->dynamic_objects[i].err_orientation;
@@ -1174,24 +1082,20 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 length = msg->dynamic_objects[i].length;
                 width = msg->dynamic_objects[i].width;
 
-                if (prevObstInstance != oldObstacles.end())
-                {
-                    if (dynamic_cast<vehicle *>(*prevObstInstance) || dynamic_cast<staticObstacle *>(*prevObstInstance))
-                    {
+                if (prevObstInstance != oldObstacles.end()) {
+                    if (dynamic_cast<vehicle *>(*prevObstInstance) ||
+                        dynamic_cast<staticObstacle *>(*prevObstInstance)) {
                         rectangle *old_rect =
                             dynamic_cast<rectangle *>(dynamic_cast<obstacle *>(*prevObstInstance)->getShape());
-                        if (msg->dynamic_objects[i].length < old_rect->getRawLength())
-                        {
+                        if (msg->dynamic_objects[i].length < old_rect->getRawLength()) {
                             length = old_rect->getRawLength();
                         }
-                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth())
-                        {
+                        if (msg->dynamic_objects[i].width < old_rect->getRawWidth()) {
                             width = old_rect->getRawWidth();
                         }
                     }
 
-                    if (dynamic_cast<cyclist *>(*prevObstInstance))
-                    {
+                    if (dynamic_cast<cyclist *>(*prevObstInstance)) {
                         vehicle *prevInst = dynamic_cast<vehicle *>(*prevObstInstance);
                         newCyclist->setVmax(prevInst->getVmax());
                         newCyclist->setAmax(prevInst->getAmax());
@@ -1217,13 +1121,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 // check if constraints and upper/lower bounds are still valid
                 newCyclist->manageConstraints();
 
-                if (newCyclist->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                {
+                if (newCyclist->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                     relevantObstacles.emplace_back(newCyclist, color);
                 }
-            }
-            else if (intClass == 4)
-            {
+            } else if (intClass == 4) {
                 pedestrian *newPedo = new pedestrian(param.a_max_pedestrians, param.a_stop_pedestrians,
                                                      param.v_max_pedestrians, param.num_vertices,
                                                      param.occDynamicBased_pedestrians, param.occRuleBased_pedestrians,
@@ -1251,15 +1152,12 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 newPedo->setTimeStamp(msg->header.stamp.toSec());
                 // newPedo->setOffset(ros::Time::now().toSec() - msg->header.stamp.toSec());
 
-                if (prevObstInstance != oldObstacles.end())
-                {
+                if (prevObstInstance != oldObstacles.end()) {
 
                     // copy constriants if obstacle was also a pedestrian in previous measurement
-                    if (dynamic_cast<pedestrian *>(*prevObstInstance))
-                    {
+                    if (dynamic_cast<pedestrian *>(*prevObstInstance)) {
                         pedestrian *prevInst = dynamic_cast<pedestrian *>(*prevObstInstance);
-                        if (!prevInst->getbCross())
-                        {
+                        if (!prevInst->getbCross()) {
                             newPedo->setOperp(prevInst->getOperp());
                         }
                         newPedo->setVmax(prevInst->getVmax());
@@ -1277,13 +1175,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 // check if constraints and upper/lower bounds are still valid
                 newPedo->manageConstraints();
 
-                if (newPedo->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                {
+                if (newPedo->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                     relevantObstacles.emplace_back(newPedo, color);
                 }
-            }
-            else
-            {
+            } else {
 
                 double pos_diag_err = std::sqrt(std::pow(msg->dynamic_objects[i].err_x, 2.0) +
                                                 std::pow(msg->dynamic_objects[i].err_y, 2.0));
@@ -1304,8 +1199,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                                          (double)msg->dynamic_objects[i].class_prob_unknown);
                 staticObst->setClassType(classType::Static);
 
-                if (staticObst->possibleIntersection(&egoPolygonM1[0], param.timeHorizon))
-                {
+                if (staticObst->possibleIntersection(&egoPolygonM1[0], param.timeHorizon)) {
                     relevantObstacles.emplace_back(staticObst, color);
                 }
             }
@@ -1320,18 +1214,15 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
     num_phantom_obstacles += phantomObstacles.size();
 
     // insert pantom obstacles into list of relevant obstacles
-    for (i = 0; i < phantomObstacles.size(); i++)
-    {
+    for (i = 0; i < phantomObstacles.size(); i++) {
         relevantObstacles.emplace_back(phantomObstacles[i], color_phantom);
     }
 
     // delete allocated memory of previous measurement
-    while (!(oldObstacles.empty()))
-    {
+    while (!(oldObstacles.empty())) {
         obstacle *temp = oldObstacles.back();
         oldObstacles.pop_back();
-        if (temp != 0)
-        {
+        if (temp != 0) {
             delete temp;
             temp = 0;
         }
@@ -1343,47 +1234,38 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
      * preceding vehicle. M3 is not bounded if there is no preceding vehicle
      */
     std::vector<trajLane> egoCar_traj = egoCar->getTrajectory();
-    if (!egoCar->getInLane().empty())
-    {
+    if (!egoCar->getInLane().empty()) {
 #pragma omp parallel for schedule(guided) private(i, j)
-        for (i = 0; i < egoCar->getInLane().size(); i++)
-        {
+        for (i = 0; i < egoCar->getInLane().size(); i++) {
             obstacle *closestObstacle;
             size_t closestObstacle_id = 0;
             bool initialized = false;
 
             // get closest obstacle to ego vehicle in lane
-            for (j = 0; j < relevantObstacles.size(); j++)
-            {
-                if (!dynamic_cast<vehicle *>(relevantObstacles[j].first))
-                {
+            for (j = 0; j < relevantObstacles.size(); j++) {
+                if (!dynamic_cast<vehicle *>(relevantObstacles[j].first)) {
                     continue;
                 }
                 vehicle *tempCar = dynamic_cast<vehicle *>(relevantObstacles[j].first);
                 boost::geometry::model::d2::point_xy<double> point2(tempCar->getXpos(), tempCar->getYpos());
-                if (boost::geometry::intersects(point2, egoCar->getInLane()[i]->getOuterPolygon()))
-                {
+                if (boost::geometry::intersects(point2, egoCar->getInLane()[i]->getOuterPolygon())) {
                     size_t closestVert_id = findVerticeOfPosition(vertice{tempCar->getXpos(), tempCar->getYpos()},
                                                                   egoCar->getInLane()[i]->getCenterVertices());
-                    if (closestVert_id >= egoCar_traj[i].iPath)
-                    {
+                    if (closestVert_id >= egoCar_traj[i].iPath) {
 
-                        if (closestVert_id == egoCar_traj[i].iPath)
-                        {
+                        if (closestVert_id == egoCar_traj[i].iPath) {
                             double projectedDist =
                                 calcProjectedDistance(closestVert_id, egoCar->getInLane()[i]->getCenterVertices(),
                                                       egoCar->getInLane()[i]->getCenterDistances(),
                                                       vertice{tempCar->getXpos(), tempCar->getYpos()});
-                            if (projectedDist < egoCar_traj[i].projectedDist)
-                            {
+                            if (projectedDist < egoCar_traj[i].projectedDist) {
                                 continue;
                             }
                         }
 
                         // tempCar->setCompute_Occ_M3(false);
 
-                        if ((closestVert_id < closestObstacle_id || !initialized))
-                        {
+                        if ((closestVert_id < closestObstacle_id || !initialized)) {
                             initialized = true;
                             closestObstacle_id = closestVert_id;
                             closestObstacle = relevantObstacles[j].first;
@@ -1393,15 +1275,13 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 }
             }
 
-            if (initialized)
-            {
+            if (initialized) {
                 size_t timeLength =
                     round((param.timeHorizon.ending - param.timeHorizon.startingTime) / param.timeHorizon.timeStep);
                 vehicle *precedingVehicle = dynamic_cast<vehicle *>(closestObstacle);
 
                 double xiClosest;
-                for (j = 0; j < timeLength; j++)
-                {
+                for (j = 0; j < timeLength; j++) {
                     // xi is the path variable (equation (7))
                     // compute the closest longitudinal reach, i.e. xi of hStart (Definition 7)
 
@@ -1419,8 +1299,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                     if (egoCar->getInLane()[i]->getShortestPath().side[ids[0]]) // i.e. left
                     {
                         innerBound = egoCar->getInLane()[i]->getLeftBorder();
-                    }
-                    else // i.e. right
+                    } else // i.e. right
                     {
                         innerBound = egoCar->getInLane()[i]->getRightBorder();
                     }
@@ -1500,8 +1379,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
             marker1.color.a = 1.0;
 
             marker1.points.reserve(egoPolygonM1[0].outer().size() + 1);
-            for (size_t idx_3 = 0; idx_3 < egoPolygonM1[0].outer().size(); idx_3++)
-            {
+            for (size_t idx_3 = 0; idx_3 < egoPolygonM1[0].outer().size(); idx_3++) {
                 geometry_msgs::Point tmp_p;
 
                 tmp_p.x = egoPolygonM1[0].outer()[idx_3].x();
@@ -1509,8 +1387,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                 marker1.points.emplace_back(tmp_p);
             }
 
-            if (!egoPolygonM1[0].outer().empty())
-            {
+            if (!egoPolygonM1[0].outer().empty()) {
                 geometry_msgs::Point tmp_p;
 
                 tmp_p.x = egoPolygonM1[0].outer()[0].x();
@@ -1524,8 +1401,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
 #pragma omp for schedule(guided) private(i) reduction(merge_markers                                                    \
                                                       : markers) reduction(merge_markers                               \
                                                                            : relevantMarkers) nowait
-        for (i = 0; i < relevantObstacles.size(); i++)
-        {
+        for (i = 0; i < relevantObstacles.size(); i++) {
             relevantObstacles[i].first->computeOccupancyCore(&(net->lanelets), &(net->lanes), param.timeHorizon, egoCar,
                                                              &(net->unionLanelets));
 
@@ -1533,14 +1409,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
             int marker_id = 0;
             float const *color = relevantObstacles[i].second;
 
-            for (size_t idx_1 = 0; idx_1 < occMatrix.size(); idx_1++)
-            {
-                for (size_t idx_2 = 0; idx_2 < occMatrix[idx_1].size(); idx_2++)
-                {
-                    for (size_t idx_3 = 0; idx_3 < occMatrix[idx_1][idx_2].vertices.size(); idx_3++)
-                    {
-                        if (!occMatrix[idx_1][idx_2].vertices[idx_3].outer().empty())
-                        {
+            for (size_t idx_1 = 0; idx_1 < occMatrix.size(); idx_1++) {
+                for (size_t idx_2 = 0; idx_2 < occMatrix[idx_1].size(); idx_2++) {
+                    for (size_t idx_3 = 0; idx_3 < occMatrix[idx_1][idx_2].vertices.size(); idx_3++) {
+                        if (!occMatrix[idx_1][idx_2].vertices[idx_3].outer().empty()) {
                             visualization_msgs::Marker marker;
                             marker.ns = std::to_string(occMatrix[idx_1][idx_2].timeInterval.startingTime) + " - " +
                                         std::to_string(occMatrix[idx_1][idx_2].timeInterval.ending);
@@ -1561,8 +1433,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
                             marker.points.resize(occMatrix[idx_1][idx_2].vertices[idx_3].outer().size() + 1);
 
                             for (size_t idx_4 = 0; idx_4 < occMatrix[idx_1][idx_2].vertices[idx_3].outer().size();
-                                 idx_4++)
-                            {
+                                 idx_4++) {
                                 geometry_msgs::Point tmp_p;
                                 tmp_p.x = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[idx_4].x();
                                 tmp_p.y = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[idx_4].y();
@@ -1576,8 +1447,7 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
 
                             markers.emplace_back(marker);
                             if (boost::geometry::intersects(occMatrix[idx_1][idx_2].vertices[idx_3], egoLanelet_poly) ||
-                                egoCar->getInLane().empty())
-                            {
+                                egoCar->getInLane().empty()) {
                                 relevantMarkers.emplace_back(marker);
                             }
                         }
@@ -1591,112 +1461,85 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
     std::chrono::duration<double> elapsed = finish - start;
 
     // count violations of constraints
-    for (i = 0; i < relevantObstacles.size(); i++)
-    {
-        if (i >= curNum_relObstacles)
-        {
+    for (i = 0; i < relevantObstacles.size(); i++) {
+        if (i >= curNum_relObstacles) {
             break;
         }
 
-        if (dynamic_cast<pedestrian *>(relevantObstacles[i].first))
-        {
+        if (dynamic_cast<pedestrian *>(relevantObstacles[i].first)) {
             num_pedestrians++;
             pedestrian *pedoInst = dynamic_cast<pedestrian *>(relevantObstacles[i].first);
-            if (pedoInst->getViolatedCvmax())
-            {
+            if (pedoInst->getViolatedCvmax()) {
                 violated_c_vmax_pedo++;
             }
-            if (pedoInst->getViolatedCamax())
-            {
+            if (pedoInst->getViolatedCamax()) {
                 violated_c_amax_pedo++;
             }
         }
 
-        if (dynamic_cast<vehicle *>(relevantObstacles[i].first))
-        {
+        if (dynamic_cast<vehicle *>(relevantObstacles[i].first)) {
             vehicle *vehInst = dynamic_cast<vehicle *>(relevantObstacles[i].first);
 
-            if (dynamic_cast<cyclist *>(vehInst))
-            {
+            if (dynamic_cast<cyclist *>(vehInst)) {
 
                 num_cyclist++;
-                if (vehInst->getViolatedCvmax())
-                {
+                if (vehInst->getViolatedCvmax()) {
                     violated_c_vmax_vehicles_cyclist++;
                 }
-                if (vehInst->getViolatedCamax())
-                {
+                if (vehInst->getViolatedCamax()) {
                     violated_c_amax_cyclist++;
                 }
 
-                if (vehInst->getViolatedCamaxLon())
-                {
+                if (vehInst->getViolatedCamaxLon()) {
                     violated_c_amax_long_cyclist++;
                 }
 
-                if (vehInst->getViolatedCvmaxLane())
-                {
+                if (vehInst->getViolatedCvmaxLane()) {
                     violated_c_vmax_lane_cyclist++;
                 }
-                if (vehInst->getViolatedCengine())
-                {
+                if (vehInst->getViolatedCengine()) {
                     violated_c_engine_cyclist++;
                 }
-                if (vehInst->getViolatedCback())
-                {
+                if (vehInst->getViolatedCback()) {
                     violated_c_back_cyclist++;
                 }
-                if (vehInst->getInRoadNetwork())
-                {
+                if (vehInst->getInRoadNetwork()) {
                     in_road_network_cyc++;
-                    if (vehInst->getNoInitialLanelet())
-                    {
+                    if (vehInst->getNoInitialLanelet()) {
                         no_init_lanelet_cyclist++;
                     }
                 }
-            }
-            else
-            {
+            } else {
                 num_vehicles++;
-                if (vehInst->getViolatedCvmax())
-                {
+                if (vehInst->getViolatedCvmax()) {
                     violated_c_vmax_vehicles++;
                 }
-                if (vehInst->getViolatedCamax())
-                {
+                if (vehInst->getViolatedCamax()) {
                     violated_c_amax_vehicles++;
-                    if (vehInst->getAmax() > a_max)
-                    {
+                    if (vehInst->getAmax() > a_max) {
                         a_max = vehInst->getAmax();
                     }
                 }
 
-                if (vehInst->getViolatedCamaxLon())
-                {
+                if (vehInst->getViolatedCamaxLon()) {
                     violated_c_amax_long_vehicles++;
                 }
 
-                if (vehInst->getViolatedCvmaxLane())
-                {
-                    if (vehInst->getSpeedingFactor() > max_fs)
-                    {
+                if (vehInst->getViolatedCvmaxLane()) {
+                    if (vehInst->getSpeedingFactor() > max_fs) {
                         max_fs = vehInst->getSpeedingFactor();
                     }
                     violated_c_vmax_lane_vehicles++;
                 }
-                if (vehInst->getViolatedCengine())
-                {
+                if (vehInst->getViolatedCengine()) {
                     violated_c_engine_vehicles++;
                 }
-                if (vehInst->getViolatedCback())
-                {
+                if (vehInst->getViolatedCback()) {
                     violated_c_back_vehicles++;
                 }
-                if (vehInst->getInRoadNetwork())
-                {
+                if (vehInst->getInRoadNetwork()) {
                     in_road_network_motor++;
-                    if (vehInst->getNoInitialLanelet())
-                    {
+                    if (vehInst->getNoInitialLanelet()) {
                         no_init_lanelet_motor++;
                     }
                 }
@@ -1711,20 +1554,15 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
     ego_info_pub->publish(ego_inf);
 
     // visulation and collision checking of ego vehicle's trajectory
-    if (param.constVelPred_ego)
-    {
+    if (param.constVelPred_ego) {
         const std::vector<std::vector<occTypes>> &occMatrix = egoCar->getOccupancyMatrix();
         int marker_id = 0;
         float const *color = color_car;
 
-        for (size_t idx_1 = 0; idx_1 < occMatrix.size(); idx_1++)
-        {
-            for (size_t idx_2 = 0; idx_2 < occMatrix[idx_1].size(); idx_2++)
-            {
-                for (size_t idx_3 = 0; idx_3 < occMatrix[idx_1][idx_2].vertices.size(); idx_3++)
-                {
-                    if (!occMatrix[idx_1][idx_2].vertices[idx_3].outer().empty())
-                    {
+        for (size_t idx_1 = 0; idx_1 < occMatrix.size(); idx_1++) {
+            for (size_t idx_2 = 0; idx_2 < occMatrix[idx_1].size(); idx_2++) {
+                for (size_t idx_3 = 0; idx_3 < occMatrix[idx_1][idx_2].vertices.size(); idx_3++) {
+                    if (!occMatrix[idx_1][idx_2].vertices[idx_3].outer().empty()) {
                         visualization_msgs::Marker marker;
                         marker.ns = std::to_string(occMatrix[idx_1][idx_2].timeInterval.startingTime) + " - " +
                                     std::to_string(occMatrix[idx_1][idx_2].timeInterval.ending);
@@ -1744,8 +1582,8 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
 
                         marker.points.resize(occMatrix[idx_1][idx_2].vertices[idx_3].outer().size() + 1);
 
-                        for (size_t idx_4 = 0; idx_4 < occMatrix[idx_1][idx_2].vertices[idx_3].outer().size(); idx_4++)
-                        {
+                        for (size_t idx_4 = 0; idx_4 < occMatrix[idx_1][idx_2].vertices[idx_3].outer().size();
+                             idx_4++) {
                             geometry_msgs::Point tmp_p;
                             tmp_p.x = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[idx_4].x();
                             tmp_p.y = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[idx_4].y();
@@ -1805,13 +1643,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
             marker.color.b = 0.0;
 
             // we can not plan a trajectory if we do not have information about the road network
-            if (!net->lanelets.empty())
-            {
+            if (!net->lanelets.empty()) {
                 ego_not_safe++;
             }
-        }
-        else
-        {
+        } else {
             ego_safe++; // if trajectory is safe increment counter
         }
         egoArray.markers.emplace_back(marker);
@@ -1825,12 +1660,10 @@ bmwInput::calcOccupancies(const boost::shared_ptr<const bmw_em_msgs::ObjectDynam
     egoViz_pub->publish(egoArray);
 
     // delete allocated memory for phantom obstacles
-    while (!(phantomObstacles.empty()))
-    {
+    while (!(phantomObstacles.empty())) {
         obstacle *temp = phantomObstacles.back();
         phantomObstacles.pop_back();
-        if (temp != 0)
-        {
+        if (temp != 0) {
             delete temp;
             temp = 0;
         }

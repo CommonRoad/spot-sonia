@@ -34,8 +34,7 @@
 /// \returns Integer, that indicates if function terminated successfully
 /// \note Variables with python specific types contain a "py_" prefix
 uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
-                            py::list &py_planningProblem)
-{
+                            py::list &py_planningProblem) {
     // todo Possible to give parameters as const? (as c++ shouldn't change the python side)
 
     // todo With addition of pedestrianLanelets later on:
@@ -59,8 +58,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
     // temporary pointer which stores translated dynamic obstacles
     std::vector<std::shared_ptr<obstacle>> tempObstacleContainer{};
     uint8_t ObstacleConversionFlag = TranslatePythonTypes::convertObstacles(py_dynamicObstacles, tempObstacleContainer);
-    if (ObstacleConversionFlag)
-    {
+    if (ObstacleConversionFlag) {
         // Todo One undefined obstacle parameter brings the program to a stop --> Check if this is desired
         // Otherwise only give an error and proceed with next obstacle (or set default values)
         std::cout << "Error during obstacleConversion" << std::endl;
@@ -91,8 +89,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
 /// This function is thus regularly called over time
 ///
 /// \warning This function is currently not implemented yet
-uint8_t py_updateScenario()
-{
+uint8_t py_updateScenario() {
     // Todo Identify what kind information has to be updated and define approach
     // Probably do it similarly with dictionary as py_updateProperties
     // BUT: Handling will probably be a little different
@@ -106,8 +103,7 @@ uint8_t py_updateScenario()
 ///
 /// \param[in] ScenarioID
 /// \param[in] FileName
-uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName)
-{
+uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName) {
     Spot *SpotInterface = Spot::getInstance();
     return SpotInterface->writeScenarioToXML(py::cast<int>(ScenarioID), py::cast<std::string>(FileName));
 }
@@ -134,8 +130,7 @@ uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName)
 ///
 /// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)
 py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep,
-                                  py::float_ &EndTime, py::int_ &NumThreads)
-{
+                                  py::float_ &EndTime, py::int_ &NumThreads) {
     py::list pyPredictionList{}; // empty list, which will later be returned to caller
     Spot *SpotInterface = Spot::getInstance();
 
@@ -143,8 +138,7 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
     // Trigger the occupancy predicition (information is stored inside a "Occupancy matrix" for each obstacle
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, StartTime, TimeStep, EndTime, NumThreads);
 
-    if (returnValue != 0)
-    {
+    if (returnValue != 0) {
         std::cout << "Error during Occupancy prediction "
                   << std::endl; // todo meaningful error handling (give back more information)
         py::list pyError;
@@ -156,20 +150,17 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
     // getOccupcancyList gathers the different predictions from the single obstacles in one container
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> OccupancyList(
         SpotInterface->getOccupcancyList(ScenarioID));
-    if (OccupancyList.empty())
-    {
+    if (OccupancyList.empty()) {
         // ID was not found
         return pyPredictionList; // Return empty list
     }
 
     // Go through all obstacles in the list
-    for (auto &OccForObstacle : OccupancyList)
-    {
+    for (auto &OccForObstacle : OccupancyList) {
         py::list pyOccupancyObstacle{};  // Occupancy information of one obstacle (pyOccupanciesAllTime + Obstacle Id)
         py::list pyOccupanciesAllTime{}; // Occupancy predicition information of one obstacle over all timesteps
         // For each obstacle: Occupancies for multiple timesteps
-        for (auto &OccAtTimeStep : *(std::get<1>(OccForObstacle)))
-        {
+        for (auto &OccAtTimeStep : *(std::get<1>(OccForObstacle))) {
             // Each occupancy for each obstacle is done for one timestep: Go through timesteps
             py::list pyOccupanciesEachTimestep{}; // List that contains: VerticeList and VelocityList
             py::list pyListObstacleVertices;      // Gather the vertices from the different lanes
@@ -182,13 +173,10 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
                 // and vector with polygon_type (boost object --> Can be used to obtain vertices of occupancies)
 
                 //-------------------------------------------------------------------
-                if (OccAtLane.forLane.empty())
-                {
+                if (OccAtLane.forLane.empty()) {
                     // std::vector<lane*> is empty --> Set lane_id = 0
                     pyVelocityOneLane.append(0); // ID = 0
-                }
-                else
-                {
+                } else {
                     pyVelocityOneLane.append(OccAtLane.forLane[0]->getId()); // ID = first Lane in vector
                     // Todo Discussed: instead of lane ids give list of lanelet ids back (Commonroad has no notion
                     // of lanes
@@ -200,11 +188,9 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
                 //-------------------------------------------------------------------
                 // Convert the vector of boost::polygon_types to a list of of vertices
                 // Go through the vector of polygon_tpyes (member of occTypes)
-                for (size_t i = 0; i < OccAtLane.vertices.size(); i++)
-                {
+                for (size_t i = 0; i < OccAtLane.vertices.size(); i++) {
                     polygon_type poly = OccAtLane.vertices[i]; // temporarily store one polygon_type
-                    for (size_t m = 0; m < poly.outer().size(); m++)
-                    {
+                    for (size_t m = 0; m < poly.outer().size(); m++) {
                         // OccAtLane.vertices is a boost object "polygon_type"
                         py::list pyListVertices;
                         pyListVertices.append(poly.outer()[m].x());
@@ -241,8 +227,7 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
 ///
 /// \param ScenarioID Has to be an existing ID
 /// \return Indicator if removal was successful
-uint8_t py_removeScenario(py::int_ &ScenarioID)
-{
+uint8_t py_removeScenario(py::int_ &ScenarioID) {
     Spot *SpotInterface = Spot::getInstance();
     return SpotInterface->removeScenario(py::cast<int>(ScenarioID));
 }
@@ -258,8 +243,7 @@ uint8_t py_removeScenario(py::int_ &ScenarioID)
 /// \return Indicator if removal was successful
 uint8_t py_updateProperties(
     py::int_ &ScenarioID,
-    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams)
-{
+    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams) {
     Spot *SpotInterface = Spot::getInstance();
     return SpotInterface->updateProperties(ScenarioID, UpdateParams);
 }

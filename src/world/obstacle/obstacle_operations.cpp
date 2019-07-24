@@ -13,13 +13,10 @@
 #pragma omp declare reduction(merge_segments: std::vector<p_segment> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 #pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
-obstacle *getObstacleByIdAndRemove(std::vector<obstacle *> *obstacleList, size_t id)
-{
+obstacle *getObstacleByIdAndRemove(std::vector<obstacle *> *obstacleList, size_t id) {
     obstacle *temp = 0;
-    for (size_t i = 0; i < (*obstacleList).size(); i++)
-    {
-        if ((*obstacleList)[i]->getId() == id)
-        {
+    for (size_t i = 0; i < (*obstacleList).size(); i++) {
+        if ((*obstacleList)[i]->getId() == id) {
             temp = (*obstacleList)[i];
             (*obstacleList)[i] = 0;
             break;
@@ -28,13 +25,10 @@ obstacle *getObstacleByIdAndRemove(std::vector<obstacle *> *obstacleList, size_t
     return temp;
 }
 
-obstacle *getObstacleById(std::vector<obstacle *> *obstacleList, size_t id)
-{
+obstacle *getObstacleById(std::vector<obstacle *> *obstacleList, size_t id) {
     obstacle *temp = 0;
-    for (size_t i = 0; i < (*obstacleList).size(); i++)
-    {
-        if ((*obstacleList)[i]->getId() == id)
-        {
+    for (size_t i = 0; i < (*obstacleList).size(); i++) {
+        if ((*obstacleList)[i]->getId() == id) {
             temp = (*obstacleList)[i];
             break;
         }
@@ -42,13 +36,10 @@ obstacle *getObstacleById(std::vector<obstacle *> *obstacleList, size_t id)
     return temp;
 }
 
-bool obstacleInPreviousObstacles(std::vector<obstacle *> *obstacleList, size_t id)
-{
+bool obstacleInPreviousObstacles(std::vector<obstacle *> *obstacleList, size_t id) {
     bool temp = false;
-    for (size_t i = 0; i < (*obstacleList).size(); i++)
-    {
-        if ((*obstacleList)[i]->getId() == id)
-        {
+    for (size_t i = 0; i < (*obstacleList).size(); i++) {
+        if ((*obstacleList)[i]->getId() == id) {
             temp = true;
             break;
         }
@@ -57,8 +48,7 @@ bool obstacleInPreviousObstacles(std::vector<obstacle *> *obstacleList, size_t i
 }
 
 std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanelets, vertice pos, double orientation,
-                                            parameters *param, polygon_type *egoM1)
-{
+                                            parameters *param, polygon_type *egoM1) {
 
     std::vector<obstacle *> phantomObstacles;
     std::vector<p_segment> phantomSegments;
@@ -78,11 +68,9 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
     size_t i;
 
     linestring_t sensorLine;
-    if (!sensor_rectangle.empty())
-    {
+    if (!sensor_rectangle.empty()) {
         sensorLine.resize(sensor_rectangle.size() + 1);
-        for (i = 0; i < sensor_rectangle.size(); i++)
-        {
+        for (i = 0; i < sensor_rectangle.size(); i++) {
             sensorLine[i] = point_type(sensor_rectangle[i].x, sensor_rectangle[i].y);
         }
         sensorLine.back() = point_type(sensor_rectangle[0].x, sensor_rectangle[0].y);
@@ -90,19 +78,15 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
 
 // intersect sensor range with lanelet network
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_segments : phantomSegments)
-    for (i = 0; i < lanelets->size(); i++)
-    {
+    for (i = 0; i < lanelets->size(); i++) {
 
         boost::geometry::validity_failure_type failure;
-        if (boost::geometry::is_valid((*lanelets)[i].getOuterPolygon(), failure))
-        {
+        if (boost::geometry::is_valid((*lanelets)[i].getOuterPolygon(), failure)) {
             multi_linestring_type intersection;
             boost::geometry::intersection((*lanelets)[i].getOuterPolygon(), sensorLine, intersection);
 
-            for (size_t j = 0; j < intersection.size(); j++)
-            {
-                for (size_t k = 0; k < intersection[j].size() - 1; k++)
-                {
+            for (size_t j = 0; j < intersection.size(); j++) {
+                for (size_t k = 0; k < intersection[j].size() - 1; k++) {
                     p_segment temp;
                     temp.segment = segment_t{point_type(intersection[j][k]), point_type(intersection[j][k + 1])};
                     temp.laneletPtr = &(*lanelets)[i];
@@ -116,8 +100,7 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
     phantomObstacles.reserve(phantomSegments.size());
 
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_obstacles : phantomObstacles)
-    for (i = 0; i < phantomSegments.size(); i++)
-    {
+    for (i = 0; i < phantomSegments.size(); i++) {
 
         // calculate direction perpendicular to the line segment
         double orientation = std::atan2(phantomSegments[i].segment.second.y() - phantomSegments[i].segment.first.y(),
@@ -128,8 +111,7 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
             vertice{(phantomSegments[i].segment.second.x() + phantomSegments[i].segment.first.x()) / 2.0,
                     (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
 
-        if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0)
-        {
+        if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
             passengerCar *car =
                 new passengerCar(param->a_max_vehicles, param->a_long_max_vehicles, param->a_long_min_vehicles,
                                  param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
@@ -142,12 +124,10 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
             double length = std::cos(laneletOrientation) * areaSegment.x - std::sin(laneletOrientation) * areaSegment.y;
             double width = std::sin(laneletOrientation) * areaSegment.x + std::cos(laneletOrientation) * areaSegment.y;
 
-            if (length < 3)
-            {
+            if (length < 3) {
                 length = 3;
             }
-            if (width < 1)
-            {
+            if (width < 1) {
                 width = 1;
             }
             std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
@@ -162,13 +142,10 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
             car->setOrientation(laneletOrientation);
             car->setOrientationError(0.10473); // 6 degrees
             car->setId(i + 1);
-            if (car->possibleIntersection(egoM1, param->timeHorizon))
-            {
+            if (car->possibleIntersection(egoM1, param->timeHorizon)) {
                 phantomObstacles.emplace_back(car);
             }
-        }
-        else
-        {
+        } else {
             staticObstacle *staticObj = new staticObstacle();
 
             double length = 0.01;
@@ -176,12 +153,10 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
                 sqrt(std::pow(phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(), 2.0) +
                      std::pow(phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y(), 2.0));
 
-            if (length < 0.5)
-            {
+            if (length < 0.5) {
                 length = 0.5;
             }
-            if (width < 0.5)
-            {
+            if (width < 0.5) {
                 width = 0.5;
             }
             std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
@@ -194,8 +169,7 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
             staticObj->setOrientation(orientation + M_PI / 2.0);
             staticObj->setId(i + 1);
 
-            if (staticObj->possibleIntersection(egoM1, param->timeHorizon))
-            {
+            if (staticObj->possibleIntersection(egoM1, param->timeHorizon)) {
                 phantomObstacles.emplace_back(staticObj);
             }
         }
@@ -207,33 +181,21 @@ std::vector<obstacle *> addPhantomObstacles(std::vector<vehicularLanelet> *lanel
 }
 
 // in developement
-void obstacleInteraction(std::vector<obstacle *> *obstacles)
-{
+void obstacleInteraction(std::vector<obstacle *> *obstacles) {
     size_t i, j, k, l;
-    for (i = 0; i < obstacles->size(); i++)
-    {
-        if (!dynamic_cast<vehicle *>((*obstacles)[i]))
-        {
+    for (i = 0; i < obstacles->size(); i++) {
+        if (!dynamic_cast<vehicle *>((*obstacles)[i])) {
             continue;
         }
-        for (j = i + 1; j < obstacles->size(); j++)
-        {
-            if (!dynamic_cast<vehicle *>((*obstacles)[j]))
-            {
+        for (j = i + 1; j < obstacles->size(); j++) {
+            if (!dynamic_cast<vehicle *>((*obstacles)[j])) {
                 continue;
             }
-            for (k = 0; k < (*obstacles)[i]->getInLane().size(); k++)
-            {
-                for (l = 0; l < (*obstacles)[j]->getInLane().size(); l++)
-                {
-                    if ((*obstacles)[i]->getInLane()[k]->getId() == (*obstacles)[i]->getInLane()[l]->getId())
-                    {
-                    }
-                    else if (mergingLanes((*obstacles)[i]->getInLane()[k], (*obstacles)[i]->getInLane()[l]))
-                    {
-                    }
-                    else if (roadFork((*obstacles)[i]->getInLane()[k], (*obstacles)[i]->getInLane()[l]))
-                    {
+            for (k = 0; k < (*obstacles)[i]->getInLane().size(); k++) {
+                for (l = 0; l < (*obstacles)[j]->getInLane().size(); l++) {
+                    if ((*obstacles)[i]->getInLane()[k]->getId() == (*obstacles)[i]->getInLane()[l]->getId()) {
+                    } else if (mergingLanes((*obstacles)[i]->getInLane()[k], (*obstacles)[i]->getInLane()[l])) {
+                    } else if (roadFork((*obstacles)[i]->getInLane()[k], (*obstacles)[i]->getInLane()[l])) {
                     }
                 }
             }

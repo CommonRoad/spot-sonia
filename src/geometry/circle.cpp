@@ -7,8 +7,7 @@
 
 #include "circle.h"
 
-circle::circle() : shape()
-{
+circle::circle() : shape() {
     radius = 0;
     center = vertice{.x = 0, .y = 0};
 }

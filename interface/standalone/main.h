@@ -1,6 +1,6 @@
 #ifndef HEADER_MAIN
 #define HEADER_MAIN
 
-//Currently no definitions
+// Currently no definitions
 
 #endif

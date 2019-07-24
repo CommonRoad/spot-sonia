@@ -22,8 +22,7 @@
 #define EPSILON 0.0000001
 #endif
 
-TEST_CASE("clostestLongitudinalReach", "[clostestLongitudinalReach]")
-{
+TEST_CASE("clostestLongitudinalReach", "[clostestLongitudinalReach]") {
 
     double a_max = 8;
     double a_break = -8;
@@ -39,8 +38,7 @@ TEST_CASE("clostestLongitudinalReach", "[clostestLongitudinalReach]")
     REQUIRE(result == 16.0);
 }
 
-TEST_CASE("furthestLongitudinalReach", "[furthestLongitudinalReach]")
-{
+TEST_CASE("furthestLongitudinalReach", "[furthestLongitudinalReach]") {
 
     double a_max = 8;
     double v0 = 20;
@@ -58,8 +56,7 @@ TEST_CASE("furthestLongitudinalReach", "[furthestLongitudinalReach]")
     REQUIRE(std::abs(result_uncertain - 97.7676654094) < EPSILON);
 }
 
-TEST_CASE("constantAccelerationMotion", "[constantAccelerationMotion]")
-{
+TEST_CASE("constantAccelerationMotion", "[constantAccelerationMotion]") {
 
     double t = 1;
     double a = 8;
@@ -100,8 +97,7 @@ TEST_CASE("constantAccelerationMotion", "[constantAccelerationMotion]")
     REQUIRE(std::abs(newVelocity - 9.0) < EPSILON);
 }
 
-TEST_CASE("maximalVelocity", "[maximalVelocity]")
-{
+TEST_CASE("maximalVelocity", "[maximalVelocity]") {
 
     double a_max = 8;
     double v0 = 20;
@@ -121,8 +117,7 @@ TEST_CASE("maximalVelocity", "[maximalVelocity]")
     REQUIRE(std::abs(result - v_max) < EPSILON);
 }
 
-TEST_CASE("minimalVelocity", "[minimalVelocity]")
-{
+TEST_CASE("minimalVelocity", "[minimalVelocity]") {
 
     double a_max = 8;
     double v0 = 16;
@@ -138,8 +133,7 @@ TEST_CASE("minimalVelocity", "[minimalVelocity]")
     REQUIRE(std::abs(result - 0.0) < EPSILON);
 }
 
-TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]")
-{
+TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]") {
 
     // M1 without uncertainties should be within the set of M1 with uncertainties
 
@@ -210,8 +204,7 @@ TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]")
     REQUIRE(boost::geometry::within(M1_withoutUncertainties[9], M1_withUncertainties[9]));
 }
 
-TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]")
-{
+TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]") {
     std::cout << "occupancy unittests executed" << std::endl;
     parameters param;
     param.a_max_vehicles = 8;
@@ -283,16 +276,14 @@ TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]")
     REQUIRE(boost::geometry::within(result[9], enlarged_M1[9]));
 }
 
-TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
-{
+TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
     parameters param;
 
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -313,14 +304,12 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
     mpolygon_t M2_withoutUncertainties, M2_withUncertainties;
 
     std::vector<size_t> reachabelLanelet_ids;
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         reachabelLanelet_ids.emplace_back(lanelets[i]->getId());
     }
 
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanes.size(); i++)
-    {
+    for (size_t i = 0; i < lanes.size(); i++) {
         lanes[i]->calculateShortestPath();
         lanes[i]->constructOuterPolygon();
         lanes[i]->calcCenterVerticesDistances();
@@ -378,8 +367,7 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]")
     REQUIRE(boost::geometry::area(M2_withoutUncertainties[9]) <= boost::geometry::area(M2_withUncertainties[9]));
 }
 
-TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]")
-{
+TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
     parameters param;
     param.a_max_vehicles = 8;
     param.v_max_vehicles = 83.3333;
@@ -392,8 +380,7 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]")
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -463,8 +450,7 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]")
 // Todo test the different velocities within one test now (by running the prediction once for each velocity setup and
 // use
 // multiple "Requires")?
-TEST_CASE("M3_safe_distance", "[M3_safe_distance]")
-{
+TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     parameters param;
     param.a_max_vehicles = 8;
     param.v_max_vehicles = 83.3333;
@@ -477,8 +463,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]")
     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -525,8 +510,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]")
     REQUIRE(safe);
 }
 
-TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]")
-{
+TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     parameters param;
     param.a_max_vehicles = 8;
     param.v_max_vehicles = 83.3333;
@@ -539,8 +523,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]")
     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -583,8 +566,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]")
     REQUIRE(safe);
 }
 
-TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]")
-{
+TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     parameters param;
     param.a_max_vehicles = 8;
     param.v_max_vehicles = 83.3333;
@@ -597,8 +579,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]")
     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -639,8 +620,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]")
     REQUIRE(!safe);
 }
 
-TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain")
-{
+TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain") {
     pedestrian pedo;
     pedo.setPosition(0, 0);
     pedo.setNumVert(24);
@@ -661,8 +641,7 @@ TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain")
     std::unique_ptr<shape> tempShape = std::make_unique<circle>(radius);
     pedo.setShape(std::move(tempShape));
 
-    for (size_t i = 0; i < 10; i++)
-    {
+    for (size_t i = 0; i < 10; i++) {
         pedo.setVelocityError(0.0);
         pedo.setOrientationError(0.0);
         polygon_type poly_acc = pedo.accOccPedestrian(i * 0.1, 0.1);

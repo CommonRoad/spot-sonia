@@ -16,8 +16,7 @@
 void findAllReachableLaneletsAndLanes(vehicularLanelet *initialLanelet, std::vector<size_t> *reachableLanelets_ids,
                                       std::vector<vehicularLanelet *> &intersectionLanelets,
                                       std::vector<lane *> &reachableLanes, std::vector<lane *> &lanes,
-                                      bool *v_adjacentLanelets)
-{
+                                      bool *v_adjacentLanelets) {
 
     // use stack in order to avoid recursive function calls
     std::vector<vehicularLanelet *> stack;
@@ -27,21 +26,16 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet *initialLanelet, std::vec
 
     vehicularLanelet *laneletPointer;
 
-    while (!stack.empty())
-    {
+    while (!stack.empty()) {
         laneletPointer = stack.back();
         stack.pop_back();
 
         // traverse all successors
-        if (!laneletPointer->getSuccessors().empty())
-        {
-            for (size_t j = 0; j < laneletPointer->getSuccessors().size(); j++)
-            {
-                for (size_t i = 0; i < intersectionLanelets.size(); i++)
-                {
+        if (!laneletPointer->getSuccessors().empty()) {
+            for (size_t j = 0; j < laneletPointer->getSuccessors().size(); j++) {
+                for (size_t i = 0; i < intersectionLanelets.size(); i++) {
                     // determine if adjacent left lane is in the set of intersection lanelets
-                    if (intersectionLanelets[i]->getId() == laneletPointer->getSuccessors()[j]->getId())
-                    {
+                    if (intersectionLanelets[i]->getId() == laneletPointer->getSuccessors()[j]->getId()) {
                         // add lanelet id to reachable lanelet list (needed for M2 calc)
                         reachableLanelets_ids->emplace_back(laneletPointer->getSuccessors()[j]->getId());
 
@@ -60,12 +54,9 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet *initialLanelet, std::vec
         }
 
         // traverse adjacent left lanelet
-        if (laneletPointer->getAdjacentLeft().size() != 0 && laneletPointer->getAdjacentLeftDir() == "same")
-        {
-            for (size_t i = 0; i < intersectionLanelets.size(); i++)
-            {
-                if (intersectionLanelets[i]->getId() == laneletPointer->getAdjacentLeft()[0]->getId())
-                {
+        if (laneletPointer->getAdjacentLeft().size() != 0 && laneletPointer->getAdjacentLeftDir() == "same") {
+            for (size_t i = 0; i < intersectionLanelets.size(); i++) {
+                if (intersectionLanelets[i]->getId() == laneletPointer->getAdjacentLeft()[0]->getId()) {
                     reachableLanelets_ids->emplace_back(laneletPointer->getAdjacentLeft()[0]->getId());
                     insertLaneFromLanelet(laneletPointer->getAdjacentLeft()[0], lanes, reachableLanes);
                     intersectionLanelets.erase(intersectionLanelets.begin() + i);
@@ -77,12 +68,9 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet *initialLanelet, std::vec
         }
 
         // traverse adjacent right lanelet
-        if (laneletPointer->getAdjacentRight().size() != 0 && laneletPointer->getAdjacentRightDir() == "same")
-        {
-            for (size_t i = 0; i < intersectionLanelets.size(); i++)
-            {
-                if (intersectionLanelets[i]->getId() == laneletPointer->getAdjacentRight()[0]->getId())
-                {
+        if (laneletPointer->getAdjacentRight().size() != 0 && laneletPointer->getAdjacentRightDir() == "same") {
+            for (size_t i = 0; i < intersectionLanelets.size(); i++) {
+                if (intersectionLanelets[i]->getId() == laneletPointer->getAdjacentRight()[0]->getId()) {
                     reachableLanelets_ids->emplace_back(laneletPointer->getAdjacentRight()[0]->getId());
                     insertLaneFromLanelet(laneletPointer->getAdjacentRight()[0], lanes, reachableLanes);
                     intersectionLanelets.erase(intersectionLanelets.begin() + i);
@@ -95,8 +83,7 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet *initialLanelet, std::vec
     }
 }
 
-mpolygon_t minimalTurningRadius(double wheelbase, double alphaMax, double orientation_error)
-{
+mpolygon_t minimalTurningRadius(double wheelbase, double alphaMax, double orientation_error) {
     mpolygon_t circles;
     circles.reserve(2);
     polygon_type circleObj_left, circleObj_right;
@@ -117,8 +104,7 @@ mpolygon_t minimalTurningRadius(double wheelbase, double alphaMax, double orient
     circleObj_left.outer().reserve(num_steps + 1);
     circleObj_right.outer().reserve(num_steps + 1);
     double step_size = (2 * M_PI) / (double)num_steps;
-    for (size_t i = 0; i < num_steps; i++)
-    {
+    for (size_t i = 0; i < num_steps; i++) {
         circleObj_left.outer().emplace_back(point_type{left.x + min_turningRadius * std::cos(i * step_size),
                                                        left.y + min_turningRadius * std::sin(i * step_size)});
         circleObj_right.outer().emplace_back(point_type{right.x + min_turningRadius * std::cos(i * step_size),
@@ -137,11 +123,9 @@ mpolygon_t minimalTurningRadius(double wheelbase, double alphaMax, double orient
     return circles;
 }
 
-polygon_type subtractMinimalTurningRadius(const mpolygon_t &circles, polygon_type &q)
-{
+polygon_type subtractMinimalTurningRadius(const mpolygon_t &circles, polygon_type &q) {
     // if the car is capable of performing a 360 degree turn --> no minimal tunring radius
-    if (boost::geometry::within(circles[0], q))
-    {
+    if (boost::geometry::within(circles[0], q)) {
         return q;
     }
 
@@ -151,16 +135,14 @@ polygon_type subtractMinimalTurningRadius(const mpolygon_t &circles, polygon_typ
 
     // intersect with right circle
     boost::geometry::difference(q, circles[1], intermediate);
-    if (intermediate.empty())
-    {
+    if (intermediate.empty()) {
         return q;
     }
     boost::geometry::correct(intermediate[0]);
 
     // intersect with left circle
     boost::geometry::difference(intermediate[0], circles[0], intersectionPoints);
-    if (intersectionPoints.empty())
-    {
+    if (intersectionPoints.empty()) {
         return q;
     }
 
@@ -168,8 +150,7 @@ polygon_type subtractMinimalTurningRadius(const mpolygon_t &circles, polygon_typ
 }
 
 void accelerationOccupancyLocal(double vx, double v_error, double a_max, double tk, double tkplus1,
-                                double orientation_error, std::vector<vertice> *q, bool b_back)
-{
+                                double orientation_error, std::vector<vertice> *q, bool b_back) {
     // set velocity vector in local coordinates, where vx = velocity, vy = 0
     vertice v, v_err;
     v.x = vx;
@@ -194,12 +175,9 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
     // calculate the boundary bx(tkplus1): time at d(bx(t))/dt = 0
     double tStar = sqrt(2.0 / 3.0) * ((vx - v_err.x) / std::abs(a_max));
     double bx_tkplus1;
-    if (tkplus1 < tStar)
-    {
+    if (tkplus1 < tStar) {
         bx_tkplus1 = ((vx - v_err.x) * tkplus1) - (std::pow(a_max, 2) * std::pow(tkplus1, 3) / (2 * (vx - v_err.x)));
-    }
-    else
-    {
+    } else {
         bx_tkplus1 = ((vx - v_err.x) * tStar) - (std::pow(a_max, 2) * std::pow(tStar, 3) / (2 * (vx - v_err.x)));
     }
 
@@ -210,19 +188,16 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
      */
 
     // vertices around the first circle (q1 and q6)
-    if (((c_tk.x - r_tk) > (c_tkplus1.x - r_tkplus1)))
-    {
+    if (((c_tk.x - r_tk) > (c_tkplus1.x - r_tkplus1))) {
         q->reserve(11);
         /*
          * if the first circle is enclosed by the second one,
          * construct q only around the second circle (which is at tkplus1)
          */
         vertice q1, q3, q4, q6;
-        if (orientation_error > 0.0)
-        {
+        if (orientation_error > 0.0) {
             double lowerBound = c_tkplus1.x - r_tkplus1;
-            if (lowerBound < 0 && b_back)
-            {
+            if (lowerBound < 0 && b_back) {
                 lowerBound = 0;
             }
             // construct q with orientation uncertainty
@@ -238,9 +213,7 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
                    std::cos(-orientation_error) * (c_tkplus1_max.y - r_tkplus1);
             q6.x = (lowerBound)*std::cos(-orientation_error) - std::sin(-orientation_error) * (c_tkplus1.y - r_tkplus1);
             q6.y = (lowerBound)*std::sin(-orientation_error) + std::cos(-orientation_error) * (c_tkplus1.y - r_tkplus1);
-        }
-        else
-        {
+        } else {
             q1.x = c_tkplus1.x - r_tkplus1;
             q1.y = c_tkplus1.y + r_tkplus1;
             q3.x = c_tkplus1_max.x + r_tkplus1;
@@ -255,8 +228,7 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
         q->emplace_back(q1);
         q->emplace_back(q3);
 
-        if (orientation_error > 0.0)
-        {
+        if (orientation_error > 0.0) {
             // enclose section of circle by polygon
             vertice w_0, w_1, w_2, w_3, w_4, w_5, w_6;
             double radius = c_tkplus1_max.x + r_tkplus1;
@@ -286,13 +258,10 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
 
         q->emplace_back(q4);
         q->emplace_back(q6);
-    }
-    else
-    {
+    } else {
         q->reserve(13);
         vertice q1, q2, q3, q4, q5, q6;
-        if (orientation_error > 0.0)
-        {
+        if (orientation_error > 0.0) {
             // construct q with orientation uncertainty
             q1.x = (c_tk.x - r_tk) * std::cos(orientation_error) - std::sin(orientation_error) * (c_tk.y + r_tk);
             q1.y = (c_tk.x - r_tk) * std::sin(orientation_error) + std::cos(orientation_error) * (c_tk.y + r_tk);
@@ -343,9 +312,7 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
             q->emplace_back(q4);
             q->emplace_back(q5);
             q->emplace_back(q6);
-        }
-        else
-        {
+        } else {
             // construct q around the first and second circle
             q1.x = c_tk.x - r_tk;
             q1.y = c_tk.y + r_tk;
@@ -374,8 +341,7 @@ void accelerationOccupancyLocal(double vx, double v_error, double a_max, double 
 }
 
 std::vector<vertice> accelerationOccupancyLocal_fast(double vx, double v_error, double a_max, double tk, double tkplus1,
-                                                     double orientation_error)
-{
+                                                     double orientation_error) {
     std::vector<vertice> box(4);
     // set velocity vector in local coordinates, where vx = velocity, vy = 0
     vertice v, v_err;
@@ -420,10 +386,8 @@ std::vector<vertice> accelerationOccupancyLocal_fast(double vx, double v_error, 
     return box;
 }
 
-double maximalVelocity(double t, double a_max, double v0, double v_s, double v_max)
-{
-    if (v0 >= v_max)
-    {
+double maximalVelocity(double t, double a_max, double v0, double v_s, double v_max) {
+    if (v0 >= v_max) {
         return v_max;
     }
 
@@ -431,25 +395,20 @@ double maximalVelocity(double t, double a_max, double v0, double v_s, double v_m
     double v1 = 0.0;
     // compute the relevant time intervals (t = t1 + t2 + t3)
     // time interval 1: accelerate from v0 to v_s with a = a_max
-    if ((v0) < v_s && (v0) < v_max)
-    {
+    if ((v0) < v_s && (v0) < v_max) {
         //(v_s - v0)/a_max refers to the time needed to reach v = v_s
         t1 = min(((v_s - (v0)) / a_max), t);
         v1 = a_max * t1 + v0;
-        if (t1 >= t)
-        {
+        if (t1 >= t) {
             return v1;
         }
-    }
-    else
-    {
+    } else {
         t1 = 0;
         v1 = v0;
     }
 
     t2 = min(((std::pow(v_max, 2.0) - std::pow(v1, 2.0)) / (2.0 * a_max * v_s)), (t - t1));
-    if (t2 >= t - t1)
-    {
+    if (t2 >= t - t1) {
         return sqrt(t2 * 2 * a_max * v_s + v1 * v1);
     }
 
@@ -457,17 +416,13 @@ double maximalVelocity(double t, double a_max, double v0, double v_s, double v_m
 }
 
 // ToDO: distinguish between braking and backwards acceleration
-double minimalVelocity(double t, double v0, double a_max, bool constraint3)
-{
+double minimalVelocity(double t, double v0, double a_max, bool constraint3) {
     // calculate velocity with maximum braking
     double t1 = min(v0 / a_max, t);
-    if (t1 < t)
-    {
-        if (constraint3)
-        {
+    if (t1 < t) {
+        if (constraint3) {
             return 0.0;
-        }
-        else // backward driving allowed
+        } else // backward driving allowed
         {
             return -a_max * (t - t1);
         }
@@ -477,34 +432,24 @@ double minimalVelocity(double t, double v0, double a_max, bool constraint3)
 }
 
 // motion with constant acceleration (a = const)
-double constantAccelerationMotion(double t, double a, double v0, double v_max, double *newVelocity)
-{
+double constantAccelerationMotion(double t, double a, double v0, double v_max, double *newVelocity) {
     double dist = 0;
-    if (a >= 0)
-    {
-        if (a * t + v0 < v_max)
-        {
+    if (a >= 0) {
+        if (a * t + v0 < v_max) {
             dist = 0.5 * a * std::pow(t, 2.0) + v0 * t;
             *newVelocity = a * t + v0;
-        }
-        else
-        {
-            if (a > 0)
-            {
+        } else {
+            if (a > 0) {
                 double t_vmax = (v_max - v0) / a;
                 dist = 0.5 * a * std::pow(t_vmax, 2.0) + v0 * t_vmax;
                 dist += (t - t_vmax) * v_max;
                 *newVelocity = v_max;
-            }
-            else
-            {
+            } else {
                 dist = v0 * t;
                 *newVelocity = v0;
             }
         }
-    }
-    else
-    {
+    } else {
         double t1 = min(v0 / (-a), t);
         *newVelocity = v0 + a * t1;
         dist = (0.5 * a * std::pow(t1, 2.0)) + (v0 * t1);
@@ -513,8 +458,7 @@ double constantAccelerationMotion(double t, double a, double v0, double v_max, d
     return dist;
 }
 
-double closestLongitudinalReach(double t, double v0, double a_break, double a_long_max, bool constraint3)
-{
+double closestLongitudinalReach(double t, double v0, double a_break, double a_long_max, bool constraint3) {
     // To find the closest reach, the vehicle performs full braking. Hence,
     // a = - a_max.
 
@@ -523,16 +467,14 @@ double closestLongitudinalReach(double t, double v0, double a_break, double a_lo
     double xi = 0.0;
 
     // compute the relevant time
-    if (constraint3 && std::abs(a_break) > 0.0000001)
-    {
+    if (constraint3 && std::abs(a_break) > 0.0000001) {
         // as constraint3 holds, the velocity must not be negative
         // v0/a_max refers to the time needed to reach v = 0
         t1 = min(v0 / (-a_break), t);
 
         // compute the traveled distance s = (1/2 * a * t^2) + (v0 * t) + (s0)
         xi = (0.5 * a_break * std::pow(t1, 2.0)) + (v0 * t1);
-    }
-    else // constraint3 = false
+    } else // constraint3 = false
     {
         // backward driving is allowed
         t1 = t;
@@ -543,20 +485,15 @@ double closestLongitudinalReach(double t, double v0, double a_break, double a_lo
     return xi;
 }
 
-double furthestLongitudinalReach_old(double t, double v0, double v_error, double v_s, double v_max, double a_max)
-{
+double furthestLongitudinalReach_old(double t, double v0, double v_error, double v_s, double v_max, double a_max) {
     double t1, t2, t3, v1, xi, xi1, xi2, xi3;
     // compute the relevant time intervals (t = t1 + t2 + t3)
     // time interval 1: accelerate from v0 to v_s with a = a_max
-    if (std::abs(a_max) > 0.0000001)
-    {
-        if ((v0 + v_error) < v_s && (v0 + v_error) < v_max)
-        {
+    if (std::abs(a_max) > 0.0000001) {
+        if ((v0 + v_error) < v_s && (v0 + v_error) < v_max) {
             //(v_s - v0)/a_max refers to the time needed to reach v = v_s
             t1 = min(((v_s - (v0 + v_error)) / a_max), t);
-        }
-        else
-        {
+        } else {
             t1 = 0;
         }
         v1 = a_max * t1 + v0 + v_error;
@@ -567,9 +504,7 @@ double furthestLongitudinalReach_old(double t, double v0, double v_error, double
             // v_max^2 - v1^2)/(2 * a_max * v_s) refers to the time needed to
             // reach v = v_max (Weiß, (5.9))
             t2 = min(((std::pow(v_max, 2.0) - std::pow(v1, 2.0)) / (2.0 * a_max * v_s)), (t - t1));
-        }
-        else
-        {
+        } else {
             t2 = 0;
         }
 
@@ -579,22 +514,17 @@ double furthestLongitudinalReach_old(double t, double v0, double v_error, double
 
         // compute the travelled distance in each time interval
         xi1 = (0.5 * a_max * std::pow(t1, 2)) + ((v0 + v_error) * t1);
-        if (t2 > 0)
-        {
+        if (t2 > 0) {
             xi2 = (std::pow((2.0 * a_max * v_s * t2) + std::pow(v1, 2), 1.5) - std::pow(v1, 3)) /
                   (3.0 * a_max * v_s); // (Wei�, (5.8))
-        }
-        else
-        {
+        } else {
             xi2 = 0;
         }
         xi3 = v_max * t3;
 
         // sum of travelled distances
         xi = xi1 + xi2 + xi3;
-    }
-    else
-    {
+    } else {
         xi = (v0 + v_error) * t;
     }
 
@@ -609,8 +539,7 @@ double furthestLongitudinalReach_old(double t, double v0, double v_error, double
  * --> these changes have been removed, since velenis is not in use
  */
 double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max, double a_max, size_t index,
-                                 lane *curLane)
-{
+                                 lane *curLane) {
     double xi; // furthest reach
     double a_x;
     double v_c;
@@ -623,62 +552,51 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
 
     // ToDO: move this if-clause into an own function. No need to adjust the velocity profile for every iteration of the
     // loop.
-    if (v0 >= 0)
-    {
+    if (v0 >= 0) {
         std::vector<double> v_initial;
         v_initial.resize(velProf.size());
         v_initial[index] = v0;
         velProf[index] = min(velProf[index], v_initial[index]);
 
         // adjust velocity profile by the initial velocity of the car. We start at the closest vertex.
-        for (i = index; i < velProf.size(); i++)
-        {
+        for (i = index; i < velProf.size(); i++) {
             v_c = v_initial[i - 1];
             s_diff = std::abs(shPath.xi[i - 1] - shPath.xi[i]); // distance to next vertex.
 
             // accelerate with a_x = a_max as long as v < v_s
-            if (v_c < v_s && s_diff > 0)
-            {
+            if (v_c < v_s && s_diff > 0) {
                 a_x = a_max;
                 double t1 = (v_s - v_c) / a_max;                                    // time needed to reach v_s
                 t = -v_c / a_x + sqrt(std::pow((v_c / a_x), 2) + 2 * s_diff / a_x); // time needed to reach next vertex
-                if (t < t1)
-                {
+                if (t < t1) {
                     s_diff = 0; // accelerate with maximum acceleration for the whole distance left
                     v_c = v_c + a_x * t;
-                }
-                else
-                {
+                } else {
                     s_diff -= v_c * t1 + 0.5 * a_x * t1 * t1;
                     v_c = v_s;
                 }
             }
             // accelerate with a_x = a_max * (v_s/v) as long as v_s < v < v_max
-            if (v_c >= v_s && v_c < v_max && s_diff > 0)
-            {
+            if (v_c >= v_s && v_c < v_max && s_diff > 0) {
                 // v_max^2 - v1^2)/(2 * a_max * v_s) refers to the time needed to
                 // reach v = v_max (Weiß, (5.9))
                 double t2 = (std::pow(v_max, 2.0) - std::pow(v_c, 2.0)) / (2.0 * a_max * v_s);
                 // distance until v_max is reached
                 double s_temp = (std::pow((2.0 * a_max * v_s * t2) + std::pow(v_c, 2), 1.5) - std::pow(v_c, 3)) /
                                 (3.0 * a_max * v_s);
-                if (s_temp > s_diff)
-                {
+                if (s_temp > s_diff) {
                     // time needed to reach next vertex
                     t = (std::pow(cbrt(3 * a_max * s_diff * v_s + std::pow(v_c, 3)), 2) - (v_c * v_c)) /
                         (2 * a_max * v_s);
                     v_c = sqrt(t * 2 * a_max * v_s + v_c * v_c);
                     s_diff = 0;
-                }
-                else
-                {
+                } else {
                     s_diff -= s_temp;
                     v_c = v_max; // reached v_max
                 }
             }
             // accelerate with a_x = 0 if v = v_max
-            if (v_c <= v_max && s_diff > 0)
-            {
+            if (v_c <= v_max && s_diff > 0) {
                 v_c = v_max;
             }
             v_initial[i] = min(v_c, v_max); // critical velocity higher than speed-limit/maximum power of car
@@ -694,29 +612,24 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
      * Calculate furthest reach with respect to v_s and v_max. We have to keep track of the distance between to vertice
      * and the final time for the interval
      */
-    while (index < velProf.size() - 1)
-    {
+    while (index < velProf.size() - 1) {
         double v = velProf[index];
         double a;
         t_step = 0;
         s_diff = std::abs(shPath.xi[index] - shPath.xi[index + 1]); // distance to next vertex
 
-        if (v < v_s && s_diff > 0)
-        {
+        if (v < v_s && s_diff > 0) {
             a = a_max;
             // time needed to reach v_s
             double t_vs = (v_s - v) / a_max;
             // distance travelled until v_s is reached
             double s_temp = v * t_vs + 0.5 * a * t_vs * t_vs;
 
-            if (tf > t_vs + t && s_temp < s_diff)
-            {
+            if (tf > t_vs + t && s_temp < s_diff) {
                 s_diff -= s_temp;
                 v = v_s;
                 t += t_vs;
-            }
-            else
-            {
+            } else {
                 t_step = -v / a + sqrt(std::pow((v / a), 2) + 2 * s_diff / a);
                 if (t_step + t >= tf) // reached final time?
                 {
@@ -729,22 +642,18 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
                 continue; // reached next vertex
             }
         }
-        if (v >= v_s && v < v_max && s_diff > 0 && t < tf)
-        {
+        if (v >= v_s && v < v_max && s_diff > 0 && t < tf) {
             // v_max^2 - v1^2)/(2 * a_max * v_s) refers to the time needed to
             // reach v = v_max (Weiß, (5.9))
             double t_vmax = (std::pow(v_max, 2.0) - std::pow(v, 2.0)) / (2.0 * a_max * v_s);
             // distance until v_max is reached
             double s_temp =
                 (std::pow((2.0 * a_max * v_s * t_vmax) + std::pow(v, 2), 1.5) - std::pow(v, 3)) / (3.0 * a_max * v_s);
-            if (t_vmax + t < tf && s_temp < s_diff)
-            {
+            if (t_vmax + t < tf && s_temp < s_diff) {
                 s_diff -= s_temp;
                 v = v_max;
                 t += t_vmax;
-            }
-            else
-            {
+            } else {
                 t_step = (std::pow(cbrt(3 * a_max * s_diff * v_s + std::pow(v, 3)), 2) - (v * v)) / (2 * a_max * v_s);
                 if (t + t_step > tf) // reached final time?
                 {
@@ -781,15 +690,13 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
 
 size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, double xiClosest,
                                    const shortestPath &shPath, const border &leftBorder, const border &rightBorder,
-                                   vertice *vert)
-{
+                                   vertice *vert) {
     // transform the path variable according to the obstacle's position, i.e.
     // such that xi is zero at the obstacle's position
 
     std::vector<double> xi(shPath.xi.size());
 
-    for (size_t i = 0; i < shPath.xi.size(); i++)
-    {
+    for (size_t i = 0; i < shPath.xi.size(); i++) {
         xi[i] = shPath.xi[i] - shPath.xi[iPath_Obstacle] + xiObstacle;
     }
 
@@ -804,20 +711,15 @@ size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, dou
     std::vector<vertice> frontBound, finalBound;
 
     // front bound
-    if (xiClosest < xi[0])
-    {
+    if (xiClosest < xi[0]) {
         // closest longitudinal reach is behind the lane
         iLeftBorder_frontBound = 0;
         iRightBorder_frontBound = 0;
-    }
-    else if (xiClosest > xi.back())
-    {
+    } else if (xiClosest > xi.back()) {
         // both bounds are ahead of the lane but will be cut, i.e
         // the occupancy is empty
         return 0;
-    }
-    else
-    {
+    } else {
         // regular computation of the front bound
         frontBound = constructBound(iPath_Obstacle, xiClosest, "front", xi, shPath, leftBorder, rightBorder,
                                     &iLeftBorder_frontBound, &iRightBorder_frontBound);
@@ -827,12 +729,9 @@ size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, dou
      * determine if the closest reachable point is in the set of reachable lanelets
      */
 
-    if (!frontBound.empty())
-    {
+    if (!frontBound.empty()) {
         *vert = vertice{0.5 * (frontBound[0].x + frontBound[1].x), 0.5 * (frontBound[0].y + frontBound[1].y)};
-    }
-    else
-    {
+    } else {
         *vert = vertice{0.5 * (leftBorder.vertices[0].x + rightBorder.vertices[1].x),
                         0.5 * (leftBorder.vertices[0].y + rightBorder.vertices[1].y)};
     }
@@ -847,16 +746,14 @@ size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, dou
 polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, double xiClosest, double xiFurthest,
                                          const shortestPath &shPath, const border &leftBorder,
                                          const border &rightBorder, std::vector<size_t> *reachableLanelets_ids,
-                                         std::vector<vehicularLanelet *> &&assLanelets)
-{
+                                         std::vector<vehicularLanelet *> &&assLanelets) {
 
     polygon_type vertices;
     // transform the path variable according to the obstacle's position, i.e.
     // such that xi is zero at the obstacle's position
     std::vector<double> xi(shPath.xi.size());
 
-    for (size_t i = 0; i < shPath.xi.size(); i++)
-    {
+    for (size_t i = 0; i < shPath.xi.size(); i++) {
         xi[i] = shPath.xi[i] - shPath.xi[iPath_Obstacle] + xiObstacle;
     }
 
@@ -872,21 +769,16 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
     std::vector<vertice> frontBound, finalBound;
 
     // front bound
-    if (xiClosest < xi[0])
-    {
+    if (xiClosest < xi[0]) {
 
         // closest longitudinal reach is behind the lane
         iLeftBorder_frontBound = 0;
         iRightBorder_frontBound = 0;
-    }
-    else if (xiClosest > xi.back())
-    {
+    } else if (xiClosest > xi.back()) {
         // both bounds are ahead of the lane but will be cut, i.e
         // the occupancy is empty
         return vertices;
-    }
-    else
-    {
+    } else {
         // regular computation of the front bound
         frontBound = constructBound(iPath_Obstacle, xiClosest, "front", xi, shPath, leftBorder, rightBorder,
                                     &iLeftBorder_frontBound, &iRightBorder_frontBound);
@@ -898,38 +790,31 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
     size_t limit = min(iLeftBorder_frontBound, iRightBorder_frontBound);
     size_t lanelet_idx = 0;
     int vert_index = assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
-    while (vert_index < (int)limit && lanelet_idx < assLanelets.size() - 1)
-    {
+    while (vert_index < (int)limit && lanelet_idx < assLanelets.size() - 1) {
         lanelet_idx++;
         vert_index += assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
     }
     if (std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
-                  assLanelets[lanelet_idx]->getId()) == (*reachableLanelets_ids).end())
-    {
+                  assLanelets[lanelet_idx]->getId()) == (*reachableLanelets_ids).end()) {
         closestReachable = false; // closest point not reachable
     }
 
     size_t iLeftBorder_finalBound, iRightBorder_finalBound;
     // final bound
-    if (xiFurthest < xi[0])
-    {
+    if (xiFurthest < xi[0]) {
         // furthest longitudinal reach is behind the lane
         // both bounds are behind the lane but will be cut, i.e.
         // the occupancy is empty
         // std::cout << "Occupancy is behind lane. Empty occupancy" << std::endl;
         return vertices;
-    }
-    else if (xiFurthest > xi.back())
-    {
+    } else if (xiFurthest > xi.back()) {
         // furthest longitudinal reach is ahead of the lane
         // std::cout << "Lane is not long enough in forward driving direction torepresent the whole occupancy until
         // furthest reach" << std::endl;
 
         iLeftBorder_finalBound = leftBorder.vertices.size() - 1;
         iRightBorder_finalBound = iLeftBorder_finalBound;
-    }
-    else
-    {
+    } else {
         // regular computation of the final bound
         finalBound = constructBound(iPath_Obstacle, xiFurthest, "final", xi, shPath, leftBorder, rightBorder,
                                     &iLeftBorder_finalBound, &iRightBorder_finalBound);
@@ -937,38 +822,31 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
 
     // If the closest reachable point is not reachable determine if the furthest reachable point is in the set of
     // reachable lanelets.
-    if (!closestReachable)
-    {
+    if (!closestReachable) {
 
         lanelet_idx = 0;
         vert_index = assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
         size_t limit = std::max(iLeftBorder_finalBound, iRightBorder_finalBound);
-        while (vert_index < (int)limit + 1 && lanelet_idx < assLanelets.size() - 1)
-        {
+        while (vert_index < (int)limit + 1 && lanelet_idx < assLanelets.size() - 1) {
             lanelet_idx++;
             vert_index += assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
         }
 
         if (std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
-                      assLanelets[lanelet_idx]->getId()) == (*reachableLanelets_ids).end())
-        {
+                      assLanelets[lanelet_idx]->getId()) == (*reachableLanelets_ids).end()) {
             // closest and furthest reachable point are not reachable --> M2 is empty
             return vertices;
-        }
-        else
-        {
+        } else {
             // loop until predecessor is not reachable
 
             iLeftBorder_frontBound = vert_index;
             iRightBorder_frontBound = vert_index;
 
-            while (lanelet_idx >= 0)
-            {
+            while (lanelet_idx >= 0) {
                 iLeftBorder_frontBound -= assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
                 iRightBorder_frontBound -= assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
                 if (std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
-                              assLanelets[lanelet_idx - 1]->getId()) == (*reachableLanelets_ids).end())
-                {
+                              assLanelets[lanelet_idx - 1]->getId()) == (*reachableLanelets_ids).end()) {
                     break;
                 }
                 lanelet_idx--;
@@ -986,29 +864,22 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
 
     vertices.outer().reserve(frontBound.size() + finalBound.size() + +diff_left + diff_right + 1);
 
-    for (i = 0; i < (int)frontBound.size(); i++)
-    {
+    for (i = 0; i < (int)frontBound.size(); i++) {
         vertices.outer().emplace_back(point_type{frontBound[i].x, frontBound[i].y});
     }
-    for (i = (int)iLeftBorder_frontBound; i <= (int)iLeftBorder_finalBound; i++)
-    {
+    for (i = (int)iLeftBorder_frontBound; i <= (int)iLeftBorder_finalBound; i++) {
         vertices.outer().emplace_back(point_type{leftBorder.vertices[i].x, leftBorder.vertices[i].y});
     }
-    for (i = 0; i < (int)finalBound.size(); i++)
-    {
+    for (i = 0; i < (int)finalBound.size(); i++) {
         vertices.outer().emplace_back(point_type{finalBound[i].x, finalBound[i].y});
     }
-    for (i = (int)iRightBorder_finalBound; i >= int(iRightBorder_frontBound); i--)
-    {
+    for (i = (int)iRightBorder_finalBound; i >= int(iRightBorder_frontBound); i--) {
         vertices.outer().emplace_back(point_type{rightBorder.vertices[i].x, rightBorder.vertices[i].y});
     }
 
-    if (frontBound.size() > 0)
-    {
+    if (frontBound.size() > 0) {
         vertices.outer().emplace_back(point_type{frontBound[0].x, frontBound[0].y});
-    }
-    else
-    {
+    } else {
         vertices.outer().emplace_back(
             point_type{leftBorder.vertices[iLeftBorder_frontBound].x, leftBorder.vertices[iLeftBorder_frontBound].y});
     }
@@ -1018,8 +889,7 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
     boost::geometry::simplify(vertices, out, 0.01); // very small epsilon value(vertices);
     boost::geometry::correct(out);
 
-    if (out.outer().size() > 3)
-    {
+    if (out.outer().size() > 3) {
         return out;
     }
 
@@ -1028,46 +898,37 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
 
 std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::string typeOfBound,
                                     const std::vector<double> &xi, const shortestPath &shPath, const border &leftBorder,
-                                    const border &rightBorder, size_t *iLeftBorder_Bound, size_t *iRightBorder_Bound)
-{
+                                    const border &rightBorder, size_t *iLeftBorder_Bound, size_t *iRightBorder_Bound) {
 
     // construct the bound of the occupancy, such that xiBound is enclosed
     // (over-approximation):
     // (note that xiBound might be negative if backward driving is allowed)
     size_t j;
 
-    if (xiBound >= xi[iPath_Obstacle])
-    {
+    if (xiBound >= xi[iPath_Obstacle]) {
         // follow the shortest path forwards until just before xiClosest is reached
-        for (j = iPath_Obstacle; j < (xi.size() - 1); j++)
-        {
-            if (xi[j + 1] > xiBound)
-            {
+        for (j = iPath_Obstacle; j < (xi.size() - 1); j++) {
+            if (xi[j + 1] > xiBound) {
                 // the bound is between the vertex j and the next vertex (j+1)
                 break;
             }
 
             // else step forward to vertice (j+1)
         }
-    }
-    else // (xiBound - xiObstacle) < 0
+    } else // (xiBound - xiObstacle) < 0
     {
         // check if iPath_Obstacle is not at the beginning of the bound
-        if (iPath_Obstacle > 0)
-        {
+        if (iPath_Obstacle > 0) {
             // follow the shortest path backwards until xiBound is passed
-            for (j = (iPath_Obstacle - 1); j > 0; j--)
-            {
-                if (xi[j] < xiBound)
-                {
+            for (j = (iPath_Obstacle - 1); j > 0; j--) {
+                if (xi[j] < xiBound) {
                     // the bound is between vertex j and previous vertex (j+1),
                     // which is closer to the obstacle
                     break;
                 }
                 // else step back to vertex (j-1)
             }
-        }
-        else // iPath_Obstacle == 1
+        } else // iPath_Obstacle == 1
         {
             j = 0;
         }
@@ -1084,8 +945,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
     {
         innerBound = leftBorder;
         outerBound = rightBorder;
-    }
-    else // i.e. right
+    } else // i.e. right
     {
         innerBound = rightBorder;
         outerBound = leftBorder;
@@ -1102,10 +962,8 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
     double boundDist = std::sqrt(
         std::pow(innerBound.vertices[iInnerBound_Bound_jplus1].x - innerBound.vertices[iInnerBound_Bound_j].x, 2.0) +
         std::pow(innerBound.vertices[iInnerBound_Bound_jplus1].y - innerBound.vertices[iInnerBound_Bound_j].y, 2.0));
-    if (boundDist < distanceBound)
-    {
-        if (typeOfBound == "final")
-        {
+    if (boundDist < distanceBound) {
+        if (typeOfBound == "final") {
             /*
             size_t step = 0;
             while(boundDist < distanceBound)
@@ -1123,9 +981,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
             }
             */
             distanceBound = 0.99 * boundDist;
-        }
-        else
-        {
+        } else {
             distanceBound = 0.99 * boundDist;
         }
     }
@@ -1136,13 +992,10 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
     vectorInnerBound.x = innerBound.vertices[iInnerBound_Bound_jplus1].x - innerBound.vertices[iInnerBound_Bound_j].x;
     vectorInnerBound.y = innerBound.vertices[iInnerBound_Bound_jplus1].y - innerBound.vertices[iInnerBound_Bound_j].y;
     double lamdaInnerBound;
-    if (std::pow(std::pow(vectorInnerBound.x, 2.0) + std::pow(vectorInnerBound.y, 2.0), 0.5) != 0)
-    {
+    if (std::pow(std::pow(vectorInnerBound.x, 2.0) + std::pow(vectorInnerBound.y, 2.0), 0.5) != 0) {
         lamdaInnerBound =
             distanceBound / (std::pow(std::pow(vectorInnerBound.x, 2.0) + std::pow(vectorInnerBound.y, 2.0), 0.5));
-    }
-    else
-    {
+    } else {
         lamdaInnerBound = 0;
     }
 
@@ -1165,33 +1018,28 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
     vertice mu_j;
     vertice temp;
     size_t iOuterBound_Bound_jplus1 = 0;
-    for (j = iInnerBound_Bound_j; j < outerBound.vertices.size(); j++)
-    {
+    for (j = iInnerBound_Bound_j; j < outerBound.vertices.size(); j++) {
         iOuterBound_Bound_jplus1 = j;
         mu_j = outerBound.vertices[iOuterBound_Bound_jplus1];
         // due to the specific orientation of n, mu_j is always on
         // the right of n to be in front in driving direction
         temp.x = pXiBound.x + n.x;
         temp.y = pXiBound.y + n.y;
-        if (!(isLeft(pXiBound, temp, mu_j)))
-        {
+        if (!(isLeft(pXiBound, temp, mu_j))) {
             break;
         }
     }
 
     // check if normal vector directs in the backward direction
-    if (iInnerBound_Bound_j == iOuterBound_Bound_jplus1)
-    {
-        while (j > 0)
-        {
+    if (iInnerBound_Bound_j == iOuterBound_Bound_jplus1) {
+        while (j > 0) {
             j--;
             mu_j = outerBound.vertices[j];
             // due to the specific orientation of n, mu_j is always on
             // the right of n to be in front in driving direction
             temp.x = pXiBound.x + n.x;
             temp.y = pXiBound.y + n.y;
-            if (isLeft(pXiBound, temp, mu_j))
-            {
+            if (isLeft(pXiBound, temp, mu_j)) {
                 break;
             }
             iOuterBound_Bound_jplus1 = j;
@@ -1216,8 +1064,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
     pXiOuterBound.y = pXiBound.y + alpha * n.y;
 
     std::vector<vertice> bound;
-    if (typeOfBound == "front")
-    {
+    if (typeOfBound == "front") {
         // the front bound is from the right to the left border at pBound
         // and continues at index (j+1) on the border
         if (shPath.side[iPath_Bound_j]) // i.e. left
@@ -1226,17 +1073,14 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
             bound.push_back(pXiBound);
             *iLeftBorder_Bound = iInnerBound_Bound_jplus1;
             *iRightBorder_Bound = iOuterBound_Bound_jplus1;
-        }
-        else // i.e. right
+        } else // i.e. right
         {
             bound.push_back(pXiBound);
             bound.push_back(pXiOuterBound);
             *iLeftBorder_Bound = iOuterBound_Bound_jplus1;
             *iRightBorder_Bound = iInnerBound_Bound_jplus1;
         }
-    }
-    else if (typeOfBound == "final")
-    {
+    } else if (typeOfBound == "final") {
         // the final bound is from the left to the right border at pBound
         // and runs until index j on the border
         if (shPath.side[iPath_Bound_j]) // i.e. left
@@ -1245,8 +1089,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
             bound.push_back(pXiOuterBound);
             *iLeftBorder_Bound = iInnerBound_Bound_j;
             *iRightBorder_Bound = iOuterBound_Bound_j;
-        }
-        else // i.e. right
+        } else // i.e. right
         {
             bound.push_back(pXiOuterBound);
             bound.push_back(pXiBound);
@@ -1259,8 +1102,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
 }
 
 mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double &maxDist, bool bounded, int finalId,
-                            vertice boundVertice, bool frontInfinity)
-{
+                            vertice boundVertice, bool frontInfinity) {
 
     const std::vector<vertice> &centerVertices = lanePtr->getCenterVertices();
     const std::vector<vertice> &leftBorderVertices = lanePtr->getLeftBorderVertices();
@@ -1279,23 +1121,18 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
 
     vertice tempFinal;
 
-    if (!frontInfinity)
-    {
-        if (dist < 0.0)
-        {
+    if (!frontInfinity) {
+        if (dist < 0.0) {
             dist *= -1; // iterate backwards
 
-            while (dist > 0.0 && idx_final > 0)
-            {
-                if (dist - centerDistances[idx_final] < 0)
-                {
+            while (dist > 0.0 && idx_final > 0) {
+                if (dist - centerDistances[idx_final] < 0) {
                     break;
                 }
                 dist -= centerDistances[idx_final];
                 idx_final--;
             }
-            if (dist > 0.0 && idx_final > 0)
-            {
+            if (dist > 0.0 && idx_final > 0) {
                 // interpolate between two vertices
                 double d_t = dist;
                 double t = d_t / centerDistances[idx_final];
@@ -1311,21 +1148,16 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
                 final.emplace_back(leftFinalBound);
                 final.emplace_back(rightFinalBound);
             }
-        }
-        else
-        {
-            while (dist > 0.0 && idx_final < centerVertices.size() - 1)
-            {
-                if (dist - centerDistances[idx_final + 1] < 0)
-                {
+        } else {
+            while (dist > 0.0 && idx_final < centerVertices.size() - 1) {
+                if (dist - centerDistances[idx_final + 1] < 0) {
                     break;
                 }
 
                 dist -= centerDistances[idx_final + 1];
                 idx_final++;
             }
-            if (dist > 0.0 && idx_final < centerVertices.size() - 1)
-            {
+            if (dist > 0.0 && idx_final < centerVertices.size() - 1) {
                 // interpolate between two vertices
                 double d_t = dist;
                 double t = d_t / centerDistances[idx_final + 1];
@@ -1346,21 +1178,17 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
 
     vertice tempBack;
 
-    if (dist < 0.0)
-    {
+    if (dist < 0.0) {
         dist *= -1; // iterate backwards
 
-        while (dist > 0.0 && idx_back > 0)
-        {
-            if (dist - centerDistances[idx_back] < 0)
-            {
+        while (dist > 0.0 && idx_back > 0) {
+            if (dist - centerDistances[idx_back] < 0) {
                 break;
             }
             dist -= centerDistances[idx_back];
             idx_back--;
         }
-        if (dist > 0.0 && idx_back > 0)
-        {
+        if (dist > 0.0 && idx_back > 0) {
             // interpolate between two vertices
             double d_t = dist;
             double t = d_t / centerDistances[idx_back];
@@ -1374,21 +1202,16 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
             front.emplace_back(rightFrontBound);
             front.emplace_back(leftFrontBound);
         }
-    }
-    else
-    {
-        while (dist > 0.0 && idx_back < centerVertices.size() - 1)
-        {
+    } else {
+        while (dist > 0.0 && idx_back < centerVertices.size() - 1) {
 
-            if (dist - centerDistances[idx_back + 1] < 0)
-            {
+            if (dist - centerDistances[idx_back + 1] < 0) {
                 break;
             }
             dist -= centerDistances[idx_back + 1];
             idx_back++;
         }
-        if (dist > 0.0 && idx_back < centerVertices.size() - 1)
-        {
+        if (dist > 0.0 && idx_back < centerVertices.size() - 1) {
             // interpolate between two vertices
             double d_t = dist;
             double t = d_t / centerDistances[idx_back + 1];
@@ -1409,24 +1232,18 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
     mpolygon_t bounds;
     bounds.clear();
 
-    if (bounded)
-    {
+    if (bounded) {
 
-        if (finalId < (int)idx_back)
-        {
-            if (finalId + 1 == (int)idx_back)
-            {
-                if (!front.empty())
-                {
+        if (finalId < (int)idx_back) {
+            if (finalId + 1 == (int)idx_back) {
+                if (!front.empty()) {
                     double dist1 = std::sqrt(std::pow(tempBack.x - centerVertices[idx_back].x, 2.0) +
                                              std::pow(tempBack.y - centerVertices[idx_back].y, 2.0));
                     double dist2 = std::sqrt(std::pow(boundVertice.x - centerVertices[idx_back].x, 2.0) +
                                              std::pow(boundVertice.y - centerVertices[idx_back].y, 2.0));
-                    if (dist1 < dist2)
-                    {
+                    if (dist1 < dist2) {
                         front.clear();
-                        if (idx_back > 0)
-                        {
+                        if (idx_back > 0) {
                             vertice leftFrontBound = closestPointOnLine(leftBorderVertices[idx_back],
                                                                         leftBorderVertices[idx_back - 1], boundVertice);
                             vertice rightFrontBound = closestPointOnLine(
@@ -1437,30 +1254,22 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
                         }
                     }
                 }
-            }
-            else
-            {
+            } else {
                 return bounds;
             }
         }
-        if (!frontInfinity)
-        {
-            if (finalId <= (int)idx_final)
-            {
-                if (finalId == (int)idx_final)
-                {
-                    if (!final.empty())
-                    {
+        if (!frontInfinity) {
+            if (finalId <= (int)idx_final) {
+                if (finalId == (int)idx_final) {
+                    if (!final.empty()) {
                         double dist1 = std::sqrt(std::pow(tempBack.x - centerVertices[idx_final].x, 2.0) +
                                                  std::pow(tempBack.y - centerVertices[idx_final].y, 2.0));
                         double dist2 = std::sqrt(std::pow(boundVertice.x - centerVertices[idx_final].x, 2.0) +
                                                  std::pow(boundVertice.y - centerVertices[idx_final].y, 2.0));
-                        if (dist1 > dist2)
-                        {
+                        if (dist1 > dist2) {
                             final.clear();
 
-                            if (idx_final < leftBorderVertices.size() - 1)
-                            {
+                            if (idx_final < leftBorderVertices.size() - 1) {
                                 vertice leftFinalBound = closestPointOnLine(
                                     leftBorderVertices[idx_final], leftBorderVertices[idx_final + 1], boundVertice);
                                 vertice rightFinalBound = closestPointOnLine(
@@ -1471,9 +1280,7 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
                             }
                         }
                     }
-                }
-                else
-                {
+                } else {
                     idx_final = finalId;
                     final.clear();
 
@@ -1507,30 +1314,25 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
 
     int index;
 
-    if (!leftBorderVertices.empty())
-    {
+    if (!leftBorderVertices.empty()) {
         frontBound.outer().resize(idx_back * 2 + front.size() + !leftBorderVertices.empty());
         index = 0;
-        for (i = 0; i < (int)idx_back; i++)
-        {
+        for (i = 0; i < (int)idx_back; i++) {
             frontBound.outer()[index] = point_type{leftBorderVertices[i].x, leftBorderVertices[i].y};
             index++;
         }
-        for (i = (int)front.size() - 1; i >= 0; i--)
-        {
+        for (i = (int)front.size() - 1; i >= 0; i--) {
             frontBound.outer()[index] = point_type{front[i].x, front[i].y};
             index++;
         }
-        for (i = (int)idx_back - 1; i >= 0; i--)
-        {
+        for (i = (int)idx_back - 1; i >= 0; i--) {
             frontBound.outer()[index] = point_type{rightBorderVertices[i].x, rightBorderVertices[i].y};
             index++;
         }
 
         frontBound.outer().back() = point_type{leftBorderVertices[0].x, leftBorderVertices[0].y};
 
-        if (frontBound.outer().size() > 3)
-        {
+        if (frontBound.outer().size() > 3) {
             polygon_type out;                                 // to hold new geometry
             boost::geometry::simplify(frontBound, out, 0.01); // very small epsilon value(vertices);
             boost::geometry::correct(out);
@@ -1538,46 +1340,35 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
         }
     }
 
-    if (!frontInfinity)
-    {
+    if (!frontInfinity) {
         finalBound.outer().resize(2 + 2 * (leftBorderVertices.size() - (idx_final + 1)) + 1);
 
         index = 0;
-        if (!final.empty())
-        {
-            for (i = (int)final.size() - 1; i >= 0; i--)
-            {
+        if (!final.empty()) {
+            for (i = (int)final.size() - 1; i >= 0; i--) {
                 finalBound.outer()[index] = point_type{final[i].x, final[i].y};
                 index++;
             }
-        }
-        else
-        {
+        } else {
             finalBound.outer()[index] = point_type{rightBorderVertices[idx_final].x, rightBorderVertices[idx_final].y};
             index++;
             finalBound.outer()[index] = point_type{leftBorderVertices[idx_final].x, leftBorderVertices[idx_final].y};
             index++;
         }
-        for (i = (int)idx_final + 1; i < (int)leftBorderVertices.size(); i++)
-        {
+        for (i = (int)idx_final + 1; i < (int)leftBorderVertices.size(); i++) {
             finalBound.outer()[index] = point_type{leftBorderVertices[i].x, leftBorderVertices[i].y};
             index++;
         }
-        for (i = (int)rightBorderVertices.size() - 1; i > (int)idx_final; i--)
-        {
+        for (i = (int)rightBorderVertices.size() - 1; i > (int)idx_final; i--) {
             finalBound.outer()[index] = point_type{rightBorderVertices[i].x, rightBorderVertices[i].y};
             index++;
         }
-        if (!final.empty())
-        {
+        if (!final.empty()) {
             finalBound.outer().back() = point_type{final[1].x, final[1].y};
-        }
-        else
-        {
+        } else {
             finalBound.outer().back() = point_type{rightBorderVertices[idx_final].x, rightBorderVertices[idx_final].y};
         }
-        if (finalBound.outer().size() > 3)
-        {
+        if (finalBound.outer().size() > 3) {
             polygon_type out;                                 // to hold new geometry
             boost::geometry::simplify(finalBound, out, 0.01); // very small epsilon value(vertices);
             boost::geometry::correct(out);
@@ -1588,8 +1379,7 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
     return bounds;
 }
 
-polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double &maxDist)
-{
+polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double &maxDist) {
 
     const std::vector<vertice> &centerVertices = lanePtr->getCenterVertices();
     const std::vector<vertice> &leftBorderVertices = lanePtr->getLeftBorderVertices();
@@ -1610,22 +1400,18 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
 
     vertice tempFinal;
 
-    if (dist < 0.0)
-    {
+    if (dist < 0.0) {
 
         dist *= -1; // iterate backwards
 
-        while (dist > 0.0 && idx_final > 0)
-        {
-            if (dist - centerDistances[idx_final] < 0)
-            {
+        while (dist > 0.0 && idx_final > 0) {
+            if (dist - centerDistances[idx_final] < 0) {
                 break;
             }
             dist -= centerDistances[idx_final];
             idx_final--;
         }
-        if (dist > 0.0 && idx_final > 0)
-        {
+        if (dist > 0.0 && idx_final > 0) {
             // interpolate between two vertices
             double d_t = dist;
             double t = d_t / centerDistances[idx_final];
@@ -1641,21 +1427,16 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
             final.emplace_back(leftFinalBound);
             final.emplace_back(rightFinalBound);
         }
-    }
-    else
-    {
-        while (dist > 0.0 && idx_final < centerVertices.size() - 1)
-        {
-            if (dist - centerDistances[idx_final + 1] < 0)
-            {
+    } else {
+        while (dist > 0.0 && idx_final < centerVertices.size() - 1) {
+            if (dist - centerDistances[idx_final + 1] < 0) {
                 break;
             }
 
             dist -= centerDistances[idx_final + 1];
             idx_final++;
         }
-        if (dist > 0.0 && idx_final < centerVertices.size() - 1)
-        {
+        if (dist > 0.0 && idx_final < centerVertices.size() - 1) {
             // interpolate between two vertices
             double d_t = dist;
             double t = d_t / centerDistances[idx_final + 1];
@@ -1675,23 +1456,19 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
 
     vertice tempBack;
 
-    if (dist < 0.0)
-    {
+    if (dist < 0.0) {
 
         dist *= -1; // iterate backwards
 
-        while (dist > 0.0 && idx_back > 0)
-        {
-            if (dist - centerDistances[idx_back] < 0)
-            {
+        while (dist > 0.0 && idx_back > 0) {
+            if (dist - centerDistances[idx_back] < 0) {
                 break;
             }
 
             dist -= centerDistances[idx_back];
             idx_back--;
         }
-        if (dist > 0.0 && idx_back > 0)
-        {
+        if (dist > 0.0 && idx_back > 0) {
             // interpolate between two vertices
             double d_t = dist;
             double t = d_t / centerDistances[idx_back];
@@ -1705,21 +1482,16 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
             front.emplace_back(rightFrontBound);
             front.emplace_back(leftFrontBound);
         }
-    }
-    else
-    {
+    } else {
 
-        while (dist > 0.0 && idx_back < centerVertices.size() - 1)
-        {
-            if (dist - centerDistances[idx_back + 1] < 0)
-            {
+        while (dist > 0.0 && idx_back < centerVertices.size() - 1) {
+            if (dist - centerDistances[idx_back + 1] < 0) {
                 break;
             }
             dist -= centerDistances[idx_back + 1];
             idx_back++;
         }
-        if (dist > 0.0 && idx_back < centerVertices.size() - 1)
-        {
+        if (dist > 0.0 && idx_back < centerVertices.size() - 1) {
             // interpolate between two vertices
             double d_t = dist;
             double t = d_t / centerDistances[idx_back + 1];
@@ -1741,23 +1513,19 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
     polygon.outer().resize(front.size() + 2 * ((idx_final - idx_back) + 1) + final.size() + 1);
     size_t index = 0;
 
-    for (i = 0; i < (int)front.size(); i++)
-    {
+    for (i = 0; i < (int)front.size(); i++) {
         polygon.outer()[index] = point_type{front[i].x, front[i].y};
         index++;
     }
-    for (i = idx_back; i <= (int)idx_final; i++)
-    {
+    for (i = idx_back; i <= (int)idx_final; i++) {
         polygon.outer()[index] = point_type{leftBorderVertices[i].x, leftBorderVertices[i].y};
         index++;
     }
-    for (i = 0; i < (int)final.size(); i++)
-    {
+    for (i = 0; i < (int)final.size(); i++) {
         polygon.outer()[index] = point_type{final[i].x, final[i].y};
         index++;
     }
-    for (i = idx_final; i >= (int)idx_back; i--)
-    {
+    for (i = idx_final; i >= (int)idx_back; i--) {
         polygon.outer()[index] = point_type{rightBorderVertices[i].x, rightBorderVertices[i].y};
         index++;
     }
@@ -1766,25 +1534,20 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
     return polygon;
 }
 
-polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack)
-{
+polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack) {
 
     linestring_t border_lineString;
 
     std::vector<vertice> laneletBorder;
 
-    if (left)
-    {
+    if (left) {
         laneletBorder = lanelet->getLeftBorder();
-    }
-    else
-    {
+    } else {
         laneletBorder = lanelet->getRightBorder();
     }
 
     border_lineString.resize(laneletBorder.size());
-    for (size_t i = 0; i < laneletBorder.size(); i++)
-    {
+    for (size_t i = 0; i < laneletBorder.size(); i++) {
         border_lineString[i] = point_type{laneletBorder[i].x, laneletBorder[i].y};
     }
 
@@ -1817,36 +1580,26 @@ polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack
 
     boost::geometry::intersection(buffered_poly, lanelet->getOuterPolygon(), result1);
 
-    if (!result1.empty())
-    {
+    if (!result1.empty()) {
         return result1[0];
     }
     return polygon_type({});
 }
 
-bool verifyTrajectory(std::vector<obstacle *> *obstacles, obstacle *egoCar)
-{
+bool verifyTrajectory(std::vector<obstacle *> *obstacles, obstacle *egoCar) {
     bool safe = true;
 
 #pragma omp parallel for schedule(guided) reduction(min : safe) // if a thread recognizes a collision --> safe = false
-    for (size_t idx = 0; idx < obstacles->size(); idx++)
-    {
+    for (size_t idx = 0; idx < obstacles->size(); idx++) {
         std::vector<std::vector<occTypes>> occupancyMatrix = (*obstacles)[idx]->getOccupancyMatrix();
-        for (size_t i = 0; i < occupancyMatrix.size(); i++)
-        {
-            for (size_t k = 0; k < occupancyMatrix[i].size(); k++)
-            {
-                for (size_t l = 0; l < occupancyMatrix[i][k].vertices.size(); l++)
-                {
-                    if (egoCar->getOccupancyMatrix()[i].size() > 0)
-                    {
-                        for (size_t m = 0; m < egoCar->getOccupancyMatrix()[i].size(); m++)
-                        {
-                            if (!egoCar->getOccupancyMatrix()[i][m].vertices.empty())
-                            {
+        for (size_t i = 0; i < occupancyMatrix.size(); i++) {
+            for (size_t k = 0; k < occupancyMatrix[i].size(); k++) {
+                for (size_t l = 0; l < occupancyMatrix[i][k].vertices.size(); l++) {
+                    if (egoCar->getOccupancyMatrix()[i].size() > 0) {
+                        for (size_t m = 0; m < egoCar->getOccupancyMatrix()[i].size(); m++) {
+                            if (!egoCar->getOccupancyMatrix()[i][m].vertices.empty()) {
                                 if (boost::geometry::intersects(occupancyMatrix[i][k].vertices[l],
-                                                                egoCar->getOccupancyMatrix()[i][m].vertices[0]))
-                                {
+                                                                egoCar->getOccupancyMatrix()[i][m].vertices[0])) {
                                     // std::cout << "not ok beacause of obstacle " << (*obstacles)[idx]->getId() << " at
                                     // timestep " << 0.1*i  << " - " << 0.1*(i+1) << std::endl;
                                     safe = false;
@@ -1863,31 +1616,25 @@ bool verifyTrajectory(std::vector<obstacle *> *obstacles, obstacle *egoCar)
 }
 
 bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size_t> *reachableLanelets_ids,
-                      polygon_type occ, polygon_type obstShape)
-{
-    if (boost::geometry::intersects(occ, obstShape))
-    {
+                      polygon_type occ, polygon_type obstShape) {
+    if (boost::geometry::intersects(occ, obstShape)) {
         return false;
     }
 
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         // fix to avoid pointer of pointer (does not work with pybind)
         vehicularLanelet *lanelet_temp = lanelets[i];
         polygon_type polygon_temp;
-        if (!lanelet_temp->getLeftBorder().empty())
-        {
+        if (!lanelet_temp->getLeftBorder().empty()) {
             polygon_temp.outer().resize(lanelet_temp->getLeftBorder().size() * 2 + 1);
             int v_iter;
             int idx_poly = 0;
-            for (v_iter = 0; v_iter < lanelet_temp->getLeftBorder().size(); v_iter++)
-            {
+            for (v_iter = 0; v_iter < lanelet_temp->getLeftBorder().size(); v_iter++) {
                 polygon_temp.outer()[idx_poly] =
                     point_type{lanelet_temp->getLeftBorder()[v_iter].x, lanelet_temp->getLeftBorder()[v_iter].y};
                 idx_poly++;
             }
-            for (v_iter = lanelet_temp->getRightBorder().size() - 1; v_iter >= 0; v_iter--)
-            {
+            for (v_iter = lanelet_temp->getRightBorder().size() - 1; v_iter >= 0; v_iter--) {
                 polygon_temp.outer()[idx_poly] =
                     point_type{lanelet_temp->getRightBorder()[v_iter].x, lanelet_temp->getRightBorder()[v_iter].y};
                 idx_poly++;
@@ -1897,23 +1644,18 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
         }
         // boost::geometry::intersects(occ, lanelets[i]->getOuterPolygon())
 
-        if (boost::geometry::intersects(occ, polygon_temp))
-        {
+        if (boost::geometry::intersects(occ, polygon_temp)) {
 
-            if (!lanelets[i]->getAdjacentLeft().empty())
-            {
+            if (!lanelets[i]->getAdjacentLeft().empty()) {
                 if (std::find(reachableLanelets_ids->begin(), reachableLanelets_ids->end(),
-                              lanelets[i]->getAdjacentLeft()[0]->getId()) != reachableLanelets_ids->end())
-                {
+                              lanelets[i]->getAdjacentLeft()[0]->getId()) != reachableLanelets_ids->end()) {
                     return false;
                 }
             }
 
-            if (!lanelets[i]->getAdjacentRight().empty())
-            {
+            if (!lanelets[i]->getAdjacentRight().empty()) {
                 if (std::find(reachableLanelets_ids->begin(), reachableLanelets_ids->end(),
-                              lanelets[i]->getAdjacentRight()[0]->getId()) != reachableLanelets_ids->end())
-                {
+                              lanelets[i]->getAdjacentRight()[0]->getId()) != reachableLanelets_ids->end()) {
                     return false;
                 }
             }
@@ -1922,8 +1664,7 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
     return true;
 }
 
-mpolygon_t bSlack_of_union(mpolygon_t &unionLanelets, double d_slack)
-{
+mpolygon_t bSlack_of_union(mpolygon_t &unionLanelets, double d_slack) {
 
     mpolygon_t w_forbidden;
 
@@ -1934,16 +1675,13 @@ mpolygon_t bSlack_of_union(mpolygon_t &unionLanelets, double d_slack)
 
     size_t i;
 
-    for (i = 0; i < unionLanelets.size(); i++)
-    {
+    for (i = 0; i < unionLanelets.size(); i++) {
 
-        if (!unionLanelets[i].outer().empty())
-        {
+        if (!unionLanelets[i].outer().empty()) {
             linestring_t border_lineString;
 
             border_lineString.resize(unionLanelets[i].outer().size());
-            for (size_t j = 0; j < unionLanelets[i].outer().size(); j++)
-            {
+            for (size_t j = 0; j < unionLanelets[i].outer().size(); j++) {
                 border_lineString[j] = unionLanelets[i].outer()[j];
             }
 
@@ -1962,13 +1700,11 @@ mpolygon_t bSlack_of_union(mpolygon_t &unionLanelets, double d_slack)
             w_forbidden.insert(std::end(w_forbidden), std::begin(result_intersection), std::end(result_intersection));
         }
 
-        for (size_t k = 0; k < unionLanelets[i].inners().size(); k++)
-        {
+        for (size_t k = 0; k < unionLanelets[i].inners().size(); k++) {
             linestring_t border_lineString_inner;
 
             border_lineString_inner.resize(unionLanelets[i].inners()[k].size());
-            for (size_t j = 0; j < unionLanelets[i].inners()[k].size(); j++)
-            {
+            for (size_t j = 0; j < unionLanelets[i].inners()[k].size(); j++) {
                 border_lineString_inner[j] = unionLanelets[i].inners()[k][j];
             }
 

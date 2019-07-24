@@ -15,8 +15,7 @@ using boost::geometry::get;
 #define M_PI 3.14159265358979323846f
 #endif
 
-std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length, double width)
-{
+std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length, double width) {
     std::vector<vertice> p;
 
     // check for special cases
@@ -37,8 +36,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
         p[1] = p2;
         p[2] = p3;
         p[3] = p4;
-    }
-    else if (q.size() == 4) // exactly 4 vertices
+    } else if (q.size() == 4) // exactly 4 vertices
     {
         p.resize(4);
         vertice p1, p2, p3, p4;
@@ -54,8 +52,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
         p[1] = p2;
         p[2] = p3;
         p[3] = p4;
-    }
-    else if (q.size() == 6) // exactly six vertices
+    } else if (q.size() == 6) // exactly six vertices
     {
         p.resize(6);
         // add the dimensions to all six vertices q (Theorem 1)
@@ -78,8 +75,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
         p[3] = p4;
         p[4] = p5;
         p[5] = p6;
-    }
-    else if (q.size() != 0) // arbitrary polygon
+    } else if (q.size() != 0) // arbitrary polygon
     {
         // add the dimensions to all vertices q:
         // (left up, right up, left down, right down)
@@ -88,8 +84,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
         std::vector<vertice> p_LD = q;
         std::vector<vertice> p_RD = q;
         std::vector<vertice> p_all(q.size() * 4);
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_LU[i].x -= 0.5 * length;
             p_LU[i].y += 0.5 * width;
 
@@ -103,23 +98,19 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
             p_RD[i].y -= 0.5 * width;
         }
         int idx = 0;
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_LU[i];
             idx++;
         }
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_RU[i];
             idx++;
         }
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_LD[i];
             idx++;
         }
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_RD[i];
             idx++;
         }
@@ -127,8 +118,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
         // Construct polygon
         polygon_type polygon;
         polygon.outer().resize(p_all.size() + 1);
-        for (size_t m = 0; m < p_all.size(); m++)
-        {
+        for (size_t m = 0; m < p_all.size(); m++) {
             polygon.outer()[m] = point_type{p_all[m].x, p_all[m].y};
         }
         polygon.outer().back() = point_type{p_all[0].x, p_all[0].y}; // close polygon
@@ -138,20 +128,16 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &q, double length,
 
         std::vector<point_type> const &points = hull.outer();
         p.resize(points.size());
-        for (std::vector<point_type>::size_type i = 0; i < points.size(); ++i)
-        {
+        for (std::vector<point_type>::size_type i = 0; i < points.size(); ++i) {
             p[i] = vertice{double(get<0>(points[i])), double(get<1>(points[i]))};
         }
-    }
-    else
-    {
+    } else {
         throw std::runtime_error("Input vector is not a 2D row of vertices.");
     }
     return p;
 }
 
-std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length, double width)
-{
+std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length, double width) {
     std::vector<vertice> p;
 
     // check for special cases
@@ -172,8 +158,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
         p[1] = p2;
         p[2] = p3;
         p[3] = p4;
-    }
-    else if (q.size() == 4) // exactly 4 vertices
+    } else if (q.size() == 4) // exactly 4 vertices
     {
         p.resize(4);
         vertice p1, p2, p3, p4;
@@ -189,8 +174,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
         p[1] = p2;
         p[2] = p3;
         p[3] = p4;
-    }
-    else if (q.size() == 6) // exactly six vertices
+    } else if (q.size() == 6) // exactly six vertices
     {
         p.resize(6);
         // add the dimensions to all six vertices q (Theorem 1)
@@ -213,8 +197,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
         p[3] = p4;
         p[4] = p5;
         p[5] = p6;
-    }
-    else if (q.size() != 0) // arbitrary polygon
+    } else if (q.size() != 0) // arbitrary polygon
     {
         // add the dimensions to all vertices q:
         // (left up, right up, left down, right down)
@@ -223,8 +206,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
         std::vector<vertice> p_LD = q;
         std::vector<vertice> p_RD = q;
         std::vector<vertice> p_all(q.size() * 4);
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_LU[i].x -= 0.5 * length;
             p_LU[i].y += 0.5 * width;
 
@@ -238,23 +220,19 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
             p_RD[i].y -= 0.5 * width;
         }
         int idx = 0;
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_LU[i];
             idx++;
         }
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_RU[i];
             idx++;
         }
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_LD[i];
             idx++;
         }
-        for (size_t i = 0; i < q.size(); i++)
-        {
+        for (size_t i = 0; i < q.size(); i++) {
             p_all[idx] = p_RD[i];
             idx++;
         }
@@ -262,8 +240,7 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
         // Construct polygon
         polygon_type polygon;
         polygon.outer().resize(p_all.size() + 1);
-        for (size_t m = 0; m < p_all.size(); m++)
-        {
+        for (size_t m = 0; m < p_all.size(); m++) {
             polygon.outer()[m] = point_type{p_all[m].x, p_all[m].y};
         }
         polygon.outer().back() = point_type{p_all[0].x, p_all[0].y}; // close polygon
@@ -273,34 +250,28 @@ std::vector<vertice> addObjectDimensions(std::vector<vertice> &&q, double length
 
         std::vector<point_type> const &points = hull.outer();
         p.resize(points.size());
-        for (std::vector<point_type>::size_type i = 0; i < points.size(); ++i)
-        {
+        for (std::vector<point_type>::size_type i = 0; i < points.size(); ++i) {
             p[i] = vertice{double(get<0>(points[i])), double(get<1>(points[i]))};
         }
-    }
-    else
-    {
+    } else {
         throw std::runtime_error("Input vector is not a 2D row of vertices.");
     }
     return p;
 }
 
 std::vector<vertice> rotateAndTranslateVertices(std::vector<vertice> &vertices, vertice refPosition,
-                                                double refOrientation)
-{
+                                                double refOrientation) {
     double cosinus = cos(refOrientation);
     double sinus = sin(refOrientation);
     std::vector<vertice> transVertices(vertices.size());
     // rotation
-    for (size_t i = 0; i < vertices.size(); i++)
-    {
+    for (size_t i = 0; i < vertices.size(); i++) {
         transVertices[i] =
             vertice{cosinus * vertices[i].x - sinus * vertices[i].y, sinus * vertices[i].x + cosinus * vertices[i].y};
     }
 
     // translation
-    for (size_t i = 0; i < transVertices.size(); i++)
-    {
+    for (size_t i = 0; i < transVertices.size(); i++) {
         transVertices[i].x = transVertices[i].x + refPosition.x;
         transVertices[i].y = transVertices[i].y + refPosition.y;
     }
@@ -309,21 +280,18 @@ std::vector<vertice> rotateAndTranslateVertices(std::vector<vertice> &vertices, 
 }
 
 std::vector<vertice> rotateAndTranslateVertices(std::vector<vertice> &&vertices, vertice refPosition,
-                                                double refOrientation)
-{
+                                                double refOrientation) {
     double cosinus = cos(refOrientation);
     double sinus = sin(refOrientation);
     std::vector<vertice> transVertices(vertices.size());
     // rotation
-    for (size_t i = 0; i < vertices.size(); i++)
-    {
+    for (size_t i = 0; i < vertices.size(); i++) {
         transVertices[i] =
             vertice{cosinus * vertices[i].x - sinus * vertices[i].y, sinus * vertices[i].x + cosinus * vertices[i].y};
     }
 
     // translation
-    for (size_t i = 0; i < transVertices.size(); i++)
-    {
+    for (size_t i = 0; i < transVertices.size(); i++) {
         transVertices[i].x = transVertices[i].x + refPosition.x;
         transVertices[i].y = transVertices[i].y + refPosition.y;
     }
@@ -331,55 +299,45 @@ std::vector<vertice> rotateAndTranslateVertices(std::vector<vertice> &&vertices,
     return transVertices;
 }
 
-size_t findClosestVertexOfPosition(const std::vector<vertice> &v, vertice pos)
-{
+size_t findClosestVertexOfPosition(const std::vector<vertice> &v, vertice pos) {
     size_t id = 0;
     double distance = boost::math::tools::max_value<double>();
     double temp;
-    for (size_t i = 0; i < v.size(); i++)
-    {
+    for (size_t i = 0; i < v.size(); i++) {
         temp = std::pow(std::pow(v[i].x - pos.x, 2) + std::pow(v[i].y - pos.y, 2), 0.5);
-        if (temp < distance)
-        {
+        if (temp < distance) {
             distance = temp;
             id = i;
         }
     }
-    if (v.size() == 0)
-    {
+    if (v.size() == 0) {
         throw std::runtime_error("Received vector is empty!");
     }
     return id;
 }
 
-size_t findClosestVertexOfPosition(std::vector<vertice> &&v, vertice pos)
-{
+size_t findClosestVertexOfPosition(std::vector<vertice> &&v, vertice pos) {
     size_t id = 0;
     double distance = boost::math::tools::max_value<double>();
     double temp;
-    for (size_t i = 0; i < v.size(); i++)
-    {
+    for (size_t i = 0; i < v.size(); i++) {
         temp = std::pow(std::pow(v[i].x - pos.x, 2) + std::pow(v[i].y - pos.y, 2), 0.5);
-        if (temp < distance)
-        {
+        if (temp < distance) {
             distance = temp;
             id = i;
         }
     }
-    if (v.size() == 0)
-    {
+    if (v.size() == 0) {
         throw std::runtime_error("Received vector is empty!");
     }
     return id;
 }
 
-double calcAngleOfVerticesAtPosition(const std::vector<vertice> &v, vertice pos)
-{
+double calcAngleOfVerticesAtPosition(const std::vector<vertice> &v, vertice pos) {
     // find closest vertex
     size_t indexClosestVertex = findClosestVertexOfPosition(v, pos);
 
-    if (indexClosestVertex == v.size() - 1)
-    {
+    if (indexClosestVertex == v.size() - 1) {
         indexClosestVertex--;
     }
 
@@ -388,13 +346,11 @@ double calcAngleOfVerticesAtPosition(const std::vector<vertice> &v, vertice pos)
     return angle;
 }
 
-double calcAngleOfVerticesAtPosition(std::vector<vertice> &&v, vertice pos)
-{
+double calcAngleOfVerticesAtPosition(std::vector<vertice> &&v, vertice pos) {
     // find closest vertex
     size_t indexClosestVertex = findClosestVertexOfPosition(v, pos);
 
-    if (indexClosestVertex == v.size() - 1)
-    {
+    if (indexClosestVertex == v.size() - 1) {
         indexClosestVertex--;
     }
 
@@ -405,8 +361,7 @@ double calcAngleOfVerticesAtPosition(std::vector<vertice> &&v, vertice pos)
 
 std::vector<size_t> findInnerVerticeOfPosition(vertice position, const shortestPath &shPath,
                                                const std::vector<vertice> &leftBorderVertices,
-                                               const std::vector<vertice> &rightBorderVertices)
-{
+                                               const std::vector<vertice> &rightBorderVertices) {
 
     size_t iBorder;
     std::vector<size_t> ids;
@@ -416,23 +371,20 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, const shortestP
 
     // calculate distance between the inner bound and the object position for
     // all vertices (to find the global minima)
-    for (size_t iPath = 0; iPath < shPath.side.size(); iPath++)
-    {
+    for (size_t iPath = 0; iPath < shPath.side.size(); iPath++) {
         iBorder = shPath.indexBorder[iPath];
         if (shPath.side[iPath]) // i.e. left
         {
             dist = std::pow(std::pow(leftBorderVertices[iBorder].x - position.x, 2) +
                                 std::pow(leftBorderVertices[iBorder].y - position.y, 2),
                             0.5);
-        }
-        else // i.e. right
+        } else // i.e. right
         {
             dist = std::pow(std::pow(rightBorderVertices[iBorder].x - position.x, 2) +
                                 std::pow(rightBorderVertices[iBorder].y - position.y, 2),
                             0.5);
         }
-        if (dist < minDistance)
-        {
+        if (dist < minDistance) {
             minDistance = dist;
             iPath_min = iPath;
         }
@@ -447,8 +399,7 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, const shortestP
 
 std::vector<size_t> findInnerVerticeOfPosition(vertice position, shortestPath &&shPath,
                                                std::vector<vertice> &&leftBorderVertices,
-                                               std::vector<vertice> &&rightBorderVertices)
-{
+                                               std::vector<vertice> &&rightBorderVertices) {
 
     size_t iBorder;
     std::vector<size_t> ids;
@@ -458,23 +409,20 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, shortestPath &&
 
     // calculate distance between the inner bound and the object position for
     // all vertices (to find the global minima)
-    for (size_t iPath = 0; iPath < shPath.side.size(); iPath++)
-    {
+    for (size_t iPath = 0; iPath < shPath.side.size(); iPath++) {
         iBorder = shPath.indexBorder[iPath];
         if (shPath.side[iPath]) // i.e. left
         {
             dist = std::pow(std::pow(leftBorderVertices[iBorder].x - position.x, 2) +
                                 std::pow(leftBorderVertices[iBorder].y - position.y, 2),
                             0.5);
-        }
-        else // i.e. right
+        } else // i.e. right
         {
             dist = std::pow(std::pow(rightBorderVertices[iBorder].x - position.x, 2) +
                                 std::pow(rightBorderVertices[iBorder].y - position.y, 2),
                             0.5);
         }
-        if (dist < minDistance)
-        {
+        if (dist < minDistance) {
             minDistance = dist;
             iPath_min = iPath;
         }
@@ -487,18 +435,15 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, shortestPath &&
     return ids;
 }
 
-size_t findVerticeOfPosition(vertice position, const std::vector<vertice> &centerVertices)
-{
+size_t findVerticeOfPosition(vertice position, const std::vector<vertice> &centerVertices) {
     // calculate distance between the inner bound and the object position for
     // all vertices (to find the global minima)
     size_t iPath_min = 0;
     double minDistance = 9999999;
-    for (size_t iPath = 0; iPath < centerVertices.size(); iPath++)
-    {
+    for (size_t iPath = 0; iPath < centerVertices.size(); iPath++) {
         double dist = sqrt(std::pow(centerVertices[iPath].x - position.x, 2.0) +
                            std::pow(centerVertices[iPath].y - position.y, 2.0));
-        if (dist < minDistance)
-        {
+        if (dist < minDistance) {
             minDistance = dist;
             iPath_min = iPath;
         }
@@ -507,18 +452,15 @@ size_t findVerticeOfPosition(vertice position, const std::vector<vertice> &cente
     return iPath_min;
 }
 
-size_t findVerticeOfPosition(vertice position, std::vector<vertice> &&centerVertices)
-{
+size_t findVerticeOfPosition(vertice position, std::vector<vertice> &&centerVertices) {
     // calculate distance between the inner bound and the object position for
     // all vertices (to find the global minima)
     size_t iPath_min = 0;
     double minDistance = boost::math::tools::max_value<double>();
-    for (size_t iPath = 0; iPath < centerVertices.size(); iPath++)
-    {
+    for (size_t iPath = 0; iPath < centerVertices.size(); iPath++) {
         double dist = sqrt(std::pow(centerVertices[iPath].x - position.x, 2.0) +
                            std::pow(centerVertices[iPath].y - position.y, 2.0));
-        if (dist < minDistance)
-        {
+        if (dist < minDistance) {
             minDistance = dist;
             iPath_min = iPath;
         }
@@ -528,56 +470,41 @@ size_t findVerticeOfPosition(vertice position, std::vector<vertice> &&centerVert
 }
 
 size_t getNextIndex(const std::vector<vertice> &vertices, size_t currentIndex, std::string direction,
-                    const std::vector<double> &distances)
-{
+                    const std::vector<double> &distances) {
     size_t nextIndex = 0;
 
     // define epsilon for distance check
     double epsilon = 10e-6;
 
     // find next vertex in the specified direction
-    if (direction == "backward")
-    {
-        if (currentIndex == 0)
-        {
+    if (direction == "backward") {
+        if (currentIndex == 0) {
             nextIndex = currentIndex;
-        }
-        else
-        {
+        } else {
             size_t k = currentIndex - 1;
-            while (distances[k + 1] <= epsilon && k > 0)
-            {
+            while (distances[k + 1] <= epsilon && k > 0) {
                 k = k - 1;
             }
             nextIndex = k;
         }
-    }
-    else if (direction == "forward")
-    {
-        if (currentIndex == vertices.size() - 1)
-        {
+    } else if (direction == "forward") {
+        if (currentIndex == vertices.size() - 1) {
             nextIndex = currentIndex;
-        }
-        else
-        {
+        } else {
             size_t k = currentIndex + 1;
-            while (distances[k] <= epsilon && k < vertices.size() - 1)
-            {
+            while (distances[k] <= epsilon && k < vertices.size() - 1) {
                 k = k + 1;
             }
             nextIndex = k;
         }
-    }
-    else
-    {
+    } else {
         // error
         throw std::runtime_error("Wrong Input!");
     }
     return nextIndex;
 }
 
-double calcProjectedDistance(size_t i, border &bound, vertice position)
-{
+double calcProjectedDistance(size_t i, border &bound, vertice position) {
 
     // vertice_i of inner bound
     vertice vi = bound.vertices[i];
@@ -586,8 +513,7 @@ double calcProjectedDistance(size_t i, border &bound, vertice position)
      * find the previous and next vertices on the lane bound:
      * (note that these vertices might not be the on the inner bound)
      */
-    if (i == 0 && i == bound.vertices.size() + 1)
-    {
+    if (i == 0 && i == bound.vertices.size() + 1) {
         // error
         throw std::runtime_error("Error!");
     }
@@ -635,8 +561,7 @@ double calcProjectedDistance(size_t i, border &bound, vertice position)
         tBase.y = vi.y - viminus2.y;
         pTip = vi;
         tTip = ti;
-    }
-    else // ~flag: v(i) -> v(i+1)
+    } else // ~flag: v(i) -> v(i+1)
     {
         pBase = vi;
         tBase = ti;
@@ -684,8 +609,7 @@ double calcProjectedDistance(size_t i, border &bound, vertice position)
     {
         // i.e. distance from pLamda to pTip
         distance = (1 - lamda) * l; // previous verified version
-    }
-    else // (vi == pBase)
+    } else                          // (vi == pBase)
     {
         // i.e. distance from pLamda to pBase
         distance = -lamda * l;
@@ -700,30 +624,26 @@ double calcProjectedDistance(size_t i, border &bound, vertice position)
     return distance;
 }
 
-double calcProjectedDistance(size_t i, std::vector<vertice> vertices, std::vector<double> distances, vertice position)
-{
+double calcProjectedDistance(size_t i, std::vector<vertice> vertices, std::vector<double> distances, vertice position) {
     vertice vertexIpath = vertices[i];
 
     double projectDist = 0;
     double dist = 0;
-    if (i > 0)
-    {
+    if (i > 0) {
         vertice vertexPrev = vertices[getNextIndex(vertices, i, "backward", distances)];
         vertice closestVert1 = closestPointOnLine(vertexPrev, vertexIpath, position);
         dist = sqrt(std::pow(closestVert1.x - position.x, 2.0) + std::pow(closestVert1.y - position.y, 2.0));
         projectDist =
             -1 * sqrt(std::pow(vertexIpath.x - closestVert1.x, 2.0) + std::pow(vertexIpath.y - closestVert1.y, 2.0));
     }
-    if (i < vertices.size() - 1)
-    {
+    if (i < vertices.size() - 1) {
         vertice vertexNext = vertices[getNextIndex(vertices, i, "forward", distances)];
 
         vertice closestVert2 = closestPointOnLine(vertexIpath, vertexNext, position);
         double distTemp =
             sqrt(std::pow(vertexIpath.x - closestVert2.x, 2.0) + std::pow(vertexIpath.y - closestVert2.y, 2.0));
         if (i == 0 ||
-            dist > sqrt(std::pow(closestVert2.x - position.x, 2.0) + std::pow(closestVert2.y - position.y, 2.0)))
-        {
+            dist > sqrt(std::pow(closestVert2.x - position.x, 2.0) + std::pow(closestVert2.y - position.y, 2.0))) {
             projectDist = distTemp;
         }
     }
@@ -731,13 +651,11 @@ double calcProjectedDistance(size_t i, std::vector<vertice> vertices, std::vecto
     return projectDist;
 }
 
-std::vector<double> calcPathDistances(const std::vector<vertice> &vertices)
-{
+std::vector<double> calcPathDistances(const std::vector<vertice> &vertices) {
     std::vector<double> distances(vertices.size());
     distances[0] = 0;
 
-    for (size_t i = 1; i < vertices.size(); i++)
-    {
+    for (size_t i = 1; i < vertices.size(); i++) {
         // calculate the distance between the current and previous point
         distances[i] =
             sqrt(std::pow(vertices[i].x - vertices[i - 1].x, 2) + std::pow(vertices[i].y - vertices[i - 1].y, 2));
@@ -745,14 +663,12 @@ std::vector<double> calcPathDistances(const std::vector<vertice> &vertices)
     return distances;
 }
 
-std::vector<double> calcCurvature(const std::vector<vertice> &vertices)
-{
+std::vector<double> calcCurvature(const std::vector<vertice> &vertices) {
     std::vector<double> xVector, yVector, dx, ddx, dy, ddy;
     std::vector<double> curvature(vertices.size());
 
     // seperate x- and y-values
-    for (size_t i = 0; i < vertices.size(); i++)
-    {
+    for (size_t i = 0; i < vertices.size(); i++) {
         xVector.push_back(vertices[i].x);
         // std::cout << "temp: " << vertices[i].x << std::endl;
         yVector.push_back(vertices[i].y);
@@ -781,50 +697,41 @@ std::vector<double> calcCurvature(const std::vector<vertice> &vertices)
 
     // calculate the signed curvature
 
-    for (size_t i = 0; i < dx.size(); i++)
-    {
-        if (dx[i] != 0 && dy[i] != 0)
-        {
+    for (size_t i = 0; i < dx.size(); i++) {
+        if (dx[i] != 0 && dy[i] != 0) {
             double temp = (dx[i] * ddy[i] - ddx[i] * dy[i]) / (std::pow(std::pow(dx[i], 2) + std::pow(dy[i], 2), 1.5));
             curvature[i] = temp;
-        }
-        else
-        {
+        } else {
             curvature[i] = 0.0;
         }
     }
     return curvature;
 }
 
-bool isLeft(vertice linesStart, vertice linesEnd, vertice points)
-{
+bool isLeft(vertice linesStart, vertice linesEnd, vertice points) {
     // isLeft if (x1 - x0)*(y2 - y0) - (x2 - x0)*(y1 - y0) > 0
     bool res = (linesEnd.x - linesStart.x) * (points.y - linesStart.y) >
                (points.x - linesStart.x) * (linesEnd.y - linesStart.y);
     return res;
 }
 
-double curvatureOfPoints(vertice a, vertice b, vertice c)
-{
+double curvatureOfPoints(vertice a, vertice b, vertice c) {
     double temp1 = std::pow((c.x - b.x), 2.0) + std::pow((c.y - b.y), 2.0);
     double temp2 = (std::pow((b.x - a.x), 2.0) + std::pow((b.y - a.y), 2.0)) *
                    (std::pow((c.x - a.x), 2.0) + std::pow((c.y - a.y), 2.0));
     double denominator = std::sqrt(temp2 * temp1);
     double numerator = 2 * std::abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y));
 
-    if (denominator == 0)
-    {
+    if (denominator == 0) {
         return 0;
     }
 
     return numerator / denominator;
 }
 
-double calcVectorIntersectionPoint(vertice a, vertice b, vertice c, vertice d)
-{
+double calcVectorIntersectionPoint(vertice a, vertice b, vertice c, vertice d) {
     // catch division by zero
-    if (b.x < std::pow(10, -20))
-    {
+    if (b.x < std::pow(10, -20)) {
         b.x += std::pow(10, -10);
     }
     // analytical solution of vector equation system
@@ -832,18 +739,13 @@ double calcVectorIntersectionPoint(vertice a, vertice b, vertice c, vertice d)
     return beta;
 }
 
-double calcVectorIntersectionPointAlpha(vertice a, vertice b, vertice c, vertice d)
-{
+double calcVectorIntersectionPointAlpha(vertice a, vertice b, vertice c, vertice d) {
 
     // catch division by zero
-    if (std::abs(b.x) < std::pow(10, -10))
-    {
-        if (b.x > 0)
-        {
+    if (std::abs(b.x) < std::pow(10, -10)) {
+        if (b.x > 0) {
             b.x += std::pow(10, -10);
-        }
-        else
-        {
+        } else {
             b.x -= std::pow(10, -10);
         }
     }
@@ -854,22 +756,15 @@ double calcVectorIntersectionPointAlpha(vertice a, vertice b, vertice c, vertice
 }
 
 // implementation based on https://de.mathworks.com/help/matlab/ref/gradient.html
-std::vector<double> gradient(std::vector<double> data)
-{
+std::vector<double> gradient(std::vector<double> data) {
     std::vector<double> result(data.size());
     double temp;
-    for (size_t i = 0; i < data.size(); i++)
-    {
-        if (i == 0)
-        {
+    for (size_t i = 0; i < data.size(); i++) {
+        if (i == 0) {
             temp = data[1] - data[0];
-        }
-        else if (i == data.size() - 1)
-        {
+        } else if (i == data.size() - 1) {
             temp = data[i] - data[i - 1];
-        }
-        else
-        {
+        } else {
             temp = 0.5 * (data[i + 1] - data[i - 1]);
         }
         result[i] = temp;
@@ -877,58 +772,47 @@ std::vector<double> gradient(std::vector<double> data)
     return result;
 }
 
-double wrapToPi(double rad)
-{
+double wrapToPi(double rad) {
     // wraps it to the range [-pi, pi].
-    if (rad > M_PI)
-    {
+    if (rad > M_PI) {
         return rad - 2 * M_PI;
-    }
-    else if (rad < -M_PI)
-    {
+    } else if (rad < -M_PI) {
         return rad + 2 * M_PI;
     }
     return rad;
 }
 
-void getLocalConstantRegions(std::vector<double> *radius, std::vector<size_t> *minima, std::vector<region> *regions)
-{
+void getLocalConstantRegions(std::vector<double> *radius, std::vector<size_t> *minima, std::vector<region> *regions) {
     double d_i, d_i_1;
     size_t i;
     region newRegion;
     std::vector<double> diff;
 
     // check begin of curve
-    if ((*radius)[0] < (*radius)[1])
-    {
+    if ((*radius)[0] < (*radius)[1]) {
 
         (*minima).push_back(0);
     }
 
     // calculate difference along curve
-    for (i = 0; i < (*radius).size() - 1; i++)
-    {
+    for (i = 0; i < (*radius).size() - 1; i++) {
         diff.push_back((*radius)[i + 1] - (*radius)[i]);
     }
 
     i = 0;
-    while (i < diff.size() - 1)
-    {
+    while (i < diff.size() - 1) {
         d_i = diff[i];
         d_i_1 = diff[i + 1];
 
         // if gradient direction changes => found minimum
-        if (d_i < 0 && d_i_1 > 0 && d_i_1 != 0)
-        {
+        if (d_i < 0 && d_i_1 > 0 && d_i_1 != 0) {
             (*minima).push_back(i + 1);
         }
 
         // if value == 0 then a region of constant values starts
-        if (d_i == 0)
-        {
+        if (d_i == 0) {
             newRegion.begin = i;
-            while (i < diff.size() && diff[i + 1] == 0.0)
-            {
+            while (i < diff.size() && diff[i + 1] == 0.0) {
                 i++;
             }
             newRegion.end = i + 1;
@@ -938,14 +822,12 @@ void getLocalConstantRegions(std::vector<double> *radius, std::vector<size_t> *m
     }
 
     // check end of curve
-    if ((*radius)[radius->size() - 2] > radius->back())
-    {
+    if ((*radius)[radius->size() - 2] > radius->back()) {
         (*minima).push_back(radius->size() - 1);
     }
 }
 
-std::vector<vertice> encloseByPolygon(circle *geometry, double num_vertices, double orientation)
-{
+std::vector<vertice> encloseByPolygon(circle *geometry, double num_vertices, double orientation) {
     std::vector<vertice> vertices(num_vertices);
 
     // comupte circumradius of polygon determined by inradius and number of
@@ -955,8 +837,7 @@ std::vector<vertice> encloseByPolygon(circle *geometry, double num_vertices, dou
 
     // generate polygon vertices clockwise
     int idx = 0;
-    for (int i = num_vertices - 1; i >= 0; i--)
-    {
+    for (int i = num_vertices - 1; i >= 0; i--) {
         vertices[idx] = vertice{circumradius * (cos(orientation + i * central_angle)) + geometry->getCenter().x,
                                 circumradius * (sin(orientation + i * central_angle)) + geometry->getCenter().y};
         idx++;
@@ -966,8 +847,7 @@ std::vector<vertice> encloseByPolygon(circle *geometry, double num_vertices, dou
 }
 
 std::vector<vertice> encloseSectionByPolygon(circle *geometry, double num_vertices, double start_orientation,
-                                             double end_orientation)
-{
+                                             double end_orientation) {
 
     std::vector<vertice> vertices(num_vertices);
 
@@ -981,8 +861,7 @@ std::vector<vertice> encloseSectionByPolygon(circle *geometry, double num_vertic
 
     // generate polygon vertices clockwise
     int idx = 0;
-    for (int i = num_vertices - 1; i >= 0; i--)
-    {
+    for (int i = num_vertices - 1; i >= 0; i--) {
         vertices[idx] = vertice{circumradius * (cos(start_orientation + i * central_angle)) + geometry->getCenter().x,
                                 circumradius * (sin(start_orientation + i * central_angle)) + geometry->getCenter().y};
         idx++;
@@ -991,8 +870,7 @@ std::vector<vertice> encloseSectionByPolygon(circle *geometry, double num_vertic
     return vertices;
 }
 
-vertice closestPointOnLine(vertice A, vertice B, vertice P)
-{
+vertice closestPointOnLine(vertice A, vertice B, vertice P) {
     vertice closest_vert;
 
     vertice AP = vertice{P.x - A.x, P.y - A.y};
@@ -1000,31 +878,24 @@ vertice closestPointOnLine(vertice A, vertice B, vertice P)
     double magAB2 = AB.x * AB.x + AB.y * AB.y;
     double ABdotAP = AB.x * AP.x + AB.y * AP.y;
 
-    if (std::abs(magAB2) < 0.000001)
-    {
+    if (std::abs(magAB2) < 0.000001) {
         return A;
     }
 
     double t = ABdotAP / magAB2;
 
-    if (t < 0)
-    {
+    if (t < 0) {
         closest_vert = A;
-    }
-    else if (t > 1)
-    {
+    } else if (t > 1) {
         closest_vert = B;
-    }
-    else
-    {
+    } else {
         closest_vert = vertice{A.x + AB.x * t, A.y + AB.y * t};
     }
 
     return closest_vert;
 }
 
-double calculateDifferenceBetweenAngles(double firstAngle, double secondAngle)
-{
+double calculateDifferenceBetweenAngles(double firstAngle, double secondAngle) {
     double difference = secondAngle - firstAngle;
     while (difference < -M_PI)
         difference += 2 * M_PI;
@@ -1033,8 +904,7 @@ double calculateDifferenceBetweenAngles(double firstAngle, double secondAngle)
     return difference;
 }
 
-int compareAngles(double sourceAngle, double otherAngle)
-{
+int compareAngles(double sourceAngle, double otherAngle) {
     // sourceAngle and otherAngle should be in the range -180 to 180
     double difference = otherAngle - sourceAngle;
 

@@ -18,15 +18,13 @@ using multi_linestring_type = boost::geometry::model::multi_linestring<linestrin
 typedef boost::geometry::model::segment<point_type> segment_t;
 
 // 2d vertices
-struct vertice
-{
+struct vertice {
     double x;
     double y;
 };
 
 // border of lanes
-struct border
-{
+struct border {
     std::vector<vertice> vertices; // vertices of border
     std::vector<double> distances; // distance of each vertice to previous vertice
     std::vector<double> curvature; // curvature of the right border of each vertice
@@ -36,15 +34,13 @@ struct border
 /*
  * time horizon for prediction
  */
-struct timeStruct
-{
+struct timeStruct {
     float startingTime;
     float timeStep;
     float ending;
 };
 
-typedef struct
-{
+typedef struct {
     size_t begin;
     size_t end;
 } region;
@@ -53,8 +49,7 @@ typedef struct
  * configurable parameters by rqt_reconfigure
  * start rosrun rqt_reconfigure rqt_reconfigure to adjust them
  */
-struct parameters
-{
+struct parameters {
     double scale = 0.1;
     double a_max_vehicles = 8;
     double a_long_max_vehicles = 8;
@@ -90,8 +85,7 @@ struct parameters
 /*
  * trajectory
  */
-struct traj
-{
+struct traj {
     std::vector<double> distances;
     std::vector<double> velocities;
     double timeStamp;
@@ -102,8 +96,7 @@ struct traj
 /*
  * trajectory struct for a lane
  */
-struct trajLane
-{
+struct trajLane {
     bool bounded = false;
     std::vector<traj> trajectory;
     size_t iPath;

@@ -11,16 +11,14 @@
 
 class vehicularLanelet;
 
-struct shortestPath
-{
+struct shortestPath {
     std::vector<size_t> indexBorder;
     std::vector<double> xi;
     std::vector<size_t> side;
     std::vector<double> curvature;
 };
 
-class lane
-{
+class lane {
   public:
     /*
      * constructor
@@ -122,8 +120,7 @@ class lane
 };
 
 // struct for road network
-struct road_network
-{
+struct road_network {
     std::vector<vehicularLanelet> lanelets;
     std::vector<lane> lanes;
     mpolygon_t unionLanelets;

@@ -7,8 +7,7 @@
 
 #include "../../auxiliaryDefs/structs.h"
 
-class lanelet
-{
+class lanelet {
   public:
     /*
      * constructor

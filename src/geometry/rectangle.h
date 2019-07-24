@@ -7,8 +7,7 @@
 
 #include "shape.h"
 
-class rectangle : public shape
-{
+class rectangle : public shape {
   public:
     /*
      * constructor

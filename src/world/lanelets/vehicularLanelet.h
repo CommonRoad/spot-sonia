@@ -9,11 +9,9 @@
 
 class lane;
 
-class vehicularLanelet : public lanelet
-{
+class vehicularLanelet : public lanelet {
   public:
-    struct adjacent
-    {
+    struct adjacent {
         std::vector<vehicularLanelet *> adj;
         std::string dir;
     };
@@ -21,8 +19,7 @@ class vehicularLanelet : public lanelet
     /*
      * constructor
      */
-    vehicularLanelet() : lanelet()
-    {
+    vehicularLanelet() : lanelet() {
         speedLimit = 99999;
         adjacentLeft.dir = "";
         adjacentRight.dir = "";

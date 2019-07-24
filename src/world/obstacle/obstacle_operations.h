@@ -7,8 +7,7 @@
 
 #include "obstacle.h"
 
-struct p_segment
-{
+struct p_segment {
     segment_t segment;
     vehicularLanelet *laneletPtr;
 };

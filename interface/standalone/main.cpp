@@ -12,8 +12,7 @@
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
 
-int main()
-{
+int main() {
     timeStruct timeHorizon{0.0, 0.1, 1.0};
 
     std::string xmlInput = "DEU_Muc-3_1_T-1.xml";
@@ -34,16 +33,14 @@ int main()
 
     uint8_t returnValue =
         SpotInterface->registerScenario(ScenarioID, std::move(lanelets), std::move(obstacleVector), std::move(tempEgo));
-    if (returnValue)
-    {
+    if (returnValue) {
         std::cout << "Creation of Scenario terminated with error: " << returnValue << std::endl;
         return 1;
     }
 
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, timeHorizon.startingTime, timeHorizon.timeStep,
                                                             timeHorizon.ending, 2);
-    if (returnValue)
-    {
+    if (returnValue) {
         std::cout << "Prediction of Scenario terminated with error: " << returnValue << std::endl;
         return 2;
     }
@@ -51,8 +48,7 @@ int main()
     SpotInterface->writeScenarioToXML(ScenarioID, xmlInput);
 
     returnValue = SpotInterface->removeScenario(ScenarioID);
-    if (returnValue)
-    {
+    if (returnValue) {
         std::cout << "Removal of Scenario terminated with error: " << returnValue << std::endl;
         return 3;
     }

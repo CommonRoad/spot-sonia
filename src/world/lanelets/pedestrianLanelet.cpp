@@ -16,8 +16,7 @@ void pedestrianLanelet::setType(const pedestrianLanelet_type laneletType) { type
 
 void pedestrianLanelet::setSide(const std::string sideOfSideWalk) { side = sideOfSideWalk; }
 
-void pedestrianLanelet::addConnectedLanelet(pedestrianLanelet *connectedLanelet)
-{
+void pedestrianLanelet::addConnectedLanelet(pedestrianLanelet *connectedLanelet) {
     connectedLanelets.push_back(connectedLanelet);
 }
 
@@ -41,7 +40,6 @@ std::string pedestrianLanelet::getSide() const { return side; }
 std::vector<pedestrianLanelet *> pedestrianLanelet::getConnectedLanelets() const { return connectedLanelets; }
 
 std::vector<pedestrianLanelet *>
-pedestrianLanelet::findReachableLanelets(bool bPrio, std::vector<pedestrianLanelet *> reachablelanelets)
-{
+pedestrianLanelet::findReachableLanelets(bool bPrio, std::vector<pedestrianLanelet *> reachablelanelets) {
     return std::vector<pedestrianLanelet *>{};
 }

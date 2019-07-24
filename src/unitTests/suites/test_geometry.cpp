@@ -13,8 +13,7 @@
 
 double epsilon = 0.000001;
 
-TEST_CASE("gradient", "[gradient]")
-{
+TEST_CASE("gradient", "[gradient]") {
     std::cout << "geometry unittests executed" << std::endl;
     std::vector<double> vertices_x;
     std::vector<double> vertices_y;
@@ -65,8 +64,7 @@ TEST_CASE("gradient", "[gradient]")
     REQUIRE(result_y[6] == -2);
 }
 
-TEST_CASE("calcPathDistances", "[calcPathDistances]")
-{
+TEST_CASE("calcPathDistances", "[calcPathDistances]") {
     std::vector<vertice> vertices;
     vertice temp;
     temp.x = 15;
@@ -92,8 +90,7 @@ TEST_CASE("calcPathDistances", "[calcPathDistances]")
     REQUIRE(std::abs(distances[4] - 7.071067811) < epsilon);
 }
 
-TEST_CASE("findClosestVertexOfPosition", "[findClosestVertexOfPosition]")
-{
+TEST_CASE("findClosestVertexOfPosition", "[findClosestVertexOfPosition]") {
     std::vector<vertice> p;
     vertice temp;
     temp.x = 0;
@@ -117,8 +114,7 @@ TEST_CASE("findClosestVertexOfPosition", "[findClosestVertexOfPosition]")
     REQUIRE(index == 1);
 }
 
-TEST_CASE("calcAngleOfVerticesAtPosition", "[calcAngleOfVerticesAtPosition]")
-{
+TEST_CASE("calcAngleOfVerticesAtPosition", "[calcAngleOfVerticesAtPosition]") {
     // this function uses the findClosestVertexOfPosition internally
     std::vector<vertice> p;
     vertice temp;
@@ -144,8 +140,7 @@ TEST_CASE("calcAngleOfVerticesAtPosition", "[calcAngleOfVerticesAtPosition]")
     REQUIRE(std::abs(angle - 1.107148717794) < epsilon);
 }
 
-TEST_CASE("getNextIndex", "[getNextIndex]")
-{
+TEST_CASE("getNextIndex", "[getNextIndex]") {
     std::vector<vertice> vertices;
     vertice temp;
     temp.x = -15, temp.y = -2;
@@ -167,8 +162,7 @@ TEST_CASE("getNextIndex", "[getNextIndex]")
     REQUIRE(index == 1);
 }
 
-TEST_CASE("addObjectDimensions with one vertice", "[addObjectDimensions-OneVertice]")
-{
+TEST_CASE("addObjectDimensions with one vertice", "[addObjectDimensions-OneVertice]") {
     std::vector<vertice> q;
     std::vector<vertice> p; // result
     vertice temp;
@@ -180,15 +174,13 @@ TEST_CASE("addObjectDimensions with one vertice", "[addObjectDimensions-OneVerti
     p = addObjectDimensions(q, length, width);
     bool rightResults = false;
     if (p[0].x == 0 && p[0].y == 2.5 && p[1].x == 2 && p[1].y == 2.5 && p[2].x == 2 && p[2].y == -0.5 && p[3].x == 0 &&
-        p[3].y == -0.5)
-    {
+        p[3].y == -0.5) {
         rightResults = true;
     }
     REQUIRE(rightResults);
 }
 
-TEST_CASE("addObjectDimensions with one vertice (Matlab-Results)", "[addObjectDimensions-OneVertice_Matlab]")
-{
+TEST_CASE("addObjectDimensions with one vertice (Matlab-Results)", "[addObjectDimensions-OneVertice_Matlab]") {
     std::vector<vertice> q;
     std::vector<vertice> p; // result
     vertice temp;
@@ -200,15 +192,13 @@ TEST_CASE("addObjectDimensions with one vertice (Matlab-Results)", "[addObjectDi
     p = addObjectDimensions(q, length, width);
     bool rightResults = false;
     if (p[0].x == -2.7432 && p[0].y == 0.82295 && p[1].x == 2.7432 && p[1].y == 0.82295 && p[2].x == 2.7432 &&
-        p[2].y == -0.82295 && p[3].x == -2.7432 && p[3].y == -0.82295)
-    {
+        p[2].y == -0.82295 && p[3].x == -2.7432 && p[3].y == -0.82295) {
         rightResults = true;
     }
     REQUIRE(rightResults);
 }
 
-TEST_CASE("addObjectDimensions with arbitrary vertices ", "[addObjectDimensions-ArbitraryVertices]")
-{
+TEST_CASE("addObjectDimensions with arbitrary vertices ", "[addObjectDimensions-ArbitraryVertices]") {
     std::vector<vertice> q;
     std::vector<vertice> p; // result
     vertice temp;
@@ -237,8 +227,7 @@ TEST_CASE("addObjectDimensions with arbitrary vertices ", "[addObjectDimensions-
     REQUIRE(p[3].y == -0.5);
 }
 
-TEST_CASE("addObjectDimensions with four vertices ", "[addObjectDimensions-FourVertices]")
-{
+TEST_CASE("addObjectDimensions with four vertices ", "[addObjectDimensions-FourVertices]") {
     std::vector<vertice> q;
     std::vector<vertice> p; // result
     vertice temp;
@@ -271,8 +260,7 @@ TEST_CASE("addObjectDimensions with four vertices ", "[addObjectDimensions-FourV
 }
 
 TEST_CASE("addObjectDimensions with arbitrary vertices (Matlab-Results)",
-          "[addObjectDimensions-ArbitraryVertices_Matlab]")
-{
+          "[addObjectDimensions-ArbitraryVertices_Matlab]") {
     std::vector<vertice> q;
     std::vector<vertice> p; // result
     vertice temp;
@@ -294,8 +282,7 @@ TEST_CASE("addObjectDimensions with arbitrary vertices (Matlab-Results)",
     REQUIRE(1);
 }
 
-TEST_CASE("addObjectDimensions with six vertices (Matlab-Results)", "[addObjectDimensions-SixVertices_Matlab]")
-{
+TEST_CASE("addObjectDimensions with six vertices (Matlab-Results)", "[addObjectDimensions-SixVertices_Matlab]") {
     std::vector<vertice> q;
     std::vector<vertice> p; // result
     vertice temp;
@@ -334,8 +321,7 @@ TEST_CASE("addObjectDimensions with six vertices (Matlab-Results)", "[addObjectD
     REQUIRE(std::abs(p[5].y - -0.82295) < epsilon);
 }
 
-TEST_CASE("calcAngleOfVerticesAtPosition (Matlab-Results)", "[calcAngleOfVerticesAtPosition_Matlab]")
-{
+TEST_CASE("calcAngleOfVerticesAtPosition (Matlab-Results)", "[calcAngleOfVerticesAtPosition_Matlab]") {
     vertice position;
     position.x = 132.7427;
     position.y = 2.6801;
@@ -605,8 +591,7 @@ TEST_CASE("calcAngleOfVerticesAtPosition (Matlab-Results)", "[calcAngleOfVertice
     REQUIRE(std::abs(calcAngleOfVerticesAtPosition(std::move(vertices), position) - -0.0189585973667633) < 0.000001);
 }
 
-TEST_CASE("radiansToPi", "[radiansToPi]")
-{
+TEST_CASE("radiansToPi", "[radiansToPi]") {
     double angle1 = -4.0;
     double wrapped_angle1 = wrapToPi(angle1);
     REQUIRE(std::abs(wrapped_angle1 - 2.28318530718) < epsilon);
@@ -618,8 +603,7 @@ TEST_CASE("radiansToPi", "[radiansToPi]")
     REQUIRE(std::abs(wrapped_angle3 - 2.5) < epsilon);
 }
 
-TEST_CASE("closestPointOnLine", "[closestPointOnLine]")
-{
+TEST_CASE("closestPointOnLine", "[closestPointOnLine]") {
     vertice lineStart = {0.0, 0.0};
     vertice lineEnd = {1.0, 0.0};
     vertice point = {0.5, 0.5};
@@ -641,8 +625,7 @@ TEST_CASE("closestPointOnLine", "[closestPointOnLine]")
     REQUIRE(std::abs(result.y - 0.0) < epsilon);
 }
 
-TEST_CASE("minima-regions", "[minima-regions]")
-{
+TEST_CASE("minima-regions", "[minima-regions]") {
     std::vector<double> radius;
     radius.push_back(1);
     radius.push_back(2);
@@ -683,8 +666,7 @@ TEST_CASE("minima-regions", "[minima-regions]")
     REQUIRE(regions[2].end == 13);
 }
 
-TEST_CASE("calcProjectedDistance", "[calcProjectedDistance]")
-{
+TEST_CASE("calcProjectedDistance", "[calcProjectedDistance]") {
     vertice position;
     position.x = -9.6435;
     position.y = 65.3305;
@@ -844,8 +826,7 @@ TEST_CASE("calcProjectedDistance", "[calcProjectedDistance]")
     REQUIRE(std::abs(distance - 0.000009797093831252431) < epsilon);
 }
 
-TEST_CASE("isLeft", "[isLeft]")
-{
+TEST_CASE("isLeft", "[isLeft]") {
     vertice lineStart;
     vertice lineEnd;
     lineStart.x = 1;
@@ -869,8 +850,7 @@ TEST_CASE("isLeft", "[isLeft]")
     REQUIRE(result == false);
 }
 
-TEST_CASE("calcVectorIntersectionPoint", "[calcVectorIntersectionPoint]")
-{
+TEST_CASE("calcVectorIntersectionPoint", "[calcVectorIntersectionPoint]") {
     vertice a, b, c, d;
 
     a.x = 16;
@@ -894,8 +874,7 @@ TEST_CASE("calcVectorIntersectionPoint", "[calcVectorIntersectionPoint]")
     REQUIRE(std::abs(alpha - -1.45679012345679) < epsilon);
 }
 
-TEST_CASE("findInnerVerticeOfPosition", "[findInnerVerticeOfPosition]")
-{
+TEST_CASE("findInnerVerticeOfPosition", "[findInnerVerticeOfPosition]") {
     shortestPath shPath;
     shPath.side.push_back(0);
     shPath.side.push_back(0);
@@ -943,8 +922,7 @@ TEST_CASE("findInnerVerticeOfPosition", "[findInnerVerticeOfPosition]")
     REQUIRE(ids[1] == 0);
 }
 
-TEST_CASE("calcCurvature", "[calcCurvature")
-{
+TEST_CASE("calcCurvature", "[calcCurvature") {
     std::vector<vertice> vertices;
 
     vertice temp;
@@ -969,8 +947,7 @@ TEST_CASE("calcCurvature", "[calcCurvature")
     REQUIRE(std::abs(curvature[2] - -0.0382242) < epsilon);
 }
 
-TEST_CASE("encloseByPolygon", "[encloseByPolygon]")
-{
+TEST_CASE("encloseByPolygon", "[encloseByPolygon]") {
     std::vector<vertice> vertices;
 
     double radius = 1.0;
@@ -997,8 +974,7 @@ TEST_CASE("encloseByPolygon", "[encloseByPolygon]")
     REQUIRE(std::abs(vertices[7].y - 0.0) < epsilon);
 }
 
-TEST_CASE("curvatureOfPoints", "[curvatureOfPoints]")
-{
+TEST_CASE("curvatureOfPoints", "[curvatureOfPoints]") {
     vertice a = {1, 1};
     vertice b = {2, 3};
     vertice c = {3, 8};

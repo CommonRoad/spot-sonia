@@ -1,24 +1,21 @@
 #include "rectangle.h"
 #include <iostream>
 
-rectangle::rectangle() : shape()
-{
+rectangle::rectangle() : shape() {
     length = 4.5;
     width = 1.8;
     raw_length = 0;
     raw_width = 0;
 }
 
-rectangle::rectangle(const double &l, const double &w) : shape()
-{
+rectangle::rectangle(const double &l, const double &w) : shape() {
     length = l;
     width = w;
     raw_length = 0;
     raw_width = 0;
 }
 
-rectangle::rectangle(const double &l, const double &w, const double &raw_l, const double &raw_w) : shape()
-{
+rectangle::rectangle(const double &l, const double &w, const double &raw_l, const double &raw_w) : shape() {
     length = l;
     width = w;
     raw_length = raw_l;
@@ -41,14 +38,12 @@ double rectangle::getRawLength() const { return raw_length; }
 
 double rectangle::getRawWidth() const { return raw_width; }
 
-void rectangle::scaleShape(double factor)
-{
+void rectangle::scaleShape(double factor) {
     this->setWidth(this->getWidth() * factor);
     this->setLength(this->getLength() * factor);
 }
 
-void rectangle::printParameters()
-{
+void rectangle::printParameters() {
     std::cout << "--- rectangle shape ---" << std::endl;
     std::cout << "length with errors: " << this->getLength() << std::endl;
     std::cout << "width with errors: " << this->getWidth() << std::endl;

@@ -581,16 +581,16 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             }
 
             // old implementations which did not work:
-            /*			// find all current lanelets of ego vehicle (via its InLane) // did not work with pybind,
-               since pointer of pointer? for (j = 0; j < egoVehicle->getInLane().size(); j++) { std::vector
+            /*			// find all current lanelets of ego vehicle (via its InLane) // did not work with
+               pybind, since pointer of pointer? for (j = 0; j < egoVehicle->getInLane().size(); j++) { std::vector
                <vehicularLanelet*> temp = findLaneletByPosition(egoVehicle->getInLane()[j]->getAssLanelets()[k],
                                                                     egoVehicle->getXpos(), egoVehicle->getYpos());
                                     }
                                     std::vector <vehicularLanelet*> egoVehicle_currentLanelets =
                findLaneletByPosition(&temp, egoVehicle->getXpos(), egoVehicle->getYpos()); */
 
-            /*			// find all reachable ego lanelets (via its InLane) // does not work, since predecessors are
-               also included std::vector <size_t> laneletIds_egoVehicle; int count = 0; for (j = 0; j <
+            /*			// find all reachable ego lanelets (via its InLane) // does not work, since predecessors
+               are also included std::vector <size_t> laneletIds_egoVehicle; int count = 0; for (j = 0; j <
                egoVehicle->getInLane().size(); j++) { for (k = 0; k <
                egoVehicle->getInLane()[j]->getAssLanelets().size(); k++) {
                                                     laneletIds_egoVehicle.emplace_back(egoVehicle->getInLane()[j]->getAssLanelets()[k]->getId());

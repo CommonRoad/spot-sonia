@@ -27,8 +27,7 @@
 
 #include <chrono> // for high_resolution_clock
 
-namespace bmwInput
-{
+namespace bmwInput {
 // initialize lanelets and construct lanes
 void newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonRoad> &msg, ros::Publisher *marker_pub,
                     road_network *rNetwork, parameters param);

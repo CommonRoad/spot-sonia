@@ -10,14 +10,12 @@
 
 #include <limits>
 
-class vehicle : public dynamicObstacle
-{
+class vehicle : public dynamicObstacle {
   public:
     /*
      * constructor
      */
-    vehicle() : dynamicObstacle()
-    {
+    vehicle() : dynamicObstacle() {
         v_s = 5;
         v_max = 83.3333;
         a_max = 8;
@@ -44,8 +42,7 @@ class vehicle : public dynamicObstacle
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
             const bool &occM2, const bool &occM3)
-        : dynamicObstacle()
-    {
+        : dynamicObstacle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;

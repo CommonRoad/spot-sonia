@@ -7,20 +7,14 @@
 
 #include "lanelet.h"
 
-enum pedestrianLanelet_type
-{
-    SideWalk,
-    Crossing
-};
+enum pedestrianLanelet_type { SideWalk, Crossing };
 
-class pedestrianLanelet : public lanelet
-{
+class pedestrianLanelet : public lanelet {
   public:
     /*
      * constructor
      */
-    pedestrianLanelet() : lanelet()
-    {
+    pedestrianLanelet() : lanelet() {
         prio = 1;
         side = "";
     }

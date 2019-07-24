@@ -14,11 +14,9 @@
 bool lane::initialized;
 size_t lane::laneIdCount;
 
-lane::lane()
-{
+lane::lane() {
     // if static variable is not initialized yet
-    if (!lane::initialized)
-    {
+    if (!lane::initialized) {
         lane::laneIdCount = 0;
         lane::initialized = true;
     }
@@ -34,8 +32,7 @@ lane::~lane() {}
 void lane::setId(const size_t num) { id = num; }
 
 void lane::setLeftBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
-                         const std::vector<double> &curvature)
-{
+                         const std::vector<double> &curvature) {
     border newBorder;
     newBorder.vertices = vertices;
     newBorder.distances = distances;
@@ -44,8 +41,7 @@ void lane::setLeftBorder(const std::vector<vertice> &vertices, const std::vector
 }
 
 void lane::setRightBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
-                          const std::vector<double> &curvature)
-{
+                          const std::vector<double> &curvature) {
     border newBorder;
     newBorder.vertices = vertices;
     newBorder.distances = distances;
@@ -53,8 +49,7 @@ void lane::setRightBorder(const std::vector<vertice> &vertices, const std::vecto
     rightBorder = newBorder;
 }
 
-void lane::setBorders(const border lBorder, const border rBorder)
-{
+void lane::setBorders(const border lBorder, const border rBorder) {
     leftBorder = lBorder;
     rightBorder = rBorder;
 }
@@ -69,20 +64,17 @@ void lane::addAssemblingLanelet(vehicularLanelet *ass) { assemblingLanelets.push
 
 void lane::setAssemblingLanelets(std::vector<vehicularLanelet *> ass) { assemblingLanelets = ass; }
 
-void lane::setAdjacentLeft(lane *adjLane, const std::string drv)
-{
+void lane::setAdjacentLeft(lane *adjLane, const std::string drv) {
     adjacentLeft.push_back(adjLane);
     adjacentLeftDir = drv;
 }
 
-void lane::setAdjacentRight(lane *adjLane, const std::string drv)
-{
+void lane::setAdjacentRight(lane *adjLane, const std::string drv) {
     adjacentRight.push_back(adjLane);
     adjacentRightDir = drv;
 }
 
-void lane::setShortestPath(shortestPath shortest)
-{
+void lane::setShortestPath(shortestPath shortest) {
     shPath.curvature = shortest.curvature;
     shPath.indexBorder = shortest.indexBorder;
     shPath.side = shortest.side;
@@ -98,8 +90,7 @@ void lane::addCenterVertice(const vertice &centerVer) { centerVertices.push_back
 /// \param[in] Vertices, which want to be added (moved to variable
 /// \note The information from the given reference is moved.
 /// This means, that the parameter loses all information and shouldn't be used afte calling this function
-void lane::addLeftBorderVertices(std::vector<vertice> &&vertices)
-{
+void lane::addLeftBorderVertices(std::vector<vertice> &&vertices) {
     leftBorder.vertices.reserve(leftBorder.vertices.size() + vertices.size() - 1);
     std::move(vertices.begin() + 1, vertices.end(), std::back_inserter(leftBorder.vertices));
 
@@ -114,8 +105,7 @@ void lane::addLeftBorderVertices(std::vector<vertice> &&vertices)
 /// \param[in] Vertices, which want to be added (moved to variable)
 /// \note The information from the given reference is moved.
 /// This means, that the parameter loses all information and shouldn't be used afte calling this function
-void lane::addRightBorderVertices(std::vector<vertice> &&vertices)
-{
+void lane::addRightBorderVertices(std::vector<vertice> &&vertices) {
     rightBorder.vertices.reserve(rightBorder.vertices.size() + vertices.size() - 1);
     std::move(vertices.begin() + 1, vertices.end(), std::back_inserter(rightBorder.vertices));
 
@@ -133,8 +123,7 @@ void lane::addRightBorderVertices(std::vector<vertice> &&vertices)
 /// \param[in] Vertices, which should be added (moved to)
 /// \note The information from the given reference is moved.
 /// This means, that the parameter loses all information and shouldn't be used afte calling this function
-void lane::addCenterVertices(std::vector<vertice> &&centerVer)
-{
+void lane::addCenterVertices(std::vector<vertice> &&centerVer) {
     centerVertices.reserve(centerVertices.size() + centerVer.size() - 1);
     std::move(centerVer.begin() + 1, centerVer.end(), std::back_inserter(centerVertices));
 
@@ -151,16 +140,12 @@ void lane::addCenterVertices(std::vector<vertice> &&centerVer)
 /// \param[in] Vertices, which should be added (moved to)
 /// \note The information from the given reference is moved.
 /// This means, that the parameter loses all information and shouldn't be used afte calling this function
-void lane::addSpeedLimit(std::vector<double> &&lim)
-{
+void lane::addSpeedLimit(std::vector<double> &&lim) {
     speedLimit.reserve(speedLimit.size() + lim.size() - 1);
-    if (speedLimit.back() > lim.at(0))
-    {
+    if (speedLimit.back() > lim.at(0)) {
         // Take existing limit and ignore the first index of argument
         std::move(lim.begin() + 1, lim.end(), std::back_inserter(speedLimit));
-    }
-    else
-    {
+    } else {
         speedLimit.pop_back(); // Overwite last speedLimit
         std::move(lim.begin(), lim.end(), std::back_inserter(speedLimit));
     }
@@ -174,8 +159,7 @@ void lane::setLeftBorderCurvature(const std::vector<double> &curvature) { leftBo
 
 void lane::setRightBorderCurvature(const std::vector<double> &curvature) { rightBorder.curvature = curvature; }
 
-void lane::copyLane(lane &copiedLane)
-{
+void lane::copyLane(lane &copiedLane) {
     leftBorder = copiedLane.getLeftBorder();
     rightBorder = copiedLane.getRightBorder();
     assemblingLanelets = copiedLane.getAssLanelets();
@@ -229,21 +213,17 @@ const polygon_type &lane::getOuterPolygon() const { return outerPolygon; }
 
 const std::vector<double> &lane::getCenterDistances() const { return centerDistances; }
 
-void lane::calcMaxSpeedLimit()
-{
+void lane::calcMaxSpeedLimit() {
     double max = 0;
-    for (size_t i = 0; i < speedLimit.size(); i++)
-    {
-        if (speedLimit[i] > max)
-        {
+    for (size_t i = 0; i < speedLimit.size(); i++) {
+        if (speedLimit[i] > max) {
             max = speedLimit[i];
         }
     }
     maxSpeedLimit = max;
 }
 
-void lane::calculateShortestPath()
-{
+void lane::calculateShortestPath() {
     // calcuate the point-wise distance of the points of the borders
     // (not the path length distance xi)
     this->setLeftBorderDistances(calcPathDistances(this->getLeftBorderVertices()));
@@ -257,24 +237,20 @@ void lane::calculateShortestPath()
     this->setShortestPath(findShortestPath(this->getLeftBorder(), this->getRightBorder()));
 }
 
-void lane::constructOuterPolygon()
-{
+void lane::constructOuterPolygon() {
     int i;
     polygon_type poly;
     const std::vector<vertice> &leftBorderTemp = this->getLeftBorderVertices();
     const std::vector<vertice> &rightBorderTemp = this->getRightBorderVertices();
 
-    if (leftBorderTemp.size() > 0)
-    {
+    if (leftBorderTemp.size() > 0) {
         poly.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
         int idx = 0;
-        for (i = 0; i < (int)leftBorderTemp.size(); i++)
-        {
+        for (i = 0; i < (int)leftBorderTemp.size(); i++) {
             poly.outer()[idx] = point_type{leftBorderTemp[i].x, leftBorderTemp[i].y};
             idx++;
         }
-        for (i = this->getLeftBorderVertices().size() - 1; i >= 0; i--)
-        {
+        for (i = this->getLeftBorderVertices().size() - 1; i >= 0; i--) {
             poly.outer()[idx] = point_type{rightBorderTemp[i].x, rightBorderTemp[i].y};
             idx++;
         }
@@ -285,23 +261,19 @@ void lane::constructOuterPolygon()
     }
 }
 
-void lane::calcCenterVerticesDistances()
-{
+void lane::calcCenterVerticesDistances() {
     std::vector<double> distances(centerVertices.size());
-    if (centerVertices.size() > 0)
-    {
+    if (centerVertices.size() > 0) {
         distances[0] = 0;
     }
-    for (int i = 0; i < (int)centerVertices.size() - 1; i++)
-    {
+    for (int i = 0; i < (int)centerVertices.size() - 1; i++) {
         distances[i + 1] = sqrt(std::pow(centerVertices[i].x - centerVertices[i + 1].x, 2.0) +
                                 std::pow(centerVertices[i].y - centerVertices[i + 1].y, 2.0));
     }
     centerDistances = distances;
 }
 
-void lane::calculateOptimalVelocityProfile()
-{
+void lane::calculateOptimalVelocityProfile() {
 
     // iterators
     size_t i;
@@ -316,8 +288,7 @@ void lane::calculateOptimalVelocityProfile()
 
     std::vector<double> radius;
     std::cout << "size: " << path.curvature.size() << std::endl;
-    for (i = 0; i < path.curvature.size(); i++)
-    {
+    for (i = 0; i < path.curvature.size(); i++) {
         path.curvature[i] += std::pow(10, -12); // add small value to avoid zero-divison
         radius.push_back(1.0 / std::abs(path.curvature[i]));
         v.push_back(10000.0);
@@ -339,8 +310,7 @@ void lane::calculateOptimalVelocityProfile()
     double v_c;
 
     // calculate velocity for minima first
-    for (i = 0; i < minima.size(); i++)
-    {
+    for (i = 0; i < minima.size(); i++) {
         idx = minima[i];
         v_temp = v;
 
@@ -348,11 +318,9 @@ void lane::calculateOptimalVelocityProfile()
         v_temp[idx] = sqrt(a_y_max * radius[idx]);
 
         // decelaration to the left of the minimum
-        for (k = 1; k < idx; k++)
-        {
+        for (k = 1; k < idx; k++) {
             v_c = v_temp[idx - k + 1]; // critical velocity of last vertex
-            if (radius[idx - k] < radius[idx - k + 1])
-            {
+            if (radius[idx - k] < radius[idx - k + 1]) {
                 break; // break deceleration if radius gets smaller again
             }
             a_x = a_x_max * sqrt(1 - std::pow(std::pow(v_c, 2) / (radius[idx - k] * a_y_max), 2));
@@ -363,11 +331,9 @@ void lane::calculateOptimalVelocityProfile()
             // a_x_opt[idx-k] = min(a_x_opt[idx-k], a_x);
         }
         // deceleration to the right of the minimum
-        for (k = 1; k < path_length - idx; k++)
-        {
+        for (k = 1; k < path_length - idx; k++) {
             v_c = v_temp[idx + k - 1]; // critical velocity of last vertex
-            if (radius[idx + k] < radius[idx + k - 1])
-            {
+            if (radius[idx + k] < radius[idx + k - 1]) {
                 break; // break deceleration if radius gets smaller again
             }
             a_x = a_x_max * sqrt(1 - std::pow(v_c, 2) / std::pow((radius[idx + k] * a_y_max), 2));
@@ -379,20 +345,17 @@ void lane::calculateOptimalVelocityProfile()
         }
 
         // minimum velocity of optimal velocity curve
-        for (k = 0; k < path_length; k++)
-        {
+        for (k = 0; k < path_length; k++) {
             v_opt[k] = min(v_opt[k], v_temp[k]);
         }
     }
 
     region r;
     // calculate velocity of optimal velocity curve
-    for (i = 0; i < regions.size(); i++)
-    {
+    for (i = 0; i < regions.size(); i++) {
         r = regions[i];
         v_c = sqrt(a_y_max * radius[r.begin]);
-        for (k = r.begin; k < r.end; k++)
-        {
+        for (k = r.begin; k < r.end; k++) {
             v_opt[k] = min(v_opt[k], v_c);
             // a_x_opt[k] = min(a_x_opt[k], 0.0);
         }
@@ -411,27 +374,23 @@ void lane::calculateOptimalVelocityProfile()
 /// \param LaneToPrint
 /// \return
 /// Note: This function is not a member of the class vehicularLanlet, but only a friend
-std::ostream &operator<<(std::ostream &os, const lane &LaneToPrint)
-{
+std::ostream &operator<<(std::ostream &os, const lane &LaneToPrint) {
     os << "Print elements of Lane with ID: " << LaneToPrint.id << std::endl;
 
     os << "Assembling lanelets (" << LaneToPrint.assemblingLanelets.size() << "): ";
-    for (auto it = LaneToPrint.assemblingLanelets.begin(); it != LaneToPrint.assemblingLanelets.end(); ++it)
-    {
+    for (auto it = LaneToPrint.assemblingLanelets.begin(); it != LaneToPrint.assemblingLanelets.end(); ++it) {
         os << (*it)->getId() << ", ";
     }
     os << std::endl;
 
     os << "Left border vertices (" << LaneToPrint.leftBorder.vertices.size() << "): " << std::endl;
     os << "x-values: ";
-    for (auto it = LaneToPrint.leftBorder.vertices.begin(); it != LaneToPrint.leftBorder.vertices.end(); ++it)
-    {
+    for (auto it = LaneToPrint.leftBorder.vertices.begin(); it != LaneToPrint.leftBorder.vertices.end(); ++it) {
         os << (*it).x << ", ";
     }
     os << std::endl;
     os << "y-values: ";
-    for (auto it = LaneToPrint.leftBorder.vertices.begin(); it != LaneToPrint.leftBorder.vertices.end(); ++it)
-    {
+    for (auto it = LaneToPrint.leftBorder.vertices.begin(); it != LaneToPrint.leftBorder.vertices.end(); ++it) {
         os << (*it).y << ", ";
     }
     os << std::endl;

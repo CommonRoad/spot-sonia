@@ -11,8 +11,7 @@
 #include <memory>
 #include <vector>
 
-namespace XMLReader
-{
+namespace XMLReader {
 
 // creates all static and dynamic obstacles(currently only cars here) objects from the XML input
 std::vector<std::shared_ptr<obstacle>> createObstacleFromXML(const std::string &xmlFile, const parameters *param,

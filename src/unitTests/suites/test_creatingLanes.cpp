@@ -15,8 +15,7 @@
 
 using namespace XMLReader;
 
-TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]")
-{
+TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]") {
     std::cout << "creating lanes unittests executed" << std::endl;
     std::string xmlFileDirectory = "unittest_data/GER_Muc_3a_lanelets.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = createLaneletFromXML(xmlFileDirectory);
@@ -118,8 +117,7 @@ TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]")
     REQUIRE(lanes[12]->getAssLanelets()[3]->getId() == 498);
 }
 
-TEST_CASE("Ger_Muc_1a_creatingLanes", "[creatingLanes]")
-{
+TEST_CASE("Ger_Muc_1a_creatingLanes", "[creatingLanes]") {
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = createLaneletFromXML(xmlFileDirectory);
     REQUIRE(lanelets.size() == 145);

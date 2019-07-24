@@ -44,7 +44,7 @@ class Spot {
     ~Spot();                         // private destructor
     Spot(Spot const &){};            // copy constructor is private
     Spot &operator=(Spot const &){}; // assignment operator is private
-    //-------------- Variables -------------------------------
+                                     //-------------- Variables -------------------------------
   private:
     static Spot *Instance; // self-reference
     std::vector<std::tuple<int, std::unique_ptr<Scenario>>> ScenarioList;

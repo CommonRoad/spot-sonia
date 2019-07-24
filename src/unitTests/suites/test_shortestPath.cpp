@@ -16,8 +16,7 @@
 
 #if TESTSHORTESTPATH == 1
 
-TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]")
-{
+TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]") {
     std::cout << "shortest path unittests executed" << std::endl;
     double epsilon = 0.00000001;
 
@@ -31,8 +30,7 @@ TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]")
 
     size_t i;
     shortestPath shPath[Lanes.size()];
-    for (i = 0; i < Lanes.size(); i++)
-    {
+    for (i = 0; i < Lanes.size(); i++) {
         Lanes[i]->calculateShortestPath();
         shPath[i] = Lanes[i]->getShortestPath();
     }

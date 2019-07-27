@@ -2,16 +2,15 @@
 #include <jsk_recognition_msgs/BoundingBox.h>
 #include <tf/transform_datatypes.h>
 
-void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray, std::vector<std::shared_ptr<vehicularLanelet> > *lanelets)
-{
+void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray,
+                         std::vector<std::shared_ptr<vehicularLanelet>> *lanelets) {
 
     geometry_msgs::Point32 point;
     point.z = 0.0; // lanelet network and obstacles are just two dimensional
     int j;
     int i;
 
-    for (size_t i = 0; i < lanelets->size(); i++)
-    {
+    for (size_t i = 0; i < lanelets->size(); i++) {
         visualization_msgs::Marker marker;
         marker.ns = "aLanelet";
         marker.id = (*lanelets)[i]->getId();
@@ -30,8 +29,7 @@ void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray, std::vect
         std::vector<vertice> leftBoundary = (*lanelets)[i]->getLeftBorder();
         std::vector<vertice> rightBoundary = (*lanelets)[i]->getRightBorder();
 
-        for (size_t idx_3 = 0; idx_3 < leftBoundary.size(); idx_3++)
-        {
+        for (size_t idx_3 = 0; idx_3 < leftBoundary.size(); idx_3++) {
             geometry_msgs::Point tmp_p;
 
             tmp_p.x = leftBoundary[idx_3].x;
@@ -39,8 +37,7 @@ void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray, std::vect
             marker.points.push_back(tmp_p);
         }
 
-        for (int idx_4 = rightBoundary.size() - 1; idx_4 >= 0; idx_4--)
-        {
+        for (int idx_4 = rightBoundary.size() - 1; idx_4 >= 0; idx_4--) {
             geometry_msgs::Point tmp_p;
 
             tmp_p.x = rightBoundary[idx_4].x;
@@ -56,12 +53,11 @@ void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray, std::vect
     }
 }
 
-void exportRVIZ_obstacles(
-    jsk_recognition_msgs::BoundingBoxArray *obstacles_initial, visualization_msgs::MarkerArray *marker_array,
-    std::vector<std::shared_ptr<obstacle>> *obstacles,
-    std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> *occupancies,
-    visualization_msgs::MarkerArray *occupancy_array)
-{
+void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_initial,
+                          visualization_msgs::MarkerArray *marker_array,
+                          std::vector<std::shared_ptr<obstacle>> *obstacles,
+                          std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> *occupancies,
+                          visualization_msgs::MarkerArray *occupancy_array) {
 
     obstacles_initial->header.stamp = ros::Time::now();
     obstacles_initial->header.frame_id = "/my_frame";
@@ -73,11 +69,10 @@ void exportRVIZ_obstacles(
     int marker_id = 0;
 
     std::cout << "Starting occ loop" << std::endl;
-    for (auto & occ : *occupancies)
-    {
+    for (auto &occ : *occupancies) {
         // we assume that obstacles and occupancies are not necessarily in the same order
         std::shared_ptr<obstacle> obstacle;
-        for (auto & obst : *obstacles) {
+        for (auto &obst : *obstacles) {
             if (obst->getId() == std::get<0>(occ)) {
                 obstacle = obst;
                 break;
@@ -107,8 +102,7 @@ void exportRVIZ_obstacles(
 
         marker_array->markers.push_back(marker);
 
-        if (dynamic_cast<rectangle *>(obstacle->getShape()))
-        {
+        if (dynamic_cast<rectangle *>(obstacle->getShape())) {
             jsk_recognition_msgs::BoundingBox poly_initialPos;
             geometry_msgs::Pose obj_pose;
 
@@ -136,12 +130,9 @@ void exportRVIZ_obstacles(
         }
 
         std::vector<std::vector<occTypes>> occMatrix = *std::get<1>(occ);
-        for (size_t idx_1 = 0; idx_1 < occMatrix.size(); idx_1++)
-        {
-            for (size_t idx_2 = 0; idx_2 < occMatrix[idx_1].size(); idx_2++)
-            {
-                for (size_t idx_3 = 0; idx_3 < occMatrix[idx_1][idx_2].vertices.size(); idx_3++)
-                {
+        for (size_t idx_1 = 0; idx_1 < occMatrix.size(); idx_1++) {
+            for (size_t idx_2 = 0; idx_2 < occMatrix[idx_1].size(); idx_2++) {
+                for (size_t idx_3 = 0; idx_3 < occMatrix[idx_1][idx_2].vertices.size(); idx_3++) {
                     visualization_msgs::Marker marker;
                     marker.ns = "occ";
                     marker_id++;
@@ -158,16 +149,14 @@ void exportRVIZ_obstacles(
                     marker.color.b = 0.0f;
                     marker.color.a = 1.0 * std::pow(0.9, idx_1);
 
-                    for (size_t idx_4 = 0; idx_4 < occMatrix[idx_1][idx_2].vertices[idx_3].outer().size(); idx_4++)
-                    {
+                    for (size_t idx_4 = 0; idx_4 < occMatrix[idx_1][idx_2].vertices[idx_3].outer().size(); idx_4++) {
                         geometry_msgs::Point tmp_p;
                         tmp_p.x = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[idx_4].x();
                         tmp_p.y = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[idx_4].y();
                         marker.points.push_back(tmp_p);
                     }
 
-                    if (!occMatrix[idx_1][idx_2].vertices[idx_3].outer().empty())
-                    {
+                    if (!occMatrix[idx_1][idx_2].vertices[idx_3].outer().empty()) {
                         geometry_msgs::Point tmp_p;
 
                         tmp_p.x = occMatrix[idx_1][idx_2].vertices[idx_3].outer()[0].x();

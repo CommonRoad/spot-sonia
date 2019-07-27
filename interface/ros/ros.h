@@ -23,10 +23,10 @@
 #define ROS 1
 #define BMW 0
 
+#include "../../src/inputs/XMLReader.h"
+#include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/egoVehicle.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
-#include "../../src/world/lanelets/lanelet_operations.h"
-#include "../../src/inputs/XMLReader.h"
 
 // Doxygen documentation of interface
 /// \defgroup group2 ROS_interface
@@ -37,36 +37,33 @@
 
 #if ROS == 1
 
-    #include "ros/ros.h"
-	#include "std_msgs/Int32.h"
-	#include <sstream>
-	#include <visualization_msgs/MarkerArray.h>
-	#include <dynamic_reconfigure/server.h>
-	#include <spot/TutorialsConfig.h>
-	#include <tf/transform_listener.h>
-	#include <message_filters/subscriber.h>
-	#include <message_filters/time_synchronizer.h>
-	#include <message_filters/sync_policies/approximate_time.h>
-	#include <message_filters/sync_policies/exact_time.h>
+#include "ros/ros.h"
+#include "std_msgs/Int32.h"
+#include <dynamic_reconfigure/server.h>
+#include <message_filters/subscriber.h>
+#include <message_filters/sync_policies/approximate_time.h>
+#include <message_filters/sync_policies/exact_time.h>
+#include <message_filters/time_synchronizer.h>
+#include <spot/TutorialsConfig.h>
+#include <sstream>
+#include <tf/transform_listener.h>
+#include <visualization_msgs/MarkerArray.h>
 
+#if BMW == 1
 
-	#if BMW == 1
+#include "bmw_arch_msgs/Odometry.h"
+#include "bmw_arch_msgs/VehicleModelDynamics.h"
+#include "bmw_em_msgs/CommonRoad.h"
+#include "bmw_em_msgs/EgoInfo.h"
+#include "bmw_em_msgs/ObjectDynamicList.h"
+#include "bmw_sen_msgs/IbeoLaserpointcloud.h"
+#include "inputs/bmw_ros_msg.h"
 
-		#include "bmw_em_msgs/ObjectDynamicList.h"
-		#include "bmw_em_msgs/CommonRoad.h"
-		#include "bmw_em_msgs/EgoInfo.h"
-		#include "bmw_arch_msgs/VehicleModelDynamics.h"
-		#include "bmw_arch_msgs/Odometry.h"
-		#include "bmw_sen_msgs/IbeoLaserpointcloud.h"
-		#include "inputs/bmw_ros_msg.h"
+#else
 
-	#else
+#include "rviz/exportToRVIZ.h"
 
-		#include "rviz/exportToRVIZ.h"
-
-	#endif
+#endif
 #endif
 
-
-
-#endif //SPOT_ROS_H
+#endif // SPOT_ROS_H

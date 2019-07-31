@@ -38,11 +38,9 @@ void dynamicObstacle::setAmaxLong(const double amax_long) { a_max_long = amax_lo
 
 void dynamicObstacle::setAminLong(const double amin_long) { a_min_long = amin_long; }
 
-void dynamicObstacle::setReachableLanes(std::vector<lane *> lanes)
-{
+void dynamicObstacle::setReachableLanes(std::vector<lane *> lanes) {
     reachableLanes.clear();
-    for (size_t i = 0; i < lanes.size(); i++)
-    {
+    for (size_t i = 0; i < lanes.size(); i++) {
         reachableLanes.emplace_back(lanes[i]->getId());
     }
 }
@@ -80,12 +78,10 @@ bool dynamicObstacle::getViolatedCamax() const { return violated_camax; }
 /* virtual methods */
 
 // constraints C1-C5 are only applicable for dynamic obstacles
-void dynamicObstacle::manageConstraints()
-{
+void dynamicObstacle::manageConstraints() {
 
     // if speed of obstacle is higher than its v_max, set v_max to actual speed
-    if (std::abs(this->getVelocity()) + this->getVelocityError() > this->getVmax())
-    {
+    if (std::abs(this->getVelocity()) + this->getVelocityError() > this->getVmax()) {
 #if DEBUG == 1
         std::cout << "The speed of obstacle " << this->getId()
                   << " (v = " << std::abs(this->getVelocity()) + this->getVelocityError()
@@ -101,8 +97,7 @@ void dynamicObstacle::manageConstraints()
      * if acceleration of dynamic obstacle is higher than its a_max, set a_max
      * to actual acceleration
      */
-    if (std::abs(this->getAcceleration()) + this->getAccelerationError() > this->getAmax())
-    {
+    if (std::abs(this->getAcceleration()) + this->getAccelerationError() > this->getAmax()) {
 #if DEBUG == 1
         std::cout << "The acceleration of obstacle " << this->getId()
                   << " (a = " << std::abs(this->getAcceleration()) + this->getAccelerationError()

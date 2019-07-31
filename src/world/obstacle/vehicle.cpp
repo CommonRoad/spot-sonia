@@ -884,6 +884,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
 void vehicle::manageConstraints() {
 
+    // Todo check if this can be done differently (e.g. rename parent)
     dynamicObstacle::manageConstraints();
 
     /*

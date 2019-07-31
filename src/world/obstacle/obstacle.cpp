@@ -329,19 +329,3 @@ void obstacle::setOccupancyMatrix(
 	occupancyMatrix = occMatrix;
 }
 
-// virtual methods
-void obstacle::computeOccupancyCore(std::vector<vehicularLanelet*>& lanelets,
-		std::vector<lane*>& lanes, timeStruct& timeInterval,
-		obstacle* egoVehicle, mpolygon_t& unionLanelets){
-
-}
-
-bool obstacle::possibleIntersection(polygon_type* egoM1Polygon,
-		timeStruct& timeInterval) {
-	return true;
-}
-
-void obstacle::manageConstraints() {
-
-}
-

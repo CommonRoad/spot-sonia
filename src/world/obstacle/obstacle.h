@@ -74,18 +74,16 @@ class obstacle {
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
 
-    /*
-     * predicts the occupancy of the obstacle on the
-     * given map for the given time interval
-     */
+    // Pure virtual interface functions:
+    // predicts the occupancy of the obstacle on the given map for the given time interval
     virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) = 0;
 
     // determine if obstacle is relevant for the occupancy calculation
-    virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
+    virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) = 0;
 
     // checks if assumptions for constraints are still valid for the obstacle
-    virtual void manageConstraints();
+    virtual void manageConstraints() = 0;
 
   protected:
     std::vector<std::vector<occTypes>> occupancyMatrix; // occupancy

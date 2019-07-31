@@ -4,10 +4,6 @@
 #include "../../prediction/occupancyCalculation.h"
 #include <math.h>
 
-// Todo change function computeOccupancyCore parent obstacle to pure virtual (or at least indicate when the empty
-// function implemented
-// there is called (disadvangtage of pure virtual would be with current implementation, that dynamicObstacles doesn't
-// use this)
 void staticObstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                           timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
@@ -100,3 +96,6 @@ bool staticObstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct
     }
     return false;
 }
+
+// Todo check how to implement this function for staticObstacles --> Just empty function?
+void staticObstacle::manageConstraints() { std::cout << "Empty object has no constraints" << std::endl; }

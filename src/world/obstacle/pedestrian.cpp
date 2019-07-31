@@ -119,8 +119,6 @@ bool pedestrian::getNotOnRoad() const { return notOnRoad; }
 
 double pedestrian::getAlpha_perp() const { return alpha_perp; }
 
-void pedestrian::manageConstraints() { dynamicObstacle::manageConstraints(); }
-
 double pedestrian::getPrevVelo() const { return prev_maxVelo; }
 
 polygon_type pedestrian::getOperp() const { return O_perp; }
@@ -270,8 +268,9 @@ polygon_type pedestrian::accOccPedestrian(double t, double dt) {
     return polygon_result;
 }
 
-void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane> *lanes,
-                                      timeStruct timeInterval, obstacle *egoVehicle, mpolygon_t *unionLanelets) {
+// predicts the occupancy of the obstacle on the given map for the given time interval
+void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
 
     // get time interval properties
     float ts = timeInterval.startingTime;
@@ -612,7 +611,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 #endif
 
         // b_slack multipolygon of the whole road network
-        mpolygon_t bSlack_polygon_temp = bSlack_of_union(*unionLanelets, this->getdSlack());
+        mpolygon_t bSlack_polygon_temp = bSlack_of_union(unionLanelets, this->getdSlack());
 
         // O_perp crossing orientation
         double theta_perp = std::atan2(outer_vert.y - closer_vert.y, outer_vert.x - closer_vert.x);
@@ -1013,7 +1012,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                                           (i + 1) * timeInterval.timeStep * this->getAmax();
             } else {
                 mpolygon_t dynamicOccLanelets;
-                boost::geometry::intersection(dynamicOcc[i], *unionLanelets, dynamicOccLanelets);
+                boost::geometry::intersection(dynamicOcc[i], unionLanelets, dynamicOccLanelets);
 
                 if (intersection_was_nonempty && !dynamicOccLanelets.empty() &&
                     boost::geometry::area(dynamicOccLanelets[0]) > 0.01) { // check area due to numerical imprecision

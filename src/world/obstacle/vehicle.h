@@ -144,13 +144,14 @@ class vehicle : public dynamicObstacle {
                                double vehicleShape_area, double xiSafe_front, size_t k);
 
     // virtual functions
-    virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
-    virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
+    // Todo check if all this different functions have to be virtual
+    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
     virtual void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
     virtual void M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpolygon_t *occM1);
     virtual void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
-    virtual void manageConstraints();
+    void manageConstraints();
 
   protected:
     double v_s; // switching velocity in m/s (modeling limited engine power)

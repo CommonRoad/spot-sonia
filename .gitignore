@@ -11,6 +11,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+cmake-build-debug/
 develop-eggs/
 dist/
 downloads/
@@ -33,8 +34,10 @@ share/python-wheels/
 # CLion config files
 .idea/workspace.xml
 
-# Sphinx documentation
+# Documentation
 doctrees
+doc/html/
+doc/latex/
 
 # Jupyter Notebook
 .ipynb_checkpoints

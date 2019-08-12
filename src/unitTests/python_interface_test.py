@@ -22,7 +22,7 @@ print('Register Scenario:', test)
 test = spot.writeScenarioToXML(1, "pyInterfaceTestLanelets.xml")
 print('writeScenarioToXML:', test)
 
-out_scenario_path = "Results/Output_pyInterfaceTestLanelets.xml"
+out_scenario_path = "results/Output_pyInterfaceTestLanelets.xml"
 out_scenario, _ = CommonRoadFileReader(out_scenario_path).open()
 out_lanelets = scenario.lanelet_network.lanelets
 out_dynamic_obstacles = scenario.dynamic_obstacles

@@ -79,11 +79,9 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicu
 ///
 /// An example for the structure of the update map:
 ///
-///     {
-///         "obstacles":
-///         {
-///             58:
-///             {
+///     UpdateParams = {
+///         "obstacles": {
+///             58: {
 ///                 "xPosition": 0.0,
 ///                 "v_max": 100.0,
 ///                 "compute_occ_m1": False,
@@ -101,7 +99,6 @@ uint8_t Spot::updateProperties(
     const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID) {
-            std::cout << "Do predicition for scenario: " << ScenarioID << std::endl; // only for debugging
             return std::get<1>(Spot::ScenarioList.at(i))->updateProperties(UpdateParams);
         }
     }
@@ -150,7 +147,7 @@ uint8_t Spot::triggerOccupancyPrediction(const int &ScenarioID, const float &Sta
                                          const float &EndTime, const int &NumThreads) {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID) {
-            std::cout << "Do predicition for scenario: " << ScenarioID << std::endl; // only for debugging
+            std::cout << "Do predicition for scenario " << ScenarioID << std::endl; // only for debugging
             uint8_t returnvalue =
                 std::get<1>(Spot::ScenarioList.at(i))->doOccupancyPrediction(StartTime, TimeStep, EndTime, NumThreads);
             return returnvalue;
@@ -162,14 +159,14 @@ uint8_t Spot::triggerOccupancyPrediction(const int &ScenarioID, const float &Sta
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Writes a scenario to XML
-/// \param[in] Id = Unique scenario-ID
+/// \param[in] ScenarioID An existing scenario Id
 /// \param[in] FileName = Name of the file the scenario should be stored to
 /// \returns 0 = success
 ///          1 = Scenario not found
-uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
-    std::cout << "writeScenarioToXML called with id " << Id << std::endl;
+uint8_t Spot::writeScenarioToXML(const int &ScenarioID, const std::string &FileName) {
+    std::cout << "writeScenarioToXML called for Scenario with ID " << ScenarioID << std::endl;
     for (auto &i : Spot::ScenarioList) {
-        if (std::get<0>(i) == Id) {
+        if (std::get<0>(i) == ScenarioID) {
 
             /*      std::vector<std::shared_ptr<vehicularLanelet>> LaneletPtrs =
                       std::get<1>(i)->getVehicularLaneletList();
@@ -179,7 +176,6 @@ uint8_t Spot::writeScenarioToXML(const int &Id, const std::string &FileName) {
                     Lanelets.push_back(*Lanelet);
                   }
                   */
-            std::cout << "Writing scenario to XML" << std::endl;
             std::get<1>(i)->writeToXML(FileName);
             return 0;
         }

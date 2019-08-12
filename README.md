@@ -47,7 +47,7 @@ Because using sudo uses a different PATH than your user environment, you need to
 
 ## Installation SPOT-Standalone
 
-This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./Results.
+This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
 1. Compile the project: 
     ```bash

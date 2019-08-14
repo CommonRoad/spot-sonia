@@ -1,0 +1,91 @@
+// ######################################################################################################################
+/// \file  PythonInterface.h
+/// \brief Functions, that are exposed over pybind11, so that they can be called from Commonroad in Python.
+///
+///        Note, that all information is copied to the defined C++-types and -classes.
+///        This means, that there are no changes to variables, which are defined in Python.
+///
+///        Implementation philosophy uses as few exposure as possible: Python gives list objects to the functions and
+///        doesn't have to know about specific implemenations on the C++ side
+///
+///         Expected program flow in Python:
+///         1. Add one or more scenario with unique IDs (scenario with lanelets and obstacles + egoVehicle)
+///         2. Calculate Occupancies for specific scenario (for the given road network)
+///         3. Update scenarios as often as desired (add lanelets, obstacles,...)
+///         4. Delete scenarios from SPOT
+///
+/// \author Florian Schmucker
+/// \date 28.05.2019
+/// \note This interface is part of the SPOT extension for Commonroad
+///     See https://commonroad.in.tum.de/
+
+#ifndef SPOT_PYTHONINTERFACE_H
+#define SPOT_PYTHONINTERFACE_H
+
+#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/world/Spot.h"
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
+#include <variant>
+
+namespace py = pybind11;
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Doxygen documentation of interface
+/// \defgroup group1 Python_Interface
+/// @{
+/// \brief Definition of the Python interface
+///
+/// Functions, that are exposed over pybind11, so that they can be called from Commonroad in Python.
+/// More information can be found here: \ref PythonInterface.h
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list&
+/// py_planningProblem)
+/// - uint8_t py_updateScenario();
+/// - uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
+/// - py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_&
+/// EndTime, py::int_& NumThreads);
+/// - uint8_t py_removeScenario(py::int_& ScenarioID);
+/// @}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Declaration of interface functions
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+                            py::list &py_planningProblem);
+uint8_t py_updateScenario();
+uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName);
+py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep,
+                                  py::float_ &EndTime, py::int_ &NumThreads);
+uint8_t py_removeScenario(py::int_ &ScenarioID);
+uint8_t py_updateProperties(
+    py::int_ &ScenarioId,
+    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams);
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// Define the interface-functions with pybind11:
+// General structure
+// spot = name of the project
+// m =
+// m.def("Name of function in Python",
+//       "Adress of function in C++,
+//       "Description", "Ownership")
+PYBIND11_MODULE(spot, m) {
+
+    // Definition of the externally available functions in python
+    // These can be used in Python with e.g. "from spot import removeScenario"
+    m.doc() = "SPOT to Python with pybind11";
+    m.def("registerScenario", &py_registerScenario, "Add new scenario to SPOT");
+    m.def("updateScenario", &py_updateScenario, "Update an existing scenario");
+    m.def("writeScenarioToXML", &py_writeScenarioToXML, "Export scenario to XML");
+    m.def("removeScenario", &py_removeScenario, "Remove an existing scenario from SPOT");
+    m.def("updateProperties", &py_updateProperties, "Update scenario properties");
+    m.def("doOccupancyPrediction", &py_doOccupancyPrediction, "Do the occupancy prediction for a specific scenario",
+          py::return_value_policy::take_ownership);
+
+#ifdef VERSION_INFO
+    m.attr("__version__") = VERSION_INFO;
+#else
+    m.attr("__version__") = "dev";
+#endif
+}
+
+#endif // SPOT_PYTHONINTERFACE_H

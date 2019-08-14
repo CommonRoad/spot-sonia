@@ -1,3 +1,8 @@
+#It might be obsolete to overwrite the commonroad file with this SPOT-version
+# with the new interface (but more investigation needed)
+#But a quick compare of both files indicated this
+
+
 import abc
 from typing import Union, List
 import numpy as np

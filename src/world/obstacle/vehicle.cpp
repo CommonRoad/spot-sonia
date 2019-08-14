@@ -282,8 +282,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             for (i = 0; i < inLanelet.size(); i++) {
 
                 double laneletOrientation =
-                        calcAngleOfVerticesAtPosition(inLanelet[i]->getCenter(),
-                                                      vertice{this->getXpos(), this->getYpos()});
+                    calcAngleOfVerticesAtPosition(inLanelet[i]->getCenter(), vertice{this->getXpos(), this->getYpos()});
 
                 // flip lane if difference of orientation is larger than pi/2
                 if (M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI) > M_PI / 2) {
@@ -313,7 +312,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     if (inLanelet[i]->getAdjacentLeft().size() > 0 &&
                         inLanelet[i]->getAdjacentLeftDir() == "opposite") {
                         std::vector<lane *> laneletLanes =
-                                findLaneByLanelet(lanes, inLanelet[i]->getAdjacentLeft()[0]->getId());
+                            findLaneByLanelet(lanes, inLanelet[i]->getAdjacentLeft()[0]->getId());
                         for (k = 0; k < laneletLanes.size(); k++) {
                             lane *tempPointer = laneletLanes[k];
                             for (j = 0; j < tempPointer->getAssLanelets().size(); j++) {
@@ -402,9 +401,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                           << " v: " << this->getVelocityError()
                           << " lvamx: " << this->getInLane().front()->getMaxSpeedLimit() << std::endl;
                 double speedingFactor_currently =
-                        ((this->getVelocity() + this->getVelocityError()) /
-                         this->getInLane().front()->getMaxSpeedLimit()) -
-                        1;
+                    ((this->getVelocity() + this->getVelocityError()) / this->getInLane().front()->getMaxSpeedLimit()) -
+                    1;
                 this->setSpeedingFactor(speedingFactor_currently);
 
                 this->setViolatedCvmaxLane(true); // set flag for violation of speedlimit constraint
@@ -629,7 +627,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         bool skip = false;              // skip subsequent time steps
         ssize_t time_inFrontOfEgo = -1; // for M3: time when the vehicle can be legally in front of the ego vehicle
         double vehicleBrakeDistance =
-                0; // for M3: distance the other vehicle has traveled after it was allowed to brake
+            0; // for M3: distance the other vehicle has traveled after it was allowed to brake
 
         // intersect the occupancy M1 and M2 for each time interval
         for (k = 0; k < timeLength; k++) {
@@ -862,13 +860,13 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
             occMatrix[k][i].timeInterval = tInterval;
             double v_max_comb =
-                    min(this->getVmax(), reachableLanes[i]->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
+                min(this->getVmax(), reachableLanes[i]->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
             occMatrix[k][i].minVelo = minimalVelocity(k * timeInterval.timeStep,
                                                       this->getVelocity() - this->getVelocityError(), this->getAmax());
             occMatrix[k][i].maxVelo =
-                    min(maximalVelocity((k + 1) * timeInterval.timeStep, this->getAmax(),
-                                        this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
-                        v_max_comb);
+                min(maximalVelocity((k + 1) * timeInterval.timeStep, this->getAmax(),
+                                    this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
+                    v_max_comb);
         }
     }
     this->setOccupancyMatrix(std::move(occMatrix));
@@ -937,7 +935,7 @@ void vehicle::manageConstraints() {
     if (this->getVelocity() + this->getVelocityError() < this->getVmax() &&
         this->getVelocity() + this->getVelocityError() > this->getVs() &&
         this->getAcceleration() >
-        (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
+            (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
 #if DEBUG == 1
         // warning
         std::cout << "The acceleration of obstacle " << this->getId() << "(a= " << this->getAcceleration()
@@ -1042,8 +1040,7 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
                 if (directionChange < 0.3926991) // length is maximal for 22,5 degrees
                 {
                     length =
-                            std::cos(directionChange) * rect->getLength() +
-                            std::sin(directionChange) * rect->getWidth();
+                        std::cos(directionChange) * rect->getLength() + std::sin(directionChange) * rect->getWidth();
                 } else {
                     length = diagonal;
                 }
@@ -1112,7 +1109,7 @@ void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpo
         }
     } else {
         mpolygon_t circles =
-                minimalTurningRadius(this->getWheelbase(), this->getAlphaMax(), this->getOrientationError());
+            minimalTurningRadius(this->getWheelbase(), this->getAlphaMax(), this->getOrientationError());
 
         size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
         occM1->resize(timeLength);
@@ -1287,7 +1284,7 @@ void vehicle::M2_laneFollowingOccupancy(lane *curLane, timeStruct timeInterval,
     temp.x = this->getXpos();
     temp.y = this->getYpos();
     std::vector<size_t> ids = findInnerVerticeOfPosition(
-            temp, curLane->getShortestPath(), curLane->getLeftBorderVertices(), curLane->getRightBorderVertices());
+        temp, curLane->getShortestPath(), curLane->getLeftBorderVertices(), curLane->getRightBorderVertices());
     iPath = ids[0];
     iBorder = ids[1];
 
@@ -1375,20 +1372,19 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     // calculate maximal velocity of vehicle
     double v_max_comb = min(this->getVmax(), egoLane->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
     double vehicleVelocity_max =
-            min(maximalVelocity((t + 1) * timeInterval.timeStep + timeInterval.startingTime, this->getAmaxLong(),
-                                this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
-                v_max_comb);
+        min(maximalVelocity((t + 1) * timeInterval.timeStep + timeInterval.startingTime, this->getAmaxLong(),
+                            this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
+            v_max_comb);
 
     // calculate safe distance
     double delta = 0.3; // reaction delay of ego vehicle
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
-    double xiSafe_front = max(
-            (1.0 /
-             (2.0 *
-              this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
-            *
-            (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
-            egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+    double xiSafe_front =
+        max((1.0 / (2.0 * this->getAmax()))
+                    // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
+                    * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                       std::pow(vehicleVelocity_max, 2.0)) +
+                egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
             0.0);
 #if DEBUG == 1 // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), egoVehicle->getAMinLong())?
     std::cout << "xiSafe_front = " << xiSafe_front << " with a_max = " << this->getAmax()
@@ -1413,41 +1409,40 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 
             // update t, max. vehicle velocity, and safe distance to the first time the vehicle was in front
             t = *time_inFrontOfEgo;
-            vehicleVelocity_max = min(
-                    maximalVelocity((t + 1) * timeInterval.timeStep + timeInterval.startingTime,
-                                    this->getAmaxLong(),
-                                    this->getVelocity() + this->getVelocityError(),
-                                    this->getVs(), this->getVmax()),
+            vehicleVelocity_max =
+                min(maximalVelocity((t + 1) * timeInterval.timeStep + timeInterval.startingTime, this->getAmaxLong(),
+                                    this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
                     v_max_comb);
-            xiSafe_front = max(
-                    (1.0 / (2.0 * this->getAmax()))
-                    // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
-                    * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0)
-                       - std::pow(vehicleVelocity_max, 2.0))
-                    + egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+            xiSafe_front =
+                max((1.0 / (2.0 * this->getAmax()))
+                            // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
+                            * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                               std::pow(vehicleVelocity_max, 2.0)) +
+                        egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
                     0.0);
         }
     }
 
-    // update the minimal distance the other vehicle has traveled (without driving backwards) after it was allowed to brake
+    // update the minimal distance the other vehicle has traveled (without driving backwards) after it was allowed to
+    // brake
     if (*time_inFrontOfEgo >= 0) {
         double vehicleVelocity_min = minimalVelocity(t * timeInterval.timeStep + timeInterval.startingTime,
                                                      this->getVelocity() - this->getVelocityError(),
                                                      -this->getAminLong()); // ToDo: use vehicleVelocity_max at t?
-        double k_stoppped = min(k, ((-vehicleVelocity_min / this->getAminLong()) - timeInterval.startingTime) /
-                                   timeInterval.timeStep);
+        double k_stoppped =
+            min(k, ((-vehicleVelocity_min / this->getAminLong()) - timeInterval.startingTime) / timeInterval.timeStep);
         *vehicleBrakeDistance =
-                vehicleVelocity_min * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime)
-                + this->getAminLong() / 2.0 *
-                  std::pow(((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime), 2.0);
+            vehicleVelocity_min * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime) +
+            this->getAminLong() / 2.0 *
+                std::pow(((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime), 2.0);
 #if DEBUG == 1
-        std::cout << "vehicleBrakeDistance = " << *vehicleBrakeDistance << " with vehicleVelocity_min = "
-                  << vehicleVelocity_min << " while v(k) = " <<
-                  vehicleVelocity_min + this->getAminLong() * ((k - t) * timeInterval.timeStep +
-                                                               timeInterval.startingTime)
-                  << ", k_stoppped = " << k_stoppped << ", v(k_stoppped) = " <<
-                  vehicleVelocity_min + this->getAminLong() * ((k_stoppped - t) * timeInterval.timeStep +
-                                                               timeInterval.startingTime)
+        std::cout << "vehicleBrakeDistance = " << *vehicleBrakeDistance
+                  << " with vehicleVelocity_min = " << vehicleVelocity_min << " while v(k) = "
+                  << vehicleVelocity_min +
+                         this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime)
+                  << ", k_stoppped = " << k_stoppped << ", v(k_stoppped) = "
+                  << vehicleVelocity_min +
+                         this->getAminLong() * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime)
                   << std::endl;
 #endif
     }
@@ -1476,7 +1471,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
         frontInfinity = true;
     } // the vehicle can be nowhere in front of the ego vehicle
     *occM3_complement =
-            followCenterLine(egoLane, egoVehicleTrajectory.iPath, closest, furthest, false, -1, temp, frontInfinity);
+        followCenterLine(egoLane, egoVehicleTrajectory.iPath, closest, furthest, false, -1, temp, frontInfinity);
 
     // fix to add parts of the reachableLanes_i to occM3_complement which is constructed along egoLane
     // (fix is only required since we have to use the complement of M3 due to buggy difference function)
@@ -1491,16 +1486,16 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
             int idx_poly = 0;
             for (v_iter = 0; v_iter < lanelet_temp->getLeftBorder().size(); v_iter++) {
                 polygon_temp.outer()[idx_poly] =
-                        point_type{lanelet_temp->getLeftBorder()[v_iter].x, lanelet_temp->getLeftBorder()[v_iter].y};
+                    point_type{lanelet_temp->getLeftBorder()[v_iter].x, lanelet_temp->getLeftBorder()[v_iter].y};
                 idx_poly++;
             }
             for (v_iter = lanelet_temp->getRightBorder().size() - 1; v_iter >= 0; v_iter--) {
                 polygon_temp.outer()[idx_poly] =
-                        point_type{lanelet_temp->getRightBorder()[v_iter].x, lanelet_temp->getRightBorder()[v_iter].y};
+                    point_type{lanelet_temp->getRightBorder()[v_iter].x, lanelet_temp->getRightBorder()[v_iter].y};
                 idx_poly++;
             }
             polygon_temp.outer()[idx_poly] =
-                    point_type{lanelet_temp->getLeftBorder()[0].x, lanelet_temp->getLeftBorder()[0].y};
+                point_type{lanelet_temp->getLeftBorder()[0].x, lanelet_temp->getLeftBorder()[0].y};
         }
         boost::geometry::intersection(polygon_temp, occM3, output);
         if (output.empty()) {
@@ -1548,7 +1543,7 @@ bool vehicle::overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t e
 
     if (!multiLanes) {
         size_t closestVert_id =
-                findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()}, curLane->getCenterVertices());
+            findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()}, curLane->getCenterVertices());
 
         if (closestVert_id < egoVehicleTrajectory.iPath) {
             return true;
@@ -1557,9 +1552,8 @@ bool vehicle::overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t e
                 return false;
             } else {
                 double projectedDist =
-                        calcProjectedDistance(closestVert_id, curLane->getCenterVertices(),
-                                              curLane->getCenterDistances(),
-                                              vertice{this->getXpos(), this->getYpos()});
+                    calcProjectedDistance(closestVert_id, curLane->getCenterVertices(), curLane->getCenterDistances(),
+                                          vertice{this->getXpos(), this->getYpos()});
                 if (projectedDist > egoVehicleTrajectory.projectedDist) {
                     return false;
                 }
@@ -1584,7 +1578,7 @@ bool vehicle::performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane
         double front = 9999999; // infinity
 
         double back =
-                egoVehicleTrajectory.trajectory[k].distances[1] + egoVehicleTrajectory.projectedDist + diagonal / 2.0;
+            egoVehicleTrajectory.trajectory[k].distances[1] + egoVehicleTrajectory.projectedDist + diagonal / 2.0;
 
         polygon_type poly_temp = followCenterLine(curLane, egoVehicleTrajectory.iPath, back, front);
 

@@ -55,7 +55,7 @@ void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
         polygon_type polygonShape;
 
         std::vector<vertice> temp =
-                rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+            rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
         polygonShape.outer().resize(temp.size() + 1);
 
         for (i = 0; i < temp.size(); i++) {
@@ -99,7 +99,7 @@ void egoVehicle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
         polygon_type polygonShape;
         rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
         std::vector<vertice> p =
-                addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+            addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
         std::vector<vertice> temp = rotateAndTranslateVertices(p, vertice_position, this->getOrientation());
         polygonShape.outer().resize(temp.size() + 1);
         for (j = 0; j < temp.size(); j++) {
@@ -193,24 +193,24 @@ void egoVehicle::calcTrajectory(timeStruct timeInterval) {
         }
 
         calculatedTraj.iPath =
-                findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()}, lanePtr->getCenterVertices());
+            findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()}, lanePtr->getCenterVertices());
 
         calculatedTraj.projectedDist =
-                calcProjectedDistance(calculatedTraj.iPath, lanePtr->getCenterVertices(), lanePtr->getCenterDistances(),
-                                      vertice{this->getXpos(), this->getYpos()});
+            calcProjectedDistance(calculatedTraj.iPath, lanePtr->getCenterVertices(), lanePtr->getCenterDistances(),
+                                  vertice{this->getXpos(), this->getYpos()});
         double v_max = std::min(this->getVmax(), laneSpeedLimit * (1 + this->getSpeedingFactor()));
 
         for (size_t i = 0; i < timeLength; i++) {
             double newVelocity_max, newVelocity_min, newVelocity_min1, newVelocity_min2;
             double travelledDistance_max =
-                    constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1),
-                                               this->getAcomfortMax(), this->getVelocity(), v_max, &newVelocity_max);
+                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1),
+                                           this->getAcomfortMax(), this->getVelocity(), v_max, &newVelocity_max);
             double travelledDistance_min1 =
-                    constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * i,
-                                               this->getAcomfortMin(), this->getVelocity(), v_max, &newVelocity_min1);
+                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * i,
+                                           this->getAcomfortMin(), this->getVelocity(), v_max, &newVelocity_min1);
             double travelledDistance_min2 =
-                    constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1),
-                                               this->getAcomfortMin(), this->getVelocity(), v_max, &newVelocity_min2);
+                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1),
+                                           this->getAcomfortMin(), this->getVelocity(), v_max, &newVelocity_min2);
 
             double travelledDistance_min;
             if (travelledDistance_min1 < travelledDistance_min2) {
@@ -308,13 +308,13 @@ void egoVehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygo
             }
 
             double vehicleVelocity_max =
-                    maximalVelocity(t + timeInterval.timeStep, this->getAmax(),
-                                    this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax());
+                maximalVelocity(t + timeInterval.timeStep, this->getAmax(),
+                                this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax());
 
             // add safety distance for braking
             double delta = 0.3; // reaction delay; under-approximation of human reaction time (1.0s)
             double brakingDistance =
-                    (vehicleVelocity_max * vehicleVelocity_max) / (2 * this->getAmax()) + delta * vehicleVelocity_max;
+                (vehicleVelocity_max * vehicleVelocity_max) / (2 * this->getAmax()) + delta * vehicleVelocity_max;
 
             boost::geometry::strategy::buffer::join_round join_strategy;
             boost::geometry::strategy::buffer::end_round end_strategy;
@@ -385,7 +385,7 @@ void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
     polygon_type polygonShape;
 
     std::vector<vertice> temp =
-            rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+        rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
     polygonShape.outer().resize(temp.size() + 1);
 
     for (i = 0; i < temp.size(); i++) {
@@ -398,15 +398,14 @@ void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
     for (i = 0; i < timeLength; i++) {
         double newVelocity_max, newVelocity_min1, newVelocity_min2;
         double travelledDistance_max =
-                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1), 0,
-                                           this->getVelocity(), this->getVmax(), &newVelocity_max);
+            constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1), 0,
+                                       this->getVelocity(), this->getVmax(), &newVelocity_max);
         double travelledDistance_min1 =
-                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * i, 0,
-                                           this->getVelocity(),
-                                           this->getVmax(), &newVelocity_min1);
+            constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * i, 0, this->getVelocity(),
+                                       this->getVmax(), &newVelocity_min1);
         double travelledDistance_min2 =
-                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1), 0,
-                                           this->getVelocity(), this->getVmax(), &newVelocity_min2);
+            constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1), 0,
+                                       this->getVelocity(), this->getVmax(), &newVelocity_min2);
 
         mpolygon_t buffered_shape;
         boost::geometry::strategy::buffer::join_miter join_strategy;
@@ -427,12 +426,10 @@ void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
         // for (j = 0; j < lanes_of_pos.size(); j++) {
         for (j = 0; j < lanes_of_pos.size(); j++) {
             size_t iPath =
-                    findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()},
-                                          lanes_of_pos[j]->getCenterVertices());
+                findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()}, lanes_of_pos[j]->getCenterVertices());
             double projectedDist =
-                    calcProjectedDistance(iPath, lanes_of_pos[j]->getCenterVertices(),
-                                          lanes_of_pos[j]->getCenterDistances(),
-                                          vertice{this->getXpos(), this->getYpos()});
+                calcProjectedDistance(iPath, lanes_of_pos[j]->getCenterVertices(),
+                                      lanes_of_pos[j]->getCenterDistances(), vertice{this->getXpos(), this->getYpos()});
 
             double front = diagonal / 2.0 + projectedDist + travelledDistance_max;
             double back = -diagonal / 2.0 + projectedDist + travelledDistance_min;
@@ -527,7 +524,7 @@ void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
     polygon_type polygonShape;
 
     std::vector<vertice> temp =
-            rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+        rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
 
     polygonShape.outer().resize(temp.size() + 1);
 
@@ -541,17 +538,14 @@ void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
     for (i = 0; i < timeLength; i++) {
         double newVelocity_max, newVelocity_min1, newVelocity_min2;
         double travelledDistance_max =
-                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1),
-                                           this->getAcceleration(), this->getVelocity(), this->getVmax(),
-                                           &newVelocity_max);
+            constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * (i + 1),
+                                       this->getAcceleration(), this->getVelocity(), this->getVmax(), &newVelocity_max);
         double travelledDistance_min1 =
-                constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * i,
-                                           this->getAcceleration(),
-                                           this->getVelocity(), this->getVmax(), &newVelocity_min1);
+            constantAccelerationMotion(timeInterval.startingTime + timeInterval.timeStep * i, this->getAcceleration(),
+                                       this->getVelocity(), this->getVmax(), &newVelocity_min1);
         double travelledDistance_min2 = constantAccelerationMotion(
-                timeInterval.startingTime + timeInterval.timeStep * (i + 1), this->getAcceleration(),
-                this->getVelocity(),
-                this->getVmax(), &newVelocity_min2);
+            timeInterval.startingTime + timeInterval.timeStep * (i + 1), this->getAcceleration(), this->getVelocity(),
+            this->getVmax(), &newVelocity_min2);
 
         double travelledDistance_min;
         if (travelledDistance_min1 < travelledDistance_min2) {
@@ -571,12 +565,10 @@ void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
 
         for (j = 0; j < lanes_of_pos.size(); j++) {
             size_t iPath =
-                    findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()},
-                                          lanes_of_pos[j]->getCenterVertices());
+                findVerticeOfPosition(vertice{this->getXpos(), this->getYpos()}, lanes_of_pos[j]->getCenterVertices());
             double projectedDist =
-                    calcProjectedDistance(iPath, lanes_of_pos[j]->getCenterVertices(),
-                                          lanes_of_pos[j]->getCenterDistances(),
-                                          vertice{this->getXpos(), this->getYpos()});
+                calcProjectedDistance(iPath, lanes_of_pos[j]->getCenterVertices(),
+                                      lanes_of_pos[j]->getCenterDistances(), vertice{this->getXpos(), this->getYpos()});
 
             double front = diagonal / 2.0 + projectedDist + travelledDistance_max;
             double back = -diagonal / 2.0 + projectedDist + travelledDistance_min;
@@ -694,13 +686,13 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
             }
 
             double vehicleVelocity_max =
-                    maximalVelocity(t + timeInterval.timeStep, this->getAmax(),
-                                    this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax());
+                maximalVelocity(t + timeInterval.timeStep, this->getAmax(),
+                                this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax());
 
             // add safety distance for braking
             double delta = 0.3; // reaction delay; under-approximation of human reaction time (1.0s)
             double brakingDistance =
-                    (vehicleVelocity_max * vehicleVelocity_max) / (2 * this->getAmax()) + delta * vehicleVelocity_max;
+                (vehicleVelocity_max * vehicleVelocity_max) / (2 * this->getAmax()) + delta * vehicleVelocity_max;
 
             boost::geometry::strategy::buffer::join_miter join_strategy;
             boost::geometry::strategy::buffer::end_flat end_strategy;
@@ -754,11 +746,10 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
                     if (closestVert_id >= egoCar_traj[i].iPath) {
 
                         if (closestVert_id == egoCar_traj[i].iPath) {
-                            double projectedDist = calcProjectedDistance(closestVert_id,
-                                                                         this->getInLane()[i]->getCenterVertices(),
-                                                                         this->getInLane()[i]->getCenterDistances(),
-                                                                         vertice{tempCar->getXpos(),
-                                                                                 tempCar->getYpos()});
+                            double projectedDist =
+                                calcProjectedDistance(closestVert_id, this->getInLane()[i]->getCenterVertices(),
+                                                      this->getInLane()[i]->getCenterDistances(),
+                                                      vertice{tempCar->getXpos(), tempCar->getYpos()});
                             if (projectedDist < egoCar_traj[i].projectedDist) {
                                 continue;
                             }
@@ -776,7 +767,6 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
                         }
                     }
                 }
-
             }
             if (initialized) {
                 size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
@@ -788,18 +778,16 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
                     // xi is the path variable (equation (7)
                     // compute the closest longitudinal reach, i.e. xi of hStart (Definition 7)
                     // (xi might be negative if backward driving is allowed)
-                    xiClosest_t = closestLongitudinalReach(timeInterval.startingTime + j * timeInterval.timeStep,
-                                                           precedingVehicle->getVelocity() -
-                                                           precedingVehicle->getVelocityError(),
-                                                           precedingVehicle->getAminLong(),
-                                                           precedingVehicle->getAmaxLong(),
-                                                           precedingVehicle->getConstraint3());
-                    xiClosest_tdt = closestLongitudinalReach(
-                            timeInterval.startingTime + (j + 1) * timeInterval.timeStep,
-                            precedingVehicle->getVelocity() - precedingVehicle->getVelocityError(),
-                            precedingVehicle->getAminLong(), precedingVehicle->getAmaxLong(),
-                            precedingVehicle->getConstraint3());
-
+                    xiClosest_t =
+                        closestLongitudinalReach(timeInterval.startingTime + j * timeInterval.timeStep,
+                                                 precedingVehicle->getVelocity() - precedingVehicle->getVelocityError(),
+                                                 precedingVehicle->getAminLong(), precedingVehicle->getAmaxLong(),
+                                                 precedingVehicle->getConstraint3());
+                    xiClosest_tdt =
+                        closestLongitudinalReach(timeInterval.startingTime + (j + 1) * timeInterval.timeStep,
+                                                 precedingVehicle->getVelocity() - precedingVehicle->getVelocityError(),
+                                                 precedingVehicle->getAminLong(), precedingVehicle->getAmaxLong(),
+                                                 precedingVehicle->getConstraint3());
 
                     if (xiClosest_t < xiClosest_tdt) {
                         xiClosest = xiClosest_t;
@@ -808,15 +796,15 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
                     }
 
                     std::vector<size_t> ids = findInnerVerticeOfPosition(
-                            vertice{precedingVehicle->getXpos(), precedingVehicle->getYpos()},
-                            this->getInLane()[i]->getShortestPath(), this->getInLane()[i]->getLeftBorderVertices(),
-                            this->getInLane()[i]->getRightBorderVertices());
+                        vertice{precedingVehicle->getXpos(), precedingVehicle->getYpos()},
+                        this->getInLane()[i]->getShortestPath(), this->getInLane()[i]->getLeftBorderVertices(),
+                        this->getInLane()[i]->getRightBorderVertices());
 
                     border innerBound;
-                    if (this->getInLane()[i]->getShortestPath().side[ids[0]]) //i.e. left
+                    if (this->getInLane()[i]->getShortestPath().side[ids[0]]) // i.e. left
                     {
                         innerBound = this->getInLane()[i]->getLeftBorder();
-                    } else //i.e. right
+                    } else // i.e. right
                     {
                         innerBound = this->getInLane()[i]->getRightBorder();
                     }
@@ -830,23 +818,20 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
                      * xiObstacle is positive, if projection is behind in driving direction
                      * xiObstacle is negative, if projection is in front in driving direction
                      */
-                    double xiObstacle = calcProjectedDistance(ids[1], innerBound, vertice{precedingVehicle->getXpos(),
-                                                                                          precedingVehicle->getYpos()});
+                    double xiObstacle = calcProjectedDistance(
+                        ids[1], innerBound, vertice{precedingVehicle->getXpos(), precedingVehicle->getYpos()});
 
                     rectangle *rect = dynamic_cast<rectangle *>(closestObstacle->getShape());
                     double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
 
                     vertice temp;
 
-                    size_t index = inflectionPointSegmentation(ids[0], xiObstacle, (xiClosest - (0.5 * diagonal)),
-                                                               this->getInLane()[i]->getShortestPath(),
-                                                               this->getInLane()[i]->getLeftBorder(),
-                                                               this->getInLane()[i]->getRightBorder(), &temp);
-
+                    size_t index = inflectionPointSegmentation(
+                        ids[0], xiObstacle, (xiClosest - (0.5 * diagonal)), this->getInLane()[i]->getShortestPath(),
+                        this->getInLane()[i]->getLeftBorder(), this->getInLane()[i]->getRightBorder(), &temp);
 
                     egoCar_traj[i].trajectory[j].final = temp;
                     egoCar_traj[i].trajectory[j].finalBound = index;
-
                 }
             }
         }

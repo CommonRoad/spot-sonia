@@ -716,7 +716,7 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
     }
 }
 
-void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct timeInterval) {
+void egoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct timeInterval) {
     size_t i, j;
     std::vector<trajLane> egoCar_traj = this->getTrajectory();
 
@@ -727,11 +727,11 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
             size_t closestObstacle_id = 0;
             bool initialized = false;
 
-            for (j = 0; j < (*obstacles).size(); j++) {
-                if (!dynamic_cast<vehicle *>((*obstacles)[j])) {
+            for (j = 0; j < obstacles.size(); j++) {
+                if (!dynamic_cast<vehicle *>(obstacles[j])) {
                     continue;
                 }
-                vehicle *tempCar = dynamic_cast<vehicle *>((*obstacles)[j]);
+                vehicle *tempCar = dynamic_cast<vehicle *>(obstacles[j]);
 
                 // determine if vehicle is located in the ego's lane
                 // ToDo: introduce parameter to interface so that users can choose what "located in lane" means
@@ -762,7 +762,7 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> *obstacles, timeStruct time
                         if (closestVert_id < closestObstacle_id || !initialized) {
                             initialized = true;
                             closestObstacle_id = closestVert_id;
-                            closestObstacle = (*obstacles)[j];
+                            closestObstacle = obstacles[j];
                             egoCar_traj[i].bounded = true;
                         }
                     }

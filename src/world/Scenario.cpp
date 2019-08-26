@@ -296,32 +296,71 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief updates properties of a scenario
+/// \brief Updates properties of a Scenario according to UpdateParams map by calling obstacle::updateProperties()
 ///
-/// \param[in] UpdateParams Update parameter map, see \link Spot.cpp::updateProperties Spot.cpp::updateProperties
-///     \endlink for more information
+/// \param[in] UpdateParams Nested map with three levels: UpdateTargetType -> UpdateInstanceId ->
+/// (InstancePropertyName, Value)
+///
+/// UpdateTargetType: either "obstacles" or "egoVehicle"
+/// UpdateInstanceId: ID of object (are all positive) or 0 to update all objects
+/// (InstancePropertyName, Value): see obstacle::updateProperties() for supported properties
+///
+/// An example for the structure of the update map:
+///
+///     UpdateParams = {
+///         "obstacles": {
+///             58: {
+///                 "v_max": 100.0,
+///                 "compute_occ_m1": False,
+///                 "compute_occ_m2": True,
+///                 "compute_occ_m3": False
+///             }
+///         }
+///     }
 ///
 /// \returns Number that indicates if update was successful
 ///          0 = success
 ///          1 = obstacle not found
 ///          2 = obstacle property not found
-///          more returnvalues to be defined
+///          more return values to be defined
 uint8_t Scenario::updateProperties(
     const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
     if (UpdateParams.count("obstacles")) {
         std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate = UpdateParams.at("obstacles");
-
         for (auto const &[key, val] : ObstUpdate) {
-            std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(key);
-            // std::cout << "type of Obstacle is: " << typeid(Obstacle).name() << std::endl; // only for debugging
-
-            if (!Obstacle) {
-                std::cout << "obstacle with id " << std::to_string(key) << " not found!" << std::endl;
+            if (key > 0) {
+                std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(key);
+                // std::cout << "type of Obstacle is: " << typeid(Obstacle).name() << std::endl; // only for debugging
+                if (!Obstacle) {
+                    std::cout << "Obstacle with ID " << std::to_string(key) << " not found!" << std::endl;
+                    return 1;
+                }
+                uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
+                if (ObstacleUpdateResult > 0) {
+                    return ObstacleUpdateResult;
+                }
+            } else if (key == 0) { // change val for all obstacles
+                for (auto& Obstacle : Scenario::ObstacleList) {
+                    uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
+                    if (ObstacleUpdateResult > 0) {
+                        return ObstacleUpdateResult;
+                    }
+                }
+            } else {
+                std::cout << "Obstacle ID must be positive. Alternatively, use 0 to update all obstacles." << std::endl;
                 return 1;
             }
-            uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
-            if (ObstacleUpdateResult > 0) {
-                return ObstacleUpdateResult;
+
+        }
+    }
+
+    if (UpdateParams.count("egoVehicle")) {
+        std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> EgoVehicleUpdate = UpdateParams.at("egoVehicle");
+
+        for (auto const &map : EgoVehicleUpdate) {
+            uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->updateProperties(map.second);
+            if (EgoVehicleUpdateResult > 0) {
+                return EgoVehicleUpdateResult;
             }
         }
     }

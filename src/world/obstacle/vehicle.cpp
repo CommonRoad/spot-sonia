@@ -31,11 +31,25 @@
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Update a specific property of this vehicle.
 ///
-///     See \link obstacle.cpp::updateProperty obstacle.cpp::updateProperty \endlink for documentation.
+///     See Scenario::updateProperties() for more information.
 ///
-/// \param[in] name = Name of the property to be updated.
+/// \param[in] name = Name of the property to be updated. The supported properties are:
+///        - v_s
+///        - v_max
+///        - a_max
+///        - a_max_long
+///        - a_min_long
+///        - constraint3
+///        - constraint5
+///        - compute_occ_m1
+///        - compute_occ_m2
+///        - compute_occ_m3
+///        - speedingFactor
+///        - onlyInLane
+///        - wheelbase
+///        - alphaMax
 /// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
-///                    that matches the field type.
+///                    that matches the property.
 /// \returns Number that indicates if run was successful
 ///          0 = success
 ///          2 = property not found
@@ -69,7 +83,7 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
     } else if (name == "speedingFactor") {
         speedingFactor = std::get<float>(value);
     } else if (name == "onlyInLane") {
-        onlyInLane = std::get<float>(value);
+        onlyInLane = std::get<bool>(value);
     } else if (name == "wheelbase") {
         wheelbase = std::get<float>(value);
     } else if (name == "alphaMax") {

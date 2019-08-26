@@ -37,6 +37,44 @@ void egoVehicle::setFollowLaneId(const size_t lane_id) { followed_laneId = lane_
 
 void egoVehicle::useShapeAsRef(const bool val) { useShape = val; }
 
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update a specific property of ego vehicle.
+///
+///     See Scenario::updateProperties() for more information.
+///
+/// \param[in] name = Name of the property to be updated. The supported properties are:
+///        - length
+///        - width
+/// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
+///                    that matches the property.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<bool, float> &value) {
+    if (name == "length") {
+        auto lengthNew = std::get<float>(value);
+        auto *rect = dynamic_cast<rectangle *>(this->getShape());
+        auto widthOld = rect->getLength();
+        std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthNew, widthOld);
+        this->setShape(std::move(tempShape));
+//        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
+//        std::cout << "egoVehicle shape now has length = " << rectNew->getLength()
+//                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
+    } else if (name == "width") {
+        auto widthNew = std::get<float>(value);
+        auto *rect = dynamic_cast<rectangle *>(this->getShape());
+        auto lengthOld = rect->getLength();
+        std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthOld, widthNew);
+        this->setShape(std::move(tempShape));
+    } else {
+        uint8_t result = vehicle::updateProperty(name, value);
+        if (result) {
+            return result;
+        }
+    }
+    return 0;
+}
+
 void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
     inLane.clear();
     std::vector<lane *> lanesAtObjPosition;

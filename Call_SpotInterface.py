@@ -43,11 +43,18 @@ print('Register Scenario finish with status:', test)
 # Play around a bit with these params and see what happens..
 update_dict = {
     "obstacles": {
-        2: {
-            "v_max": 100.0,
+        0: { # 0 means that all obstacles will be changed
+            "a_max": 2.0,
             "compute_occ_m1": True,
             "compute_occ_m2": True,
             "compute_occ_m3": True
+        }
+    },
+    "egoVehicle": {
+        0: { # ID is ignored for ego vehicle
+            "a_max": 1.0,
+            "length": 30.0,
+            "width": 2.0
         }
     }
 }
@@ -64,34 +71,43 @@ print('Calling SPOT prediction with ', num_threads, 'threads and for time interv
 # py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep, py::float_ &EndTime, py::int_ &NumThreads)
 test = spot.doOccupancyPrediction(spot_scenario_id, start_time, time_step_size, end_time, num_threads)
 
+# copy prediction into dynamic obstacles of commonroad scenario
 print('Number of obstacles:', len(test))
 k = 0  # iterator over cr_dynamic_obstacles
 for cpp_obstacle in test:
     print('Output for obstacle with ID ', cpp_obstacle[0])
+
+    # initialise
     cr_occupancy_list = []
     # print(int(end_time/time_step_size))
-    for j in range(int(end_time / time_step_size)):
-        sh = ShapeGroup([])
-        occ = Occupancy(j + 1, sh)
+    for i in range(int(end_time / time_step_size) + 1):
+        # ToDo: check if is correct that len(cpp_obstacle[1]) == (end_time / scenario.dt) + 1
+        occ = Occupancy(i + 1, ShapeGroup([]))
         cr_occupancy_list.append(occ)
-
     # print(len(cr_occupancy_list))
+
+    # all occupancy polygons (cpp_obstacle[1]) are stored in one list; thus, we need to separate each polygon
     i = 0  # iterator over cr_occupancy_list
     for vertices_at_time_step in cpp_obstacle[1]:
         # print('Occupancy for timestep :',i)
         # print('Size of vertices: ', len(vertices_at_time_step[1]))
         # print(vertices_at_time_step[1])
         j = 1  # iterator over vertices_at_time_step
-        b = 0  # index to select non-duplicated vertices_at_time_step
-        while b < len(vertices_at_time_step[1]):
-            compare_vertice = vertices_at_time_step[1][b]
+        b = 0  # index to select vertices_at_time_step that are the start of a new polygon
+        while j < len(vertices_at_time_step[1]):
+            compare_vertice = vertices_at_time_step[1][b]  # first vertice of next polygon
             if compare_vertice[0] == vertices_at_time_step[1][j][0] and compare_vertice[1] == \
                     vertices_at_time_step[1][j][1]:
-                shape_obj = Polygon(array(vertices_at_time_step[1][b:j + 1]))
-                cr_occupancy_list[i].shape.shapes.append(shape_obj)
-                j += 1
-                b = j
+                if (j + 1) - b < 3:  # polygon has less than 3 vertices
+                    print('Warning: one duplicated vertice skipped when copying predicted occupancies to CommonRoad')
+                    b += 1  # try next vertice as first vertice (in case of equal vertices directly after each other)
+                else:
+                    shape_obj = Polygon(array(vertices_at_time_step[1][b:j + 1]))
+                    cr_occupancy_list[i].shape.shapes.append(shape_obj)
+                    j += 1
+                    b = j
             j += 1
+        assert b == j - 1, ('Last polygon not closed (at time_step = ', i, ', b = ', b)
         i += 1
     cr_dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, cr_occupancy_list[0:])
     k += 1

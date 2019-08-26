@@ -24,9 +24,27 @@ boost::geometry::strategy::buffer::side_straight side_strategy;
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Update a specific property of this pedestrian.
 ///
-///     See \link obstacle.cpp::updateProperty obstacle.cpp::updateProperty \endlink for documentation.
+///     See Scenario::updateProperties() for more information.
 ///
-/// \param[in] name = Name of the property to be updated.
+/// \param[in] name = Name of the property to be updated. The supported properties are:///
+///        - num_vert
+///        - computeOccDynamicBased
+///        - computeOccRuleBased
+///        - bstop
+///        - bcross
+///        - bslack
+///        - bprio
+///        - a_max
+///        - a_stop
+///        - v_max
+///        - dperp
+///        - compute_bSlack
+///        - compute_bStop
+///        - compute_bPerp
+///        - notOnRoad
+///        - alpha_perp
+///        - prev_maxVelo
+///        - firstOccurence
 /// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
 ///                    that matches the field type.
 /// \returns Number that indicates if run was successful

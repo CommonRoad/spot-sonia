@@ -499,7 +499,7 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
         tempEgo->setPosition(xPos, yPos);
         std::unique_ptr<shape> tempShape =
             std::make_unique<rectangle>();       // Create rectangle with standard width (1,8) and length (4,5)
-        tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario
+        tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario //ToDo: is this best practise?
         // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
     }
 }

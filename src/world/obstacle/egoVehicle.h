@@ -54,6 +54,7 @@ public:
 	double getCurvatureVehicleMove() const;
 	void calcTrajectory(timeStruct timeInterval);
 
+	uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
 	// motion of the ego vehicle with constant acceleration/velocity: lane from member is used (previously also unused
 	//lane* parameter given

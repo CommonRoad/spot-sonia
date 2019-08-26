@@ -4,11 +4,12 @@
 #include "../../geometry/rectangle.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../lanelets/lanelet_operations.h"
+#include "egoVehicle.h"
 #include <boost/math/tools/precision.hpp>
 
 #include <chrono>
 
-#define DEBUG 0
+#define DEBUG 1
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
@@ -1375,12 +1376,32 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
               << " and overtakingPossible = " << overtakingPossible << std::endl;
 #endif
 
-    // get time (depending on whether vehicle can already be in front of the ego vehicle)
+    double DelayEgo = 0.3; // reaction delay of ego vehicle //ToDo: add as input parameter
+    auto ego = dynamic_cast<class egoVehicle *>(egoVehicle); // ToDo: change input type of egoVehicle
+
+    assert(fmod(DelayEgo, timeInterval.timeStep) == 0 &&
+           "Reaction delay of ego vehicle is not expressible with time step size");
+
+    // get time step (depending on whether vehicle can already be in front of the ego vehicle)
     size_t t;
+    size_t TimeEgo;
+    size_t TimeThis;
     if (*time_inFrontOfEgo < 0) {
         t = k;
+        TimeEgo = k + DelayEgo / timeInterval.timeStep;
     } else {
         t = *time_inFrontOfEgo;
+        TimeEgo = *time_inFrontOfEgo + DelayEgo / timeInterval.timeStep;
+    }
+
+    // get relevant velocities
+    auto VelocityEgo = egoVehicle->getTrajectory()[egoLane_idx].trajectory[TimeEgo].velocities[1];
+
+
+    // safe distance is empty for negative velocities
+    if (this->getVelocity() + this->getVelocityError() < 0 || ego->getVelocity() + ego->getVelocityError() < 0) {
+        occM3_complement = nullptr; // ToDo: make sure that prediction treats this as occM3 = empty
+        return;
     }
 
     // calculate maximal velocity of vehicle
@@ -1391,14 +1412,13 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
             v_max_comb);
 
     // calculate safe distance
-    double delta = 0.3; // reaction delay of ego vehicle
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
     double xiSafe_front =
         max((1.0 / (2.0 * this->getAmax()))
                     // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
                     * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
                        std::pow(vehicleVelocity_max, 2.0)) +
-                egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                egoVehicleTrajectory.trajectory[t].velocities[1] * DelayEgo,
             0.0);
 #if DEBUG == 1 // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), egoVehicle->getAMinLong())?
     std::cout << "xiSafe_front = " << xiSafe_front << " with a_max = " << this->getAmax()
@@ -1432,7 +1452,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
                             // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
                             * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
                                std::pow(vehicleVelocity_max, 2.0)) +
-                        egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                        egoVehicleTrajectory.trajectory[t].velocities[1] * DelayEgo,
                     0.0);
         }
     }
@@ -1478,7 +1498,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 #endif
 
     // construct M3 for the current time interval along the lane
-    // (note that other followCenterLine function does not compute the complement)
+    // (note that the other followCenterLine function does not compute the complement)
     vertice temp = vertice{egoVehicle->getXpos(), egoVehicle->getYpos()}; // dummy to call followCenterLine
     bool frontInfinity = false;
     if (*time_inFrontOfEgo < 0) {
@@ -1486,6 +1506,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     } // the vehicle can be nowhere in front of the ego vehicle
     *occM3_complement =
         followCenterLine(egoLane, egoVehicleTrajectory.iPath, closest, furthest, false, -1, temp, frontInfinity);
+    // ToDo: remove parts in occM3_complement that overlap with egoLane
 
     // fix to add parts of the reachableLanes_i to occM3_complement which is constructed along egoLane
     // (fix is only required since we have to use the complement of M3 due to buggy difference function)

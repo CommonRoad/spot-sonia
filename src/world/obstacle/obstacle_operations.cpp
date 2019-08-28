@@ -3,6 +3,7 @@
 #include "../../geometry/geometricOperations.h"
 #include "../../geometry/rectangle.h"
 #include "../../inputs/pugi_xml/pugixml.hpp"
+#include "../Scenario.h"
 #include "passengerCar.h"
 #include "staticObstacle.h"
 

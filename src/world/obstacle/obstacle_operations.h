@@ -7,10 +7,10 @@
 
 #include "obstacle.h"
 
-struct p_segment {
+/*struct p_segment {
     segment_t segment;
     vehicularLanelet *laneletPtr;
-};
+};*/
 
 // find obstacle by id
 obstacle *getObstacleById(std::vector<obstacle *> *obstacleList, size_t id);

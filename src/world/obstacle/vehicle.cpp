@@ -1377,7 +1377,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 #endif
 
     double DelayEgo = 0.3; // reaction delay of ego vehicle //ToDo: add as input parameter
-    auto ego = dynamic_cast<class egoVehicle *>(egoVehicle); // ToDo: change input type of egoVehicle
+    auto ego = dynamic_cast<class egoVehicle *>(egoVehicle); // ToDo: change input type of egoVehicle (currently obstacle *)
 
     //assert(fmod(DelayEgo, timeInterval.timeStep) == 0 &&
     //       "Reaction delay of ego vehicle is not expressible with time step size"); // ToDo: assert really necessary?
@@ -1395,7 +1395,8 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     }
 
     // get relevant velocities
-    auto VelocityEgo = egoVehicle->getTrajectory()[egoLane_idx].trajectory[TimeEgo].velocities[1];
+    double VelocityEgo = egoVehicle->getTrajectory()[egoLane_idx].trajectory[t].velocities[1]; // replacing t with
+    // TimeEgo will cause a seg fault only in cmake --build . --target spot_coverage
 
 
     // safe distance is empty for negative velocities

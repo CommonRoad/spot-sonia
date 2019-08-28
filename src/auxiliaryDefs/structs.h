@@ -34,7 +34,7 @@ struct border {
 /*
  * time horizon for prediction
  */
-struct timeStruct {  // ToDo: revise use of int vs. double (ie steps vs. time) and rename timeStepSize
+struct timeStruct {  // ToDo: change to double everywhere and rename to timeStepSize
     double startingTime;
     double timeStep;
     double ending;

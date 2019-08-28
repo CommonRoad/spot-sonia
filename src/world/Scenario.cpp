@@ -288,7 +288,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 
     finish = std::chrono::high_resolution_clock::now();
     elapsed = finish - start;
-    std::cout << "Elapsed time: " << elapsed.count() << " s\n\n";
+    std::cout << "Elapsed time prediction: " << elapsed.count() << " s\n\n";
 
     PredictionDone = true;
     TimeElapsed = elapsed.count();

@@ -2,7 +2,7 @@
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.common.file_writer import CommonRoadFileWriter
 from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, Obstacle
+from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, Obstacle, ObstacleType
 import matplotlib.pyplot as plt
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from typing import Union, List, Set, Dict, Tuple
@@ -10,10 +10,10 @@ from collections import defaultdict
 from commonroad.planning.planning_problem import PlanningProblem
 
 # Needed for Commonroad prediction
-from commonroad.geometry.shape import Rectangle, Circle, ShapeGroup
+from commonroad.geometry.shape import Rectangle, Circle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
-from commonroad.geometry.shape import Polygon
-from numpy import array
+from commonroad.scenario.trajectory import State
+import numpy as np
 
 # Custom interface
 import spot
@@ -29,14 +29,12 @@ scenario_path = 'unittest_data/'  # or use path/to/commonroad_scenarios
 
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
 cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
-cr_planning_list = [cr_planning_problem_set]
-cr_lanelets = cr_scenario.lanelet_network.lanelets
-cr_dynamic_obstacles = cr_scenario.dynamic_obstacles
 # Add here (py::list py_obstacles, py::object py_myCar, py::object py_roadNetwork, py::list py_timeInterval, int num_threads);
 
 # --------------------------- Call spot-Interface ----------------------------------- #
 spot_scenario_id = 1
-test = spot.registerScenario(spot_scenario_id, cr_lanelets, cr_dynamic_obstacles, cr_planning_list)
+test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
+                             [cr_planning_problem_set])
 print('Register Scenario finish with status:', test)
 
 # --------------------------- Update obstacle params ----------------------------------- #
@@ -72,22 +70,22 @@ print('Calling SPOT prediction with ', num_threads, 'threads and for time interv
 test = spot.doOccupancyPrediction(spot_scenario_id, float(start_time), float(time_step_size), float(end_time), num_threads)
 
 # copy prediction into dynamic obstacles of commonroad scenario
-print('Number of obstacles:', len(test))
+print('Number of predicted obstacles:', len(test))
 k = 0  # iterator over cr_dynamic_obstacles
 for cpp_obstacle in test:
-    print('Output for obstacle with ID ', cpp_obstacle[0])
+    print('Copying output for obstacle with ID ', cpp_obstacle[0], 'to CommonRoad scenario')
 
     # initialise
-    cr_occupancy_list = []
+    occupancy_list = []
     # print(int(end_time/time_step_size))
     for i in range(int(end_time / time_step_size) + 1):
         # ToDo: check if is correct that len(cpp_obstacle[1]) == (end_time / scenario.dt) + 1
         occ = Occupancy(i + 1, ShapeGroup([]))
-        cr_occupancy_list.append(occ)
-    # print(len(cr_occupancy_list))
+        occupancy_list.append(occ)
+    # print(len(occupancy_list))
 
     # all occupancy polygons (cpp_obstacle[1]) are stored in one list; thus, we need to separate each polygon
-    i = 0  # iterator over cr_occupancy_list
+    i = 0  # iterator over occupancy_list
     for vertices_at_time_step in cpp_obstacle[1]:
         # print('Occupancy for timestep :',i)
         # print('Size of vertices: ', len(vertices_at_time_step[1]))
@@ -102,14 +100,21 @@ for cpp_obstacle in test:
                     print('Warning: one duplicated vertice skipped when copying predicted occupancies to CommonRoad')
                     b += 1  # try next vertice as first vertice (in case of equal vertices directly after each other)
                 else:
-                    shape_obj = Polygon(array(vertices_at_time_step[1][b:j + 1]))
-                    cr_occupancy_list[i].shape.shapes.append(shape_obj)
+                    shape_obj = Polygon(np.array(vertices_at_time_step[1][b:j + 1]))
+                    occupancy_list[i].shape.shapes.append(shape_obj)
                     j += 1
                     b = j
             j += 1
         assert b == j - 1, ('Last polygon not closed (at time_step = ', i, ', b = ', b)
         i += 1
-    cr_dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, cr_occupancy_list[0:])
+
+    # for phantom object from spot, create new cr_obstacle
+    if k >= len(cr_scenario.dynamic_obstacles):
+        cr_scenario.add_objects(DynamicObstacle(k + 1, ObstacleType.UNKNOWN, Rectangle(0, 0),
+                                                State(position=np.array([0, 0]), orientation=0)))
+
+    # set occupancy as prediction of cr_obstacle
+    cr_scenario.dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, occupancy_list[0:])
     k += 1
 
 # --------------------------- write and display result ----------------------------------- #
@@ -121,6 +126,7 @@ plt.cla()
 plt.close()
 fig, ax = plt.subplots(1)
 draw_object(cr_scenario)
+draw_object(cr_planning_problem_set)
 ax.autoscale_view()
 # plt.axis('off')
 plt.gca().set_aspect('equal')

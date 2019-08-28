@@ -7,6 +7,7 @@
 ///        contains a distinctive parameter set for the occupancy predicition and holds
 ///        its own set of lanelets, lanes, obstacles and the egoVehicle
 ///
+/// \author Markus Koschi
 /// \author Florian Schmucker
 /// \date 28.05.2019
 /// \note This class is part of the SPOT extension for Commonroad
@@ -57,6 +58,8 @@ class Scenario {
     void createLanesFromLanelets(); // Called during construction of class or after lanelet update
     std::shared_ptr<obstacle> findObstacleById(const int &Id);
     std::vector<vehicularLanelet *> findLaneStarts() const; // Called solely during laneCreation
+    std::vector<obstacle *> createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets, vertice pos,
+                                                   double orientation, parameters *param, polygon_type *egoM1);
 
     //-------------- Variables -------------------------------
   private:
@@ -71,6 +74,13 @@ class Scenario {
     bool PredictionDone;
     timeStruct timeInterval;
     double TimeElapsed;
+};
+
+// required for createPhantomObstacles
+// ToDo: move
+struct p_segment {
+    segment_t segment;
+    vehicularLanelet *laneletPtr;
 };
 
 #endif // NEW_INTERFACE_SCENARIO_H

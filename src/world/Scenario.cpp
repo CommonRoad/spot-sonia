@@ -3,9 +3,18 @@
 //######################################################################################################################
 
 #include "Scenario.h"
+#include "../geometry/geometricOperations.h"
+#include "../geometry/rectangle.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
 #include "lanelets/lanelet_operations.h"
+#include "obstacle/passengerCar.h"
+#include "obstacle/staticObstacle.h"
 #include <ctime>
+
+// required for createPhantomObstacles
+// ToDo: move
+#pragma omp declare reduction(merge_segments: std::vector<p_segment> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
+#pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Constructor of Scenario class
@@ -193,6 +202,146 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Create phantom obstacles at the sensing edges
+///
+///  According to field-of-view in param, phantom obstacles are created at road edges.
+///  This function has been copied from obstacle_operations.cpp
+///
+std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
+                                                         const vertice pos, const double orientation, parameters *param,
+                                                         polygon_type *egoM1) {
+
+    std::vector<obstacle *> phantomObstacles;
+    std::vector<p_segment> phantomSegments;
+
+    std::vector<vertice> sensor_rectangle = {
+        vertice{(double)-param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
+        vertice{(double)param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
+        vertice{(double)param->sensorRange_longitudinal, (double)-param->sensorRange_lateral},
+        vertice{(double)-param->sensorRange_longitudinal, (double)-param->sensorRange_lateral}};
+
+    /*
+     * rotate and translate the vertices of the occupancy set in local
+     * coordinates to the object's reference position and rotatio
+     */
+    sensor_rectangle = rotateAndTranslateVertices(sensor_rectangle, pos, orientation);
+
+    size_t i;
+
+    linestring_t sensorLine;
+    if (!sensor_rectangle.empty()) {
+        sensorLine.resize(sensor_rectangle.size() + 1);
+        for (i = 0; i < sensor_rectangle.size(); i++) {
+            sensorLine[i] = point_type(sensor_rectangle[i].x, sensor_rectangle[i].y);
+        }
+        sensorLine.back() = point_type(sensor_rectangle[0].x, sensor_rectangle[0].y);
+    }
+
+// intersect sensor range with lanelet network
+#pragma omp parallel for schedule(guided) private(i) reduction(merge_segments : phantomSegments)
+    for (i = 0; i < lanelets.size(); i++) {
+
+        boost::geometry::validity_failure_type failure;
+        if (boost::geometry::is_valid(lanelets[i]->getOuterPolygon(), failure)) {
+            multi_linestring_type intersection;
+            boost::geometry::intersection(lanelets[i]->getOuterPolygon(), sensorLine, intersection);
+
+            for (size_t j = 0; j < intersection.size(); j++) {
+                for (size_t k = 0; k < intersection[j].size() - 1; k++) {
+                    p_segment temp;
+                    temp.segment = segment_t{point_type(intersection[j][k]), point_type(intersection[j][k + 1])};
+                    temp.laneletPtr = lanelets[i];
+
+                    phantomSegments.emplace_back(temp);
+                }
+            }
+        }
+    }
+
+    phantomObstacles.reserve(phantomSegments.size());
+
+#pragma omp parallel for schedule(guided) private(i) reduction(merge_obstacles : phantomObstacles)
+    for (i = 0; i < phantomSegments.size(); i++) {
+
+        // calculate direction perpendicular to the line segment
+        double orientation = std::atan2(phantomSegments[i].segment.second.y() - phantomSegments[i].segment.first.y(),
+                                        phantomSegments[i].segment.second.x() - phantomSegments[i].segment.first.x());
+
+        double laneletOrientation = calcAngleOfVerticesAtPosition(
+            phantomSegments[i].laneletPtr->getCenter(),
+            vertice{(phantomSegments[i].segment.second.x() + phantomSegments[i].segment.first.x()) / 2.0,
+                    (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
+
+        if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
+            passengerCar *car =
+                new passengerCar(param->a_max_vehicles, param->a_long_max_vehicles, param->a_long_min_vehicles,
+                                 param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
+                                 param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
+
+            vertice areaSegment;
+            areaSegment.x = phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x();
+            areaSegment.y = phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y();
+
+            double length = std::cos(laneletOrientation) * areaSegment.x - std::sin(laneletOrientation) * areaSegment.y;
+            double width = std::sin(laneletOrientation) * areaSegment.x + std::cos(laneletOrientation) * areaSegment.y;
+
+            if (length < 3) {
+                length = 3;
+            }
+            if (width < 1) {
+                width = 1;
+            }
+            std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
+
+            car->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
+                             (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) / 2.0);
+            car->setShape(std::move(rect));
+            double laneletSpeedLimit = phantomSegments[i].laneletPtr->getSpeedLimit();
+            double speedLimit = std::min(laneletSpeedLimit * (1 + car->getSpeedingFactor()), car->getVmax());
+            car->setVelocity(speedLimit / 2.0);
+            car->setVelocityError(speedLimit / 2.0);
+            car->setOrientation(laneletOrientation);
+            car->setOrientationError(0.10473); // 6 degrees
+            car->setId(i + 1);
+            if (car->possibleIntersection(egoM1, param->timeHorizon)) {
+                phantomObstacles.emplace_back(car);
+            }
+        } else {
+            staticObstacle *staticObj = new staticObstacle();
+
+            double length = 0.01;
+            double width =
+                sqrt(std::pow(phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(), 2.0) +
+                     std::pow(phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y(), 2.0));
+
+            if (length < 0.5) {
+                length = 0.5;
+            }
+            if (width < 0.5) {
+                width = 0.5;
+            }
+            std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
+
+            staticObj->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
+                                   (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) /
+                                   2.0);
+
+            staticObj->setShape(std::move(rect));
+            staticObj->setOrientation(orientation + M_PI / 2.0);
+            staticObj->setId(i + 1);
+
+            if (staticObj->possibleIntersection(egoM1, param->timeHorizon)) {
+                phantomObstacles.emplace_back(staticObj);
+            }
+        }
+    }
+
+    phantomObstacles.shrink_to_fit();
+
+    return phantomObstacles;
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called to initiate an occupancy prediction
 ///
 ///  All necessary information is fed to Scenario upon constructions or is later updated
@@ -258,6 +407,19 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     for (auto &ObstPtr : ObstacleList) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
+    }
+
+    // add phantom obstacles to scenario
+    std::cout << "trying to create phantom obstacles" << std::endl;
+    parameters param;
+    mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
+    EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
+    std::vector<obstacle *> phantomObstacles;
+    phantomObstacles = Scenario::createPhantomObstacles(TempLaneletlist, vertice{EgoCar->getXpos(), EgoCar->getYpos()},
+                                           EgoCar->getOrientation(), &param, &egoPolygonM1[0]);
+    std::cout << phantomObstacles.size() << " phantomObstacles created" << std::endl;
+    for (auto & phantomObstacle : phantomObstacles) {
+        ObstacleList.emplace_back(phantomObstacle); // ToDo: also need in TempObstacleList for calcM3Bound?
     }
 
     // Update ego vehicle properties

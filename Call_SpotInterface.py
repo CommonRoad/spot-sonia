@@ -69,7 +69,7 @@ num_threads = 2
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,
       '] with step size of ', time_step_size)
 # py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep, py::float_ &EndTime, py::int_ &NumThreads)
-test = spot.doOccupancyPrediction(spot_scenario_id, start_time, time_step_size, end_time, num_threads)
+test = spot.doOccupancyPrediction(spot_scenario_id, float(start_time), float(time_step_size), float(end_time), num_threads)
 
 # copy prediction into dynamic obstacles of commonroad scenario
 print('Number of obstacles:', len(test))

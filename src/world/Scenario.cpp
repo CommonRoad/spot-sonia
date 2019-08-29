@@ -210,32 +210,31 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
                                                          const vertice pos, const double orientation, parameters *param,
                                                          polygon_type *egoM1) {
-    std::vector<obstacle *> phantomObstacles;
-    std::vector<p_segment> phantomSegments;
+    std::vector<obstacle *> phantomObstacles; // return object
 
-    std::vector<vertice> sensor_rectangle = {
+    std::vector<vertice> field_of_view = {
         vertice{(double)-param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
+        vertice{(double)-param->sensorRange_longitudinal / 2, (double)param->sensorRange_lateral / 2},
+        vertice{(double)param->sensorRange_longitudinal / 2, (double)param->sensorRange_lateral / 2},
         vertice{(double)param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
         vertice{(double)param->sensorRange_longitudinal, (double)-param->sensorRange_lateral},
+        vertice{(double)param->sensorRange_longitudinal / 2, (double)-param->sensorRange_lateral / 2},
+        vertice{(double)-param->sensorRange_longitudinal / 2, (double)-param->sensorRange_lateral / 2},
         vertice{(double)-param->sensorRange_longitudinal, (double)-param->sensorRange_lateral}};
+    field_of_view = rotateAndTranslateVertices(field_of_view, pos, orientation); // transform into ego coordinates
 
-    /*
-     * rotate and translate the vertices of the occupancy set in local
-     * coordinates to the object's reference position and rotatio
-     */
-    sensor_rectangle = rotateAndTranslateVertices(sensor_rectangle, pos, orientation);
+    assert(!field_of_view.empty() && "field_of_view is empty");
 
     size_t i;
     linestring_t sensorLine;
-    if (!sensor_rectangle.empty()) {
-        sensorLine.resize(sensor_rectangle.size() + 1);
-        for (i = 0; i < sensor_rectangle.size(); i++) {
-            sensorLine[i] = point_type(sensor_rectangle[i].x, sensor_rectangle[i].y);
-        }
-        sensorLine.back() = point_type(sensor_rectangle[0].x, sensor_rectangle[0].y);
+    sensorLine.resize(field_of_view.size() + 1);
+    for (i = 0; i < field_of_view.size(); i++) {
+        sensorLine[i] = point_type(field_of_view[i].x, field_of_view[i].y);
     }
+    sensorLine.back() = point_type(field_of_view[0].x, field_of_view[0].y);
 
-// intersect sensor range with lanelet network
+    // intersect sensor range with lanelet network
+    std::vector<p_segment> phantomSegments;
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_segments : phantomSegments)
     for (i = 0; i < lanelets.size(); i++) {
         boost::geometry::validity_failure_type failure;

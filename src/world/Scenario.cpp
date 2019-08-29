@@ -210,7 +210,6 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
                                                          const vertice pos, const double orientation, parameters *param,
                                                          polygon_type *egoM1) {
-
     std::vector<obstacle *> phantomObstacles;
     std::vector<p_segment> phantomSegments;
 
@@ -227,7 +226,6 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
     sensor_rectangle = rotateAndTranslateVertices(sensor_rectangle, pos, orientation);
 
     size_t i;
-
     linestring_t sensorLine;
     if (!sensor_rectangle.empty()) {
         sensorLine.resize(sensor_rectangle.size() + 1);
@@ -240,7 +238,6 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
 // intersect sensor range with lanelet network
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_segments : phantomSegments)
     for (i = 0; i < lanelets.size(); i++) {
-
         boost::geometry::validity_failure_type failure;
         if (boost::geometry::is_valid(lanelets[i]->getOuterPolygon(), failure)) {
             multi_linestring_type intersection;
@@ -259,10 +256,8 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
     }
 
     phantomObstacles.reserve(phantomSegments.size());
-
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_obstacles : phantomObstacles)
     for (i = 0; i < phantomSegments.size(); i++) {
-
         // calculate direction perpendicular to the line segment
         double orientation = std::atan2(phantomSegments[i].segment.second.y() - phantomSegments[i].segment.first.y(),
                                         phantomSegments[i].segment.second.x() - phantomSegments[i].segment.first.x());
@@ -302,7 +297,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setVelocityError(speedLimit / 2.0);
             car->setOrientation(laneletOrientation);
             car->setOrientationError(0.10473); // 6 degrees
-            car->setId(i + 1);
+            car->setId(i + 1); // ToDo: not unique to existing obstacles
             if (car->possibleIntersection(egoM1, param->timeHorizon)) {
                 phantomObstacles.emplace_back(car);
             }
@@ -324,7 +319,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
 
             staticObj->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
                                    (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) /
-                                   2.0);
+                                       2.0);
 
             staticObj->setShape(std::move(rect));
             staticObj->setOrientation(orientation + M_PI / 2.0);
@@ -335,9 +330,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             }
         }
     }
-
     phantomObstacles.shrink_to_fit();
-
     return phantomObstacles;
 }
 

@@ -85,7 +85,8 @@ uint8_t Spot::updateProperties(
             return std::get<1>(Spot::ScenarioList.at(i))->updateProperties(UpdateParams);
         }
     }
-    std::cout << "Scenario with ID" << ScenarioID << " not found" << std::endl; // only for debugging
+    std::cout << "In updateProperties: Scenario with ID " << ScenarioID << " not found"
+              << std::endl; // only for debugging
     return 1;
 }
 
@@ -106,7 +107,7 @@ uint8_t Spot::removeScenario(const int &Id) {
             return 0;
         }
     }
-    std::cout << "Scenario with ID" << Id << " not found" << std::endl; // only for debugging
+    std::cout << "In removeScenario: Scenario with ID " << Id << " not found" << std::endl; // only for debugging
     return 1;
 }
 
@@ -136,7 +137,8 @@ uint8_t Spot::triggerOccupancyPrediction(const int &ScenarioID, const float &Sta
             return returnvalue;
         }
     }
-    std::cout << "Scenario with ID" << ScenarioID << " not found" << std::endl; // only for debugging
+    std::cout << "In triggerOccupancyPrediction: Scenario with ID " << ScenarioID << " not found"
+              << std::endl; // only for debugging
     return 1;
 }
 

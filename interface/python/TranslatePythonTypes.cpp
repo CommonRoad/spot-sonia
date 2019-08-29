@@ -271,7 +271,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             IsRectangle =
                 false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
         } else {
-            std::cout << "Unknown obstacle type (only Cars, Bicycles and pedestrians supported for now" << std::endl;
+            std::cout << "Unknown obstacle type (only car, bicycle and pedestrian are supported for now)" << std::endl;
             return 1; // Don't know obstacle type
         }
 

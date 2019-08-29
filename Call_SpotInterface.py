@@ -36,6 +36,8 @@ spot_scenario_id = 1
 test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
                              [cr_planning_problem_set])
 print('Register Scenario finish with status:', test)
+if test:
+    quit()
 
 # --------------------------- Update obstacle params ----------------------------------- #
 # Play around a bit with these params and see what happens..

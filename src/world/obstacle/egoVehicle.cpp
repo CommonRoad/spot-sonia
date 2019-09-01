@@ -42,45 +42,52 @@ void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
     std::vector<lane *> lanesAtObjPosition;
 
     if (this->getUseShape()) {
-        std::vector<vertice> p;
+        std::vector<vertice> boundingRectangleVertices;
         size_t i;
         rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
 
+        // p are vertices of the bounding rectangle
         // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-        p = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+        boundingRectangleVertices =
+            addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+
         /*
          * rotate and translate the vertices of the occupancy set in local
          * coordinates to the object's reference position and rotation
          */
+        std::vector<vertice> adjustedBoundingRectangleVertices = rotateAndTranslateVertices(
+            boundingRectangleVertices, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+
         polygon_type polygonShape;
+        polygonShape.outer().resize(adjustedBoundingRectangleVertices.size() + 1);
 
-        std::vector<vertice> temp =
-            rotateAndTranslateVertices(p, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
-        polygonShape.outer().resize(temp.size() + 1);
-
-        for (i = 0; i < temp.size(); i++) {
-            polygonShape.outer()[i] = point_type{temp[i].x, temp[i].y};
+        // make polygonshape from previously created vertices
+        for (i = 0; i < adjustedBoundingRectangleVertices.size(); i++) {
+            polygonShape.outer()[i] =
+                point_type{adjustedBoundingRectangleVertices[i].x, adjustedBoundingRectangleVertices[i].y};
         }
-        if (temp.size() > 0) {
-            polygonShape.outer().back() = point_type{temp[0].x, temp[0].y};
+
+        // add first point once again at the end
+        if (adjustedBoundingRectangleVertices.size() > 0) {
+            polygonShape.outer().back() =
+                point_type{adjustedBoundingRectangleVertices[0].x, adjustedBoundingRectangleVertices[0].y};
         }
         lanesAtObjPosition = findLaneByShape(lanes, &polygonShape);
     } else {
         lanesAtObjPosition = findLaneByPosition(lanes, this->getXpos(), this->getYpos());
     }
 
-    vertice temp;
-    temp.x = this->getXpos();
-    temp.y = this->getYpos();
+    vertice egoPosVertice;
+    egoPosVertice.x = this->getXpos();
+    egoPosVertice.y = this->getYpos();
     std::vector<double> laneOrientation(lanesAtObjPosition.size());
-    size_t i;
 
     /*
      * assume that a traffic participant is only in a lane, if its
      * orientation differs less than +- pi/5 from the lane orientation
      */
-    for (i = 0; i < lanesAtObjPosition.size(); i++) {
-        laneOrientation[i] = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), temp);
+    for (size_t i = 0; i < lanesAtObjPosition.size(); i++) {
+        laneOrientation[i] = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), egoPosVertice);
 
         if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation[i]) - M_PI) < M_PI / 8) {
             this->addInLane(lanesAtObjPosition[i]);

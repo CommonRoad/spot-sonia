@@ -78,6 +78,7 @@ bool findInLaneletByShape(std::vector<vehicularLanelet *> *lanelets, std::vector
 
     intersectionLanelets.reserve(laneletsCopy.size());
 
+    // check if obstacle intersects with any lanelet, add this lanelet to intersectionLanelets
     for (i = 0; i < laneletsCopy.size(); i++) {
         if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getBoundingBox())) {
             if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getOuterPolygon())) {

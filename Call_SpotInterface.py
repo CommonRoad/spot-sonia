@@ -27,8 +27,12 @@ import spot
 scenario_name = 'DEU_Muc-3_1_T-1'
 scenario_path = 'unittest_data/'  # or use path/to/commonroad_scenarios
 
-cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
-cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
+cr_scenario, cr_planning_problem_set = CommonRoadFileReader(
+    scenario_path + scenario_name + '.xml'
+).open()
+cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[
+    0
+]
 cr_planning_list = [cr_planning_problem_set]
 cr_lanelets = cr_scenario.lanelet_network.lanelets
 cr_dynamic_obstacles = cr_scenario.dynamic_obstacles
@@ -36,7 +40,9 @@ cr_dynamic_obstacles = cr_scenario.dynamic_obstacles
 
 # --------------------------- Call spot-Interface ----------------------------------- #
 spot_scenario_id = 1
-test = spot.registerScenario(spot_scenario_id, cr_lanelets, cr_dynamic_obstacles, cr_planning_list)
+test = spot.registerScenario(
+    spot_scenario_id, cr_lanelets, cr_dynamic_obstacles, cr_planning_list
+)
 print('Register Scenario finish with status:', test)
 
 # --------------------------- Update obstacle params ----------------------------------- #
@@ -47,7 +53,7 @@ update_dict = {
             "v_max": 100.0,
             "compute_occ_m1": True,
             "compute_occ_m2": True,
-            "compute_occ_m3": True
+            "compute_occ_m3": True,
         }
     }
 }
@@ -59,10 +65,20 @@ start_time = 0.0
 time_step_size = 0.1
 end_time = 15 * time_step_size + start_time
 num_threads = 2
-print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,
-      '] with step size of ', time_step_size)
+print(
+    'Calling SPOT prediction with ',
+    num_threads,
+    'threads and for time interval [',
+    start_time,
+    ', ',
+    end_time,
+    '] with step size of ',
+    time_step_size,
+)
 # py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep, py::float_ &EndTime, py::int_ &NumThreads)
-test = spot.doOccupancyPrediction(spot_scenario_id, start_time, time_step_size, end_time, num_threads)
+test = spot.doOccupancyPrediction(
+    spot_scenario_id, start_time, time_step_size, end_time, num_threads
+)
 
 print('Number of obstacles:', len(test))
 k = 0  # iterator over cr_dynamic_obstacles
@@ -85,15 +101,19 @@ for cpp_obstacle in test:
         b = 0  # index to select non-duplicated vertices_at_time_step
         while b < len(vertices_at_time_step[1]):
             compare_vertice = vertices_at_time_step[1][b]
-            if compare_vertice[0] == vertices_at_time_step[1][j][0] and compare_vertice[1] == \
-                    vertices_at_time_step[1][j][1]:
-                shape_obj = Polygon(array(vertices_at_time_step[1][b:j + 1]))
+            if (
+                compare_vertice[0] == vertices_at_time_step[1][j][0]
+                and compare_vertice[1] == vertices_at_time_step[1][j][1]
+            ):
+                shape_obj = Polygon(array(vertices_at_time_step[1][b : j + 1]))
                 cr_occupancy_list[i].shape.shapes.append(shape_obj)
                 j += 1
                 b = j
             j += 1
         i += 1
-    cr_dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, cr_occupancy_list[0:])
+    cr_dynamic_obstacles[k].prediction = SetBasedPrediction(
+        spot_scenario_id, cr_occupancy_list[0:]
+    )
     k += 1
 
 # --------------------------- write and display result ----------------------------------- #

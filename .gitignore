@@ -30,6 +30,7 @@ share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+.mypy_cache/
 
 # CLion config files
 .idea/workspace.xml
@@ -42,3 +43,5 @@ doc/latex/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# ccls language server
+.ccls-cache/

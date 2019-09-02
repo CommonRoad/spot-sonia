@@ -37,6 +37,8 @@ void egoVehicle::setFollowLaneId(const size_t lane_id) { followed_laneId = lane_
 
 void egoVehicle::useShapeAsRef(const bool val) { useShape = val; }
 
+polygon_type egoVehicle::getOccupancyPolygonShape() {}
+
 void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
     inLane.clear();
     std::vector<lane *> lanesAtObjPosition;

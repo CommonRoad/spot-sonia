@@ -45,3 +45,6 @@ doc/latex/
 
 # ccls language server
 .ccls-cache/
+
+# clangd language server
+.clangd/

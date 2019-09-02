@@ -60,6 +60,7 @@ class egoVehicle : public vehicle {
     // the front bound of the safe-distance occ is the clostest travelled distance at time t
     void calcM3Bound(std::vector<obstacle *> &obstacles,
                      timeStruct timeInterval); // Todo: Finalize handling of parameters: const obstacles possible?
+    uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
     // get a polygonShape representing the occupancy of the egoVehicle
     polygon_type getOccupancyPolygonShape();

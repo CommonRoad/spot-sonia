@@ -70,29 +70,12 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicu
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief Updates scenario properties according to Update map
+/// \brief Updates properties of a Scenario according to the map UpdateParams
 ///
-/// Updates scenario properties using the supplied update map. The update map is a nested map with three levels:
-/// UpdateTargetType->UpdateInstanceId->(InstancePropertyName, Value)
+/// See Scenario::updateProperties() for more information.
 ///
-/// "obstacles" is the only valid UpdateTargetType as of now.
-///
-/// An example for the structure of the update map:
-///
-///     UpdateParams = {
-///         "obstacles": {
-///             58: {
-///                 "xPosition": 0.0,
-///                 "v_max": 100.0,
-///                 "compute_occ_m1": False,
-///                 "compute_occ_m2": True,
-///                 "compute_occ_m3": False
-///             }
-///         }
-///     }
-///
-/// \param ScenarioID Has to be an existing ID
-/// \param UpdateParams Nested map of attributes to update
+/// \param ScenarioID Existing scenario-ID
+/// \param UpdateParams Nested map of attributes to update (see Spot::updateProperties() for more information)
 /// \return 0 if operation was successful, else error code
 uint8_t Spot::updateProperties(
     const int &ScenarioID,

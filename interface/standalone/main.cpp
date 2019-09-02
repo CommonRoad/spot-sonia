@@ -28,6 +28,9 @@ int main() {
 
     std::shared_ptr<egoVehicle> tempEgo =
         std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
+    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5, 2);
+    tempEgo->setShape(std::move(tempShape)); // set shape, since default shape of obstacle is nullptr
+
     Spot *SpotInterface = Spot::getInstance();
     int ScenarioID = 1;
 

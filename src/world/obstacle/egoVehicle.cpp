@@ -649,6 +649,7 @@ void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
 }
 
 void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
+    // ToDo: remove/revise in accordance to vehicle::M1_fast
     std::vector<vertice> p;
     std::vector<vertice> q;
 
@@ -696,6 +697,7 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
                                                 timeInterval.startingTime + (t + 1) * timeInterval.timeStep,
                                                 this->getOrientationError());
 
+            assert(this->getShape() && "Shape of ego vehicle is empty");
             rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
 
             double diagonal = std::sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());

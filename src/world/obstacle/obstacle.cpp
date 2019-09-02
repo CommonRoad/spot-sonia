@@ -16,7 +16,7 @@ obstacle::obstacle() {
 	timeStamp = 0;
 	occupancyMatrix = std::vector<std::vector<occTypes> > { };
 	inLane = std::vector<lane*>{};
-	geoShape = 0;
+	geoShape = nullptr;
 	xPosition = 0.0;
 	yPosition = 0.0;
 	newObst = false;

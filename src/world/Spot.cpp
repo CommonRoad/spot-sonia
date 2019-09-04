@@ -42,17 +42,19 @@ Spot *Spot::getInstance() {
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Adds a new Scenario, if Id is unused
-/// \param[in] Id = Unique scenario-ID (shouldn't be already used by other scenario)
-/// \param[in] tempLanelet = rvalue-Reference to container with vehicularLanelets (gets plundered)
-/// \param[in] tempDynObstacle = rvalue-Reference to container with dynamicObstacles (gets plundered)
-/// \param[in] tempEgoCar = rvalue-Reference to egoVehicle pointer
+/// \param[in] Id Unique scenario-ID (shouldn't be already used by other scenario)
+/// \param[in] tempLanelet rvalue-Reference to container with vehicularLanelets (gets plundered)
+/// \param[in] tempDynObstacle rvalue-Reference to container with dynamicObstacles (gets plundered)
+/// \param[in] tempEgoCar rvalue-Reference to egoVehicle pointer (gets plundered)
+/// \param[in] tmpFieldOfView <b>[optional argument]</b> rvalue-Reference to FieldOfView pointer (gets plundered)
 /// \returns 0 = success
 ///          1 = ID already in use
 /// \note The given std::vectors are rvalue references and the information plundered with std::move in the process.
 /// Thus, the caller shouldn't use the std::vectors anymore
 uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
                                std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
-                               std::shared_ptr<egoVehicle> &&tempEgoCar) {
+                               std::shared_ptr<egoVehicle> &&tempEgoCar,
+                               std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView) {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         std::cout << "Registered IDs: " << std::get<0>(Spot::ScenarioList.at(i)) << std::endl;
 
@@ -64,7 +66,8 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicu
 
     std::cout << "Unique ID: " << Id << std::endl;
     Spot::ScenarioList.emplace_back(
-        std::make_tuple(Id, new Scenario(std::move(tempLanelet), std::move(tempObstacle), std::move(tempEgoCar))));
+        std::make_tuple(Id, new Scenario(std::move(tempLanelet), std::move(tempObstacle), std::move(tempEgoCar),
+                                         std::move(tmpFieldOfView))));
 
     return 0;
 }

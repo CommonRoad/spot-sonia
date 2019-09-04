@@ -37,7 +37,8 @@ class Scenario {
     //-------------- Functions -------------------------------
   public:
     Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar);
+             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar,
+             std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView  = nullptr);
     ~Scenario();
     std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
     // Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do changes
@@ -70,6 +71,7 @@ class Scenario {
     std::vector<std::shared_ptr<lane>> LaneList;
     std::vector<std::shared_ptr<obstacle>> ObstacleList;
     std::shared_ptr<egoVehicle> EgoCar;
+    std::shared_ptr<std::vector<vertice>> FieldOfView;
 
     bool PredictionDone;
     timeStruct timeInterval;

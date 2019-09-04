@@ -223,7 +223,7 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
 uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacles,
                                                std::vector<std::shared_ptr<obstacle>> &ObstacleContainer) {
     // loop through all the given dynamic obstacles and differentiate between different commonroad types
-    // assign the correponding C++ version of the obstacles
+    // assign the corresponding C++ version of the obstacles
     for (py::handle py_singleObstacle : py_dynamicObstacles) {
         //-----------------------------------------------------------
         // Differentiate the different types of dynamic obstacles

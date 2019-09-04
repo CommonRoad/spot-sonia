@@ -19,16 +19,18 @@
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Constructor of Scenario class
 ///
-///  Gets rvalue references and moves them to
-///  Additionally the lanes are created during construction.
+///  Gets rvalue references and moves them to the Scenario variables.
+///  Additionally, the lanes are created during construction.
 ///
-/// \param[in] Id = Unique scenario-ID (shouldn't be already used by other scenario)
-/// \param[in] tempLanelet = rvalue-Reference to container with vehicularLanelets (gets plundered)
-/// \param[in] tempDynObstacle = rvalue-Reference to container with dynamicObstacles (gets plundered)
-/// \param[in] tempEgoCar = rvalue-Reference to egoVehicle pointer
+/// \param[in] tempLanelet rvalue-Reference to container with vehicularLanelets (gets plundered)
+/// \param[in] tempDynObstacle rvalue-Reference to container with dynamicObstacles (gets plundered)
+/// \param[in] tempEgoCar rvalue-Reference to egoVehicle pointer (gets plundered)
+/// \param[in] tmpFieldOfView <b>[optional argument]</b> rvalue-Reference to FieldOfView pointer (gets plundered)
 Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-                   std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar)
-    : VehLaneletList(std::move(tempLanelet)), ObstacleList(std::move(tempObstacle)), EgoCar(std::move(tempEgoCar)) {
+                   std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar,
+                   std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView)
+    : VehLaneletList(std::move(tempLanelet)), ObstacleList(std::move(tempObstacle)), EgoCar(std::move(tempEgoCar)),
+      FieldOfView(std::move(tmpFieldOfView)) {
     PredictionDone = false;
     Scenario::timeInterval.startingTime = 0;
     Scenario::timeInterval.timeStep = 0;
@@ -45,7 +47,7 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
     }
 #endif
 
-    createLanesFromLanelets(); // Upon creation the lanelets are structured into lanes
+    Scenario::createLanesFromLanelets(); // the lanelets are structured into lanes
 #if 0
     for(std::size_t i=0; i<LaneList.size(); ++i)
     {
@@ -205,13 +207,15 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 /// \brief Create phantom obstacles at the sensing edges
 ///
 ///  According to field-of-view in param, phantom obstacles are created at road edges.
-///  This function has been copied from obstacle_operations.cpp
 ///
+///  \note This function has been copied from obstacle_operations.cpp and still requires review!
 std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
                                                          const vertice pos, const double orientation, parameters *param,
                                                          polygon_type *egoM1) {
     std::vector<obstacle *> phantomObstacles; // return object
 
+    /*
+    // create FieldOfView as a polygon around the current state of the ego vehicle
     std::vector<vertice> field_of_view = {
         vertice{(double)-param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
         vertice{(double)-param->sensorRange_longitudinal / 2, (double)param->sensorRange_lateral / 2},
@@ -222,16 +226,18 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
         vertice{(double)-param->sensorRange_longitudinal / 2, (double)-param->sensorRange_lateral / 2},
         vertice{(double)-param->sensorRange_longitudinal, (double)-param->sensorRange_lateral}};
     field_of_view = rotateAndTranslateVertices(field_of_view, pos, orientation); // transform into ego coordinates
+    */
 
-    assert(!field_of_view.empty() && "field_of_view is empty");
+    assert(Scenario::FieldOfView && "field_of_view is empty");
+    // todo: it seems that Scenario::FieldOfView must be ordered clock-wise; test this condition here
 
     size_t i;
     linestring_t sensorLine;
-    sensorLine.resize(field_of_view.size() + 1);
-    for (i = 0; i < field_of_view.size(); i++) {
-        sensorLine[i] = point_type(field_of_view[i].x, field_of_view[i].y);
+    sensorLine.resize(Scenario::FieldOfView->size() + 1);
+    for (i = 0; i < Scenario::FieldOfView->size(); i++) {
+        sensorLine[i] = point_type((*Scenario::FieldOfView)[i].x, (*Scenario::FieldOfView)[i].y);
     }
-    sensorLine.back() = point_type(field_of_view[0].x, field_of_view[0].y);
+    sensorLine.back() = point_type((*Scenario::FieldOfView)[0].x, (*Scenario::FieldOfView)[0].y);
 
     // intersect sensor range with lanelet network
     std::vector<p_segment> phantomSegments;
@@ -402,16 +408,19 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     }
 
     // add phantom obstacles to scenario
-    std::cout << "trying to create phantom obstacles" << std::endl;
-    parameters param;
-    mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
-    EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
-    std::vector<obstacle *> phantomObstacles;
-    phantomObstacles = Scenario::createPhantomObstacles(TempLaneletlist, vertice{EgoCar->getXpos(), EgoCar->getYpos()},
-                                           EgoCar->getOrientation(), &param, &egoPolygonM1[0]);
-    std::cout << phantomObstacles.size() << " phantomObstacles created" << std::endl;
-    for (auto & phantomObstacle : phantomObstacles) {
-        ObstacleList.emplace_back(phantomObstacle); // ToDo: also need in TempObstacleList for calcM3Bound?
+    if (Scenario::FieldOfView) {
+        parameters param;
+        mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
+        EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
+        std::vector<obstacle *> phantomObstacles;
+        phantomObstacles =
+            Scenario::createPhantomObstacles(TempLaneletlist, vertice{EgoCar->getXpos(), EgoCar->getYpos()},
+                                             EgoCar->getOrientation(), &param, &egoPolygonM1[0]);
+        std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
+        for (auto &phantomObstacle : phantomObstacles) {
+            ObstacleList.emplace_back(phantomObstacle); // ToDo: is this a shared_ptr?
+            TempObstacleList.push_back(phantomObstacle); // ToDo: raw pointers should only be a temporary solution
+        }
     }
 
     // Update ego vehicle properties

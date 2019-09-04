@@ -204,11 +204,13 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief Create phantom obstacles at the sensing edges
+/// \brief Create phantom obstacles at the edges of the field of view of the ego vehicle
 ///
-///  According to field-of-view in param, phantom obstacles are created at road edges.
+///     Phantom obstacles are created at all edges of the polygon Scenario::FieldOfView that intersect with the lanelet
+///     network.
 ///
-///  \note This function has been copied from obstacle_operations.cpp and still requires review!
+///  \note This function has been copied from obstacle_operations.cpp and requires review! This function is still in
+///  development.
 std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
                                                          const vertice pos, const double orientation, parameters *param,
                                                          polygon_type *egoM1) {
@@ -503,7 +505,7 @@ uint8_t Scenario::updateProperties(
                     return ObstacleUpdateResult;
                 }
             } else if (key == 0) { // change val for all obstacles
-                for (auto& Obstacle : Scenario::ObstacleList) {
+                for (auto &Obstacle : Scenario::ObstacleList) {
                     uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
                     if (ObstacleUpdateResult > 0) {
                         return ObstacleUpdateResult;
@@ -513,12 +515,12 @@ uint8_t Scenario::updateProperties(
                 std::cout << "Obstacle ID must be positive. Alternatively, use 0 to update all obstacles." << std::endl;
                 return 1;
             }
-
         }
     }
 
     if (UpdateParams.count("egoVehicle")) {
-        std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> EgoVehicleUpdate = UpdateParams.at("egoVehicle");
+        std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> EgoVehicleUpdate =
+            UpdateParams.at("egoVehicle");
 
         for (auto const &map : EgoVehicleUpdate) {
             uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->updateProperties(map.second);

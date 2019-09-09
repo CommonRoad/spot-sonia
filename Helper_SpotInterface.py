@@ -37,8 +37,17 @@ def compute_field_of_view(cr_scenario: Scenario, cr_planning_problem_set: Planni
                                                                      cr_planning_problem_set.initial_state.position[1],
                                                                      sensor_area[i][0], sensor_area[i][1], True)
         if colliding_segment:
-            field_of_view[i][0] = colliding_segment[0][2]
-            field_of_view[i][1] = colliding_segment[0][3]
+            # select vertice that is behind the obstacle (i.e. further away from ego initial position)
+            if np.linalg.norm([colliding_segment[0][0] - cr_planning_problem_set.initial_state.position[0],
+                               colliding_segment[0][1] - cr_planning_problem_set.initial_state.position[1]]) <= \
+                    np.linalg.norm([colliding_segment[0][2] - cr_planning_problem_set.initial_state.position[0],
+                                    colliding_segment[0][3] - cr_planning_problem_set.initial_state.position[1]]):
+                field_of_view[i][0] = colliding_segment[0][2]
+                field_of_view[i][1] = colliding_segment[0][3]
+            else:
+                field_of_view[i][0] = colliding_segment[0][0]
+                field_of_view[i][1] = colliding_segment[0][1]
+            # plt.plot(field_of_view[i][0], field_of_view[i][1], 'rx')  # only for plotting
             # ToDo: for i-1 on first and i+1 on last colliding_segment, rotate colliding_segment[2] and [3] by
             #  central_angle to over-approximate the obstacles
             # optionally, on this i-1 and i+1, also append field_of_view with sensor_area[i] (to have straight edges)

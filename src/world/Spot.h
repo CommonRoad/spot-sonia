@@ -9,6 +9,7 @@
 ///        of scenario ID and the pointer to the scenario class
 ///        (which hold all information regarding the road network and obstacle parameters).
 ///
+/// \author Markus Koschi
 /// \author Florian Schmucker
 /// \date 28.05.2019
 /// \note This class is part of the SPOT extension for Commonroad
@@ -27,7 +28,8 @@ class Spot {
     static Spot *getInstance(); // Instantiates Singleton/gives back reference
     uint8_t registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanlet,
                              std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
-                             std::shared_ptr<egoVehicle> &&tempEgoCar);
+                             std::shared_ptr<egoVehicle> &&tempEgoCar,
+                             std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView  = nullptr);
     uint8_t updateProperties(
         const int &ScenarioID,
         const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams);
@@ -44,7 +46,8 @@ class Spot {
     ~Spot();                         // private destructor
     Spot(Spot const &){};            // copy constructor is private
     Spot &operator=(Spot const &){}; // assignment operator is private
-                                     //-------------- Variables -------------------------------
+
+    //-------------- Variables -------------------------------
   private:
     static Spot *Instance; // self-reference
     std::vector<std::tuple<int, std::unique_ptr<Scenario>>> ScenarioList;

@@ -1,8 +1,3 @@
-#It might be obsolete to overwrite the commonroad file with this SPOT-version
-# with the new interface (but more investigation needed)
-#But a quick compare of both files indicated this
-
-
 import abc
 from typing import Union, List
 import numpy as np
@@ -15,10 +10,10 @@ from commonroad.scenario.trajectory import Trajectory
 __author__ = "Stefanie Manzinger"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["Priority Program SPP 1835 Cooperative Interacting Automobiles"]
-__version__ = "2018.1"
+__version__ = "2019.1"
 __maintainer__ = "Stefanie Manzinger"
 __email__ = "commonroad@in.tum.de"
-__status__ = "Released"
+__status__ = "in development"
 
 
 class Occupancy:
@@ -208,7 +203,7 @@ class TrajectoryPrediction(Prediction):
         """ Computes the occupancy set over time given the predicted trajectory and shape of the object."""
         occupancy_set = list()
         for k, state in enumerate(self._trajectory.state_list):
-            # ToDo: uncertain states; change this
+            # ToDo: possibly change such that not only the center of uncertain states is used
             if isinstance(state.position, Shape):
                 position = state.position.center
             elif isinstance(state.position, ValidTypes.ARRAY):
@@ -219,11 +214,10 @@ class TrajectoryPrediction(Prediction):
             if isinstance(state.orientation, ValidTypes.NUMBERS):
                 orientation = state.orientation
             elif isinstance(state.orientation, AngleInterval):
-                orientation = 0.5*(state.orientation.start + state.orientation.end)
+                orientation = 0.5 * (state.orientation.start + state.orientation.end)
             else:
                 raise TypeError('<TrajectoryPrediction/_create_occupancy_set> Expected instance of %s or %s. Got %s '
                                 'instead.' % (ValidTypes.NUMBERS, AngleInterval, state.orientation.__class__))
-            occupied_region = self._shape.rotate_translate_local(
-                position, orientation)
+            occupied_region = self._shape.rotate_translate_local(position, orientation)
             occupancy_set.append(Occupancy(self._trajectory.initial_time_step + k, occupied_region))
         return occupancy_set

@@ -23,22 +23,39 @@ For running spot in ROS, you will additionally need:
 
 ## Installation SPOT with Python-Interface (using commonroad-io)
 
-This guide demonstrates how to compile spot as dynamic library in order to use functions and objects from Python3.
+This guide demonstrates how to compile spot as dynamic library in order to use its prediction from commonroad-io in Python3.
 
-1. Download the branch `develop` of [commonroad-io](https://gitlab.lrz.de/commonroad/root/tree/develop) (will be moved to https://gitlab.lrz.de/tum-cps soon).
+ToDo: Activate your conda environment.
 
-2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/commonroad/root/blob/develop/tools/commonroad_io/Python/README_develop.rst).
-
-3. Optionally (for handling uncertain intial states), replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
+1. Install [commonroad-io](https://gitlab.lrz.de/commonroad/root/tree/develop) from your terminal with pip:
     ```
-	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
-	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
-	./commonroad-io/obstacle.py --> path/to/commonroad_io/Python/commonroad/scenario
+	pip install commonroad-io
+
     ```
 
-4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
+2. Compile the extension of spot with ```python setup.py build_ext -i```
 
-5. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
+Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
+
+3. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
+
+
+Optionally, if you require the handling of uncertain intial states, perform the steps below instead of installing commonroad-io with pip (step 1 above):
+
+1. Download the branch `develop` of [commonroad-io](https://gitlab.lrz.de/cps/commonroad-io/tree/develop).
+
+2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/cps/commonroad-io/blob/develop/README_develop.rst).
+
+3. Copy the files of your SPOT-repository to replace the files in your just downloaded commonroad-io repository:
+    ```
+	.interface/python/commonroad-io_additional_files/prediction/prediction.py --> your/path/to/commonroad_io/commonroad/prediction
+	.interface/python/commonroad-io_additional_files/scenario/obstacle.py --> your/path/to/commonroad_io/commonroad/scenario
+	.interface/python/commonroad-io_additional_files/scenario/scenario.py --> your/path/to/commonroad_io/commonroad/scenario
+	.interface/python/commonroad-io_additional_files/visualization/scenario.py --> your/path/to/commonroad_io/commonroad/visualization
+
+    ```
+
+4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then continue with step 2 from above.
 
 **If you need superuser rights (sudo):**
 

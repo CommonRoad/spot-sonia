@@ -124,7 +124,8 @@ for cpp_obstacle in test:
     # for phantom object from spot, create new cr_obstacle
     if k >= len(cr_scenario.dynamic_obstacles):
         cr_scenario.add_objects(DynamicObstacle(k + 1 + phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
-                                                Rectangle(0, 0), State(position=np.array([0, 0]), orientation=0)))
+                                                Rectangle(0, 0), State(position=np.array([0, 0]), orientation=0,
+                                                                       time_step=0)))
 
     # set occupancy as prediction of cr_obstacle
     cr_scenario.dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, occupancy_list[0:])

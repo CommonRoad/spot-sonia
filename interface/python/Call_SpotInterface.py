@@ -1,7 +1,7 @@
 from commonroad.common.file_reader import CommonRoadFileReader
-from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, ObstacleType
+from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.trajectory import State
-from commonroad.geometry.shape import Rectangle, Circle, Polygon, ShapeGroup
+from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
 from commonroad.visualization.draw_dispatch_cr import draw_object
 
@@ -25,8 +25,9 @@ time_step_size = 0.1
 end_time = 15 * time_step_size + start_time
 num_threads = 4
 
-consider_occlusion = False  # set to True if you want SPOT to create phantom obstacles
-write_output_to_xml = False  # set to True if you want SPOT to create an xml file in ./results
+consider_occlusion = False  # whether you want SPOT to create phantom obstacles
+print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
+write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
 
 # ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
@@ -42,7 +43,7 @@ if consider_occlusion:
 # --------------------------- Call SPOT-Interface ----------------------------------- #
 spot_scenario_id = 1
 test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
-                             [cr_planning_problem_set], field_of_view) # Todo: use keywords like ScenarioID= ...
+                             [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
     quit()
@@ -51,7 +52,7 @@ if test:
 # Play around a bit with these params and see what happens..
 update_dict = {
     "obstacles": {
-        0: { # 0 means that all obstacles will be changed
+        0: {  # 0 means that all obstacles will be changed
             "a_max": 6.0,
             "compute_occ_m1": True,
             "compute_occ_m2": True,
@@ -59,7 +60,7 @@ update_dict = {
         }
     },
     "egoVehicle": {
-        0: { # ID is ignored for ego vehicle
+        0: {  # ID is ignored for ego vehicle
             "a_max": 1.0,
             "length": 5.0,
             "width": 2.0
@@ -114,6 +115,14 @@ for cpp_obstacle in test:
             j += 1
         assert b == j - 1, ('Last polygon not closed (at time_step = ', i, ', b = ', b)
         i += 1
+
+        # extract predicted velocity interval (not yet supported by commonroad)
+        if print_predicted_velocity_intervals:
+            lane_idx = 0  # velocity is yet the same for all lanes
+            v_min = vertices_at_time_step[0][lane_idx][1]
+            v_max = vertices_at_time_step[0][lane_idx][2]
+            print("predicted velocity interval of obstacle with id =", cpp_obstacle[0], "at time_step =", i, ": [",
+                  v_min, ",", v_max, "]")
 
     # for phantom object from spot, create new cr_obstacle
     if k >= len(cr_scenario.dynamic_obstacles):

@@ -1,41 +1,39 @@
-# Commonroad stuff (To be checked, what is needed when)
 from commonroad.common.file_reader import CommonRoadFileReader
-from commonroad.common.file_writer import CommonRoadFileWriter
-from commonroad.scenario.scenario import Scenario
-from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, Obstacle, ObstacleType
-import matplotlib.pyplot as plt
-from commonroad.visualization.draw_dispatch_cr import draw_object
-from typing import Union, List, Set, Dict, Tuple
-from collections import defaultdict
-from commonroad.planning.planning_problem import PlanningProblem
-
-# Needed for Commonroad prediction
+from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, ObstacleType
+from commonroad.scenario.trajectory import State
 from commonroad.geometry.shape import Rectangle, Circle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
-from commonroad.scenario.trajectory import State
-import numpy as np
+from commonroad.visualization.draw_dispatch_cr import draw_object
 
-from Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
+from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
 
-# Custom interface
 import spot
 # from spot import updateScenario
 # from spot import removeScenario
 # from spot import doOccupancyPrediction
 # from spot import registerScenario
 
-# ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
-scenario_name = 'DEU_Muc-3_1_T-1'
-scenario_path = 'unittest_data/'  # or use path/to/commonroad_scenarios
+import numpy as np
+import matplotlib.pyplot as plt
 
+# ------------------------------- User settings ----------------------------------- #
+scenario_name = 'DEU_Muc-3_1_T-1'
+scenario_path = './unittest_data/'  # or use path/to/commonroad_scenarios
+
+start_time = 0.0
+time_step_size = 0.1
+end_time = 15 * time_step_size + start_time
+num_threads = 4
+
+consider_occlusion = False  # set to True if you want SPOT to create phantom obstacles
+write_output_to_xml = False  # set to True if you want SPOT to create an xml file in ./results
+
+# ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
 cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
-# Add here (py::list py_obstacles, py::object py_myCar, py::object py_roadNetwork, py::list py_timeInterval, int num_threads);
 
 # --------------------------- (Optionally) create field-of-view of the ego vehicle ----------------------------------- #
-consider_occlusion = False  # set to True if you want SPOT to create phantom obstacles
 field_of_view = np.empty([0, 2], float)
-
 if consider_occlusion:
     # sensor_area is (currently) circle with radius of sensor_range and discretization with num_measurement_points
     field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem_set, sensor_range=75,
@@ -54,7 +52,7 @@ if test:
 update_dict = {
     "obstacles": {
         0: { # 0 means that all obstacles will be changed
-            "a_max": 2.0,
+            "a_max": 6.0,
             "compute_occ_m1": True,
             "compute_occ_m2": True,
             "compute_occ_m3": True
@@ -63,7 +61,7 @@ update_dict = {
     "egoVehicle": {
         0: { # ID is ignored for ego vehicle
             "a_max": 1.0,
-            "length": 30.0,
+            "length": 5.0,
             "width": 2.0
         }
     }
@@ -72,10 +70,6 @@ test = spot.updateProperties(spot_scenario_id, update_dict)
 print('Update Properties finished with status:', test)
 
 # --------------------------- Occupancy calculation ----------------------------------- #
-start_time = 0.0
-time_step_size = 0.1
-end_time = 15 * time_step_size + start_time
-num_threads = 2
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,
       '] with step size of ', time_step_size)
 # py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep, py::float_ &EndTime, py::int_ &NumThreads)
@@ -132,8 +126,9 @@ for cpp_obstacle in test:
     k += 1
 
 # --------------------------- write and display result ----------------------------------- #
-test = spot.writeScenarioToXML(spot_scenario_id, "DEU_Muc-3_1_S-1.xml")
-print('write Spot Scenario to XML finished with status:', test)
+if write_output_to_xml:
+    test = spot.writeScenarioToXML(spot_scenario_id, scenario_name)
+    print('write Spot Scenario to XML finished with status:', test)
 
 plt.clf()
 plt.cla()

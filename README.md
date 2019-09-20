@@ -2,7 +2,9 @@
 
 A tool for the set-based prediction of traffic participants. **This code is for internal use only!** (A public version with license file will be released later.)
 
-The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported, where the latter also facilitates a visualization by RVIZ.
+The software is written in C++ and tested on Linux. An interface to Python 3 (via commonroad-io) and ROS is supported, where the latter also facilitates a visualization by RVIZ.
+
+The usage of [CLion](https://www.jetbrains.com/clion/) as IDE is strongly recommended. Project settings for CLion are included in this repository.
 
 References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/).
 
@@ -23,22 +25,33 @@ For running spot in ROS, you will additionally need:
 
 ## Installation SPOT with Python-Interface (using commonroad-io)
 
-This guide demonstrates how to compile spot as dynamic library in order to use functions and objects from Python3.
+This guide demonstrates how to compile spot as dynamic library in order to use its prediction from commonroad-io in Python3.
 
-1. Download the branch `develop` of [commonroad-io](https://gitlab.lrz.de/commonroad/root/tree/develop) (will be moved to https://gitlab.lrz.de/tum-cps soon).
+It is assumed that you have installed [Anaconda](http://www.anaconda.com/download/#download) as Python distribution. (If you already have installed commonroad-io in an environment called `commonroad-py36` and this env is activated, start with step 4.)
 
-2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/commonroad/root/blob/develop/tools/commonroad_io/Python/README_develop.rst).
-
-3. Optionally (for handling uncertain intial states), replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
+1. Create a Conda environment with Python3.6 and pip:
     ```
-	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
-	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
-	./commonroad-io/obstacle.py --> path/to/commonroad_io/Python/commonroad/scenario
+	$ conda create -n commonroad-py36 python=3.6 pip
+
     ```
+1.  Activate your environment:
+    ```
+    $ source activate commonroad-py36
+    ```
+1. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip:
+    ```
+	$ pip install commonroad-io
 
-4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
+    ```
+1. Compile the extension of spot:
+    ```
+    $ python setup.py build_ext -i
+    ```
+1. In CLion, open `.interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface.
 
-5. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
+Optionally, if you require the handling of uncertain intial states, copy the files in `.interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py36/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
+
+Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
 
 **If you need superuser rights (sudo):**
 

@@ -5,7 +5,7 @@ A tool for the set-based prediction of traffic participants. **This code is only
 The software is written in C++ and tested on Linux. An interface to Python 3 (via commonroad-io) and ROS is supported, where the latter also facilitates a visualization by RVIZ.
 The usage of [CLion](https://www.jetbrains.com/clion/) as IDE is strongly recommended. Project settings for CLion are included in this repository.
 
-This readme provides information on [how to get started](#geting-started) and for [development](#development). For further information, see the [Wiki](https://gitlab.lrz.de/cps/spot-cpp/wikis/home) (and especially the [FAQ](https://gitlab.lrz.de/cps/spot-cpp/wikis/FAQ)).
+This readme provides information on [how to get started](#1-geting-started) and for [development](#2-development). For further information, see the [Wiki](https://gitlab.lrz.de/cps/spot-cpp/wikis/home) (and especially the [FAQ](https://gitlab.lrz.de/cps/spot-cpp/wikis/FAQ)).
 You can build the doxygen documentation as described below.
 
 The tool SPOT is introduced in the paper *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)*. Further relevant publications can be accessed [here](https://www6.in.tum.de/people/markus-koschi-msc/).

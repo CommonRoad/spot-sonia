@@ -25,6 +25,7 @@ time_step_size = 0.1
 end_time = 15 * time_step_size + start_time
 num_threads = 4
 
+update_obstacle_parameters = False  # whether you want to modify the default predition prameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
@@ -49,26 +50,27 @@ if test:
     quit()
 
 # --------------------------- Update obstacle params ----------------------------------- #
-# Play around a bit with these params and see what happens..
-update_dict = {
-    "obstacles": {
-        0: {  # 0 means that all obstacles will be changed
-            "a_max": 6.0,
-            "compute_occ_m1": True,
-            "compute_occ_m2": True,
-            "compute_occ_m3": True
-        }
-    },
-    "egoVehicle": {
-        0: {  # ID is ignored for ego vehicle
-            "a_max": 1.0,
-            "length": 5.0,
-            "width": 2.0
+if update_obstacle_parameters:
+    # Play around a bit with these params and see what happens..
+    update_dict = {
+        "obstacles": {
+            0: {  # 0 means that all obstacles will be changed
+                "a_max": 6.0,
+                "compute_occ_m1": True,
+                "compute_occ_m2": True,
+                "compute_occ_m3": True
+            }
+        },
+        "egoVehicle": {
+            0: {  # ID is ignored for ego vehicle (which is created based on cr_planning problem)
+                "a_max": 1.0,
+                "length": 5.0,
+                "width": 2.0
+            }
         }
     }
-}
-test = spot.updateProperties(spot_scenario_id, update_dict)
-print('Update Properties finished with status:', test)
+    test = spot.updateProperties(spot_scenario_id, update_dict)
+    print('Update Properties finished with status:', test)
 
 # --------------------------- Occupancy calculation ----------------------------------- #
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,

@@ -29,6 +29,8 @@ This guide demonstrates how to compile spot as dynamic library in order to use i
 
 It is assumed that you have installed [Anaconda](http://www.anaconda.com/download/#download) as Python distribution. (If you already have installed commonroad-io in an environment called `commonroad-py36` and this env is activated, start with step 4.)
 
+1. Open a terminal in the directory of your local spot-cpp repository.
+
 1. Create a Conda environment with Python3.6 and pip:
     ```
 	$ conda create -n commonroad-py36 python=3.6 pip
@@ -47,9 +49,9 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
     ```
     $ python setup.py build_ext -i
     ```
-1. In CLion, open `.interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface.
+1. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface.
 
-Optionally, if you require the handling of uncertain intial states, copy the files in `.interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py36/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
+Optionally, if you require the handling of uncertain intial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py36/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
 
 Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
 

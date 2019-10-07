@@ -24,17 +24,17 @@
 ///     result = registerScenario(1, lanelets, dynamicObstacles, planning_list)
 /// \endcode
 ///
-/// \param[in] ScenarioID = Unique Id for differentiation between different Scenarios
-/// \param[in] py_lanelets = Python-List of instances of the Commonroad class "Lanelet"
-/// \param[in] py_dynamicObstacles = Python-List of instances of the Commonroad class "DynamicObstacle"
-/// \param[in] py_planningProblem = One instance of the Commonroad class "PlanningProblem" wrapped in a python-list
-///            e.g. scenario, planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
-///                 planning_problem = list(planning_problem_set.planning_problem_dict.values())[0]
+/// \param[in] ScenarioID Unique Id for differentiation between different Scenarios
+/// \param[in] py_lanelets Python-List of instances of the Commonroad class "Lanelet"
+/// \param[in] py_dynamicObstacles Python-List of instances of the Commonroad class "DynamicObstacle"
+/// \param[in] py_planningProblem One instance of the Commonroad class "PlanningProblem" wrapped in a python-list
+/// \param[in] py_fieldOfView <b>[optional argument]</b> polygon as np.array (n x 2) describing the field of view of the
+/// ego vehicle
 ///
-/// \returns Integer, that indicates if function terminated successfully
+/// \returns Integer that indicates if function terminated successfully
 /// \note Variables with python specific types contain a "py_" prefix
 uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
-                            py::list &py_planningProblem) {
+                            py::list &py_planningProblem, py::array_t<double> &py_fieldOfView) {
     // todo Possible to give parameters as const? (as c++ shouldn't change the python side)
 
     // todo With addition of pedestrianLanelets later on:
@@ -75,11 +75,43 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
     TranslatePythonTypes::convertEgoVehicle(py_planningProblem, tempEgo); // outsourced function
 
+    //------------------------------- Field of view -------------------------------
+    std::shared_ptr<std::vector<vertice>> tmpFieldOfView;
+
+    if (py_fieldOfView && py_fieldOfView.size() > 0) {
+        // Copy np.ndarray based on https://stackoverflow.com/questions/49582252/pybind-numpy-access-2d-nd-arrays
+        auto py_buffer = py_fieldOfView.request(); // request() accesses numpy header of type py::buffer_info
+        if (py_buffer.shape[0] < 3 || py_buffer.shape[1] != 2) {
+            throw std::invalid_argument(
+                "Dimensions of py_fieldOfView are incompatible. Expected n x 2 with n >= 3, but received " +
+                std::to_string(py_buffer.shape[0]) + " x " + std::to_string(py_buffer.shape[1]));
+        }
+        std::vector<vertice> VectorFieldOfView;
+        double *py_verticeList = (double *)py_buffer.ptr;
+        for (size_t idx = 0; idx < py_buffer.shape[0]; idx++) {
+            VectorFieldOfView.emplace_back(vertice{py_verticeList[idx * 2], py_verticeList[idx * 2 + 1]});
+        }
+        tmpFieldOfView = std::make_shared<std::vector<vertice>>(VectorFieldOfView);
+        std::cout << "Successfully converted field of view from Python" << std::endl;
+    }
+
     //------------------------------- Add scenario to Spot  -------------------------------
     // Create Scenario --> Move containers to scenario instance
     Spot *SpotInterface = Spot::getInstance();
     return SpotInterface->registerScenario(py::cast<int>(ScenarioID), std::move(tempLaneletContainer),
-                                           std::move(tempObstacleContainer), std::move(tempEgo));
+                                           std::move(tempObstacleContainer), std::move(tempEgo),
+                                           std::move(tmpFieldOfView));
+}
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function is called from the Python-interface to create a new scenario
+///
+/// \overload
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+                            py::list &py_planningProblem) {
+    // create dummy and call overlaoded py_registerScenario (default argument did not work with bindings)
+    auto dummy_py_fieldOfView = py::array_t<double>();
+    py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

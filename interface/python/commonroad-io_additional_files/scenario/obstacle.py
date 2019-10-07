@@ -1,7 +1,3 @@
-#It might be obsolete to overwrite the commonroad file with this SPOT-version
-# with the new interface (but more investigation needed)
-#But a quick compare of both files indicated this
-
 import enum
 import warnings
 import numpy as np
@@ -17,10 +13,10 @@ from commonroad.scenario.trajectory import State
 __author__ = "Stefanie Manzinger, Christian Pek"
 __copyright__ = "TUM Cyber-Physical Systems Group"
 __credits__ = ["Priority Program SPP 1835 Cooperative Interacting Automobiles, BMW Group, KO-HAF"]
-__version__ = "2018.1"
+__version__ = "2019.1"
 __maintainer__ = "Stefanie Manzinger"
 __email__ = "commonroad@in.tum.de"
-__status__ = "Released"
+__status__ = "in development"
 
 
 @enum.unique
@@ -183,6 +179,11 @@ class StaticObstacle(Obstacle):
             self.initial_state.position, self.initial_state.orientation)
         return Occupancy(time_step=time_step, shape=shape)
 
+    def __str__(self):
+        obs_str = 'Static Obstacle:\n'
+        obs_str += '\nid: {}'.format(self.obstacle_id)
+        obs_str += '\ninitial state: {}'.format(self.initial_state)
+        return obs_str
 
 class DynamicObstacle(Obstacle):
     """ Class representing dynamic obstacles as defined in CommonRoad. Each dynamic obstacle has stored its predicted
@@ -224,8 +225,8 @@ class DynamicObstacle(Obstacle):
         """
         occupancy = None
 
-        if time_step == 0:
-            # ToDo: uncertain states; change this
+        if time_step == self.initial_state.time_step:
+            # ToDo: possibly change such that not only the center of uncertain states is used
             if isinstance(self.initial_state.position, Shape):
                 position = self.initial_state.position.center
             elif isinstance(self.initial_state.position, ValidTypes.ARRAY):
@@ -236,15 +237,14 @@ class DynamicObstacle(Obstacle):
             if isinstance(self.initial_state.orientation, ValidTypes.NUMBERS):
                 orientation = self.initial_state.orientation
             elif isinstance(self.initial_state.orientation, AngleInterval):
-                orientation = 0.5*(self.initial_state.orientation.start + self.initial_state.orientation.end)
+                orientation = 0.5 * (self.initial_state.orientation.start + self.initial_state.orientation.end)
             else:
                 raise TypeError('<DynamicObstacle/occupancy_at_time> Expected instance of %s or %s. Got %s '
                                 'instead.' % (ValidTypes.NUMBERS, AngleInterval,
                                               self.initial_state.orientation.__class__))
-            shape = self.obstacle_shape.rotate_translate_local(
-                position, orientation)
+            shape = self.obstacle_shape.rotate_translate_local(position, orientation)
             occupancy = Occupancy(time_step, shape)
-        elif self._prediction is not None:
+        elif time_step > self.initial_state.time_step and self._prediction is not None:
             occupancy = self._prediction.occupancy_at_time_step(time_step)
         return occupancy
 
@@ -263,3 +263,9 @@ class DynamicObstacle(Obstacle):
         if self._prediction is not None:
             self.prediction.translate_rotate(translation, angle)
         self._initial_state = self._initial_state.translate_rotate(translation, angle)
+
+    def __str__(self):
+        obs_str = 'Dynamic Obstacle:\n'
+        obs_str += '\nid: {}'.format(self.obstacle_id)
+        obs_str += '\ninitial state: {}'.format(self.initial_state)
+        return obs_str

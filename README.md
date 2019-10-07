@@ -1,12 +1,16 @@
 # Readme for SPOT-C++
 
-A tool for the set-based prediction of traffic participants. **This code is for internal use only!** (A public version with license file will be released later.)
+A tool for the set-based prediction of traffic participants. **This code is only for internal use in the Professorship Cyber-Physical Systems at the Technical University of Munich!** (A public version with license file will be released later.)
 
-The software is written in C++ and tested on Linux. An interface to Python 3 and ROS is supported, where the latter also facilitates a visualization by RVIZ.
+The software is written in C++ and tested on Linux. An interface to Python 3 (via commonroad-io) and ROS is supported, where the latter also facilitates a visualization by RVIZ.
+The usage of [CLion](https://www.jetbrains.com/clion/) as IDE is strongly recommended. Project settings for CLion are included in this repository.
 
-References: *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)* and further [publications](https://www6.in.tum.de/people/markus-koschi-msc/).
+This readme provides information on [how to get started](#1-geting-started) and for [development](#2-development). For further information, see the [Wiki](https://gitlab.lrz.de/cps/spot-cpp/wikis/home) (and especially the [FAQ](https://gitlab.lrz.de/cps/spot-cpp/wikis/FAQ)).
+You can build the doxygen documentation as described below.
 
-# Getting Started
+The tool SPOT is introduced in the paper *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)*. Further relevant publications can be accessed [here](https://www6.in.tum.de/people/markus-koschi-msc/).
+
+# 1. Getting Started
 
 ## Requirements
 
@@ -20,29 +24,40 @@ The required dependencies for running spot are:
 For running spot in ROS, you will additionally need:
 * ROS Kinetic or ROS Melodic
 
+## Generate doxygen documentation
+1. Open a terminal in the directory `./doc` of of your local spot-cpp repository, and compile the documentation:
+
+        $ doxygen doxyfile.in
+
+2. View the documentation (e.g. in a browser) by opening `./doc/html/index.html`.
 
 ## Installation SPOT with Python-Interface (using commonroad-io)
 
-This guide demonstrates how to compile spot as dynamic library in order to use functions and objects from Python3.
+This guide demonstrates how to compile spot as dynamic library in order to use its prediction from commonroad-io in Python3.
 
-1. Download the branch `develop` of [commonroad-io](https://gitlab.lrz.de/commonroad/root/tree/develop) (will be moved to https://gitlab.lrz.de/tum-cps soon).
+It is assumed that you have installed [Anaconda](http://www.anaconda.com/download/#download) as Python distribution. (If you already have installed commonroad-io in an environment called `commonroad-py36` and this env is activated, start with step 4.)
 
-2. Install commonroad-io as described in [README_develop.rst](https://gitlab.lrz.de/commonroad/root/blob/develop/tools/commonroad_io/Python/README_develop.rst).
+1. Open a terminal in the directory of your local spot-cpp repository.
 
-3. Optionally (for handling uncertain intial states), replace the files in the respective folders of your commonroad-io repository by the files contained in this repository in ./commonroad-io/:
-    ```
-	./commonroad-io/prediction.py --> path/to/commonroad_io/Python/commonroad/prediction
-	./commonroad-io/file_writer.py --> path/to/commonroad_io/Python/commonroad/common
-	./commonroad-io/obstacle.py --> path/to/commonroad_io/Python/commonroad/scenario
-    ```
+2. Create a Conda environment with Python3.6 and pip:
 
-4. Activate your commonroad Conda environment (`source activate commonroad-py36`) and then compile the extension of spot with `python setup.py build_ext -i`. Please make sure that a valid version of gcc is set as your compiler in the setup.py file (line 19 and 20): `os.environ['CC'] = '/path/to/gcc'` 
+        $ conda create -n commonroad-py36 python=3.6 pip
 
-5. Run `Call_SpotInterface.py` for testing and to see how to work with the interface.
+3.  Activate your Conda environment:
 
-**If you need superuser rights (sudo):**
+        $ source activate commonroad-py36
 
-Because using sudo uses a different PATH than your user environment, you need to be sure to specify that you want to use Anaconda's python interpreter rather than the system python. You can check which one is being run with the following command sudo which python. To fix this, and point to Anaconda's python interpreter, specify the full path to the correct interpreter: `sudo /path/to/anaconda/bin/python setup.py build_ext -i`.
+4. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip:
+
+        $ pip install commonroad-io
+
+5. Compile the extension of spot:
+
+        $ python setup.py build_ext -i
+
+6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface.
+
+Optionally, if you require the handling of uncertain intial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py36/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
 
 
 ## Installation SPOT-Standalone
@@ -50,12 +65,14 @@ Because using sudo uses a different PATH than your user environment, you need to
 This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
 1. Compile the project: 
-    ```bash
-    cmake .
-    cmake --build . --target spot_exec
-    ```
 
-2. Run spot: `./spot_exec`.
+        $ cmake .
+        $ cmake --build . --target spot_exec
+
+2. Run spot:
+
+        $ ./spot_exec
+
 
 ## Installation for ROS
 
@@ -65,34 +82,33 @@ Before being able to configure the spot package for ROS, you will need to have R
 http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 1. Install ROS
-    ```bash
-    sudo apt update
-    sudo apt install ros-melodic-desktop-full
-    sudo apt-get install python-rospkg
-    ```
+
+        $ sudo apt update
+        $ sudo apt install ros-melodic-desktop-full
+        $ sudo apt-get install python-rospkg
+
 2. Setup your environment
-    ```bash
-    echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc
-    source ~/.bashrc
-    ```
+
+        $ echo "source /opt/ros/melodic/setup.bash" >> ~/.bashrc
+        $ source ~/.bashrc
+
 3. Create a Catkin workspace
-    ```bash
-    mkdir -p catkin_ws/src && cd catkin_ws
-    catkin_make
-    ```
+
+        $ mkdir -p catkin_ws/src && cd catkin_ws
+        $ catkin_make
+
 
 #### Configuring the ROS package
 
 1. Configure a ROS environment.
 
 2. Install JSK Rviz plugins: 
-    ```bash
-    sudo apt-get install ros-melodic-jsk-rviz-plugins
-    ```
+
+        $ sudo apt-get install ros-melodic-jsk-rviz-plugins
+
     or 
-    ```bash
-    sudo apt-get install ros-kinetic-jsk-rviz-plugins
-    ```
+
+        $ sudo apt-get install ros-kinetic-jsk-rviz-plugins
 
 3. Place this framework in the source folder of your ROS environment.
 
@@ -104,28 +120,27 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 5. (not always necessary) Set your C++ compiler: `export CXX=/path/to/compiler`
 
 6. Build spot: 
-    ```bash
-    catkin_make -DVARIANT=ROS
-    ```
+
+        $ catkin_make -DVARIANT=ROS
 
 7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.
 
 8. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
-    ```
-    rosrun spot spot
-    ```
+
+        $ rosrun spot spot
 
 9. Start a talker node: 
-    ```
-    rosrun spot talker.py
-    ```
-    
-10. Start ROS: `roscore`
+
+        $ rosrun spot talker.py
+
+10. Start ROS:
+
+        $ roscore
 
 11. Start RVIZ and change the fixed_frame to my_frame. We need to configure rviz and can do this using the configuration file *interface/ros/rviz_config* by starting rviz with 
-    ```bash
-    rviz -d interface/ros/rviz_config.rviz
-    ```
+
+        $ rviz -d interface/ros/rviz_config.rviz
+
     Alternatively, you can add the following markers manually:
 
 	- jsk_recognition_msgs/BoundingBoxArray with topic /initial_array
@@ -134,65 +149,57 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 	- MarkerArray with topic /lanelet_viz
 
     If RVIZ gives the the error 'No tf data. Actual error: Fixed Frame [world] does not exist', start a new terminal and execute: 
-    ```
-    rosrun tf static_transform_publisher 0 0 0 0 0 0 1 map my_frame 10
-    ```
+
+        $ rosrun tf static_transform_publisher 0 0 0 0 0 0 1 map my_frame 10
+
 
 **Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
 
-# Development
+
+# 2. Development
+
+## Branching Model
+
+The branch `master` is always deployable. New features or fixes are developed in separate branches (e.g. `feature_ROS`) and eventually merged to `master` via pull request.
+(Thus, we do not use the [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) but the more simple [GitHub flow](https://guides.github.com/introduction/flow/index.html).)
+
+## Coding Standards
+
+We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
+Clang-format is defined accordingly for this project and included in the repository.
 
 ## Running the tests
 
 To run the spot unit-tests, use the *spot_test* build target to build and run the tests using 
-```bash
-cmake .
-cmake --build . --target spot_test && ./spot_test
-```
 
-## Generate test coverage report
+    $ cmake .
+    $ cmake --build . --target spot_test && ./spot_test
+
+## Generate report of the test coverage
 
 *gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run
-```bash
-sudo apt-get install gcovr
-```
+
+    $ sudo apt-get install gcovr
 
 Generate the coverage report with
-```bash
-cmake .
-cmake --build . --target spot_coverage
-```
+
+    $ cmake .
+    $ cmake --build . --target spot_coverage
+
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.
 
 ## Running the Python interface tests
 
 The Python interface tests are designed to verify that the interface does not make any errors during copying and casting Python input over the PyBind interface. To run these, we recommend you have the *nosetest* Python module installed. To install the module, run
 
-```bash
-pip install nose
-```
+    $ pip install nose
 
-With nose installed, you can execute 
-```bash
-nosetests src/unitTests/python_interface_test.py
-```
-to run the interface tests.
-Remember to have the conda environment activated (conda activate commonroad-py36).
+With nose installed and your Conda environment activated, you can run the interface tests:
 
-## Generate automatic documentation from source code (with doxygen)
-1. Open terminal in sub-directory "doc"
-2. Cmd ```doxygen doxyfile.in ```
-3. Output is located in same directory in folder "html": Open "index.html"
-
-Important keywords for changes in the doxyfile: INPUT, RECURSIVE, EXCLUDE
+    $ nosetests src/unitTests/python_interface_test.py
 
 
-## Branching Model
+## Changing the doxygen documentation (automatic documentation from source code)
+The doxygen documentation is configured by `doc/doxyfile.in`.
+In the doxyfile, these keywords are important if you make changes in the code structure: `INPUT`, `EXCLUDE`
 
-The branch `master` is always deployable. New features or fixes are developed in separate branches (e.g. `feature_ROS`) and eventually merged to `master` via pull request.
-
-We do not use [GitLab flow](https://gitlab.lrz.de/help/workflow/gitlab_flow.md) but the more simple [GitHub flow](https://guides.github.com/introduction/flow/index.html).
-
-## Coding Standards
-
-We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).

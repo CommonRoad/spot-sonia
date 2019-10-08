@@ -7,7 +7,7 @@
 #include "../lanelets/vehicularLanelet.h"
 #include <variant>
 
-enum class classType { Truck = 1, Car, Motorcycle, Cyclist, Pedestrian, Static };
+enum class classType { Truck = 1, Car, Motorcycle, Bicycle, Pedestrian, Static };  // ToDo: required?
 
 struct occTypes {
     std::vector<lane *> forLane;

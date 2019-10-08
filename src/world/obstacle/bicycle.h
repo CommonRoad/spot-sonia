@@ -1,22 +1,22 @@
 /*
- * class of cyclists
+ * class of bicycle
  */
 
-#ifndef HEADER_CYCLIST
-#define HEADER_CYCLIST
+#ifndef HEADER_BICYCLE
+#define HEADER_BICYCLE
 
 #include "vehicle.h"
 
 #include <limits>
 
-class cyclist : public vehicle {
+class bicycle : public vehicle {
   public:
     /*
      * constructor
      */
-    cyclist() : vehicle(){};
+    bicycle() : vehicle(){};
 
-    cyclist(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
+    bicycle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;
@@ -33,7 +33,7 @@ class cyclist : public vehicle {
         alphaMax = 75.0;
     }
 
-    cyclist(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
+    bicycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
             bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;

@@ -16,18 +16,19 @@
 #ifndef NEW_INTERFACE_SCENARIO_H
 #define NEW_INTERFACE_SCENARIO_H
 
-#include "lane/lane.h"
-#include "lanelets/vehicularLanelet.h"
-#include <iostream>
-#include <variant>
-//#include "obstacle/vehicle.h" //todo change to subclasses?
+#include "../auxiliaryDefs/structs.h"
 #include "../geometry/circle.h"
 #include "../geometry/rectangle.h"
+#include "lane/lane.h"
+#include "lanelets/vehicularLanelet.h"
 #include "obstacle/egoVehicle.h"
+#include "obstacle/passengerCar.h"
 #include "obstacle/pedestrian.h"
+#include "obstacle/bicycle.h"
 #include "obstacle/staticObstacle.h"
 
-#include "../auxiliaryDefs/structs.h"
+#include <iostream>
+#include <variant>
 #include <chrono> // for high_resolution_clock
 #include <memory>
 #include <omp.h>

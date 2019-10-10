@@ -275,7 +275,7 @@ uint8_t py_removeScenario(py::int_ &ScenarioID) {
 /// \return Indicator if removal was successful
 uint8_t py_updateProperties(
     py::int_ &ScenarioID,
-    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams) {
+    std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams) {
     Spot *SpotInterface = Spot::getInstance();
     return SpotInterface->updateProperties(ScenarioID, UpdateParams);
 }

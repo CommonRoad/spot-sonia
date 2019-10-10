@@ -489,9 +489,9 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 ///          2 = obstacle property not found
 ///          more return values to be defined
 uint8_t Scenario::updateProperties(
-    const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
+    const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
     if (UpdateParams.count("obstacles")) {
-        std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate = UpdateParams.at("obstacles");
+        std::map<size_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate = UpdateParams.at("obstacles");
         for (auto const &[key, val] : ObstUpdate) {
             if (key > 0) {
                 std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(key);
@@ -519,7 +519,7 @@ uint8_t Scenario::updateProperties(
     }
 
     if (UpdateParams.count("egoVehicle")) {
-        std::map<uint8_t, std::map<std::string, std::variant<bool, float>>> EgoVehicleUpdate =
+        std::map<size_t, std::map<std::string, std::variant<bool, float>>> EgoVehicleUpdate =
             UpdateParams.at("egoVehicle");
 
         for (auto const &map : EgoVehicleUpdate) {

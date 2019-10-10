@@ -567,11 +567,11 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     time_t t = time(0); // get time now
     struct tm *now = localtime(&t);
     // construct string from given int data
-    std::string date = std::to_string(now->tm_mday);
+    std::string date = std::to_string(now->tm_year + 1900);
     date += "-";
     date += std::to_string(now->tm_mon + 1);
     date += "-";
-    date += std::to_string(now->tm_year + 1900);
+    date += std::to_string(now->tm_mday);
 
     // create new xml document
     pugi::xml_document doc;
@@ -579,12 +579,18 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     // add node
     pugi::xml_node commonRoad = doc.append_child("commonRoad");
 
-    // add attributes to common road start node
+    // add attributes to commonroad root node
     commonRoad.append_attribute("benchmarkID") = xmlFile.c_str();
     commonRoad.append_attribute("commonRoadVersion") = "2018b";
     commonRoad.append_attribute("date") = date.c_str();
     timeStepSize = floor(timeStepSize * 100.00 + 0.5) / 100.00; // round to two decimal places
-    commonRoad.append_attribute("timeStepSize") = timeStepSize;
+    commonRoad.append_attribute("timeStepSize") =
+        timeStepSize; // ToDo: precision is not defined; set precision using
+                      // https://stackoverflow.com/questions/47533234/pugi-xml-how-to-set-the-precision-for-float-numbers
+    commonRoad.append_attribute("author") = "Markus Koschi";
+    commonRoad.append_attribute("affiliation") = "Technical University of Munich, Germany";
+    commonRoad.append_attribute("source") = "Set-based Prediction of Traffic Participants (SPOT)";
+    commonRoad.append_attribute("tags") = "";
 
     // write lanelets
     for (size_t i = 0; i < VehLaneletList.size(); i++) {
@@ -622,8 +628,8 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
         // add successors
         for (size_t j = 0; j < VehLaneletList[i]->getSuccessors().size(); j++) {
-            pugi::xml_node succecessor = curLanelet.append_child("succecessor");
-            succecessor.append_attribute("ref") = VehLaneletList[i]->getSuccessors()[j]->getId();
+            pugi::xml_node successor = curLanelet.append_child("successor");
+            successor.append_attribute("ref") = VehLaneletList[i]->getSuccessors()[j]->getId();
         }
 
         // add adjacent left lanelet
@@ -706,6 +712,9 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node exact2 = velocity.append_child("exact");
                 exact2.append_child(pugi::node_pcdata)
                     .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                pugi::xml_node time = initial_st.append_child("time");
+                pugi::xml_node exact3 = time.append_child("exact");
+                exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             } else if (dynamic_cast<pedestrian *>(ObstacleList[i].get())) {
                 pugi::xml_node type = curObstacle.append_child("type");
                 type.append_child(pugi::node_pcdata).set_value("pedestrian");
@@ -728,6 +737,9 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node exact2 = velocity.append_child("exact");
                 exact2.append_child(pugi::node_pcdata)
                     .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                pugi::xml_node time = initial_st.append_child("time");
+                pugi::xml_node exact3 = time.append_child("exact");
+                exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             }
 
             // Only create occupancy node if prediction has been made
@@ -769,6 +781,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     std::string temp = xmlFile;
     size_t found = temp.find_last_of("/");
     output_name += temp.substr(found + 1);
+    output_name += ".xml";
 
     // Addition: Check if the directory exists: If not, the results folder is created
     // With C++17 can simply used std::filesystem for system independent check

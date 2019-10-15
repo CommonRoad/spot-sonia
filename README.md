@@ -17,7 +17,7 @@ The tool SPOT is introduced in the paper *[M. Koschi and M. Althoff, SPOT: A too
 The required dependencies for running spot are:
 
 * gcc >= 7.0.0
-* Boost >= 1.66.0
+* Boost == 1.66.0
 * CPython >= 3.6
 * Pybind11 >= 2.2
 

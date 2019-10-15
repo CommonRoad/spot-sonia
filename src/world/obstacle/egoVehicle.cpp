@@ -208,6 +208,7 @@ void egoVehicle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
     double laneletOrientation;
 
     // only select lanelets with orientation difference less than pi/5 compared to ego's orientation
+    // TODO updateInLane auch orientationError
     for (j = 0; j < lanelet_candidates.size(); j++) {
         laneletOrientation = calcAngleOfVerticesAtPosition(lanelet_candidates[j]->getCenter(), egoPosVertice);
         if (M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI) <

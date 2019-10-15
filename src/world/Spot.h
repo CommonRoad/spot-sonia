@@ -32,7 +32,7 @@ class Spot {
                              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView  = nullptr);
     uint8_t updateProperties(
         const int &ScenarioID,
-        const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams);
+        const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams);
     uint8_t removeScenario(const int &Id);
     uint8_t triggerOccupancyPrediction(const int &ScenarioID, const float &StartTime, const float &TimeStep,
                                        const float &EndTime, const int &NumThreads);

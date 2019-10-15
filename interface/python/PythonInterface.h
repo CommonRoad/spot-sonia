@@ -61,7 +61,7 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
 uint8_t py_removeScenario(py::int_ &ScenarioID);
 uint8_t py_updateProperties(
     py::int_ &ScenarioId,
-    std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams);
+    std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> UpdateParams);
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Define the interface-functions with pybind11:

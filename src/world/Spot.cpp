@@ -82,7 +82,7 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicu
 /// \return 0 if operation was successful, else error code
 uint8_t Spot::updateProperties(
     const int &ScenarioID,
-    const std::map<std::string, std::map<uint8_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
+    const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID) {
             return std::get<1>(Spot::ScenarioList.at(i))->updateProperties(UpdateParams);

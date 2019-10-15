@@ -232,8 +232,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // todo For now only small adaptions on previous functionality --> To clarify: Which types of obstacles should
         // be handled (Commonroad differentiates a lot of different types): Currently only CAR, PEDESTRIAN and
         // BICYCLE obstacles
-        // Additionally clarify how they should be handled on C++-side (currently only create
-        // "vehicle" for a car todo (Why even need different subclasses, if not used (what is intuition?))
+        // ToDo: Additionally revise how the default parameters of each class are set
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
         std::shared_ptr<dynamicObstacle> tempObstacle(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle type)
@@ -260,18 +259,18 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         bool IsRectangle = true;
 
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
-            tempObstacle = std::make_shared<vehicle>();
+            tempObstacle = std::make_shared<passengerCar>();
             IsRectangle = true;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
-            tempObstacle = std::make_shared<vehicle>(); // Old implmentation used "Bicycle" but to make it uniform
-                                                        // vehicle is used here
+            tempObstacle = std::make_shared<bicycle>();
             IsRectangle = true;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
             IsRectangle =
                 false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
         } else {
-            std::cout << "Unknown obstacle type (only car, bicycle and pedestrian are supported for now)" << std::endl;
+            std::cout << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
+                         << py_ObstacleType << std::endl;
             return 1; // Don't know obstacle type
         }
 

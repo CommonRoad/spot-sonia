@@ -26,6 +26,11 @@ std::vector<vehicularLanelet *> findLaneletByPosition(std::vector<vehicularLanel
                                                       double yPos);
 
 // algorithms for finding lanelets by shape
+
+std::vector<vehicularLanelet *> findIntersectionLanelets(std::vector<vehicularLanelet *> *lanelets, obstacle *obj,
+                                                         polygon_type *polygonShape);
+
+// finds if an obstacle intersects with lanelets
 bool findInLaneletByShape(std::vector<vehicularLanelet *> *lanelets, std::vector<vehicularLanelet *> *inLanelet,
                           obstacle *obj, bool *inRoadNetwork, polygon_type *polygonShape);
 std::vector<vehicularLanelet *> findInLaneletByShape(std::vector<vehicularLanelet *> &lanelets,

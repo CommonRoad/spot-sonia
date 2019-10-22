@@ -4,6 +4,7 @@
 #include "../../geometry/rectangle.h"
 #include "../../inputs/pugi_xml/pugixml.hpp"
 #include "../obstacle/vehicle.h"
+#include "vehicularLanelet.h"
 #include <stdexcept>
 #include <string.h>
 
@@ -11,6 +12,8 @@
 #include <boost/geometry.hpp>
 #include <boost/geometry/geometries/point_xy.hpp>
 #include <boost/geometry/geometries/polygon.hpp>
+
+namespace bg = boost::geometry;
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Search lanelets from a vector that don't have any predecessors
@@ -47,34 +50,28 @@ std::vector<vehicularLanelet *> findInLaneletByShape(std::vector<vehicularLanele
                                                      polygon_type *polygonShape) {
 
     std::vector<vehicularLanelet *> inLanelet;
-
-    size_t i;
-
-    for (i = 0; i < lanelets.size(); i++) {
-        if (boost::geometry::intersects(*polygonShape, lanelets[i]->getOuterPolygon())) {
-            inLanelet.emplace_back(lanelets[i]);
-        }
-    }
+    std::copy_if(lanelets.begin(), lanelets.end(), std::back_inserter(inLanelet),
+                 [polygonShape](auto val) { return bg::intersects(*polygonShape, val->getOuterPolygon()); });
+    // TODO: ask Markus why this does not check for ->getBoundingBox() first
 
     return inLanelet;
 }
 
-std::vector<vehicularLanelet *> findIntersectionLanelets(std::vector<vehicularLanelet *> *lanelets, obstacle *obj,
-                                                         polygon_type *polygonShape) {
+std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> *lanelets,
+                                                              polygon_type *polygonShape) {
 
     // copy intersection lanelets in order to delete lanelets which are already investigated
     std::vector<vehicularLanelet *> laneletsCopy = *lanelets;
 
     // only consider lanelets with opposite orientation if obstacle is in no lanelet with approx. same orientation
-    size_t i;
 
     std::vector<vehicularLanelet *> intersectionLanelets;
 
-    intersectionLanelets.reserve(laneletsCopy.size());
+    intersectionLanelets.reserve(lanelets->size());
 
     // check if obstacle intersects with any lanelet, add this lanelet to intersectionLanelets
     // also delete lanelet from lanelets, it is not considered anymore
-    for (i = 0; i < laneletsCopy.size(); i++) {
+    for (size_t i = 0; i < laneletsCopy.size(); i++) {
         if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getBoundingBox())) {
             if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getOuterPolygon())) {
                 intersectionLanelets.emplace_back(laneletsCopy[i]);
@@ -86,75 +83,33 @@ std::vector<vehicularLanelet *> findIntersectionLanelets(std::vector<vehicularLa
     return intersectionLanelets;
 }
 
-bool findInLaneletByShape(std::vector<vehicularLanelet *> *lanelets, std::vector<vehicularLanelet *> *inLanelet,
-                          obstacle *obj, bool *inRoadNetwork, polygon_type *polygonShape) {
-    // Construct
-    // vertice pos = vertice{obj->getXpos(), obj->getYpos()};
+bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *intersectionLanelets,
+                                         std::vector<vehicularLanelet *> *inLanelet, obstacle *obj) {
 
-    // double obstacleOrientation = obj->getOrientation();
-    // double orientation; // orientation of lanelet at obstacle position
-
-    // // copy intersection lanelets in order to delete lanelets which are already investigated
-    // std::vector<vehicularLanelet *> laneletsCopy = *lanelets;
-
-    // // only consider lanelets with opposite orientation if obstacle is in no lanelet with approx. same orientation
-    // std::vector<vehicularLanelet *> oppositeLanelets;
-    // size_t i, j;
-
-    // std::vector<vehicularLanelet *> intersectionLanelets;
-
-    // intersectionLanelets.reserve(laneletsCopy.size());
-
-    // // check if obstacle intersects with any lanelet, add this lanelet to intersectionLanelets
-    // // also delete lanelet from lanelets, it is not considered anymore
-    // for (i = 0; i < laneletsCopy.size(); i++) {
-    //     if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getBoundingBox())) {
-    //         if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getOuterPolygon())) {
-    //             intersectionLanelets.emplace_back(laneletsCopy[i]);
-    //             lanelets->erase(lanelets->begin() + i);
-    //         }
-    //     }
-    // }
     size_t i, j;
-
     std::vector<vehicularLanelet *> oppositeLanelets;
-    vertice pos = vertice{obj->getXpos(), obj->getYpos()};
 
-    double obstacleOrientation = obj->getOrientation();
     double orientation; // orientation of lanelet at obstacle position
+    double obstacleOrientation = obj->getOrientation();
+    // if obstacle intersects with any lanelet --> obstacle is in road network
 
-    std::vector<vehicularLanelet *> intersectionLanelets = findIntersectionLanelets(lanelets, obj, polygonShape);
-
-    // if obstacle intersects with any lanelet --> osbtacle is in road network
-    *inRoadNetwork = !intersectionLanelets.empty();
-    // if (!intersectionLanelets.empty()) {
-    //     *inRoadNetwork = true;
-    // }
-
-    for (i = 0; i < intersectionLanelets.size(); i++) {
+    vertice pos = vertice{obj->getXpos(), obj->getYpos()};
+    for (i = 0; i < intersectionLanelets->size(); i++) {
         // calculate orientation of lanelet at obstacle position
-        orientation = calcAngleOfVerticesAtPosition(intersectionLanelets[i]->getCenter(), pos);
+        orientation = calcAngleOfVerticesAtPosition((*intersectionLanelets)[i]->getCenter(), pos);
 
         // obstacle is only in a lanelet if it has approx. the same orientation
         if (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) <
             M_PI / 5 + obj->getOrientationError()) {
-            inLanelet->emplace_back(intersectionLanelets[i]);
+            inLanelet->emplace_back((*intersectionLanelets)[i]);
         } else if (inLanelet->empty() && (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) >
                                           4 * M_PI / 5 + obj->getOrientationError())) {
             // oppositeLanelets.emplace_back((*lanelets)[i]);
             // DONE: replaced this with intersectionLanelets[i] because that makes a lot more sense
             // TODO: show this to Markus
             // TODO: create test for this else branch
-            oppositeLanelets.emplace_back(intersectionLanelets[i]);
+            oppositeLanelets.emplace_back((*intersectionLanelets)[i]);
         }
-
-        // delete lanelet. It is not considered anymore
-        // for (j = 0; j < lanelets->size(); j++) {
-        //     if (intersectionLanelets[i] == (*lanelets)[j]) {
-        //         lanelets->erase(lanelets->begin() + j);
-        //         break;
-        //     }
-        // }
     }
 
     if (inLanelet->empty()) {

@@ -468,13 +468,13 @@ double closestLongitudinalReach(double t, double v0, double a_break, double a_lo
 
     // compute the relevant time
     if (constraint3 && std::abs(a_break) > 0.0000001) {
-        // as constraint3 holds, the velocity must not be negative
+        // as const_no_backward holds, the velocity must not be negative
         // v0/a_max refers to the time needed to reach v = 0
         t1 = min(v0 / (-a_break), t);
 
         // compute the traveled distance s = (1/2 * a * t^2) + (v0 * t) + (s0)
         xi = (0.5 * a_break * std::pow(t1, 2.0)) + (v0 * t1);
-    } else // constraint3 = false
+    } else // const_no_backward = false
     {
         // backward driving is allowed
         t1 = t;

@@ -22,8 +22,8 @@ class truck : public vehicle {
         a_max = amax;
         a_max_long = amax;  // maximal longitudinal acceleration
         a_min_long = -amax; // minimal longitudinal acceleration
-        const_no_backward = true;
-        const_no_lane_change = true;
+        constraint3 = true;
+        constraint5 = true;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
@@ -41,8 +41,8 @@ class truck : public vehicle {
         a_max = amax;
         a_max_long = amax_long; // maximal longitudinal acceleration
         a_min_long = amin_long; // minimal longitudinal acceleration
-        const_no_backward = true;
-        const_no_lane_change = true;
+        constraint3 = true;
+        constraint5 = true;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;

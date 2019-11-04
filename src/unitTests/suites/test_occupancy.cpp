@@ -626,7 +626,7 @@ TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain") {
     pedo.setNumVert(24);
     pedo.setComputeOccDynamicBased(true);
     pedo.setComputeOccRuleBased(false);
-    pedo.setbPerp(true);
+    pedo.setbCross(true);
     pedo.setbSlack(true);
     pedo.setbStop(true);
     pedo.setAmax(0.6);

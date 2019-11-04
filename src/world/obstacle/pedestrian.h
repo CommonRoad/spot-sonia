@@ -17,7 +17,7 @@ class pedestrian : public dynamicObstacle {
         computeOccDynamicBased = true;
         computeOccRuleBased = true;
         bstop = true;
-        bperp = true;
+        bcross = true;
         bslack = true;
         bprio = true;
         a_max = 0.6;
@@ -36,7 +36,7 @@ class pedestrian : public dynamicObstacle {
     }
 
     pedestrian(double amax, double astop, double vmax, size_t numVert, bool occDynamicBased, bool occRuleBased,
-               double d_slack, bool b_stop, bool b_slack, bool b_perp)
+               double d_slack, bool b_stop, bool b_slack, bool b_cross)
         : dynamicObstacle() {
         num_vert = numVert;
         computeOccDynamicBased = occDynamicBased;
@@ -46,7 +46,7 @@ class pedestrian : public dynamicObstacle {
         a_max = amax;
         a_stop = astop;
         bstop = b_stop;
-        bperp = b_perp;
+        bcross = b_cross;
         dslack = d_slack;      // distance by how much the vehicular lanelets can be entered
         v_max = vmax;          // 7.2 km/h
         dperp = 2;             // Pre-defined width of perpendicular crossing
@@ -71,7 +71,7 @@ class pedestrian : public dynamicObstacle {
     void setComputeOccDynamicBased(const bool val);
     void setComputeOccRuleBased(const bool val);
     void setbStop(const bool val);
-    void setbPerp(const bool val);
+    void setbCross(const bool val);
     void setbPrio(const bool val);
     void setPRoadBoundary(const vertice vert);
     void setdPerp(const double perp);
@@ -93,7 +93,7 @@ class pedestrian : public dynamicObstacle {
     bool getComputeOccDynamicBased() const;
     bool getComputeOccRuleBased() const;
     bool getbStop() const;
-    bool getbPerp() const;
+    bool getbCross() const;
     vertice getPRoadBoundary() const;
     double getdPerp() const;
     double getAstop() const;
@@ -138,11 +138,11 @@ class pedestrian : public dynamicObstacle {
     bool bstop;
 
     /*
-     * bperp
+     * bcross
      * true: does not enter vehicular lanelets
      * false: takes shortest perpendicular crossing
      */
-    bool bperp;
+    bool bcross;
     double alpha_perp;
     polygon_type O_perp;
 

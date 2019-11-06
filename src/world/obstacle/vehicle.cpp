@@ -240,7 +240,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
     if (this->getCompute_Occ_M1()) {
 
-        if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstNoBackward()) // currently disabled
+        if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently disabled
         {
             this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
         } else {

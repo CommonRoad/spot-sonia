@@ -39,8 +39,8 @@
 ///        - a_max
 ///        - a_max_long
 ///        - a_min_long
-///        - const_no_backward
-///        - const_no_lane_change
+///        - constr_no_backward
+///        - constr_no_lane_change
 ///        - compute_occ_m1
 ///        - compute_occ_m2
 ///        - compute_occ_m3
@@ -70,10 +70,10 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
         a_max_long = std::get<float>(value);
     } else if (name == "a_min_long") {
         a_min_long = std::get<float>(value);
-    } else if (name == "const_no_backward") {
-        const_no_backward = std::get<bool>(value);
-    } else if (name == "const_no_lane_change") {
-        const_no_lane_change = std::get<bool>(value);
+    } else if (name == "constr_no_backward") {
+        constr_no_backward = std::get<bool>(value);
+    } else if (name == "constr_no_lane_change") {
+        constr_no_lane_change = std::get<bool>(value);
     } else if (name == "compute_occ_m1") {
         compute_occ_m1 = std::get<bool>(value);
     } else if (name == "compute_occ_m2") {
@@ -103,15 +103,15 @@ double vehicle::getAlphaMax() const { return alphaMax; }
 
 double vehicle::getVs() const { return v_s; }
 
-bool vehicle::getConstNoBackward() const { return const_no_backward; }
+bool vehicle::getConstrNoBackward() const { return constr_no_backward; }
 
-bool vehicle::getConstNoLaneChange() const { return const_no_lane_change; }
+bool vehicle::getConstrNoLaneChange() const { return constr_no_lane_change; }
 
-bool vehicle::getConstMaxSpeed() const { return const_max_speed; }
+bool vehicle::getConstrMaxSpeed() const { return constr_max_speed; }
 
-bool vehicle::getConstMaxEngine() const { return const_max_engine; }
+bool vehicle::getConstrMaxEngine() const { return constr_max_engine; }
 
-bool vehicle::getConstMaxAcc() const { return const_max_acc; }
+bool vehicle::getConstrMaxAcc() const { return constr_max_acc; }
 
 bool vehicle::getOnlyInLane() const { return onlyInLane; }
 
@@ -137,15 +137,15 @@ void vehicle::setViolatedCback(const bool val) { violated_cback = val; }
 
 void vehicle::setVs(const double velo) { v_s = velo; }
 
-void vehicle::setConstNoBackward(const bool c) { const_no_backward = c; }
+void vehicle::setConstrNoBackward(const bool c) { constr_no_backward = c; }
 
-void vehicle::setConstNoLaneChange(const bool c) { const_no_lane_change = c; }
+void vehicle::setConstrNoLaneChange(const bool c) { constr_no_lane_change = c; }
 
-void vehicle::setConstMaxSpeed(const bool c) { const_max_speed = c; }
+void vehicle::setConstrMaxSpeed(const bool c) { constr_max_speed = c; }
 
-void vehicle::setConstMaxEngine(const bool c) { const_max_engine = c; }
+void vehicle::setConstrMaxEngine(const bool c) { constr_max_engine = c; }
 
-void vehicle::setConstMaxAcc(const bool c) { const_max_acc = c; }
+void vehicle::setConstrMaxAcc(const bool c) { constr_max_acc = c; }
 
 void vehicle::setInRoadNetwork(const bool val) { in_road_network = val; }
 
@@ -203,8 +203,8 @@ void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &f
     a_max = amax;
     a_max_long = amax;  // maximal longitudinal acceleration
     a_min_long = -amax; // minimal longitudinal acceleration
-    const_no_backward = true;
-    const_no_lane_change = true;
+    constr_no_backward = true;
+    constr_no_lane_change = true;
     compute_occ_m1 = occM1;
     compute_occ_m2 = occM2;
     compute_occ_m3 = occM3;
@@ -267,7 +267,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
     /*
      * find all Lane objects of the map which can be reached by the
      * obstacle according to the adjacency graph and contraint5
-     * (only if ~const_no_lane_change: the occupancy will be computed for all lanes)
+     * (only if ~constr_no_lane_change: the occupancy will be computed for all lanes)
      */
     if (this->getCompute_Occ_M1() || this->getCompute_Occ_M2() || this->getCompute_Occ_M3()) {
 
@@ -301,9 +301,9 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             this->setInRoadNetwork(true);
         }
 
-        // only considering lane flipping if const_no_lane_change is disabled or obstacle is solely in lanelets with opposite
+        // only considering lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with opposite
         // driving direction
-        if (flip || !this->getConstNoLaneChange()) {
+        if (flip || !this->getConstrNoLaneChange()) {
             // flip lane functionality
             for (i = 0; i < inLanelet.size(); i++) {
 
@@ -333,8 +333,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                         }
                     }
                     inLanelet.erase(inLanelet.begin() + i);
-                } else if (!this->getConstNoLaneChange()) {
-                    // if const_no_lane_change is false the vehicle can change to a adjacent lane with opposite direction
+                } else if (!this->getConstrNoLaneChange()) {
+                    // if constr_no_lane_change is false the vehicle can change to a adjacent lane with opposite direction
                     if (inLanelet[i]->getAdjacentLeft().size() > 0 &&
                         inLanelet[i]->getAdjacentLeftDir() == "opposite") {
                         std::vector<lane *> laneletLanes =
@@ -360,7 +360,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         }
 
         // if constriant three is valid, then reserve memory for vector. Otherwise, the size can not be estimated.
-        if (this->getConstNoBackward()) {
+        if (this->getConstrNoBackward()) {
             reachableLanelets_ids.reserve(intersectionLanelets.size());
         }
 
@@ -368,8 +368,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         for (i = 0; i < inLanelet.size(); i++) {
             reachableLanelets_ids.emplace_back(inLanelet[i]->getId());
 
-            // also add prdeccesors if const_no_backward is violated (backwards driving not allowed)
-            if (!this->getConstNoBackward()) {
+            // also add prdeccesors if constr_no_backward is violated (backwards driving not allowed)
+            if (!this->getConstrNoBackward()) {
                 for (j = 0; j < inLanelet[i]->getPredecessors().size(); j++) {
                     reachableLanelets_ids.emplace_back(inLanelet[i]->getPredecessors()[j]->getId());
                 }
@@ -414,7 +414,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         }
 
         /*
-         * manage const_max_speed (maximum speed of obstacle):
+         * manage constr_max_speed (maximum speed of obstacle):
          * if speed of obstacle is higher than the speed limit * speeding
          * factor, increase speeding factor
          */
@@ -914,14 +914,14 @@ void vehicle::manageConstraints() {
     dynamicObstacle::manageConstraints();
 
     /*
-     * manage const_no_backward (not allowing backward driving):
+     * manage constr_no_backward (not allowing backward driving):
      * if speed of obstacle is negative, backward driving must be considered
      */
-    if (this->getConstNoBackward() && (this->getVelocity() - this->getVelocityError()) < -1.0) {
+    if (this->getConstrNoBackward() && (this->getVelocity() - this->getVelocityError()) < -1.0) {
         std::cout << "The speed of obstacle " << this->getId()
                   << " (v = " << (this->getVelocity() - this->getVelocityError())
-                  << ") is less than -1.0; thus, const_no_backward is set to false" << std::endl;
-        this->setConstNoBackward(false);
+                  << ") is less than -1.0; thus, constr_no_backward is set to false" << std::endl;
+        this->setConstrNoBackward(false);
 
         this->setViolatedCback(true); // set flag for violation of constraint
     }
@@ -950,7 +950,7 @@ void vehicle::manageConstraints() {
     }
 
     /*
-     * manage const_max_engine (modeling maximum engine power),
+     * manage constr_max_engine (modeling maximum engine power),
      * which is only applicable for vehicles
      */
 
@@ -1031,7 +1031,7 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
             accelerationOccupancyLocal(this->getVelocity(), this->getVelocityError(), this->getAmax(),
                                        timeInterval.startingTime + t * timeInterval.timeStep,
                                        timeInterval.startingTime + (t + 1) * timeInterval.timeStep,
-                                       this->getOrientationError(), &q, this->getConstNoBackward());
+                                       this->getOrientationError(), &q, this->getConstrNoBackward());
 
             // maximum change in direction of the velocity
             double directionChange;
@@ -1157,7 +1157,7 @@ void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpo
             accelerationOccupancyLocal(this->getVelocity(), this->getVelocityError(), this->getAmax(),
                                        timeInterval.startingTime + t * timeInterval.timeStep,
                                        timeInterval.startingTime + (t + 1) * timeInterval.timeStep,
-                                       this->getOrientationError(), &q, this->getConstNoBackward());
+                                       this->getOrientationError(), &q, this->getConstrNoBackward());
 
             polygon_type polygon;
             if (q.size() > 0) {
@@ -1349,10 +1349,10 @@ void vehicle::M2_laneFollowingOccupancy(lane *curLane, timeStruct timeInterval,
         // (xi might be negative if backward driving is allowed)
         xiClosest_t = closestLongitudinalReach(timeInterval.startingTime + i * timeInterval.timeStep,
                                                this->getVelocity() - this->getVelocityError(), this->getAminLong(),
-                                               this->getAmaxLong(), this->getConstNoBackward());
+                                               this->getAmaxLong(), this->getConstrNoBackward());
         xiClosest_tdt = closestLongitudinalReach(timeInterval.startingTime + (i + 1) * timeInterval.timeStep,
                                                  this->getVelocity() - this->getVelocityError(), this->getAminLong(),
-                                                 this->getAmaxLong(), this->getConstNoBackward());
+                                                 this->getAmaxLong(), this->getConstrNoBackward());
         if (xiClosest_t < xiClosest_tdt) {
             xiClosest = xiClosest_t;
         } else {

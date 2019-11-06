@@ -416,11 +416,11 @@ double maximalVelocity(double t, double a_max, double v0, double v_s, double v_m
 }
 
 // ToDO: distinguish between braking and backwards acceleration
-double minimalVelocity(double t, double v0, double a_max, bool constraint3) {
+double minimalVelocity(double t, double v0, double a_max, bool constr_no_backward) {
     // calculate velocity with maximum braking
     double t1 = min(v0 / a_max, t);
     if (t1 < t) {
-        if (constraint3) {
+        if (constr_no_backward) {
             return 0.0;
         } else // backward driving allowed
         {
@@ -458,7 +458,7 @@ double constantAccelerationMotion(double t, double a, double v0, double v_max, d
     return dist;
 }
 
-double closestLongitudinalReach(double t, double v0, double a_break, double a_long_max, bool constraint3) {
+double closestLongitudinalReach(double t, double v0, double a_break, double a_long_max, bool constr_no_backward) {
     // To find the closest reach, the vehicle performs full braking. Hence,
     // a = - a_max.
 
@@ -467,14 +467,14 @@ double closestLongitudinalReach(double t, double v0, double a_break, double a_lo
     double xi = 0.0;
 
     // compute the relevant time
-    if (constraint3 && std::abs(a_break) > 0.0000001) {
-        // as const_no_backward holds, the velocity must not be negative
+    if (constr_no_backward && std::abs(a_break) > 0.0000001) {
+        // as constr_no_backward holds, the velocity must not be negative
         // v0/a_max refers to the time needed to reach v = 0
         t1 = min(v0 / (-a_break), t);
 
         // compute the traveled distance s = (1/2 * a * t^2) + (v0 * t) + (s0)
         xi = (0.5 * a_break * std::pow(t1, 2.0)) + (v0 * t1);
-    } else // const_no_backward = false
+    } else // constr_no_backward = false
     {
         // backward driving is allowed
         t1 = t;

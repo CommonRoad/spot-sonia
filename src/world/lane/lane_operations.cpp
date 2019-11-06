@@ -221,7 +221,7 @@ lane *flipLane(lane *tempPointer) {
     return temp;
 }
 
-std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constraint5,
+std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constr_no_lane_change,
                                        const std::vector<vehicularLanelet *> &vehicularLanelets, size_t inLaneSize,
                                        std::string side) {
     std::vector<lane *> reachableByLanelets;
@@ -233,7 +233,7 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constra
         if (((inLaneSize == 1 && side == "") || side == "left") &&
             vehicularLanelets[i]->getAdjacentLeft().size() != 0 &&
             (vehicularLanelets[i]->getAdjacentLeftDir() == "same" ||
-             (vehicularLanelets[i]->getAdjacentLeftDir() == "opposite" && !constraint5))) {
+             (vehicularLanelets[i]->getAdjacentLeftDir() == "opposite" && !constr_no_lane_change))) {
             if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentLeft()[0]->getId()) {
                 std::cout << "left adjacent vehicularLanelet is also searchLanelet" << std::endl;
                 // warning
@@ -251,7 +251,7 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constra
             if (vehicularLanelets[i]->getAdjacentLeft().size() != 0 &&
                 vehicularLanelets[i]->getAdjacentLeftDir() == "same") {
                 furtherAdjacentLeftLanes =
-                    findReachableLanes(lanes, constraint5, adjacentLeftLane[0]->getAssLanelets(), 1, "left");
+                    findReachableLanes(lanes, constr_no_lane_change, adjacentLeftLane[0]->getAssLanelets(), 1, "left");
             }
             // add only new adjacent lanes
             for (size_t x = 0; x < adjacentLeftLane.size(); x++) {
@@ -286,7 +286,7 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constra
         if (((inLaneSize == 1 && side == "") || side == "right") &&
             vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
             (vehicularLanelets[i]->getAdjacentRightDir() == "same" ||
-             (vehicularLanelets[i]->getAdjacentRightDir() == "opposite" && !constraint5))) {
+             (vehicularLanelets[i]->getAdjacentRightDir() == "opposite" && !constr_no_lane_change))) {
             if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentRight()[0]->getId()) {
                 std::cout << "right adjacent vehicularLanelet is also searchLanet" << std::endl;
             }
@@ -303,7 +303,7 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constra
             if (vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
                 vehicularLanelets[i]->getAdjacentRightDir() == "same") {
                 furtherAdjacentRightLanes =
-                    findReachableLanes(lanes, constraint5, adjacentRightLane[0]->getAssLanelets(), 1, "right");
+                    findReachableLanes(lanes, constr_no_lane_change, adjacentRightLane[0]->getAssLanelets(), 1, "right");
             }
             // add only new adjacent lanes
             for (size_t x = 0; x < adjacentRightLane.size(); x++) {
@@ -349,7 +349,7 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constra
     return reachableByLanelets;
 }
 
-std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &constraint5,
+std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &constr_no_lane_change,
                                            std::vector<vehicularLanelet *> &vehicularLanelets,
                                            std::vector<size_t> *reachableLanelets_ids, int flag, std::string side) {
 
@@ -361,12 +361,12 @@ std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &con
         // search left
         if ((side == "" || side == "left") && vehicularLanelets[i]->getAdjacentLeft().size() != 0 &&
             (vehicularLanelets[i]->getAdjacentLeftDir() == "same" ||
-             (vehicularLanelets[i]->getAdjacentLeftDir() == "opposite" && !constraint5))) {
+             (vehicularLanelets[i]->getAdjacentLeftDir() == "opposite" && !constr_no_lane_change))) {
             if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentLeft()[0]->getId()) {
                 std::cout << "left adjacent vehicularLanelet is also searchLanelet" << std::endl;
                 // warning
             }
-            if (!constraint5 && vehicularLanelets[i]->getAdjacentLeftDir() == "opposite") {
+            if (!constr_no_lane_change && vehicularLanelets[i]->getAdjacentLeftDir() == "opposite") {
                 flag *= -1;
             }
             vehicularLanelet *laneletPointer = vehicularLanelets[i]->getAdjacentLeft()[0];
@@ -407,7 +407,7 @@ std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &con
                     }
                 }
                 if (newSearchLanelets.size() > 0) {
-                    furtherAdjacentLeftLanes = findReachableLanes_new(lanes, constraint5, newSearchLanelets,
+                    furtherAdjacentLeftLanes = findReachableLanes_new(lanes, constr_no_lane_change, newSearchLanelets,
                                                                       reachableLanelets_ids, flag, "left");
                 }
             }
@@ -421,11 +421,11 @@ std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &con
         // search right
         if ((side == "" || side == "right") && vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
             (vehicularLanelets[i]->getAdjacentRightDir() == "same" ||
-             (vehicularLanelets[i]->getAdjacentRightDir() == "opposite" && !constraint5))) {
+             (vehicularLanelets[i]->getAdjacentRightDir() == "opposite" && !constr_no_lane_change))) {
             if (vehicularLanelets[i]->getId() == vehicularLanelets[i]->getAdjacentRight()[0]->getId()) {
                 std::cout << "right adjacent vehicularLanelet is also searchLanet" << std::endl;
             }
-            if (!constraint5 && vehicularLanelets[i]->getAdjacentRightDir() == "opposite") {
+            if (!constr_no_lane_change && vehicularLanelets[i]->getAdjacentRightDir() == "opposite") {
                 flag *= -1;
             }
             vehicularLanelet *laneletPointer = vehicularLanelets[i]->getAdjacentRight()[0];
@@ -465,7 +465,7 @@ std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &con
                     }
                 }
                 if (newSearchLanelets.size() > 0) {
-                    furtherAdjacentRightLanes = findReachableLanes_new(lanes, constraint5, newSearchLanelets,
+                    furtherAdjacentRightLanes = findReachableLanes_new(lanes, constr_no_lane_change, newSearchLanelets,
                                                                        reachableLanelets_ids, flag, "right");
                 }
             }

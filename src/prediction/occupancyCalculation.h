@@ -23,7 +23,7 @@ void findAllReachableLaneletsAndLanes(vehicularLanelet *laneletPointer, std::vec
  * compute the shortest possible travelled
  * distance in time t
  */
-double closestLongitudinalReach(double t, double v0, double a_break, double a_max, bool constraint3);
+double closestLongitudinalReach(double t, double v0, double a_break, double a_max, bool constr_no_backward);
 
 /*
  * calculates a circle based on the minimal turning radius
@@ -67,7 +67,7 @@ size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, dou
 
 // calculate minimal/maximal velocity for given time horizon
 double maximalVelocity(double t, double a_max, double v_0, double v_s, double v_max);
-double minimalVelocity(double t, double v0, double a_max, bool constraint3 = true);
+double minimalVelocity(double t, double v0, double a_max, bool constr_no_backward = true);
 
 // calculate travelled distance with constant acceleration
 double constantAccelerationMotion(double t, double a, double v0, double v_max, double *newVelocity);

@@ -816,12 +816,12 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct time
                         closestLongitudinalReach(timeInterval.startingTime + j * timeInterval.timeStep,
                                                  precedingVehicle->getVelocity() - precedingVehicle->getVelocityError(),
                                                  precedingVehicle->getAminLong(), precedingVehicle->getAmaxLong(),
-                                                 precedingVehicle->getConstraint3());
+                                                 precedingVehicle->getConstrNoBackward());
                     xiClosest_tdt =
                         closestLongitudinalReach(timeInterval.startingTime + (j + 1) * timeInterval.timeStep,
                                                  precedingVehicle->getVelocity() - precedingVehicle->getVelocityError(),
                                                  precedingVehicle->getAminLong(), precedingVehicle->getAmaxLong(),
-                                                 precedingVehicle->getConstraint3());
+                                                 precedingVehicle->getConstrNoBackward());
 
                     if (xiClosest_t < xiClosest_tdt) {
                         xiClosest = xiClosest_t;

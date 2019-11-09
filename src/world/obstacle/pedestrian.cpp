@@ -31,7 +31,7 @@ boost::geometry::strategy::buffer::side_straight side_strategy;
 ///        - computeOccDynamicBased
 ///        - computeOccRuleBased
 ///        - bstop
-///        - bcross
+///        - bperp
 ///        - bslack
 ///        - bprio
 ///        - a_max
@@ -65,8 +65,8 @@ uint8_t pedestrian::updateProperty(const std::string &name, const std::variant<b
         computeOccRuleBased = std::get<bool>(value);
     } else if (name == "bstop") {
         bstop = std::get<bool>(value);
-    } else if (name == "bcross") {
-        bcross = std::get<bool>(value);
+    } else if (name == "bperp") {
+        bperp = std::get<bool>(value);
     } else if (name == "bslack") {
         bslack = std::get<bool>(value);
     } else if (name == "bprio") {
@@ -115,7 +115,7 @@ vertice pedestrian::getPRoadBoundary() const { return pRoadBoundary; }
 
 bool pedestrian::getbStop() const { return bstop; }
 
-bool pedestrian::getbCross() const { return bcross; }
+bool pedestrian::getbPerp() const { return bperp; }
 
 double pedestrian::getdSlack() const { return dslack; }
 
@@ -156,7 +156,7 @@ void pedestrian::setPRoadBoundary(const vertice vert) { pRoadBoundary = vert; }
 
 void pedestrian::setbStop(const bool val) { bstop = val; }
 
-void pedestrian::setbCross(const bool val) { bcross = val; }
+void pedestrian::setbPerp(const bool val) { bperp = val; }
 
 void pedestrian::setbPrio(const bool val) { bprio = val; }
 
@@ -752,17 +752,17 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         if (this->getbStop() && alphaMin < this->getAlpha_perp()) {
             // b_perp
             if (!this->getNotOnRoad() || !inLanelet.empty()) {
-                this->setbCross(false);
+                this->setbPerp(false);
             } else if (std::sqrt(std::pow(this->getPRoadBoundary().x - this->getXpos(), 2.0) +
                                  std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) <
                        dynamic_cast<circle *>(this->getShape())->getRadius()) {
                 // shape is in road network
-                this->setbCross(false);
+                this->setbPerp(false);
             }
         }
 
         std::cout << "pedestrian " << this->getId() << ": this->getbSlack() = " << this->getbSlack()
-                  << ", this->getbCross() = " << this->getbCross() << ", this->getbStop() = " << this->getbStop()
+                  << ", this->getbPerp() = " << this->getbPerp() << ", this->getbStop() = " << this->getbStop()
                   << std::endl;
 
         // bSlack
@@ -859,7 +859,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 
         // Operp
         polygon_type vertices_perp;
-        if (this->getCompute_bPerp() && !this->getbCross()) {
+        if (this->getCompute_bPerp() && !this->getbPerp()) {
             vertices_perp = this->getOperp();
             if (!boost::geometry::intersects(vertices_perp, point_type(this->getXpos(), this->getYpos()))) {
 #if DEBUG

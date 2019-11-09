@@ -39,10 +39,10 @@ std::vector<lane *> findLaneByShape(std::vector<lane *> &lanes, polygon_type *sh
  * search all Lane objects to return the lanes which
  * can be reached by the obstacle according to the adjacency graph and contraint5
  */
-std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constraint5,
+std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constr_no_lane_change,
                                        const std::vector<vehicularLanelet *> &lanelets, size_t inLaneSize,
                                        std::string side = "");
-std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &constraint5,
+std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &constr_no_lane_change,
                                            const std::vector<vehicularLanelet *> &lanelets,
                                            std::vector<size_t> *reachableLanelets_ids, int flag, std::string side = "");
 

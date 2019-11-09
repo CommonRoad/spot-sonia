@@ -23,8 +23,8 @@ class passengerCar : public vehicle {
         a_max = amax;
         a_max_long = amax;  // maximal longitudinal acceleration
         a_min_long = -amax; // minimal longitudinal acceleration
-        constraint3 = true;
-        constraint5 = true;
+        constr_no_backward = true;
+        constr_no_lane_change = true;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
@@ -42,8 +42,8 @@ class passengerCar : public vehicle {
         a_max = amax;
         a_max_long = amax_long; // maximal longitudinal acceleration
         a_min_long = amin_long; // minimal longitudinal acceleration
-        constraint3 = true;
-        constraint5 = true;
+        constr_no_backward = true;
+        constr_no_lane_change = true;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;

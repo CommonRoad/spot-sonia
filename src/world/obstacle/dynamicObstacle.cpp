@@ -77,7 +77,7 @@ bool dynamicObstacle::getViolatedCamax() const { return violated_camax; }
 
 /* virtual methods */
 
-// constraints C1-C5 are only applicable for dynamic obstacles
+// all constraints are only applicable for dynamic obstacles
 void dynamicObstacle::manageConstraints() {
 
     // if speed of obstacle is higher than its v_max, set v_max to actual speed
@@ -93,7 +93,7 @@ void dynamicObstacle::manageConstraints() {
         this->setViolatedCvmax(true); // set flag for violation of assumption
     }
 
-    /* manage constraint C4 (maximum absolute acceleration of dynamic obstacle)
+    /* manage constr_max_acc (maximum absolute acceleration of dynamic obstacle)
      * if acceleration of dynamic obstacle is higher than its a_max, set a_max
      * to actual acceleration
      */

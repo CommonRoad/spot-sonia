@@ -23,8 +23,8 @@ class vehicle : public dynamicObstacle {
         a_min_long = -8; // minimal longitudinal acceleration
         long_acceleration = 0;
         long_acceleration_error = 0;
-        constraint3 = true;
-        constraint5 = true;
+        constr_no_backward = true;
+        constr_no_lane_change = true;
         compute_occ_m1 = true;
         compute_occ_m2 = true;
         compute_occ_m3 = true;
@@ -50,8 +50,8 @@ class vehicle : public dynamicObstacle {
         a_min_long = -amax; // minimal longitudinal acceleration
         long_acceleration_error = 0;
         long_acceleration = 0;
-        constraint3 = true;
-        constraint5 = true;
+        constr_no_backward = true;
+        constr_no_lane_change = true;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
@@ -75,8 +75,11 @@ class vehicle : public dynamicObstacle {
      * setter functions
      */
     void setVs(const double velo);
-    void setConstraint3(const bool c3);
-    void setConstraint5(const bool c5);
+    void setConstrNoBackward(const bool c);
+    void setConstrNoLaneChange(const bool c);
+    void setConstrMaxSpeed(const bool c);
+    void setConstrMaxEngine(const bool c);
+    void setConstrMaxAcc(const bool c);
     void setSpeedingFactor(const double factor);
     void setCompute_Occ_M1(const bool m1);
     void setCompute_Occ_M2(const bool m2);
@@ -99,8 +102,11 @@ class vehicle : public dynamicObstacle {
      * getter functions
      */
     double getVs() const;
-    bool getConstraint3() const;
-    bool getConstraint5() const;
+    bool getConstrNoBackward() const;
+    bool getConstrNoLaneChange() const;
+    bool getConstrMaxSpeed() const;
+    bool getConstrMaxEngine() const;
+    bool getConstrMaxAcc() const;
     const bool &getCompute_Occ_M1() const;
     const bool &getCompute_Occ_M2() const;
     const bool &getCompute_Occ_M3() const;
@@ -156,8 +162,11 @@ class vehicle : public dynamicObstacle {
   protected:
     double v_s; // switching velocity in m/s (modeling limited engine power)
 
-    bool constraint3; // backward driving is not allowed by default
-    bool constraint5; // changing and crossing lanes is forbidden unless allowed by traffic regulations
+    bool constr_no_backward; // backward driving is not allowed by default
+    bool constr_no_lane_change; // changing and crossing lanes is forbidden unless allowed by traffic regulations
+    bool constr_max_speed; // maximum speed of obstacle
+    bool constr_max_engine; // modeling maximum engine power
+    bool constr_max_acc; // maximum absolute acceleration
 
     // boolean variabeles; the respective abstraction is not incorporated if it is disabled
     bool compute_occ_m1;

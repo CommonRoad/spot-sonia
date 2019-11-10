@@ -304,7 +304,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setVelocityError(speedLimit / 2.0);
             car->setOrientation(laneletOrientation);
             car->setOrientationError(0.10473); // 6 degrees
-            car->setId(i + 1); // ToDo: not unique to existing obstacles
+            car->setId(i + 1);                 // TODO: not unique to existing obstacles
             if (car->possibleIntersection(egoM1, param->timeHorizon)) {
                 phantomObstacles.emplace_back(car);
             }
@@ -420,8 +420,8 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
                                              EgoCar->getOrientation(), &param, &egoPolygonM1[0]);
         std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
         for (auto &phantomObstacle : phantomObstacles) {
-            ObstacleList.emplace_back(phantomObstacle); // ToDo: is this a shared_ptr?
-            TempObstacleList.push_back(phantomObstacle); // ToDo: raw pointers should only be a temporary solution
+            ObstacleList.emplace_back(phantomObstacle);  // TODO: is this a shared_ptr?
+            TempObstacleList.push_back(phantomObstacle); // TODO: raw pointers should only be a temporary solution
         }
     }
 

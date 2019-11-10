@@ -80,7 +80,7 @@ void Scenario::createLanesFromLanelets() {
         // set speed limit for each lane in m/s at each vertice
         std::vector<double> speedLim((*itv)->getLeftBorder().size(), (*itv)->getSpeedLimit());
         tempLaneObject->setSpeedLimit(speedLim);
-        tempLaneObject->setCenterVertices((*itv)->getCenter());
+        tempLaneObject->setCenterVertices((*itv)->getCenterVertices());
 
         LaneList.emplace_back(std::move(tempLaneObject));
     }
@@ -270,7 +270,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                                         phantomSegments[i].segment.second.x() - phantomSegments[i].segment.first.x());
 
         double laneletOrientation = calcAngleOfVerticesAtPosition(
-            phantomSegments[i].laneletPtr->getCenter(),
+            phantomSegments[i].laneletPtr->getCenterVertices(),
             vertice{(phantomSegments[i].segment.second.x() + phantomSegments[i].segment.first.x()) / 2.0,
                     (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
 

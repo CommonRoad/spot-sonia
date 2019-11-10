@@ -147,7 +147,7 @@ void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
      * orientation differs less than +- pi/5 from the lanelet orientation
      */
     for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-        laneletsOrientation[i] = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenter(), temp);
+        laneletsOrientation[i] = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenterVertices(), temp);
 
         if (M_PI - std::abs(std::abs(this->getOrientation() - laneletsOrientation[i]) - M_PI) < M_PI / 5) {
             this->addInLanelet(laneletsAtObjPosition[i]);

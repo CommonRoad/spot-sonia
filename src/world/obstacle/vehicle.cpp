@@ -309,8 +309,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             // flip lane functionality
             for (i = 0; i < inLanelet.size(); i++) {
 
-                double laneletOrientation =
-                    calcAngleOfVerticesAtPosition(inLanelet[i]->getCenter(), vertice{this->getXpos(), this->getYpos()});
+                double laneletOrientation = calcAngleOfVerticesAtPosition(inLanelet[i]->getCenterVertices(),
+                                                                          vertice{this->getXpos(), this->getYpos()});
 
                 // flip lane if difference of orientation is larger than pi/2
                 if (M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI) > M_PI / 2) {

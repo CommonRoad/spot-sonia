@@ -96,7 +96,7 @@ bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *inters
     vertice pos = vertice{obj->getXpos(), obj->getYpos()};
     for (i = 0; i < intersectionLanelets->size(); i++) {
         // calculate orientation of lanelet at obstacle position
-        orientation = calcAngleOfVerticesAtPosition((*intersectionLanelets)[i]->getCenter(), pos);
+        orientation = calcAngleOfVerticesAtPosition((*intersectionLanelets)[i]->getCenterVertices(), pos);
 
         // obstacle is only in a lanelet if it has approx. the same orientation
         if (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) <

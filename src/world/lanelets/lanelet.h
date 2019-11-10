@@ -45,6 +45,7 @@ class lanelet {
     std::vector<vertice> getRightBorder() const;
     std::vector<vertice> getCenter() const;
     polygon_type getOuterPolygon() const;
+    const std::vector<vertice> &getCenterVertices() const;
     box getBoundingBox() const;
 
     void constructOuterPolygon(); // construct outer polygon from borders

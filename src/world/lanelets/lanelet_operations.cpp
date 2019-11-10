@@ -140,11 +140,11 @@ std::vector<vehicularLanelet *> findLaneletByPosition(std::vector<vehicularLanel
 std::vector<pedestrianLanelet *> findLaneletByPosition(std::vector<pedestrianLanelet> *lanelets, double xPos,
                                                        double yPos) {
     std::vector<pedestrianLanelet *> cutedLanes;
+    polygon_type polygonPos;
+
+    boost::geometry::append(polygonPos, point_type{xPos, yPos});
     for (size_t i = 0; i < (*lanelets).size(); i++) {
         // Construct
-        polygon_type polygonPos;
-
-        boost::geometry::append(polygonPos, point_type{xPos, yPos});
 
         if (boost::geometry::intersects(polygonPos, (*lanelets)[i].getOuterPolygon())) {
             cutedLanes.push_back(&((*lanelets)[i]));

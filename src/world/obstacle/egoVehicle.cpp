@@ -1,6 +1,7 @@
 #include "egoVehicle.h"
 #include "../../geometry/geometricOperations.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../laneLaneletsInterface.h"
 #include "../lanelets/lanelet_operations.h"
 
 double egoVehicle::getAcomfortMax() const { return a_comfort_max; }
@@ -112,121 +113,48 @@ polygon_type egoVehicle::getOccupancyPolygonShape() {
 }
 
 void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
-    inLane.clear();
-    std::vector<lane *> lanesAtObjPosition;
+    // inLane.clear();
 
-    if (this->getUseShape()) {
-        // std::vector<vertice> boundingRectangleVertices;
-        // size_t i;
-        // rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
+    std::vector<lane *> lanesAtObjPosition = this->tracksAtObjPositionOrShape(lanes);
+    inLane = this->getInTracksFromTracksAtObjPosition(lanesAtObjPosition);
+    // if (this->getUseShape()) {
+    //     polygon_type polygonShape = this->getOccupancyPolygonShape();
+    //     lanesAtObjPosition = findLanesByShape(lanes, &polygonShape);
+    // } else {
+    //     lanesAtObjPosition = findLanesByPosition(lanes, this->getXpos(), this->getYpos());
+    // }
 
-        // // p are vertices of the bounding rectangle
-        // // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-        // boundingRectangleVertices =
-        //     addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+    // vertice egoPosVertice;
+    // egoPosVertice.x = this->getXpos();
+    // egoPosVertice.y = this->getYpos();
+    // // std::vector<double> laneOrientation(lanesAtObjPosition.size());
+    // double laneOrientation;
 
-        // /*
-        //  * rotate and translate the vertices of the occupancy set in local
-        //  * coordinates to the object's reference position and rotation
-        //  */
-        // std::vector<vertice> adjustedBoundingRectangleVertices = rotateAndTranslateVertices(
-        //     boundingRectangleVertices, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+    // /*
+    //  * assume that a traffic participant is only in a lane, if its
+    //  * orientation differs less than +- pi/5 from the lane orientation
+    //  */
+    // for (size_t i = 0; i < lanesAtObjPosition.size(); i++) {
+    //     laneOrientation = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), egoPosVertice);
 
-        // polygon_type polygonShape;
-        // polygonShape.outer().resize(adjustedBoundingRectangleVertices.size() + 1);
-
-        // // make polygonshape from previously created vertices
-        // for (i = 0; i < adjustedBoundingRectangleVertices.size(); i++) {
-        //     polygonShape.outer()[i] =
-        //         point_type{adjustedBoundingRectangleVertices[i].x, adjustedBoundingRectangleVertices[i].y};
-        // }
-
-        // // add first point once again at the end
-        // if (adjustedBoundingRectangleVertices.size() > 0) {
-        //     polygonShape.outer().back() =
-        //         point_type{adjustedBoundingRectangleVertices[0].x, adjustedBoundingRectangleVertices[0].y};
-        // }
-        polygon_type polygonShape = this->getOccupancyPolygonShape();
-        lanesAtObjPosition = findLaneByShape(lanes, &polygonShape);
-    } else {
-        lanesAtObjPosition = findLaneByPosition(lanes, this->getXpos(), this->getYpos());
-    }
-
-    vertice egoPosVertice;
-    egoPosVertice.x = this->getXpos();
-    egoPosVertice.y = this->getYpos();
-    // std::vector<double> laneOrientation(lanesAtObjPosition.size());
-    double laneOrientation;
-
-    /*
-     * assume that a traffic participant is only in a lane, if its
-     * orientation differs less than +- pi/5 from the lane orientation
-     */
-    for (size_t i = 0; i < lanesAtObjPosition.size(); i++) {
-        laneOrientation = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), egoPosVertice);
-
-        if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation) - M_PI) < M_PI / 8) {
-            this->addInLane(lanesAtObjPosition[i]);
-        }
-    }
+    //     if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation) - M_PI) < M_PI / 8) {
+    //         this->addInLane(lanesAtObjPosition[i]);
+    //     }
+    // }
 }
 
 void egoVehicle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
     // function is based on egoVehicle::updateInLane
-    inLanelets.clear();
-    std::vector<vehicularLanelet *> lanelet_candidates;
-    // vertice vertice_position = vertice{this->getXpos(), this->getYpos()};
-    size_t j;
-    if (this->getUseShape()) {
-        // get lanelets which intersect with shape of ego vehicle
-        polygon_type polygonShape = this->getOccupancyPolygonShape();
-        // rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-        // std::vector<vertice> p =
-        //     addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
-        // std::vector<vertice> temp = rotateAndTranslateVertices(p, vertice_position, this->getOrientation());
-        // polygonShape.outer().resize(temp.size() + 1);
-        // for (j = 0; j < temp.size(); j++) {
-        //     polygonShape.outer()[j] = point_type{temp[j].x, temp[j].y};
-        // }
-        // if (temp.size() > 0) {
-        //     polygonShape.outer().back() = point_type{temp[0].x, temp[0].y};
-        // }
+    std::vector<vehicularLanelet *> laneletCandidates = this->tracksAtObjPositionOrShape(lanelets);
+    inLanelets = this->getInTracksFromTracksAtObjPosition(laneletCandidates);
 
-        lanelet_candidates = findInLaneletByShape(lanelets, &polygonShape);
-        // std::cout << "found " << lanelet_candidates.size() << " lanelets of ego vehicle by shape" << std::endl;
-    } else {
-        // get lanelets which contain the center of the ego vehicle
-        lanelet_candidates = findLaneletByPosition(lanelets, this->getXpos(), this->getYpos());
-        // std::cout << "found " << lanelet_candidates.size() << " lanelets of ego vehicle by center pos" <<
-        // std::endl;
-    }
-
-    vertice egoPosVertice;
-    egoPosVertice.x = this->getXpos();
-    egoPosVertice.y = this->getYpos();
-    // std::vector<double> laneOrientation(lanesAtObjPosition.size());
-    double laneletOrientation;
-
-    // only select lanelets with orientation difference less than pi/5 compared to ego's orientation
-    // TODO updateInLane auch orientationError
-    for (j = 0; j < lanelet_candidates.size(); j++) {
-        laneletOrientation = calcAngleOfVerticesAtPosition(lanelet_candidates[j]->getCenterVertices(), egoPosVertice);
-        if (M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI) <
-            M_PI / 5 + this->getOrientationError()) {
-            this->addInLanelet(lanelet_candidates[j]);
-            // std::cout << "lanelet " << lanelet_candidates[j]->getId()
-            //	<< " is added to egoVehicle::inLanelets with now size of "
-            //	<< this->getInLanelets().size() << std::endl;
-        }
-    }
-
-    // ToDo: consider lanelets with opposite driving direction?
+    // TODO: considered lanelets with opposite driving direction, ask if this is OK
 }
 
 void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets) {
     inLane.clear();
     std::vector<vehicularLanelet *> laneletsAtObjPosition;
-    laneletsAtObjPosition = findLaneletByPosition(lanelets, this->getXpos(), this->getYpos());
+    laneletsAtObjPosition = findLaneletsByPosition(lanelets, this->getXpos(), this->getYpos());
     vertice temp;
     temp.x = this->getXpos();
     temp.y = this->getYpos();

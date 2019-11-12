@@ -7,7 +7,7 @@
 #include "../lanelets/vehicularLanelet.h"
 #include <variant>
 
-enum class classType { Truck = 1, Car, Motorcycle, Bicycle, Pedestrian, Static };  // ToDo: required?
+enum class classType { Truck = 1, Car, Motorcycle, Bicycle, Pedestrian, Static }; // ToDo: required?
 
 struct occTypes {
     std::vector<lane *> forLane;
@@ -70,9 +70,12 @@ class obstacle {
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
 
-    // finds all lanes in which the obstacle is positioned in.
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
+
+    // finds all lanes/lanelets in which the obstacle is positioned in.
+    template <typename T> std::vector<T *> tracksAtObjPosition(std::vector<T *> &tracks);
+    template <typename T> std::vector<T *> getInTracksFromTracksAtObjPosition(std::vector<T *> &tracksAtObjPosition);
 
     // Pure virtual interface functions:
     // predicts the occupancy of the obstacle on the given map for the given time interval
@@ -104,5 +107,7 @@ class obstacle {
     classType type;
     bool newObst; // true, if the obstacle appears for the first time
 };
+
+#include "obstacle.ipp"
 
 #endif

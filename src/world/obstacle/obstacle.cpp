@@ -101,67 +101,13 @@ void obstacle::addInLane(lane *l) { inLane.emplace_back(l); }
 void obstacle::addInLanelet(vehicularLanelet *l) { inLanelets.emplace_back(l); }
 
 void obstacle::updateInLane(std::vector<lane *> &lanes) {
-    inLane.clear();
-    std::vector<lane *> lanesAtObjPosition;
-    lanesAtObjPosition = findLaneByPosition(lanes, this->getXpos(), this->getYpos());
-    vertice temp;
-    temp.x = this->getXpos();
-    temp.y = this->getYpos();
-    std::vector<double> laneOrientation(lanesAtObjPosition.size());
-    size_t i;
-
-    /*
-     * assume that a traffic participant is only in a lane, if its
-     * orientation differs less than +- pi/5 from the lane orientation
-     */
-    for (i = 0; i < lanesAtObjPosition.size(); i++) {
-        laneOrientation[i] = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), temp);
-
-        if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation[i]) - M_PI) < M_PI / 5) {
-            this->addInLane(lanesAtObjPosition[i]);
-        }
-    }
-
-    // consider lanes with opposite direction, if there is no lane with appropriate orientation
-    if (this->getInLane().size() == 0) {
-        for (i = 0; i < lanesAtObjPosition.size(); i++) {
-            if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation[i]) - M_PI) > 4 * M_PI / 5) {
-                this->addInLane(lanesAtObjPosition[i]);
-            }
-        }
-    }
+    std::vector<lane *> tracksAtObjPosition = this->tracksAtObjPosition(lanes);
+    inLane = this->getInTracksFromTracksAtObjPosition(tracksAtObjPosition);
 }
 
 void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
-    inLanelets.clear();
-    std::vector<vehicularLanelet *> laneletsAtObjPosition;
-    laneletsAtObjPosition = findLaneletByPosition(lanelets, this->getXpos(), this->getYpos());
-    vertice temp;
-    temp.x = this->getXpos();
-    temp.y = this->getYpos();
-    std::vector<double> laneletsOrientation(laneletsAtObjPosition.size());
-    size_t i;
-
-    /*
-     * assume that a traffic participant is only in a lanelet, if its
-     * orientation differs less than +- pi/5 from the lanelet orientation
-     */
-    for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-        laneletsOrientation[i] = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenterVertices(), temp);
-
-        if (M_PI - std::abs(std::abs(this->getOrientation() - laneletsOrientation[i]) - M_PI) < M_PI / 5) {
-            this->addInLanelet(laneletsAtObjPosition[i]);
-        }
-    }
-
-    // consider lanelets with opposite direction, if there is no lane with appropriate orientation
-    if (this->getInLanelets().size() == 0) {
-        for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-            if (M_PI - std::abs(std::abs(this->getOrientation() - laneletsOrientation[i]) - M_PI) > 4 * M_PI / 5) {
-                this->addInLanelet(laneletsAtObjPosition[i]);
-            }
-        }
-    }
+    std::vector<vehicularLanelet *> laneletsAtObjPosition = this->tracksAtObjPosition(lanelets);
+    inLanelets = this->getInTracksFromTracksAtObjPosition(laneletsAtObjPosition);
 }
 
 void obstacle::setOccType(const size_t type) { occType = type; }

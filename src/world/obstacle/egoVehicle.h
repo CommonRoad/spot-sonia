@@ -69,6 +69,9 @@ class egoVehicle : public vehicle {
     void updateInLanelets(
         std::vector<vehicularLanelet *> &lanelets); // Todo: Finalize handling of parameters: const lanelets possible?
 
+    // get lanes/lanelets at position of object or at Shape
+    template <typename T> std::vector<T *> tracksAtObjPositionOrShape(std::vector<T *> &tracks);
+
     // current lanes based on lanelets; furthermore, the current lanelet is inferred (only one)
     void lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets);
 
@@ -80,10 +83,12 @@ class egoVehicle : public vehicle {
     std::vector<trajLane> trajectory;    // predicted trajectory of the ego vehicle
     vehicularLanelet *inLanelet;         // current lanelet
     double dist_rearAxis_rear;           // needed for BMW ROS
-    size_t
-        followed_laneId; // id of the lane chosen for the constant velocity/acceleration motion in the last measurement
+    size_t followed_laneId; // id of the lane chosen for the constant velocity/acceleration motion in the last
+                            // measurement
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
     double curvature_vehicle_move; // Curvature of the vehicle motion
 };
+
+#include "egoVehicle.ipp"
 
 #endif

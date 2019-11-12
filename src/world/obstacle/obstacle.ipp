@@ -1,18 +1,16 @@
 #pragma once
 
-#include "../../auxiliaryDefs/structs.h"
-
-template <typename T> std::vector<T *> obstacle::tracksAtObjPosition(std::vector<T *> &tracks) {
+template <typename _T_ptr> std::vector<_T_ptr> obstacle::tracksAtObjPosition(std::vector<_T_ptr> &tracks) {
     return findTracksByPosition(tracks, this->getXpos(), this->getYpos());
 }
 
-template <typename T>
-std::vector<T *> obstacle::getInTracksFromTracksAtObjPosition(std::vector<T *> &tracksAtObjPosition) {
+template <typename _T_ptr>
+std::vector<_T_ptr> obstacle::getInTracksFromTracksAtObjPosition(std::vector<_T_ptr> &tracksAtObjPosition) {
     // std::vector<T *> tracksAtObjPosition = this->tracksAtObjPosition(tracks);
     vertice objPos{this->getXpos(), this->getYpos()};
     std::vector<double> laneletsOrientation(tracksAtObjPosition.size());
     size_t i;
-    std::vector<T *> inTracks;
+    std::vector<_T_ptr> inTracks;
 
     /*
      * assume that a traffic participant is only in a lanelet, if its

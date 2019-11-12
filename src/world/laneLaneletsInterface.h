@@ -19,8 +19,10 @@ class laneLaneletsInterface {
 
 // TODO: consider using getBoundingBox for lanelets (lane does not have that yet)
 
-template <typename T> std::vector<T *> findTracksByShape(std::vector<T *> &tracks, polygon_type *polygonShape);
+template <typename _T_ptr>
+std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape);
 
-template <typename T> std::vector<T *> findTracksByPosition(std::vector<T *> &tracks, double xPos, double yPos);
+template <typename _T_ptr>
+std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPos, double yPos);
 
 #include "laneLaneletsInterface.ipp"

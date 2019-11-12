@@ -117,30 +117,6 @@ void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
 
     std::vector<lane *> lanesAtObjPosition = this->tracksAtObjPositionOrShape(lanes);
     inLane = this->getInTracksFromTracksAtObjPosition(lanesAtObjPosition);
-    // if (this->getUseShape()) {
-    //     polygon_type polygonShape = this->getOccupancyPolygonShape();
-    //     lanesAtObjPosition = findLanesByShape(lanes, &polygonShape);
-    // } else {
-    //     lanesAtObjPosition = findLanesByPosition(lanes, this->getXpos(), this->getYpos());
-    // }
-
-    // vertice egoPosVertice;
-    // egoPosVertice.x = this->getXpos();
-    // egoPosVertice.y = this->getYpos();
-    // // std::vector<double> laneOrientation(lanesAtObjPosition.size());
-    // double laneOrientation;
-
-    // /*
-    //  * assume that a traffic participant is only in a lane, if its
-    //  * orientation differs less than +- pi/5 from the lane orientation
-    //  */
-    // for (size_t i = 0; i < lanesAtObjPosition.size(); i++) {
-    //     laneOrientation = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), egoPosVertice);
-
-    //     if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation) - M_PI) < M_PI / 8) {
-    //         this->addInLane(lanesAtObjPosition[i]);
-    //     }
-    // }
 }
 
 void egoVehicle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {

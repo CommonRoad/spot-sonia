@@ -2,9 +2,9 @@
 
 #include "../auxiliaryDefs/structs.h"
 
-template <typename T> std::vector<T *> findTracksByShape(std::vector<T *> &tracks, polygon_type *polygonShape) {
+template <typename _T_ptr> std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape) {
 
-    std::vector<T *> inTrack;
+    std::vector<_T_ptr> inTrack;
 
     // std::copy_if(std::begin(tracks), std::end(tracks), std::back_inserter(inTrack),
     //			 [polygonShape](auto val) { return bg::intersects(*polygonShape, val->getOuterPolygon()); });
@@ -20,9 +20,9 @@ template <typename T> std::vector<T *> findTracksByShape(std::vector<T *> &track
 
     return inTrack;
 }
-template <typename T> std::vector<T *> findTracksByPosition(std::vector<T *> &tracks, double xPos, double yPos) {
+template <typename _T_ptr> std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPos, double yPos) {
 
-    std::vector<T *> cuttedTracks;
+    std::vector<_T_ptr> cuttedTracks;
     polygon_type polygonPos;
     bg::append(polygonPos, point_type{xPos, yPos});
 

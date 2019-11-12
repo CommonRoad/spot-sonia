@@ -74,8 +74,9 @@ class obstacle {
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
 
     // finds all lanes/lanelets in which the obstacle is positioned in.
-    template <typename T> std::vector<T *> tracksAtObjPosition(std::vector<T *> &tracks);
-    template <typename T> std::vector<T *> getInTracksFromTracksAtObjPosition(std::vector<T *> &tracksAtObjPosition);
+    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPosition(std::vector<_T_ptr> &tracks);
+    template <typename _T_ptr>
+    std::vector<_T_ptr> getInTracksFromTracksAtObjPosition(std::vector<_T_ptr> &tracksAtObjPosition);
 
     // Pure virtual interface functions:
     // predicts the occupancy of the obstacle on the given map for the given time interval

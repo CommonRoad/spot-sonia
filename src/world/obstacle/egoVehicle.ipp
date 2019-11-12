@@ -1,7 +1,7 @@
 #pragma once
 
-template <typename T> std::vector<T *> egoVehicle::tracksAtObjPositionOrShape(std::vector<T *> &tracks) {
-    std::vector<T *> trackCandidates;
+template <typename _T_ptr> std::vector<_T_ptr> egoVehicle::tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks) {
+    std::vector<_T_ptr> trackCandidates;
     if (this->getUseShape()) {
         // get lanelets which intersect with shape of ego vehicle
         polygon_type polygonShape = this->getOccupancyPolygonShape();

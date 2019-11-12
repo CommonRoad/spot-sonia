@@ -65,18 +65,19 @@ class egoVehicle : public vehicle {
     // get a polygonShape representing the occupancy of the egoVehicle
     polygon_type getOccupancyPolygonShape();
     // updates inLane/inLanelets to all lanes/lanelets in which the ego vehicle is positioned in (depending on useShape)
-    void updateInLane(std::vector<lane *> &lanes); // Todo: Finalize handling of parameters: const lanes possible?
-    void updateInLanelets(
-        std::vector<vehicularLanelet *> &lanelets); // Todo: Finalize handling of parameters: const lanelets possible?
+    void
+    updateInLane(std::vector<lane *> &lanes) override; // Todo: Finalize handling of parameters: const lanes possible?
+    void updateInLanelets(std::vector<vehicularLanelet *> &lanelets)
+        override; // Todo: Finalize handling of parameters: const lanelets possible?
 
     // get lanes/lanelets at position of object or at Shape
-    template <typename T> std::vector<T *> tracksAtObjPositionOrShape(std::vector<T *> &tracks);
+    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks);
 
     // current lanes based on lanelets; furthermore, the current lanelet is inferred (only one)
     void lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets);
 
-    void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
-    void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
+    void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1) override;
+    void M1_fast(timeStruct timeInterval, mpolygon_t *occM1) override;
 
   private:
     double a_comfort_max, a_comfort_min; // used for trajectory prediction

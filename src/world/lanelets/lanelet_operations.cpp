@@ -46,17 +46,6 @@ std::vector<vehicularLanelet *> findAllSuccessorLanelets(vehicularLanelet *lanel
     return allSuccessorLanelets;
 }
 
-std::vector<vehicularLanelet *> findInLaneletByShape(std::vector<vehicularLanelet *> &lanelets,
-                                                     polygon_type *polygonShape) {
-
-    std::vector<vehicularLanelet *> inLanelet;
-    std::copy_if(lanelets.begin(), lanelets.end(), std::back_inserter(inLanelet),
-                 [polygonShape](auto val) { return bg::intersects(*polygonShape, val->getOuterPolygon()); });
-    // TODO: ask Markus why this does not check for ->getBoundingBox() first
-
-    return inLanelet;
-}
-
 std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> *lanelets,
                                                               polygon_type *polygonShape) {
 
@@ -119,38 +108,20 @@ bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *inters
     return false;
 }
 
-std::vector<vehicularLanelet *> findLaneletByPosition(std::vector<vehicularLanelet *> &lanelets, double xPos,
-                                                      double yPos) {
+std::vector<vehicularLanelet *> findLaneletsByShape(std::vector<vehicularLanelet *> &lanelets,
+                                                    polygon_type *polygonShape) {
 
-    // Construct
-    point_type pos = point_type{xPos, yPos};
-
-    std::vector<vehicularLanelet *> cutedLanes;
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        if (boost::geometry::intersects(pos, lanelets[i]->getBoundingBox())) {
-            if (boost::geometry::intersects(pos, lanelets[i]->getOuterPolygon())) {
-
-                cutedLanes.emplace_back(lanelets[i]);
-            }
-        }
-    }
-    return cutedLanes;
+    return findTracksByShape(lanelets, polygonShape);
 }
 
-std::vector<pedestrianLanelet *> findLaneletByPosition(std::vector<pedestrianLanelet> *lanelets, double xPos,
+std::vector<vehicularLanelet *> findLaneletsByPosition(std::vector<vehicularLanelet *> &lanelets, double xPos,
                                                        double yPos) {
-    std::vector<pedestrianLanelet *> cutedLanes;
-    polygon_type polygonPos;
+    return findTracksByPosition(lanelets, xPos, yPos);
+}
 
-    boost::geometry::append(polygonPos, point_type{xPos, yPos});
-    for (size_t i = 0; i < (*lanelets).size(); i++) {
-        // Construct
-
-        if (boost::geometry::intersects(polygonPos, (*lanelets)[i].getOuterPolygon())) {
-            cutedLanes.push_back(&((*lanelets)[i]));
-        }
-    }
-    return cutedLanes;
+std::vector<pedestrianLanelet *> findLaneletsByPosition(std::vector<pedestrianLanelet *> &lanelets, double xPos,
+                                                        double yPos) {
+    return findTracksByPosition(lanelets, xPos, yPos);
 }
 
 vehicularLanelet *findLaneletById(std::vector<vehicularLanelet> *lanelets, size_t id) {

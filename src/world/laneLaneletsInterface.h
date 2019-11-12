@@ -2,16 +2,11 @@
  * Interface class for methods shared by lane and lanelets.
  * Here track refers to an object which can either be a lane or a lanelet.
  */
-
-#ifndef HEADER_LANE_LANELETS_INTERFACE
-#define HEADER_LANE_LANELETS_INTERFACE
+#pragma once
 
 #include "../auxiliaryDefs/structs.h"
 
 namespace bg = boost::geometry;
-
-/* typedef bg::model::d2::point_xy<double> point_type; */
-/* typedef bg::model::box<point_type> box; */
 
 class laneLaneletsInterface {
 
@@ -22,11 +17,10 @@ class laneLaneletsInterface {
 	virtual const std::vector<vertice> &getCenterVertices() const = 0;
 };
 
-/* std::vector<laneLaneletsInterface *> updateInTrack TODO put that into obstacle*/
+// TODO: consider using getBoundingBox for lanelets (lane does not have that yet)
 
-std::vector<laneLaneletsInterface *> findInTrackByShape(std::vector<laneLaneletsInterface *> &tracks,
-														polygon_type *polygonShape);
+template <typename T> std::vector<T *> findTracksByShape(std::vector<T *> &tracks, polygon_type *polygonShape);
 
-std::vector<laneLaneletsInterface *> findTrackByPosition(std::vector<laneLaneletsInterface *> &tracks, double xPos,
-														 double yPos);
-#endif
+template <typename T> std::vector<T *> findTracksByPosition(std::vector<T *> &tracks, double xPos, double yPos);
+
+#include "laneLaneletsInterface.ipp"

@@ -170,36 +170,12 @@ void insertLaneFromLanelet(vehicularLanelet *laneletPtr, std::vector<lane *> &la
     }
 }
 
-// Todo: Verify handling structure (const lane pointer possible?)
-std::vector<lane *> findLaneByPosition(std::vector<lane *> &lanes, double xPos, double yPos) {
-
-    std::vector<lane *> cutedLanes;
-#pragma omp parallel for schedule(guided)
-    for (size_t i = 0; i < lanes.size(); i++) {
-        polygon_type polygonPos;
-
-        boost::geometry::append(polygonPos, point_type{xPos, yPos});
-
-        if (boost::geometry::intersects(polygonPos, lanes[i]->getOuterPolygon())) {
-#pragma omp critical
-            cutedLanes.push_back(lanes[i]);
-        }
-    }
-    return cutedLanes;
+std::vector<lane *> findLanesByPosition(std::vector<lane *> &lanes, double xPos, double yPos) {
+    return findTracksByPosition(lanes, xPos, yPos);
 }
 
-// Todo: Verify handling structure (const lane pointer possible?)
-std::vector<lane *> findLaneByShape(std::vector<lane *> &lanes, polygon_type *shape_poly) {
-    std::vector<lane *> cutedLanes;
-#pragma omp parallel for schedule(guided)
-    for (size_t i = 0; i < lanes.size(); i++) {
-
-        if (boost::geometry::intersects(*shape_poly, lanes[i]->getOuterPolygon())) {
-#pragma omp critical
-            cutedLanes.push_back(lanes[i]);
-        }
-    }
-    return cutedLanes;
+std::vector<lane *> findLanesByShape(std::vector<lane *> &lanes, polygon_type *polygonShape) {
+    return findTracksByShape(lanes, polygonShape);
 }
 
 lane *flipLane(lane *tempPointer) {
@@ -302,8 +278,8 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constr_
             std::vector<lane *> furtherAdjacentRightLanes;
             if (vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
                 vehicularLanelets[i]->getAdjacentRightDir() == "same") {
-                furtherAdjacentRightLanes =
-                    findReachableLanes(lanes, constr_no_lane_change, adjacentRightLane[0]->getAssLanelets(), 1, "right");
+                furtherAdjacentRightLanes = findReachableLanes(lanes, constr_no_lane_change,
+                                                               adjacentRightLane[0]->getAssLanelets(), 1, "right");
             }
             // add only new adjacent lanes
             for (size_t x = 0; x < adjacentRightLane.size(); x++) {

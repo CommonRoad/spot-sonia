@@ -18,14 +18,15 @@ std::vector<vehicularLanelet *> noPredecessorLanelets(const std::vector<std::sha
 std::vector<vehicularLanelet *> findAllSuccessorLanelets(vehicularLanelet *lanelets);
 
 // algorithms for finding lanelets by center position s = [x,y]
-std::vector<vehicularLanelet *> findLaneletByPosition(std::vector<vehicularLanelet *> &lanelets, double xPos,
-                                                      double yPos);
-std::vector<pedestrianLanelet *> findLaneletByPosition(std::vector<pedestrianLanelet> *lanelets, double xPos,
+std::vector<vehicularLanelet *> findLaneletsByPosition(std::vector<vehicularLanelet *> &lanelets, double xPos,
                                                        double yPos);
-std::vector<vehicularLanelet *> findLaneletByPosition(std::vector<vehicularLanelet *> *lanelets, double xPos,
-                                                      double yPos);
+std::vector<pedestrianLanelet *> findLaneletsByPosition(std::vector<pedestrianLanelet> *lanelets, double xPos,
+                                                        double yPos);
 
 // algorithms for finding lanelets by shape
+std::vector<vehicularLanelet *> findLaneletsByShape(std::vector<vehicularLanelet *> &lanelets,
+                                                    polygon_type *polygonShape);
+
 /**
  * @brief      Find lanelets
  *
@@ -58,9 +59,6 @@ std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicu
  */
 bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *lanelets,
                                          std::vector<vehicularLanelet *> *inLanelet, obstacle *obj);
-std::vector<vehicularLanelet *> findInLaneletByShape(std::vector<vehicularLanelet *> &lanelets,
-                                                     polygon_type *polygonShape);
-
 // algorithm for dinding lanelet by id of the lanelet
 vehicularLanelet *findLaneletById(std::vector<vehicularLanelet> *lanelets, size_t id);
 

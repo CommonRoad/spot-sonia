@@ -6,7 +6,6 @@
 #define HEADER_PASSENGERCAR
 
 #include "vehicle.h"
-
 #include <limits>
 
 class passengerCar : public vehicle {

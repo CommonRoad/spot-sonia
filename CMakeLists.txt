@@ -140,8 +140,6 @@ elseif (VARIANT STREQUAL ROS)
             # include
             ${catkin_INCLUDE_DIRS}
     )
-
-    add_executable(spot ${spot_files} ${ros_files})
     add_dependencies(spot set_based_prediction_gencfg ${catkin_EXPORTED_TARGETS})
     target_link_libraries(spot ${catkin_LIBRARIES} ${Boost_LIBRARIES})
 else()

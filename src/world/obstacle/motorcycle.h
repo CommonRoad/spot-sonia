@@ -11,15 +11,13 @@
 
 class motorcycle: public vehicle {
 public:
-
 	/*
 	 * constructor
 	 */
-	motorcycle() : vehicle() {
-	};
+	motorcycle() : vehicle(){};
 
-	motorcycle(double& amax, double& vmax, double& vs, double& factor, bool& occM1,
-			bool& occM2, bool& occM3) :
+	motorcycle(double& amax, double& vmax, double& vs, double& factor,
+	    bool& occM1, bool& occM2, bool& occM3) :
 			vehicle() {
 		v_s = vs;
 		v_max = vmax;
@@ -37,8 +35,8 @@ public:
 		alphaMax = 45.0;
 	}
 
-	motorcycle(double& amax, double& amax_long, double& amin_long, double& vmax, double& vs, double& factor, bool& occM1,
-			bool& occM2, bool& occM3) :
+	motorcycle(double& amax, double& amax_long, double& amin_long, double& vmax, double& vs,
+	    double& factor, bool& occM1, bool& occM2, bool& occM3) :
 			vehicle() {
 		v_s = vs;
 		v_max = vmax;
@@ -64,10 +62,7 @@ public:
 	 * getter functions
 	*/
 
-private:
-
-
-
+    private:
 };
 
 #endif

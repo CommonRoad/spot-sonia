@@ -32,7 +32,7 @@ public:
 		speedingFactor = factor;
 		onlyInLane = false;
 		wheelbase = 1.5;
-		alphaMax = 45.0;
+                maxSteeringAngle = 45.0;
 	}
 
 	motorcycle(double& amax, double& amax_long, double& amin_long, double& vmax, double& vs,
@@ -51,7 +51,7 @@ public:
 		speedingFactor = factor;
 		onlyInLane = false;
 		wheelbase = 1.5;
-		alphaMax = 45.0;
+                maxSteeringAngle = 45.0;
 	}
 
 	/*

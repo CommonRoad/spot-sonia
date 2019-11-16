@@ -1,12 +1,11 @@
 /*
- * class of the ego vehicle
+ * class of truck
  */
 
 #ifndef HEADER_TRUCK
 #define HEADER_TRUCK
 
 #include "vehicle.h"
-
 #include <limits>
 
 class truck : public vehicle {
@@ -16,7 +15,8 @@ class truck : public vehicle {
      */
     truck() : vehicle(){};
 
-    truck(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
+    truck(double &amax, double &vmax, double &vs, double &factor,
+        bool &occM1, bool &occM2, bool &occM3) : vehicle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;
@@ -29,12 +29,12 @@ class truck : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 6.10;
-        alphaMax = 29.0;
+        wheelbase = Constants::wheelbase_truck;
+        maxSteeringAngle = Constants::maxSteeringAngle_truck;
     }
 
-    truck(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
-          bool &occM2, bool &occM3)
+    truck(double &amax, double &amax_long, double &amin_long, double &vmax,double &vs,
+        double &factor, bool &occM1, bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;
         v_max = vmax;
@@ -48,8 +48,8 @@ class truck : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 6.10;
-        alphaMax = 29.0;
+        wheelbase = Constants::wheelbase_truck;
+        maxSteeringAngle = Constants::maxSteeringAngle_truck;
     }
 
     /*

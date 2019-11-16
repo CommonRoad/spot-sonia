@@ -1,21 +1,22 @@
 /*
- * class of priority_vehicle
+ * class of priorityVehicle
  */
 
 #ifndef HEADER_PRIORITY_VEHICLE
 #define HEADER_PRIORITY_VEHICLE
 
 #include "vehicle.h"
+#include <Constants.h>
 #include <limits>
 
-class priority_vehicle : public vehicle {
+class priorityVehicle : public vehicle {
   public:
     /*
      * constructor
      */
-    priority_vehicle() : vehicle(){};
+    priorityVehicle() : vehicle(){};
 
-    priority_vehicle(double &amax, double &vmax, double &vs, double &factor,
+    priorityVehicle(double &amax, double &vmax, double &vs, double &factor,
         bool &occM1, bool &occM2, bool &occM3) : vehicle() {
         v_s = vs;
         v_max = vmax;
@@ -29,11 +30,11 @@ class priority_vehicle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 0.8;
-        alphaMax = 75.0;
+        wheelbase = Constants::wheelbase_priorityVehicle;
+        maxSteeringAngle = Constants::maxSteeringAngle_priorityVehicle;
     }
 
-    priority_vehicle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
+    priorityVehicle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
         double &factor, bool &occM1, bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;
@@ -48,8 +49,8 @@ class priority_vehicle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 0.8;
-        alphaMax = 45.0;
+        wheelbase = Constants::wheelbase_priorityVehicle;
+        maxSteeringAngle = Constants::maxSteeringAngle_priorityVehicle;
     }
 
     /*

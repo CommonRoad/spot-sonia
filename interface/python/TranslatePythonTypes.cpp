@@ -2,10 +2,10 @@
 // DESCRIPTION: Implementation of the conversion functions defined in "TranslatePythonTypes.h"
 //######################################################################################################################
 #include "TranslatePythonTypes.h"
-#include <obstacle/truck.h>
 #include <obstacle/bus.h>
-#include <obstacle/priority_vehicle.h>
-
+#include <obstacle/priorityVehicle.h>
+#include <obstacle/truck.h>
+#include <obstacle/train.h>
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Convert the vehicular lanelets from Commonroad to the C++ counterpart
@@ -260,23 +260,20 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve
         // this? todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian =
         // circle)
-        bool IsRectangle = true;
+        bool IsRectangle = true; // Only the pedestrians should be circle, otherwise all objects are rectangle
 
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
             tempObstacle = std::make_shared<passengerCar>();
-            IsRectangle = true;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
             tempObstacle = std::make_shared<truck>();
-            IsRectangle = true;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BUS"))) {
             tempObstacle = std::make_shared<bus>();
-            IsRectangle = true;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
-            tempObstacle = std::make_shared<priority_vehicle>();
-            IsRectangle = true;
+            tempObstacle = std::make_shared<priorityVehicle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
             tempObstacle = std::make_shared<bicycle>();
-            IsRectangle = true;
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
+            tempObstacle = std::make_shared<train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
             IsRectangle = false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad

@@ -7,7 +7,7 @@
 
 #include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
-#include <constants.h>
+#include "../../auxiliaryDefs/constants.h"
 #include <limits>
 
 class vehicle : public dynamicObstacle {

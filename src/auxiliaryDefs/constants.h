@@ -5,7 +5,7 @@
 #ifndef SPOT_CONSTANTS_H
 #define SPOT_CONSTANTS_H
 
-class Constants {
+class constants {
   public:
 
     constexpr static double const wheelbase_vehicle                 = 1.27 ;

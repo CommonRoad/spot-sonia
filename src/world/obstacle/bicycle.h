@@ -29,8 +29,8 @@ class bicycle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = Constants::wheelbase_bicycle;
-        maxSteeringAngle = Constants::maxSteeringAngle_bicycle;
+        wheelbase = constants::wheelbase_bicycle;
+        maxSteeringAngle = constants::maxSteeringAngle_bicycle;
     }
 
     bicycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
@@ -48,8 +48,8 @@ class bicycle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = Constants::wheelbase_bicycle;
-        maxSteeringAngle = Constants::maxSteeringAngle_bicycle;
+        wheelbase = constants::wheelbase_bicycle;
+        maxSteeringAngle = constants::maxSteeringAngle_bicycle;
     }
 
     /*

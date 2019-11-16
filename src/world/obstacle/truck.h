@@ -29,8 +29,8 @@ class truck : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = Constants::wheelbase_truck;
-        maxSteeringAngle = Constants::maxSteeringAngle_truck;
+        wheelbase = constants::wheelbase_truck;
+        maxSteeringAngle = constants::maxSteeringAngle_truck;
     }
 
     truck(double &amax, double &amax_long, double &amin_long, double &vmax,double &vs,
@@ -48,8 +48,8 @@ class truck : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = Constants::wheelbase_truck;
-        maxSteeringAngle = Constants::maxSteeringAngle_truck;
+        wheelbase = constants::wheelbase_truck;
+        maxSteeringAngle = constants::maxSteeringAngle_truck;
     }
 
     /*

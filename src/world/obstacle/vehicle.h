@@ -7,7 +7,7 @@
 
 #include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
-#include <Constants.h>
+#include <constants.h>
 #include <limits>
 
 class vehicle : public dynamicObstacle {
@@ -16,16 +16,16 @@ class vehicle : public dynamicObstacle {
      * constructor
      */
     vehicle() : dynamicObstacle() {
-        v_s = Constants::vehicle_v_s;
-        v_max = Constants::vehicle_v_max;
-        a_max = Constants::vehicle_a_max;
-        a_max_long = Constants::vehicle_a_max_long;  // maximal longitudinal acceleration
-        a_min_long = Constants::vehicle_a_min_long; // minimal longitudinal acceleration
-        long_acceleration = Constants::vehicle_long_acceleration;
-        long_acceleration_error = Constants::vehicle_long_acceleration_error;
-        speedingFactor = Constants::vehicle_speedingFactor;
-        wheelbase = Constants::wheelbase_vehicle;
-        maxSteeringAngle = Constants::maxSteeringAngle_vehicle;
+        v_s = constants::vehicle_v_s;
+        v_max = constants::vehicle_v_max;
+        a_max = constants::vehicle_a_max;
+        a_max_long = constants::vehicle_a_max_long;  // maximal longitudinal acceleration
+        a_min_long = constants::vehicle_a_min_long; // minimal longitudinal acceleration
+        long_acceleration = constants::vehicle_long_acceleration;
+        long_acceleration_error = constants::vehicle_long_acceleration_error;
+        speedingFactor = constants::vehicle_speedingFactor;
+        wheelbase = constants::wheelbase_vehicle;
+        maxSteeringAngle = constants::maxSteeringAngle_vehicle;
         onlyInLane = false;
         violated_cback = false;
         violated_cengine = false;
@@ -48,10 +48,10 @@ class vehicle : public dynamicObstacle {
         a_max = amax;
         a_max_long = amax;  // maximal longitudinal acceleration
         a_min_long = -amax; // minimal longitudinal acceleration
-        long_acceleration_error = Constants::vehicle_long_acceleration_error;
-        long_acceleration = Constants::vehicle_long_acceleration;
-        wheelbase = Constants::wheelbase_vehicle;
-        maxSteeringAngle = Constants::maxSteeringAngle_vehicle;
+        long_acceleration_error = constants::vehicle_long_acceleration_error;
+        long_acceleration = constants::vehicle_long_acceleration;
+        wheelbase = constants::wheelbase_vehicle;
+        maxSteeringAngle = constants::maxSteeringAngle_vehicle;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;

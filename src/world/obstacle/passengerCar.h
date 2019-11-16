@@ -29,8 +29,8 @@ class passengerCar : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = Constants::wheelbase_passengerCar;
-        maxSteeringAngle = Constants::maxSteeringAngle_passengerCar;
+        wheelbase = constants::wheelbase_passengerCar;
+        maxSteeringAngle = constants::maxSteeringAngle_passengerCar;
     }
 
     passengerCar(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
@@ -48,8 +48,8 @@ class passengerCar : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = Constants::wheelbase_passengerCar;
-        maxSteeringAngle = Constants::maxSteeringAngle_passengerCar;
+        wheelbase = constants::wheelbase_passengerCar;
+        maxSteeringAngle = constants::maxSteeringAngle_passengerCar;
     }
 
     /*

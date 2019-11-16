@@ -6,7 +6,6 @@
 #define HEADER_PRIORITY_VEHICLE
 
 #include "vehicle.h"
-#include <Constants.h>
 #include <limits>
 
 class priorityVehicle : public vehicle {

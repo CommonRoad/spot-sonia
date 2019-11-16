@@ -7,8 +7,7 @@
 
 #include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
-
-#include <Constants.h>
+#include "Constants.h"
 #include <limits>
 
 class vehicle : public dynamicObstacle {
@@ -89,7 +88,7 @@ class vehicle : public dynamicObstacle {
                           bool &occM1, bool &occM2, bool &occM3);
     void setOnlyInLane(const bool val);
     void setWheelbase(const double wBase);
-    void setAlphaMax(const double alpha);
+    void setMaxSteeringAngle(const double alpha);
     void setViolatedCvmaxLane(const bool val);
     void setViolatedCengine(const bool val);
     void setViolatedCback(const bool val);
@@ -114,7 +113,7 @@ class vehicle : public dynamicObstacle {
     double getSpeedingFactor() const;
     bool getOnlyInLane() const;
     double getWheelbase() const;
-    double getAlphaMax() const;
+    double getMaxSteeringAngle() const;
     bool getViolatedCvmaxLane() const;
     bool getViolatedCengine() const;
     bool getViolatedCback() const;

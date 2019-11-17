@@ -30,6 +30,10 @@ share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+.mypy_cache/
+spot_exec
+spot_test
+spot_test_coverage
 
 # CLion config files
 .idea/workspace.xml
@@ -42,3 +46,6 @@ doc/latex/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+# clangd language server
+/.clangd/
+/compile_commands.json

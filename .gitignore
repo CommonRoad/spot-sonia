@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+/.mypy_cache
 
 # C extensions
 *.so
@@ -42,3 +43,5 @@ doc/latex/
 # Jupyter Notebook
 .ipynb_checkpoints
 
+/.clangd/
+/compile_commands.json

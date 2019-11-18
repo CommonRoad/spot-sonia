@@ -71,7 +71,7 @@ class obstacle {
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
     const bool getUseShape() const;
-    polygon_type getOccupancyPolygonShape();
+    const polygon_type getOccupancyPolygonShape();
 
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
@@ -107,10 +107,27 @@ class obstacle {
     classType type;
     bool newObst; // true, if the obstacle appears for the first time
 
-    // finds all lanes/lanelets in which the obstacle is positioned in.
+    //
+    /**
+     * @brief      Finds all tracks in which the obstacle is positioned in.
+     *
+     * @param      tracks All the tracks to check through.
+     *
+     * @return     All the tracks the obstacle is positioned in (determined by shape or only 2D point).
+     */
     template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks);
-    // template <typename _T_ptr>
-    // std::vector<_T_ptr> getInTracksFromTracksAtObjPositionOrShape(std::vector<_T_ptr> &tracksAtObjPosition, uint8_t);
+
+    /**
+     * @brief      Find all tracks the obstacle is part of.
+     *
+     * @details    First find all tracks the obstacle is positioned in and then check for the tracks which orientiation
+     aligns approximately with the orientation of the obstacle.
+
+     *
+     * @param      tracks All the tracks to check through.
+     *
+     * @return     All the tracks the obstacle is part of.
+     */
     template <typename _T_ptr> std::vector<_T_ptr> getInTracks(std::vector<_T_ptr> &tracks);
 };
 

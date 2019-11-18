@@ -8,8 +8,6 @@ double egoVehicle::getAcomfortMax() const { return a_comfort_max; }
 
 double egoVehicle::getAcomfortMin() const { return a_comfort_min; }
 
-// bool egoVehicle::getUseShape() const { return useShape; }
-
 vehicularLanelet *egoVehicle::getInLanelet() { return inLanelet; }
 
 std::vector<trajLane> egoVehicle::getTrajectory() const { return trajectory; }
@@ -35,8 +33,6 @@ double egoVehicle::getCurvatureVehicleMove() const { return curvature_vehicle_mo
 void egoVehicle::setDistRearAxisRear(const double dist) { dist_rearAxis_rear = dist; }
 
 void egoVehicle::setFollowLaneId(const size_t lane_id) { followed_laneId = lane_id; }
-
-// void egoVehicle::useShapeAsRef(const bool val) { useShape = val; }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Update a specific property of ego vehicle.
@@ -75,56 +71,6 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
     }
     return 0;
 }
-
-// polygon_type egoVehicle::getOccupancyPolygonShape() {
-
-//     std::vector<vertice> boundingRectangleVertices;
-//     polygon_type polygonShape;
-//     // size_t i;
-//     rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
-//     // p are vertices of the bounding rectangle
-//     // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-//     boundingRectangleVertices =
-//         addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
-
-//     /*
-//      * rotate and translate the vertices of the occupancy set in local
-//      * coordinates to the object's reference position and rotation
-//      */
-//     std::vector<vertice> adjustedBoundingRectangleVertices = rotateAndTranslateVertices(
-//         boundingRectangleVertices, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
-
-//     polygonShape.outer().resize(adjustedBoundingRectangleVertices.size() + 1);
-
-//     // make polygonshape from previously created vertices
-//     for (size_t i = 0; i < adjustedBoundingRectangleVertices.size(); i++) {
-//         polygonShape.outer()[i] =
-//             point_type{adjustedBoundingRectangleVertices[i].x, adjustedBoundingRectangleVertices[i].y};
-//     }
-
-//     // add first point once again at the end
-//     if (adjustedBoundingRectangleVertices.size() > 0) {
-//         polygonShape.outer().back() =
-//             point_type{adjustedBoundingRectangleVertices[0].x, adjustedBoundingRectangleVertices[0].y};
-//     }
-
-//     return polygonShape;
-// }
-
-// void egoVehicle::updateInLane(std::vector<lane *> &lanes) {
-//     // inLane.clear();
-
-//     std::vector<lane *> lanesAtObjPosition = this->tracksAtObjPositionOrShape(lanes);
-//     inLane = this->getInTracksFromTracksAtObjPosition(lanesAtObjPosition);
-// }
-
-// void egoVehicle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
-//     // function is based on egoVehicle::updateInLane
-//     std::vector<vehicularLanelet *> laneletCandidates = this->tracksAtObjPositionOrShape(lanelets);
-//     inLanelets = this->getInTracksFromTracksAtObjPosition(laneletCandidates);
-
-// }
 
 void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets) {
     inLane.clear();

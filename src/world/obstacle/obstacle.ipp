@@ -2,9 +2,6 @@
 
 #include "../../auxiliaryDefs/structs.h"
 #include "obstacle.h"
-// template <typename _T_ptr> std::vector<_T_ptr> obstacle::tracksAtObjPosition(std::vector<_T_ptr> &tracks) {
-//     return findTracksByPosition(tracks, this->getXpos(), this->getYpos());
-// }
 
 template <typename _T_ptr> std::vector<_T_ptr> obstacle::tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks) {
     std::vector<_T_ptr> trackCandidates;

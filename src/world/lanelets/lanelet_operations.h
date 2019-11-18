@@ -27,15 +27,6 @@ std::vector<pedestrianLanelet *> findLaneletsByPosition(std::vector<pedestrianLa
 std::vector<vehicularLanelet *> findLaneletsByShape(std::vector<vehicularLanelet *> &lanelets,
                                                     polygon_type *polygonShape);
 
-/**
- * @brief      Find lanelets
- *
- * @details    detailed description
- *
- * @param      param
- *
- * @return     return type
- */
 std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> *lanelets,
                                                               polygon_type *polygonShape);
 

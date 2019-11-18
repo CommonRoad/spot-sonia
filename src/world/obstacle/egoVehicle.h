@@ -62,14 +62,6 @@ class egoVehicle : public vehicle {
                      timeStruct timeInterval); // Todo: Finalize handling of parameters: const obstacles possible?
     uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
-    // get a polygonShape representing the occupancy of the egoVehicle
-    // polygon_type getOccupancyPolygonShape();
-    // updates inLane/inLanelets to all lanes/lanelets in which the ego vehicle is positioned in (depending on useShape)
-    // void
-    // updateInLane(std::vector<lane *> &lanes) override; // Todo: Finalize handling of parameters: const lanes
-    // possible? void updateInLanelets(std::vector<vehicularLanelet *> &lanelets)
-    //     override; // Todo: Finalize handling of parameters: const lanelets possible?
-
     // current lanes based on lanelets; furthermore, the current lanelet is inferred (only one)
     void lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets);
 
@@ -81,10 +73,8 @@ class egoVehicle : public vehicle {
     std::vector<trajLane> trajectory;    // predicted trajectory of the ego vehicle
     vehicularLanelet *inLanelet;         // current lanelet
     double dist_rearAxis_rear;           // needed for BMW ROS
-    size_t followed_laneId; // id of the lane chosen for the constant velocity/acceleration motion in the last
-                            // measurement
-                            // bool useShape; // if set the whole shape is used for inferring the current lanes instead
-                            // of a single center point
+    size_t followed_laneId;        // id of the lane chosen for the constant velocity/acceleration motion in the last
+                                   // measurement
     double curvature_vehicle_move; // Curvature of the vehicle motion
 };
 

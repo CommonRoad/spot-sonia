@@ -101,16 +101,9 @@ void obstacle::addInLane(lane *l) { inLane.emplace_back(l); }
 
 void obstacle::addInLanelet(vehicularLanelet *l) { inLanelets.emplace_back(l); }
 
-void obstacle::updateInLane(std::vector<lane *> &lanes) {
-    // std::vector<lane *> tracksAtObjPosition = this->tracksAtObjPosition(lanes);
-    inLane = this->getInTracks(lanes);
-}
+void obstacle::updateInLane(std::vector<lane *> &lanes) { inLane = this->getInTracks(lanes); }
 
-void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
-    // std::vector<vehicularLanelet *> laneletsAtObjPosition = this->tracksAtObjPosition(lanelets);
-    // inLanelets = this->getInTracksFromTracksAtObjPosition(laneletsAtObjPosition);
-    inLanelets = this->getInTracks(lanelets);
-}
+void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inLanelets = this->getInTracks(lanelets); }
 
 void obstacle::setOccType(const size_t type) { occType = type; }
 
@@ -159,7 +152,8 @@ const std::vector<std::vector<occTypes>> *obstacle::getOccupancyMatrixPtr() { re
 void obstacle::setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occMatrix) { occupancyMatrix = occMatrix; }
 
 void obstacle::setOccupancyMatrix(const std::vector<std::vector<occTypes>> &&occMatrix) { occupancyMatrix = occMatrix; }
-polygon_type obstacle::getOccupancyPolygonShape() {
+
+const polygon_type obstacle::getOccupancyPolygonShape() {
 
     std::vector<vertice> boundingRectangleVertices;
     polygon_type polygonShape;

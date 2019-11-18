@@ -1,8 +1,12 @@
 #pragma once
 
 #include "../auxiliaryDefs/structs.h"
+#include "boost/geometry.hpp"
 
-template <typename _T_ptr> std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape) {
+namespace bg = boost::geometry;
+
+template <typename _T_ptr>
+std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape) {
 
     std::vector<_T_ptr> inTrack;
 
@@ -20,7 +24,9 @@ template <typename _T_ptr> std::vector<_T_ptr> findTracksByShape(std::vector<_T_
 
     return inTrack;
 }
-template <typename _T_ptr> std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPos, double yPos) {
+
+template <typename _T_ptr>
+std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPos, double yPos) {
 
     std::vector<_T_ptr> cuttedTracks;
     polygon_type polygonPos;

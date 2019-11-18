@@ -288,16 +288,18 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         intersectionLanelets.shrink_to_fit();
         reachableLanes.reserve(intersectionLanelets.size());
 
-        bool inRoadNetwork = false; // boolean variable which determines if obstacle is in road network
-
         // get lanelets of position. The boolean variable flip indicates if the vehicle is performing an overtaking
         // maneuvre
         polygon_type vehicleCenter;
         boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
-        bool flip = findInLaneletByShape(&intersectionLanelets, &inLanelet, this, &inRoadNetwork,
-                                         &polygonShape[0]); // &vehicleCenter);
 
-        if (inRoadNetwork) {
+        std::vector<vehicularLanelet *> obstacleIntersectionLanelets =
+            findInLaneletByShapeAndDelete(&intersectionLanelets, &polygonShape[0]);
+
+        bool flip =
+            findLaneletsCorrespondingToObstacle(&obstacleIntersectionLanelets, &inLanelet, this); // &vehicleCenter);
+
+        if (!obstacleIntersectionLanelets.empty()) {
             this->setInRoadNetwork(true);
         }
 
@@ -307,8 +309,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             // flip lane functionality
             for (i = 0; i < inLanelet.size(); i++) {
 
-                double laneletOrientation =
-                    calcAngleOfVerticesAtPosition(inLanelet[i]->getCenter(), vertice{this->getXpos(), this->getYpos()});
+                double laneletOrientation = calcAngleOfVerticesAtPosition(inLanelet[i]->getCenterVertices(),
+                                                                          vertice{this->getXpos(), this->getYpos()});
 
                 // flip lane if difference of orientation is larger than pi/2
                 if (M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI) > M_PI / 2) {

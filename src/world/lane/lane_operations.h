@@ -28,12 +28,12 @@ void insertLaneFromLanelet(vehicularLanelet *laneletPtr, std::vector<lane *> &la
 /*
  * find lane by xy-position. needed for inLane of dynamic obstacles
  */
-std::vector<lane *> findLanesByPosition(std::vector<lane *> &lanes, double xPos, double yPos);
+std::vector<lane *> findLaneByPosition(std::vector<lane *> &lanes, double xPos, double yPos);
 
 /*
  * find lane by shape. needed for inLane of dynamic obstacles
  */
-std::vector<lane *> findLanesByShape(std::vector<lane *> &lanes, polygon_type *polygonShape);
+std::vector<lane *> findLaneByShape(std::vector<lane *> &lanes, polygon_type *shape_poly);
 
 /*
  * search all Lane objects to return the lanes which

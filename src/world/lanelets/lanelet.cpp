@@ -60,11 +60,9 @@ std::vector<vertice> lanelet::getRightBorder() const { return rightBorder; }
 
 std::vector<vertice> lanelet::getCenter() const { return centerVertices; }
 
-const std::vector<vertice> &lanelet::getCenterVertices() const { return centerVertices; }
-
 box lanelet::getBoundingBox() const { return boundingBox; }
 
-const polygon_type &lanelet::getOuterPolygon() const { return outerPolygon; }
+polygon_type lanelet::getOuterPolygon() const { return outerPolygon; }
 
 void lanelet::constructOuterPolygon() {
     if (!leftBorder.empty()) {

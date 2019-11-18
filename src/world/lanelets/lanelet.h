@@ -6,9 +6,8 @@
 #define HEADER_LANELET
 
 #include "../../auxiliaryDefs/structs.h"
-#include "../laneLaneletsInterface.h"
 
-class lanelet : public laneLaneletsInterface {
+class lanelet {
   public:
     /*
      * constructor
@@ -45,8 +44,7 @@ class lanelet : public laneLaneletsInterface {
     std::vector<vertice> getLeftBorder() const;
     std::vector<vertice> getRightBorder() const;
     std::vector<vertice> getCenter() const;
-    const std::vector<vertice> &getCenterVertices() const;
-    const polygon_type &getOuterPolygon() const;
+    polygon_type getOuterPolygon() const;
     box getBoundingBox() const;
 
     void constructOuterPolygon(); // construct outer polygon from borders

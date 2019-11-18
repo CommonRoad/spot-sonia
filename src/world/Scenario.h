@@ -42,8 +42,8 @@ class Scenario {
              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     ~Scenario();
     std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
-    // Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do changes
-    // in lane)
+    // TODO: Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do
+    // changes in lane)
 
     // Function that triggers occupancy calculation of each obstacle member
     uint8_t doOccupancyPrediction(const float &GiveStartTime, const float &GiveTimeStep, const float &GiveEndTime,

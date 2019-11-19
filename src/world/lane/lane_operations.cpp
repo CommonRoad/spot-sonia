@@ -170,14 +170,6 @@ void insertLaneFromLanelet(vehicularLanelet *laneletPtr, std::vector<lane *> &la
     }
 }
 
-std::vector<lane *> findLanesByPosition(std::vector<lane *> &lanes, double xPos, double yPos) {
-    return findTracksByPosition(lanes, xPos, yPos);
-}
-
-std::vector<lane *> findLanesByShape(std::vector<lane *> &lanes, polygon_type *polygonShape) {
-    return findTracksByShape(lanes, polygonShape);
-}
-
 lane *flipLane(lane *tempPointer) {
     lane *temp = new lane;
     std::vector<vehicularLanelet *> assLanelets = tempPointer->getAssLanelets();

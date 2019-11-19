@@ -108,22 +108,6 @@ bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *inters
     return false;
 }
 
-std::vector<vehicularLanelet *> findLaneletsByShape(std::vector<vehicularLanelet *> &lanelets,
-                                                    polygon_type *polygonShape) {
-
-    return findTracksByShape(lanelets, polygonShape);
-}
-
-std::vector<vehicularLanelet *> findLaneletsByPosition(std::vector<vehicularLanelet *> &lanelets, double xPos,
-                                                       double yPos) {
-    return findTracksByPosition(lanelets, xPos, yPos);
-}
-
-std::vector<pedestrianLanelet *> findLaneletsByPosition(std::vector<pedestrianLanelet *> &lanelets, double xPos,
-                                                        double yPos) {
-    return findTracksByPosition(lanelets, xPos, yPos);
-}
-
 vehicularLanelet *findLaneletById(std::vector<vehicularLanelet> *lanelets, size_t id) {
     size_t i;
     for (i = 0; i < lanelets->size(); i++) {

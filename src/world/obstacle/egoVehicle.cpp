@@ -75,7 +75,7 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
 void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets) {
     inLane.clear();
     std::vector<vehicularLanelet *> laneletsAtObjPosition;
-    laneletsAtObjPosition = findLaneletsByPosition(lanelets, this->getXpos(), this->getYpos());
+    laneletsAtObjPosition = findTracksByPosition(lanelets, this->getXpos(), this->getYpos());
     vertice temp;
     temp.x = this->getXpos();
     temp.y = this->getYpos();

@@ -17,16 +17,6 @@ std::vector<vehicularLanelet *> noPredecessorLanelets(const std::vector<std::sha
 // returns all successor lanelets of a lanelet
 std::vector<vehicularLanelet *> findAllSuccessorLanelets(vehicularLanelet *lanelets);
 
-// algorithms for finding lanelets by center position s = [x,y]
-std::vector<vehicularLanelet *> findLaneletsByPosition(std::vector<vehicularLanelet *> &lanelets, double xPos,
-                                                       double yPos);
-std::vector<pedestrianLanelet *> findLaneletsByPosition(std::vector<pedestrianLanelet *> *lanelets, double xPos,
-                                                        double yPos);
-
-// algorithms for finding lanelets by shape
-std::vector<vehicularLanelet *> findLaneletsByShape(std::vector<vehicularLanelet *> &lanelets,
-                                                    polygon_type *polygonShape);
-
 std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> *lanelets,
                                                               polygon_type *polygonShape);
 

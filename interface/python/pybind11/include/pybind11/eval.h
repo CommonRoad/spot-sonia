@@ -26,21 +26,27 @@ enum eval_mode {
     eval_statements
 };
 
-template <eval_mode mode = eval_expr>
-object eval(str expr, object global = globals(), object local = object()) {
+template <eval_mode mode = eval_expr> object eval(str expr, object global = globals(), object local = object()) {
     if (!local)
         local = global;
 
     /* PyRun_String does not accept a PyObject / encoding specifier,
        this seems to be the only alternative */
-    std::string buffer = "# -*- coding: utf-8 -*-\n" + (std::string) expr;
+    std::string buffer = "# -*- coding: utf-8 -*-\n" + (std::string)expr;
 
     int start;
     switch (mode) {
-        case eval_expr:             start = Py_eval_input;   break;
-        case eval_single_statement: start = Py_single_input; break;
-        case eval_statements:       start = Py_file_input;   break;
-        default: pybind11_fail("invalid evaluation mode");
+    case eval_expr:
+        start = Py_eval_input;
+        break;
+    case eval_single_statement:
+        start = Py_single_input;
+        break;
+    case eval_statements:
+        start = Py_file_input;
+        break;
+    default:
+        pybind11_fail("invalid evaluation mode");
     }
 
     PyObject *result = PyRun_String(buffer.c_str(), start, global.ptr(), local.ptr());
@@ -52,8 +58,7 @@ object eval(str expr, object global = globals(), object local = object()) {
 template <eval_mode mode = eval_expr, size_t N>
 object eval(const char (&s)[N], object global = globals(), object local = object()) {
     /* Support raw string literals by removing common leading whitespace */
-    auto expr = (s[0] == '\n') ? str(module::import("textwrap").attr("dedent")(s))
-                               : str(s);
+    auto expr = (s[0] == '\n') ? str(module::import("textwrap").attr("dedent")(s)) : str(s);
     return eval<mode>(expr, global, local);
 }
 
@@ -61,8 +66,7 @@ inline void exec(str expr, object global = globals(), object local = object()) {
     eval<eval_statements>(expr, global, local);
 }
 
-template <size_t N>
-void exec(const char (&s)[N], object global = globals(), object local = object()) {
+template <size_t N> void exec(const char (&s)[N], object global = globals(), object local = object()) {
     eval<eval_statements>(s, global, local);
 }
 
@@ -73,23 +77,29 @@ object eval_file(str fname, object global = globals(), object local = object()) 
 
     int start;
     switch (mode) {
-        case eval_expr:             start = Py_eval_input;   break;
-        case eval_single_statement: start = Py_single_input; break;
-        case eval_statements:       start = Py_file_input;   break;
-        default: pybind11_fail("invalid evaluation mode");
+    case eval_expr:
+        start = Py_eval_input;
+        break;
+    case eval_single_statement:
+        start = Py_single_input;
+        break;
+    case eval_statements:
+        start = Py_file_input;
+        break;
+    default:
+        pybind11_fail("invalid evaluation mode");
     }
 
     int closeFile = 1;
-    std::string fname_str = (std::string) fname;
+    std::string fname_str = (std::string)fname;
 #if PY_VERSION_HEX >= 0x03040000
     FILE *f = _Py_fopen_obj(fname.ptr(), "r");
 #elif PY_VERSION_HEX >= 0x03000000
     FILE *f = _Py_fopen(fname.ptr(), "r");
 #else
     /* No unicode support in open() :( */
-    auto fobj = reinterpret_steal<object>(PyFile_FromString(
-        const_cast<char *>(fname_str.c_str()),
-        const_cast<char*>("r")));
+    auto fobj =
+        reinterpret_steal<object>(PyFile_FromString(const_cast<char *>(fname_str.c_str()), const_cast<char *>("r")));
     FILE *f = nullptr;
     if (fobj)
         f = PyFile_AsFile(fobj.ptr());
@@ -101,12 +111,10 @@ object eval_file(str fname, object global = globals(), object local = object()) 
     }
 
 #if PY_VERSION_HEX < 0x03000000 && defined(PYPY_VERSION)
-    PyObject *result = PyRun_File(f, fname_str.c_str(), start, global.ptr(),
-                                  local.ptr());
-    (void) closeFile;
+    PyObject *result = PyRun_File(f, fname_str.c_str(), start, global.ptr(), local.ptr());
+    (void)closeFile;
 #else
-    PyObject *result = PyRun_FileEx(f, fname_str.c_str(), start, global.ptr(),
-                                    local.ptr(), closeFile);
+    PyObject *result = PyRun_FileEx(f, fname_str.c_str(), start, global.ptr(), local.ptr(), closeFile);
 #endif
 
     if (!result)

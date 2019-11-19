@@ -11,45 +11,48 @@
 
 // A type that should be raised as an exception in Python
 class MyException : public std::exception {
-public:
-    explicit MyException(const char * m) : message{m} {}
-    virtual const char * what() const noexcept override {return message.c_str();}
-private:
+  public:
+    explicit MyException(const char *m) : message{m} {}
+    virtual const char *what() const noexcept override { return message.c_str(); }
+
+  private:
     std::string message = "";
 };
 
 // A type that should be translated to a standard Python exception
 class MyException2 : public std::exception {
-public:
-    explicit MyException2(const char * m) : message{m} {}
-    virtual const char * what() const noexcept override {return message.c_str();}
-private:
+  public:
+    explicit MyException2(const char *m) : message{m} {}
+    virtual const char *what() const noexcept override { return message.c_str(); }
+
+  private:
     std::string message = "";
 };
 
 // A type that is not derived from std::exception (and is thus unknown)
 class MyException3 {
-public:
-    explicit MyException3(const char * m) : message{m} {}
-    virtual const char * what() const noexcept {return message.c_str();}
-private:
+  public:
+    explicit MyException3(const char *m) : message{m} {}
+    virtual const char *what() const noexcept { return message.c_str(); }
+
+  private:
     std::string message = "";
 };
 
 // A type that should be translated to MyException
 // and delegated to its exception translator
 class MyException4 : public std::exception {
-public:
-    explicit MyException4(const char * m) : message{m} {}
-    virtual const char * what() const noexcept override {return message.c_str();}
-private:
+  public:
+    explicit MyException4(const char *m) : message{m} {}
+    virtual const char *what() const noexcept override { return message.c_str(); }
+
+  private:
     std::string message = "";
 };
 
-
 // Like the above, but declared via the helper function
 class MyException5 : public std::logic_error {
-public:
+  public:
     explicit MyException5(const std::string &what) : std::logic_error(what) {}
 };
 
@@ -66,15 +69,14 @@ struct PythonCallInDestructor {
 };
 
 TEST_SUBMODULE(exceptions, m) {
-    m.def("throw_std_exception", []() {
-        throw std::runtime_error("This exception was intentionally thrown.");
-    });
+    m.def("throw_std_exception", []() { throw std::runtime_error("This exception was intentionally thrown."); });
 
     // make a new custom exception and use it as a translation target
     static py::exception<MyException> ex(m, "MyException");
     py::register_exception_translator([](std::exception_ptr p) {
         try {
-            if (p) std::rethrow_exception(p);
+            if (p)
+                std::rethrow_exception(p);
         } catch (const MyException &e) {
             // Set MyException as the active python error
             ex(e.what());
@@ -86,7 +88,8 @@ TEST_SUBMODULE(exceptions, m) {
     // never by visible from Python
     py::register_exception_translator([](std::exception_ptr p) {
         try {
-            if (p) std::rethrow_exception(p);
+            if (p)
+                std::rethrow_exception(p);
         } catch (const MyException2 &e) {
             // Translate this exception to a standard RuntimeError
             PyErr_SetString(PyExc_RuntimeError, e.what());
@@ -98,7 +101,8 @@ TEST_SUBMODULE(exceptions, m) {
     // translator for MyException by throwing a new exception
     py::register_exception_translator([](std::exception_ptr p) {
         try {
-            if (p) std::rethrow_exception(p);
+            if (p)
+                std::rethrow_exception(p);
         } catch (const MyException4 &e) {
             throw MyException(e.what());
         }
@@ -115,12 +119,15 @@ TEST_SUBMODULE(exceptions, m) {
     m.def("throws4", []() { throw MyException4("this error is rethrown"); });
     m.def("throws5", []() { throw MyException5("this is a helper-defined translated exception"); });
     m.def("throws5_1", []() { throw MyException5_1("MyException5 subclass"); });
-    m.def("throws_logic_error", []() { throw std::logic_error("this error should fall through to the standard handler"); });
+    m.def("throws_logic_error",
+          []() { throw std::logic_error("this error should fall through to the standard handler"); });
     m.def("exception_matches", []() {
         py::dict foo;
-        try { foo["bar"]; }
-        catch (py::error_already_set& ex) {
-            if (!ex.matches(PyExc_KeyError)) throw;
+        try {
+            foo["bar"];
+        } catch (py::error_already_set &ex) {
+            if (!ex.matches(PyExc_KeyError))
+                throw;
         }
     });
 
@@ -129,10 +136,9 @@ TEST_SUBMODULE(exceptions, m) {
             PyErr_SetString(PyExc_ValueError, "foo");
         try {
             throw py::error_already_set();
-        } catch (const std::runtime_error& e) {
+        } catch (const std::runtime_error &e) {
             if ((err && e.what() != std::string("ValueError: foo")) ||
-                (!err && e.what() != std::string("Unknown internal error occurred")))
-            {
+                (!err && e.what() != std::string("Unknown internal error occurred"))) {
                 PyErr_Clear();
                 throw std::runtime_error("error message mismatch");
             }
@@ -148,7 +154,7 @@ TEST_SUBMODULE(exceptions, m) {
             PythonCallInDestructor set_dict_in_destructor(d);
             PyErr_SetString(PyExc_ValueError, "foo");
             throw py::error_already_set();
-        } catch (const py::error_already_set&) {
+        } catch (const py::error_already_set &) {
             return true;
         }
         return false;
@@ -156,13 +162,13 @@ TEST_SUBMODULE(exceptions, m) {
 
     // test_nested_throws
     m.def("try_catch", [m](py::object exc_type, py::function f, py::args args) {
-        try { f(*args); }
-        catch (py::error_already_set &ex) {
+        try {
+            f(*args);
+        } catch (py::error_already_set &ex) {
             if (ex.matches(exc_type))
                 py::print(ex.what());
             else
                 throw;
         }
     });
-
 }

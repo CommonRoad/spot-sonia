@@ -29,7 +29,7 @@ class Spot {
     uint8_t registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanlet,
                              std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
                              std::shared_ptr<egoVehicle> &&tempEgoCar,
-                             std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView  = nullptr);
+                             std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     uint8_t updateProperties(
         const int &ScenarioID,
         const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams);

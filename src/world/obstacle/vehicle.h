@@ -162,11 +162,11 @@ class vehicle : public dynamicObstacle {
   protected:
     double v_s; // switching velocity in m/s (modeling limited engine power)
 
-    bool constr_no_backward; // backward driving is not allowed by default
+    bool constr_no_backward;    // backward driving is not allowed by default
     bool constr_no_lane_change; // changing and crossing lanes is forbidden unless allowed by traffic regulations
-    bool constr_max_speed; // maximum speed of obstacle
-    bool constr_max_engine; // modeling maximum engine power
-    bool constr_max_acc; // maximum absolute acceleration
+    bool constr_max_speed;      // maximum speed of obstacle
+    bool constr_max_engine;     // modeling maximum engine power
+    bool constr_max_acc;        // maximum absolute acceleration
 
     // boolean variabeles; the respective abstraction is not incorporated if it is disabled
     bool compute_occ_m1;

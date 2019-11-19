@@ -57,9 +57,9 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
         auto widthOld = rect->getLength();
         std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthNew, widthOld);
         this->setShape(std::move(tempShape));
-//        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
-//        std::cout << "egoVehicle shape now has length = " << rectNew->getLength()
-//                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
+        //        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
+        //        std::cout << "egoVehicle shape now has length = " << rectNew->getLength()
+        //                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
     } else if (name == "width") {
         auto widthNew = std::get<float>(value);
         auto *rect = dynamic_cast<rectangle *>(this->getShape());

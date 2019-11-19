@@ -302,8 +302,8 @@ std::vector<lane *> findReachableLanes(std::vector<lane *> &lanes, bool &constr_
             std::vector<lane *> furtherAdjacentRightLanes;
             if (vehicularLanelets[i]->getAdjacentRight().size() != 0 &&
                 vehicularLanelets[i]->getAdjacentRightDir() == "same") {
-                furtherAdjacentRightLanes =
-                    findReachableLanes(lanes, constr_no_lane_change, adjacentRightLane[0]->getAssLanelets(), 1, "right");
+                furtherAdjacentRightLanes = findReachableLanes(lanes, constr_no_lane_change,
+                                                               adjacentRightLane[0]->getAssLanelets(), 1, "right");
             }
             // add only new adjacent lanes
             for (size_t x = 0; x < adjacentRightLane.size(); x++) {

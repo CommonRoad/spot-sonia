@@ -5,8 +5,7 @@
 #ifndef HEADER_SHAPES
 #define HEADER_SHAPES
 
-class shape
-{
+class shape {
   public:
     /*
      * constructor

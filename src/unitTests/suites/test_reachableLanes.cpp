@@ -17,8 +17,7 @@
 
 #if TESTREACHABLELANES == 1
 
-TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]")
-{
+TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
     parameters param;
 
@@ -26,8 +25,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]")
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -42,8 +40,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]")
     REQUIRE(obstacles.size() == 1);
     REQUIRE(obstacles.front()->getId() == 102);
 
-    for (auto &ObstPtr : obstacles)
-    {
+    for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
@@ -61,8 +58,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]")
     // Like getreachable lanes?
 }
 
-TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]")
-{
+TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
     parameters param;
 
@@ -70,8 +66,7 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]")
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++)
-    {
+    for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
@@ -82,8 +77,7 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]")
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
     std::vector<obstacle *> TempObstacleList;
-    for (auto &ObstPtr : obstacles)
-    {
+    for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }

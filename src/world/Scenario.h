@@ -21,17 +21,17 @@
 #include "../geometry/rectangle.h"
 #include "lane/lane.h"
 #include "lanelets/vehicularLanelet.h"
+#include "obstacle/bicycle.h"
 #include "obstacle/egoVehicle.h"
 #include "obstacle/passengerCar.h"
 #include "obstacle/pedestrian.h"
-#include "obstacle/bicycle.h"
 #include "obstacle/staticObstacle.h"
 
-#include <iostream>
-#include <variant>
 #include <chrono> // for high_resolution_clock
+#include <iostream>
 #include <memory>
 #include <omp.h>
+#include <variant>
 #include <vector>
 
 class Scenario {
@@ -39,7 +39,7 @@ class Scenario {
   public:
     Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
              std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar,
-             std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView  = nullptr);
+             std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     ~Scenario();
     std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
     // Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do changes

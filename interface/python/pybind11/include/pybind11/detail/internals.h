@@ -21,28 +21,25 @@ inline PyObject *make_object_base_type(PyTypeObject *metaclass);
 // The old Python Thread Local Storage (TLS) API is deprecated in Python 3.7 in favor of the new
 // Thread Specific Storage (TSS) API.
 #if PY_VERSION_HEX >= 0x03070000
-#    define PYBIND11_TLS_KEY_INIT(var) Py_tss_t *var = nullptr
-#    define PYBIND11_TLS_GET_VALUE(key) PyThread_tss_get((key))
-#    define PYBIND11_TLS_REPLACE_VALUE(key, value) PyThread_tss_set((key), (tstate))
-#    define PYBIND11_TLS_DELETE_VALUE(key) PyThread_tss_set((key), nullptr)
+#define PYBIND11_TLS_KEY_INIT(var) Py_tss_t *var = nullptr
+#define PYBIND11_TLS_GET_VALUE(key) PyThread_tss_get((key))
+#define PYBIND11_TLS_REPLACE_VALUE(key, value) PyThread_tss_set((key), (tstate))
+#define PYBIND11_TLS_DELETE_VALUE(key) PyThread_tss_set((key), nullptr)
 #else
-    // Usually an int but a long on Cygwin64 with Python 3.x
-#    define PYBIND11_TLS_KEY_INIT(var) decltype(PyThread_create_key()) var = 0
-#    define PYBIND11_TLS_GET_VALUE(key) PyThread_get_key_value((key))
-#    if PY_MAJOR_VERSION < 3
-#        define PYBIND11_TLS_DELETE_VALUE(key)                               \
-             PyThread_delete_key_value(key)
-#        define PYBIND11_TLS_REPLACE_VALUE(key, value)                       \
-             do {                                                            \
-                 PyThread_delete_key_value((key));                           \
-                 PyThread_set_key_value((key), (value));                     \
-             } while (false)
-#    else
-#        define PYBIND11_TLS_DELETE_VALUE(key)                               \
-             PyThread_set_key_value((key), nullptr)
-#        define PYBIND11_TLS_REPLACE_VALUE(key, value)                       \
-             PyThread_set_key_value((key), (value))
-#    endif
+// Usually an int but a long on Cygwin64 with Python 3.x
+#define PYBIND11_TLS_KEY_INIT(var) decltype(PyThread_create_key()) var = 0
+#define PYBIND11_TLS_GET_VALUE(key) PyThread_get_key_value((key))
+#if PY_MAJOR_VERSION < 3
+#define PYBIND11_TLS_DELETE_VALUE(key) PyThread_delete_key_value(key)
+#define PYBIND11_TLS_REPLACE_VALUE(key, value)                                                                         \
+    do {                                                                                                               \
+        PyThread_delete_key_value((key));                                                                              \
+        PyThread_set_key_value((key), (value));                                                                        \
+    } while (false)
+#else
+#define PYBIND11_TLS_DELETE_VALUE(key) PyThread_set_key_value((key), nullptr)
+#define PYBIND11_TLS_REPLACE_VALUE(key, value) PyThread_set_key_value((key), (value))
+#endif
 #endif
 
 // Python loads modules by default with dlopen with the RTLD_LOCAL flag; under libc++ and possibly
@@ -81,9 +78,9 @@ template <typename value_type>
 using type_map = std::unordered_map<std::type_index, value_type, type_hash, type_equal_to>;
 
 struct overload_hash {
-    inline size_t operator()(const std::pair<const PyObject *, const char *>& v) const {
+    inline size_t operator()(const std::pair<const PyObject *, const char *> &v) const {
         size_t value = std::hash<const void *>()(v.first);
-        value ^= std::hash<const void *>()(v.second)  + 0x9e3779b9 + (value<<6) + (value>>2);
+        value ^= std::hash<const void *>()(v.second) + 0x9e3779b9 + (value << 6) + (value >> 2);
         return value;
     }
 };
@@ -93,15 +90,16 @@ struct overload_hash {
 /// `PYBIND11_INTERNALS_VERSION` must be incremented.
 struct internals {
     type_map<type_info *> registered_types_cpp; // std::type_index -> pybind11's type information
-    std::unordered_map<PyTypeObject *, std::vector<type_info *>> registered_types_py; // PyTypeObject* -> base type_info(s)
-    std::unordered_multimap<const void *, instance*> registered_instances; // void * -> instance*
+    std::unordered_map<PyTypeObject *, std::vector<type_info *>>
+        registered_types_py;                                                // PyTypeObject* -> base type_info(s)
+    std::unordered_multimap<const void *, instance *> registered_instances; // void * -> instance*
     std::unordered_set<std::pair<const PyObject *, const char *>, overload_hash> inactive_overload_cache;
     type_map<std::vector<bool (*)(PyObject *, void *&)>> direct_conversions;
     std::unordered_map<const PyObject *, std::vector<PyObject *>> patients;
-    std::forward_list<void (*) (std::exception_ptr)> registered_exception_translators;
+    std::forward_list<void (*)(std::exception_ptr)> registered_exception_translators;
     std::unordered_map<std::string, void *> shared_data; // Custom data to be shared across extensions
-    std::vector<PyObject *> loader_patient_stack; // Used by `loader_life_support`
-    std::forward_list<std::string> static_strings; // Stores the std::strings backing detail::c_str()
+    std::vector<PyObject *> loader_patient_stack;        // Used by `loader_life_support`
+    std::forward_list<std::string> static_strings;       // Stores the std::strings backing detail::c_str()
     PyTypeObject *static_property_type;
     PyTypeObject *default_metaclass;
     PyObject *instance_base;
@@ -141,16 +139,16 @@ struct type_info {
 #define PYBIND11_INTERNALS_VERSION 2
 
 #if defined(WITH_THREAD)
-#  define PYBIND11_INTERNALS_KIND ""
+#define PYBIND11_INTERNALS_KIND ""
 #else
-#  define PYBIND11_INTERNALS_KIND "_without_thread"
+#define PYBIND11_INTERNALS_KIND "_without_thread"
 #endif
 
-#define PYBIND11_INTERNALS_ID "__pybind11_internals_v" \
-    PYBIND11_TOSTRING(PYBIND11_INTERNALS_VERSION) PYBIND11_INTERNALS_KIND "__"
+#define PYBIND11_INTERNALS_ID                                                                                          \
+    "__pybind11_internals_v" PYBIND11_TOSTRING(PYBIND11_INTERNALS_VERSION) PYBIND11_INTERNALS_KIND "__"
 
-#define PYBIND11_MODULE_LOCAL_ID "__pybind11_module_local_v" \
-    PYBIND11_TOSTRING(PYBIND11_INTERNALS_VERSION) PYBIND11_INTERNALS_KIND "__"
+#define PYBIND11_MODULE_LOCAL_ID                                                                                       \
+    "__pybind11_module_local_v" PYBIND11_TOSTRING(PYBIND11_INTERNALS_VERSION) PYBIND11_INTERNALS_KIND "__"
 
 /// Each module locally stores a pointer to the `internals` data. The data
 /// itself is shared among modules with the same `PYBIND11_INTERNALS_ID`.
@@ -176,56 +174,77 @@ PYBIND11_NOINLINE inline internals &get_internals() {
         //
         // libstdc++ doesn't require this (types there are identified only by name)
 #if !defined(__GLIBCXX__)
-        (*internals_pp)->registered_exception_translators.push_front(
-            [](std::exception_ptr p) -> void {
-                try {
-                    if (p) std::rethrow_exception(p);
-                } catch (error_already_set &e)       { e.restore();   return;
-                } catch (const builtin_exception &e) { e.set_error(); return;
-                }
+        (*internals_pp)->registered_exception_translators.push_front([](std::exception_ptr p) -> void {
+            try {
+                if (p)
+                    std::rethrow_exception(p);
+            } catch (error_already_set &e) {
+                e.restore();
+                return;
+            } catch (const builtin_exception &e) {
+                e.set_error();
+                return;
             }
-        );
+        });
 #endif
     } else {
-        if (!internals_pp) internals_pp = new internals*();
+        if (!internals_pp)
+            internals_pp = new internals *();
         auto *&internals_ptr = *internals_pp;
         internals_ptr = new internals();
 #if defined(WITH_THREAD)
         PyEval_InitThreads();
         PyThreadState *tstate = PyThreadState_Get();
-        #if PY_VERSION_HEX >= 0x03070000
-            internals_ptr->tstate = PyThread_tss_alloc();
-            if (!internals_ptr->tstate || PyThread_tss_create(internals_ptr->tstate))
-                pybind11_fail("get_internals: could not successfully initialize the TSS key!");
-            PyThread_tss_set(internals_ptr->tstate, tstate);
-        #else
-            internals_ptr->tstate = PyThread_create_key();
-            if (internals_ptr->tstate == -1)
-                pybind11_fail("get_internals: could not successfully initialize the TLS key!");
-            PyThread_set_key_value(internals_ptr->tstate, tstate);
-        #endif
+#if PY_VERSION_HEX >= 0x03070000
+        internals_ptr->tstate = PyThread_tss_alloc();
+        if (!internals_ptr->tstate || PyThread_tss_create(internals_ptr->tstate))
+            pybind11_fail("get_internals: could not successfully initialize the TSS key!");
+        PyThread_tss_set(internals_ptr->tstate, tstate);
+#else
+        internals_ptr->tstate = PyThread_create_key();
+        if (internals_ptr->tstate == -1)
+            pybind11_fail("get_internals: could not successfully initialize the TLS key!");
+        PyThread_set_key_value(internals_ptr->tstate, tstate);
+#endif
         internals_ptr->istate = tstate->interp;
 #endif
         builtins[id] = capsule(internals_pp);
-        internals_ptr->registered_exception_translators.push_front(
-            [](std::exception_ptr p) -> void {
-                try {
-                    if (p) std::rethrow_exception(p);
-                } catch (error_already_set &e)           { e.restore();                                    return;
-                } catch (const builtin_exception &e)     { e.set_error();                                  return;
-                } catch (const std::bad_alloc &e)        { PyErr_SetString(PyExc_MemoryError,   e.what()); return;
-                } catch (const std::domain_error &e)     { PyErr_SetString(PyExc_ValueError,    e.what()); return;
-                } catch (const std::invalid_argument &e) { PyErr_SetString(PyExc_ValueError,    e.what()); return;
-                } catch (const std::length_error &e)     { PyErr_SetString(PyExc_ValueError,    e.what()); return;
-                } catch (const std::out_of_range &e)     { PyErr_SetString(PyExc_IndexError,    e.what()); return;
-                } catch (const std::range_error &e)      { PyErr_SetString(PyExc_ValueError,    e.what()); return;
-                } catch (const std::exception &e)        { PyErr_SetString(PyExc_RuntimeError,  e.what()); return;
-                } catch (...) {
-                    PyErr_SetString(PyExc_RuntimeError, "Caught an unknown exception!");
-                    return;
-                }
+        internals_ptr->registered_exception_translators.push_front([](std::exception_ptr p) -> void {
+            try {
+                if (p)
+                    std::rethrow_exception(p);
+            } catch (error_already_set &e) {
+                e.restore();
+                return;
+            } catch (const builtin_exception &e) {
+                e.set_error();
+                return;
+            } catch (const std::bad_alloc &e) {
+                PyErr_SetString(PyExc_MemoryError, e.what());
+                return;
+            } catch (const std::domain_error &e) {
+                PyErr_SetString(PyExc_ValueError, e.what());
+                return;
+            } catch (const std::invalid_argument &e) {
+                PyErr_SetString(PyExc_ValueError, e.what());
+                return;
+            } catch (const std::length_error &e) {
+                PyErr_SetString(PyExc_ValueError, e.what());
+                return;
+            } catch (const std::out_of_range &e) {
+                PyErr_SetString(PyExc_IndexError, e.what());
+                return;
+            } catch (const std::range_error &e) {
+                PyErr_SetString(PyExc_ValueError, e.what());
+                return;
+            } catch (const std::exception &e) {
+                PyErr_SetString(PyExc_RuntimeError, e.what());
+                return;
+            } catch (...) {
+                PyErr_SetString(PyExc_RuntimeError, "Caught an unknown exception!");
+                return;
             }
-        );
+        });
         internals_ptr->static_property_type = make_static_property_type();
         internals_ptr->default_metaclass = make_default_metaclass();
         internals_ptr->instance_base = make_object_base_type(internals_ptr->default_metaclass);
@@ -243,8 +262,7 @@ inline type_map<type_info *> &registered_local_types_cpp() {
 /// `c_str()`.  Such strings objects have a long storage duration -- the internal strings are only
 /// cleared when the program exits or after interpreter shutdown (when embedding), and so are
 /// suitable for c-style strings needed by Python internals (such as PyTypeObject's tp_name).
-template <typename... Args>
-const char *c_str(Args &&...args) {
+template <typename... Args> const char *c_str(Args &&... args) {
     auto &strings = get_internals().static_strings;
     strings.emplace_front(std::forward<Args>(args)...);
     return strings.front().c_str();
@@ -270,11 +288,10 @@ inline PYBIND11_NOINLINE void *set_shared_data(const std::string &name, void *da
 /// Returns a typed reference to a shared data entry (by using `get_shared_data()`) if
 /// such entry exists. Otherwise, a new object of default-constructible type `T` is
 /// added to the shared data under the given name and a reference to it is returned.
-template<typename T>
-T &get_or_create_shared_data(const std::string &name) {
+template <typename T> T &get_or_create_shared_data(const std::string &name) {
     auto &internals = detail::get_internals();
     auto it = internals.shared_data.find(name);
-    T *ptr = (T *) (it != internals.shared_data.end() ? it->second : nullptr);
+    T *ptr = (T *)(it != internals.shared_data.end() ? it->second : nullptr);
     if (!ptr) {
         ptr = new T();
         internals.shared_data[name] = ptr;

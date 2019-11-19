@@ -240,7 +240,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
     if (this->getCompute_Occ_M1()) {
 
-        if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently disabled
+        if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently
+               // disabled
         {
             this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
         } else {
@@ -301,8 +302,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             this->setInRoadNetwork(true);
         }
 
-        // only considering lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with opposite
-        // driving direction
+        // only considering lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with
+        // opposite driving direction
         if (flip || !this->getConstrNoLaneChange()) {
             // flip lane functionality
             for (i = 0; i < inLanelet.size(); i++) {
@@ -334,7 +335,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     }
                     inLanelet.erase(inLanelet.begin() + i);
                 } else if (!this->getConstrNoLaneChange()) {
-                    // if constr_no_lane_change is false the vehicle can change to a adjacent lane with opposite direction
+                    // if constr_no_lane_change is false the vehicle can change to a adjacent lane with opposite
+                    // direction
                     if (inLanelet[i]->getAdjacentLeft().size() > 0 &&
                         inLanelet[i]->getAdjacentLeftDir() == "opposite") {
                         std::vector<lane *> laneletLanes =

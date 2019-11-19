@@ -9,23 +9,19 @@
 
 #pragma once
 
-#include "pybind11.h"
 #include "eval.h"
+#include "pybind11.h"
 
 #if defined(PYPY_VERSION)
-#  error Embedding the interpreter is not supported with PyPy
+#error Embedding the interpreter is not supported with PyPy
 #endif
 
 #if PY_MAJOR_VERSION >= 3
-#  define PYBIND11_EMBEDDED_MODULE_IMPL(name)            \
-      extern "C" PyObject *pybind11_init_impl_##name() { \
-          return pybind11_init_wrapper_##name();         \
-      }
+#define PYBIND11_EMBEDDED_MODULE_IMPL(name)                                                                            \
+    extern "C" PyObject *pybind11_init_impl_##name() { return pybind11_init_wrapper_##name(); }
 #else
-#  define PYBIND11_EMBEDDED_MODULE_IMPL(name)            \
-      extern "C" void pybind11_init_impl_##name() {      \
-          pybind11_init_wrapper_##name();                \
-      }
+#define PYBIND11_EMBEDDED_MODULE_IMPL(name)                                                                            \
+    extern "C" void pybind11_init_impl_##name() { pybind11_init_wrapper_##name(); }
 #endif
 
 /** \rst
@@ -43,26 +39,24 @@
             });
         }
  \endrst */
-#define PYBIND11_EMBEDDED_MODULE(name, variable)                              \
-    static void PYBIND11_CONCAT(pybind11_init_, name)(pybind11::module &);    \
-    static PyObject PYBIND11_CONCAT(*pybind11_init_wrapper_, name)() {        \
-        auto m = pybind11::module(PYBIND11_TOSTRING(name));                   \
-        try {                                                                 \
-            PYBIND11_CONCAT(pybind11_init_, name)(m);                         \
-            return m.ptr();                                                   \
-        } catch (pybind11::error_already_set &e) {                            \
-            PyErr_SetString(PyExc_ImportError, e.what());                     \
-            return nullptr;                                                   \
-        } catch (const std::exception &e) {                                   \
-            PyErr_SetString(PyExc_ImportError, e.what());                     \
-            return nullptr;                                                   \
-        }                                                                     \
-    }                                                                         \
-    PYBIND11_EMBEDDED_MODULE_IMPL(name)                                       \
-    pybind11::detail::embedded_module name(PYBIND11_TOSTRING(name),           \
-                               PYBIND11_CONCAT(pybind11_init_impl_, name));   \
-    void PYBIND11_CONCAT(pybind11_init_, name)(pybind11::module &variable)
-
+#define PYBIND11_EMBEDDED_MODULE(name, variable)                                                                       \
+    static void PYBIND11_CONCAT(pybind11_init_, name)(pybind11::module &);                                             \
+    static PyObject PYBIND11_CONCAT(*pybind11_init_wrapper_, name)() {                                                 \
+        auto m = pybind11::module(PYBIND11_TOSTRING(name));                                                            \
+        try {                                                                                                          \
+            PYBIND11_CONCAT(pybind11_init_, name)(m);                                                                  \
+            return m.ptr();                                                                                            \
+        } catch (pybind11::error_already_set & e) {                                                                    \
+            PyErr_SetString(PyExc_ImportError, e.what());                                                              \
+            return nullptr;                                                                                            \
+        } catch (const std::exception &e) {                                                                            \
+            PyErr_SetString(PyExc_ImportError, e.what());                                                              \
+            return nullptr;                                                                                            \
+        }                                                                                                              \
+    }                                                                                                                  \
+    PYBIND11_EMBEDDED_MODULE_IMPL(name)                                                                                \
+    pybind11::detail::embedded_module name(PYBIND11_TOSTRING(name), PYBIND11_CONCAT(pybind11_init_impl_, name));       \
+    void PYBIND11_CONCAT(pybind11_init_, name)(pybind11::module & variable)
 
 NAMESPACE_BEGIN(PYBIND11_NAMESPACE)
 NAMESPACE_BEGIN(detail)
@@ -172,10 +166,8 @@ inline void finalize_interpreter() {
         } // <-- interpreter shutdown
  \endrst */
 class scoped_interpreter {
-public:
-    scoped_interpreter(bool init_signal_handlers = true) {
-        initialize_interpreter(init_signal_handlers);
-    }
+  public:
+    scoped_interpreter(bool init_signal_handlers = true) { initialize_interpreter(init_signal_handlers); }
 
     scoped_interpreter(const scoped_interpreter &) = delete;
     scoped_interpreter(scoped_interpreter &&other) noexcept { other.is_valid = false; }
@@ -187,7 +179,7 @@ public:
             finalize_interpreter();
     }
 
-private:
+  private:
     bool is_valid = true;
 };
 

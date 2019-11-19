@@ -25,9 +25,9 @@
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/world/Spot.h"
+#include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
-#include <pybind11/numpy.h>
 #include <variant>
 
 namespace py = pybind11;
@@ -40,11 +40,14 @@ namespace py = pybind11;
 ///
 /// Functions are exposed over pybind11 so that they can be called from Commonroad in Python.
 /// More information can be found in \ref PythonInterface.h
-/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem, py::array_t<double> &py_fieldOfView);
-/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list& py_planningProblem);
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list&
+/// py_planningProblem, py::array_t<double> &py_fieldOfView);
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list&
+/// py_planningProblem);
 /// - uint8_t py_updateScenario();
 /// - uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
-/// - py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_& EndTime, py::int_& NumThreads);
+/// - py::list py_doOccupancyPrediction(py::int_& ScenarioID, py::float_& StartTime, py::float_& TimeStep, py::float_&
+/// EndTime, py::int_& NumThreads);
 /// - uint8_t py_removeScenario(py::int_& ScenarioID);
 /// @}
 

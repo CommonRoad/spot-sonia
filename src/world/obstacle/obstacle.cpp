@@ -188,4 +188,3 @@ const polygon_type obstacle::getOccupancyPolygonShape() {
 
     return polygonShape;
 }
->>>>>>> 1819e75... Restore state from before merge request

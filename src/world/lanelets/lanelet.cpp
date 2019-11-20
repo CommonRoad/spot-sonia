@@ -11,8 +11,6 @@ lanelet::lanelet() { id = 0; }
 
 lanelet::~lanelet() {}
 
-void lanelet::setId(const size_t num) { id = num; }
-
 void lanelet::setLeftBorder(const std::vector<vertice> &leftBorderVertices) { leftBorder = leftBorderVertices; }
 
 void lanelet::setRightBorder(const std::vector<vertice> &rightBorderVertices) { rightBorder = rightBorderVertices; }
@@ -51,8 +49,6 @@ void lanelet::createCenterVertices() {
         addCenterVertice(newVertice);
     }
 }
-
-size_t lanelet::getId() const { return id; }
 
 std::vector<vertice> lanelet::getLeftBorder() const { return leftBorder; }
 

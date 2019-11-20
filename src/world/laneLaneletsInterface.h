@@ -15,8 +15,21 @@ class laneLaneletsInterface {
   public:
 	virtual ~laneLaneletsInterface() {}
 	// virtual box getBoundingBox() = 0;
+
+	/*
+	 * setter functions
+	 */
+	void setId(const size_t num);
+
+	/*
+	 * getter functions
+	 */
+	size_t getId() const;
 	virtual const polygon_type &getOuterPolygon() const = 0;
 	virtual const std::vector<vertice> &getCenterVertices() const = 0;
+
+  protected:
+	size_t id;
 };
 
 /**

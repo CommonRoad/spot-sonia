@@ -37,3 +37,11 @@ std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPo
     // std::copy_if(tracks.begin(), tracks.end(), std::back_inserter(cuttedTracks),
     //			 [polygonPos](auto val) { return bg::intersects(polygonPos, val->getOuterPolygon()); });
 }
+
+template <typename _T_ptr> _T_ptr findTrackById(std::vector<_T_ptr> tracks, size_t id) {
+    auto it = std::find_if(std::begin(tracks), std::end(tracks), [id](auto val) { return val->getId() == id; });
+    if (it == std::end(tracks)) {
+        return nullptr;
+    }
+    return *it;
+}

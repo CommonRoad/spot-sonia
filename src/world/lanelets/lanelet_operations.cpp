@@ -108,16 +108,6 @@ bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *inters
     return false;
 }
 
-vehicularLanelet *findLaneletById(std::vector<vehicularLanelet> *lanelets, size_t id) {
-    size_t i;
-    for (i = 0; i < lanelets->size(); i++) {
-        if ((*lanelets)[i].getId() == id) {
-            break;
-        }
-    }
-    return &(*lanelets)[i];
-}
-
 std::vector<vertice> resample_polyline(std::vector<vertice> polyline, size_t step) {
     std::vector<vertice> newPolyline{polyline[0]};
     double current_position = 0 + step;

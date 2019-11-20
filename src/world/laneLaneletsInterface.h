@@ -7,6 +7,7 @@
 #pragma once
 
 #include "../auxiliaryDefs/structs.h"
+#include <algorithm>
 
 namespace bg = boost::geometry;
 
@@ -61,5 +62,16 @@ std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type 
  */
 template <typename _T_ptr>
 std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPos, double yPos);
+
+/**
+ * @brief      Find a track by its id and return it.
+ *
+ * @details    Search through all tracks and return the first track which matches the id.
+ *
+ * @param      id Id to be matched.
+ *
+ * @return     Pointer to track found.
+ */
+template <typename _T_ptr> _T_ptr findTrackById(std::vector<_T_ptr> tracks, size_t id);
 
 #include "laneLaneletsInterface.ipp"

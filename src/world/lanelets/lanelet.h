@@ -23,7 +23,6 @@ class lanelet : public laneLaneletsInterface {
     /*
      * setter functions
      */
-    void setId(const size_t num);
     void addLeftVertice(const vertice left);
     void addRightVertice(const vertice right);
     void addCenterVertice(const vertice center);
@@ -41,7 +40,6 @@ class lanelet : public laneLaneletsInterface {
     /*
      * getter functions
      */
-    size_t getId() const;
     std::vector<vertice> getLeftBorder() const;
     std::vector<vertice> getRightBorder() const;
     std::vector<vertice> getCenter() const;
@@ -52,7 +50,6 @@ class lanelet : public laneLaneletsInterface {
     void constructOuterPolygon(); // construct outer polygon from borders
 
   private:
-    size_t id;                           // unique id
     std::vector<vertice> leftBorder;     // vertices of left border
     std::vector<vertice> rightBorder;    // vertices of right border
     std::vector<vertice> centerVertices; // center vertices of lanelet

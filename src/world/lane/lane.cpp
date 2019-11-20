@@ -29,8 +29,6 @@ lane::lane() {
 
 lane::~lane() {}
 
-void lane::setId(const size_t num) { id = num; }
-
 void lane::setLeftBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
                          const std::vector<double> &curvature) {
     border newBorder;
@@ -170,8 +168,6 @@ void lane::copyLane(lane &copiedLane) {
     adjacentRight = copiedLane.getAdjacentRight();
     adjacentRightDir = copiedLane.getAdjacentRightDir();
 }
-
-size_t lane::getId() const { return id; }
 
 std::vector<double> lane::getOptVelProfile() const { return optVelocityProfile; }
 

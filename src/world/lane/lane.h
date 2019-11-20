@@ -34,7 +34,6 @@ class lane : public laneLaneletsInterface {
     /*
      * setter functions
      */
-    void setId(const size_t num);
     void setLeftBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
                        const std::vector<double> &curvature);
     void setRightBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
@@ -67,7 +66,6 @@ class lane : public laneLaneletsInterface {
     /*
      * getter functions
      */
-    size_t getId() const;
     const border &getLeftBorder() const;
     const std::vector<vertice> &getLeftBorderVertices() const;
     const std::vector<double> &getLeftBorderDistances() const;
@@ -103,7 +101,6 @@ class lane : public laneLaneletsInterface {
     static bool initialized;
 
   private:
-    size_t id; // unique id
     border leftBorder;
     border rightBorder;
     std::vector<vehicularLanelet *> assemblingLanelets; // sorted list of lanelets which assemble to the lane object

@@ -14,30 +14,30 @@ if (OPENMP_FOUND)
 endif()
 
 file(GLOB_RECURSE spot_files
-        "src/world/*.h"
-        "src/world/*.cpp"
-        "src/world/lane/*.cpp"
-        "src/world/lane/*.h"
-        "src/world/lanelets/*.h"
-        "src/world/lanelets/*.cpp"
-        "src/geometry/*.h"
-        "src/geometry/*.cpp"
-        "src/prediction/*.h"
-        "src/prediction/*.cpp"
-        "src/inputs/pugi_xml/*.h"
-        "src/inputs/pugi_xml/*.cpp"
-        "src/inputs/XMLReader.h"
-        "src/inputs/XMLReader.cpp"
-        "src/auxiliaryDefs/*.h"
-        )
+    "src/world/*.h"
+    "src/world/*.cpp"
+    "src/world/lane/*.cpp"
+    "src/world/lane/*.h"
+    "src/world/lanelets/*.h"
+    "src/world/lanelets/*.cpp"
+    "src/geometry/*.h"
+    "src/geometry/*.cpp"
+    "src/prediction/*.h"
+    "src/prediction/*.cpp"
+    "src/inputs/pugi_xml/*.h"
+    "src/inputs/pugi_xml/*.cpp"
+    "src/inputs/XMLReader.h"
+    "src/inputs/XMLReader.cpp"
+    "src/auxiliaryDefs/*.h"
+)
 
 set(VARIANT "STANDALONE" CACHE STRING "Variant to build. Can be one of STANDALONE, ROS, ROSBMW (not yet implemented), PYTHON")
 if (VARIANT STREQUAL STANDALONE)
     message("USING VARIANT STANDALONE")
     file(GLOB_RECURSE spot_tests
-            "src/unitTests/*.hpp"
-            "src/unitTests/suites/*.cpp"
-            )
+        "src/unitTests/*.hpp"
+        "src/unitTests/suites/*.cpp"
+    )
 
     # Set the output folder where your program will be created
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
@@ -56,7 +56,7 @@ if (VARIANT STREQUAL STANDALONE)
                 src/inputs/pugi_xml/pugixml.hpp
                 src/inputs/pugi_xml/pugixml.cpp
                 src/unitTests/*
-                )
+        )
 
         include(CodeCoverage)
         SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
@@ -75,22 +75,22 @@ elseif (VARIANT STREQUAL ROS)
     ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
     ## is used, also find other catkin packages
     find_package(catkin REQUIRED COMPONENTS
-            roscpp
-            rospy
-            std_msgs
-            visualization_msgs
-            dynamic_reconfigure
-            actionlib
-            message_generation
-            tf
-            )
+        roscpp
+        rospy
+        std_msgs
+        visualization_msgs
+        dynamic_reconfigure
+        actionlib
+        message_generation
+        tf
+    )
 
     file(GLOB_RECURSE ros_files
-            "interface/ros/rviz/*.h"
-            "interface/ros/rviz/*.cpp"
-            "interface/ros/ros.h"
-            "interface/ros/ros.cpp"
-            )
+        "interface/ros/rviz/*.h"
+        "interface/ros/rviz/*.cpp"
+        "interface/ros/ros.h"
+        "interface/ros/ros.cpp"
+    )
 
     ## System dependencies are found with CMake's conventions
     #find_package(Boost REQUIRED COMPONENTS system)

@@ -44,8 +44,8 @@ class Spot {
     // Private constructors and destructors force user to use interfaces
     Spot();                          // Private constructor so that it cannot be called
     ~Spot();                         // private destructor
-    Spot(Spot const &){};            // copy constructor is private
-    Spot &operator=(Spot const &){}; // assignment operator is private
+    Spot(const Spot &);            // copy constructor is private
+    Spot &operator=(const Spot &); // assignment operator is private
 
     //-------------- Variables -------------------------------
   private:

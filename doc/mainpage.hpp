@@ -3,5 +3,5 @@
 ///
 /// \section welcome Welcome
 /// Hi
-/// \section SPOT 
+/// \section SPOT
 /// This is something you can use or not

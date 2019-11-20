@@ -283,7 +283,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             return 1;
         } else {
             std::cout << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
-                         << py_ObstacleType << std::endl;
+                      << py_ObstacleType << std::endl;
             return 1; // Don't know obstacle type
         }
 

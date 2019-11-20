@@ -11,18 +11,18 @@
 
 #include "pybind11.h"
 
-#include <streambuf>
-#include <ostream>
-#include <string>
-#include <memory>
 #include <iostream>
+#include <memory>
+#include <ostream>
+#include <streambuf>
+#include <string>
 
 NAMESPACE_BEGIN(PYBIND11_NAMESPACE)
 NAMESPACE_BEGIN(detail)
 
 // Buffer that writes to Python instead of C++
 class pythonbuf : public std::streambuf {
-private:
+  private:
     using traits_type = std::streambuf::traits_type;
 
     char d_buffer[1024];
@@ -50,21 +50,16 @@ private:
         return 0;
     }
 
-public:
-    pythonbuf(object pyostream)
-        : pywrite(pyostream.attr("write")),
-          pyflush(pyostream.attr("flush")) {
+  public:
+    pythonbuf(object pyostream) : pywrite(pyostream.attr("write")), pyflush(pyostream.attr("flush")) {
         setp(d_buffer, d_buffer + sizeof(d_buffer) - 1);
     }
 
     /// Sync before destroy
-    ~pythonbuf() {
-        sync();
-    }
+    ~pythonbuf() { sync(); }
 };
 
 NAMESPACE_END(detail)
-
 
 /** \rst
     This a move-only guard that redirects output.
@@ -91,29 +86,24 @@ NAMESPACE_END(detail)
         }
  \endrst */
 class scoped_ostream_redirect {
-protected:
+  protected:
     std::streambuf *old;
     std::ostream &costream;
     detail::pythonbuf buffer;
 
-public:
-    scoped_ostream_redirect(
-            std::ostream &costream = std::cout,
-            object pyostream = module::import("sys").attr("stdout"))
+  public:
+    scoped_ostream_redirect(std::ostream &costream = std::cout, object pyostream = module::import("sys").attr("stdout"))
         : costream(costream), buffer(pyostream) {
         old = costream.rdbuf(&buffer);
     }
 
-    ~scoped_ostream_redirect() {
-        costream.rdbuf(old);
-    }
+    ~scoped_ostream_redirect() { costream.rdbuf(old); }
 
     scoped_ostream_redirect(const scoped_ostream_redirect &) = delete;
     scoped_ostream_redirect(scoped_ostream_redirect &&other) = default;
     scoped_ostream_redirect &operator=(const scoped_ostream_redirect &) = delete;
     scoped_ostream_redirect &operator=(scoped_ostream_redirect &&) = delete;
 };
-
 
 /** \rst
     Like `scoped_ostream_redirect`, but redirects cerr by default. This class
@@ -127,13 +117,10 @@ public:
 
 \endrst */
 class scoped_estream_redirect : public scoped_ostream_redirect {
-public:
-    scoped_estream_redirect(
-            std::ostream &costream = std::cerr,
-            object pyostream = module::import("sys").attr("stderr"))
-        : scoped_ostream_redirect(costream,pyostream) {}
+  public:
+    scoped_estream_redirect(std::ostream &costream = std::cerr, object pyostream = module::import("sys").attr("stderr"))
+        : scoped_ostream_redirect(costream, pyostream) {}
 };
-
 
 NAMESPACE_BEGIN(detail)
 
@@ -144,9 +131,8 @@ class OstreamRedirect {
     std::unique_ptr<scoped_ostream_redirect> redirect_stdout;
     std::unique_ptr<scoped_estream_redirect> redirect_stderr;
 
-public:
-    OstreamRedirect(bool do_stdout = true, bool do_stderr = true)
-        : do_stdout_(do_stdout), do_stderr_(do_stderr) {}
+  public:
+    OstreamRedirect(bool do_stdout = true, bool do_stderr = true) : do_stdout_(do_stdout), do_stderr_(do_stderr) {}
 
     void enter() {
         if (do_stdout_)
@@ -192,7 +178,7 @@ NAMESPACE_END(detail)
  \endrst */
 inline class_<detail::OstreamRedirect> add_ostream_redirect(module m, std::string name = "ostream_redirect") {
     return class_<detail::OstreamRedirect>(m, name.c_str(), module_local())
-        .def(init<bool,bool>(), arg("stdout")=true, arg("stderr")=true)
+        .def(init<bool, bool>(), arg("stdout") = true, arg("stderr") = true)
         .def("__enter__", &detail::OstreamRedirect::enter)
         .def("__exit__", [](detail::OstreamRedirect &self_, args) { self_.exit(); });
 }

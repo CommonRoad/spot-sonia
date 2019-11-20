@@ -9,11 +9,11 @@
 */
 
 #if defined(_MSC_VER) && _MSC_VER < 1910
-#  pragma warning(disable: 4702) // unreachable code in system header
+#pragma warning(disable : 4702) // unreachable code in system header
 #endif
 
-#include "pybind11_tests.h"
 #include "object.h"
+#include "pybind11_tests.h"
 
 // Make pybind aware of the ref-counted wrapper type (s):
 
@@ -22,12 +22,13 @@
 // possible inconsistencies, hence the 'true' argument at the end.
 PYBIND11_DECLARE_HOLDER_TYPE(T, ref<T>, true);
 // Make pybind11 aware of the non-standard getter member function
-namespace pybind11 { namespace detail {
-    template <typename T>
-    struct holder_helper<ref<T>> {
-        static const T *get(const ref<T> &p) { return p.get_ptr(); }
-    };
-}}
+namespace pybind11 {
+namespace detail {
+template <typename T> struct holder_helper<ref<T>> {
+    static const T *get(const ref<T> &p) { return p.get_ptr(); }
+};
+} // namespace detail
+} // namespace pybind11
 
 // The following is not required anymore for std::shared_ptr, but it should compile without error:
 PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>);
@@ -38,52 +39,52 @@ PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>);
 template <typename T> class huge_unique_ptr {
     std::unique_ptr<T> ptr;
     uint64_t padding[10];
-public:
-    huge_unique_ptr(T *p) : ptr(p) {};
+
+  public:
+    huge_unique_ptr(T *p) : ptr(p){};
     T *get() { return ptr.get(); }
 };
 PYBIND11_DECLARE_HOLDER_TYPE(T, huge_unique_ptr<T>);
 
 // Simple custom holder that works like unique_ptr
-template <typename T>
-class custom_unique_ptr {
+template <typename T> class custom_unique_ptr {
     std::unique_ptr<T> impl;
-public:
-    custom_unique_ptr(T* p) : impl(p) { }
-    T* get() const { return impl.get(); }
-    T* release_ptr() { return impl.release(); }
+
+  public:
+    custom_unique_ptr(T *p) : impl(p) {}
+    T *get() const { return impl.get(); }
+    T *release_ptr() { return impl.release(); }
 };
 PYBIND11_DECLARE_HOLDER_TYPE(T, custom_unique_ptr<T>);
 
 // Simple custom holder that works like shared_ptr and has operator& overload
 // To obtain address of an instance of this holder pybind should use std::addressof
 // Attempt to get address via operator& may leads to segmentation fault
-template <typename T>
-class shared_ptr_with_addressof_operator {
+template <typename T> class shared_ptr_with_addressof_operator {
     std::shared_ptr<T> impl;
-public:
-    shared_ptr_with_addressof_operator( ) = default;
-    shared_ptr_with_addressof_operator(T* p) : impl(p) { }
-    T* get() const { return impl.get(); }
-    T** operator&() { throw std::logic_error("Call of overloaded operator& is not expected"); }
+
+  public:
+    shared_ptr_with_addressof_operator() = default;
+    shared_ptr_with_addressof_operator(T *p) : impl(p) {}
+    T *get() const { return impl.get(); }
+    T **operator&() { throw std::logic_error("Call of overloaded operator& is not expected"); }
 };
 PYBIND11_DECLARE_HOLDER_TYPE(T, shared_ptr_with_addressof_operator<T>);
 
 // Simple custom holder that works like unique_ptr and has operator& overload
 // To obtain address of an instance of this holder pybind should use std::addressof
 // Attempt to get address via operator& may leads to segmentation fault
-template <typename T>
-class unique_ptr_with_addressof_operator {
+template <typename T> class unique_ptr_with_addressof_operator {
     std::unique_ptr<T> impl;
-public:
+
+  public:
     unique_ptr_with_addressof_operator() = default;
-    unique_ptr_with_addressof_operator(T* p) : impl(p) { }
-    T* get() const { return impl.get(); }
-    T* release_ptr() { return impl.release(); }
-    T** operator&() { throw std::logic_error("Call of overloaded operator& is not expected"); }
+    unique_ptr_with_addressof_operator(T *p) : impl(p) {}
+    T *get() const { return impl.get(); }
+    T *release_ptr() { return impl.release(); }
+    T **operator&() { throw std::logic_error("Call of overloaded operator& is not expected"); }
 };
 PYBIND11_DECLARE_HOLDER_TYPE(T, unique_ptr_with_addressof_operator<T>);
-
 
 TEST_SUBMODULE(smart_ptr, m) {
 
@@ -95,16 +96,17 @@ TEST_SUBMODULE(smart_ptr, m) {
 
     // Custom object with builtin reference counting (see 'object.h' for the implementation)
     class MyObject1 : public Object {
-    public:
+      public:
         MyObject1(int value) : value(value) { print_created(this, toString()); }
         std::string toString() const { return "MyObject1[" + std::to_string(value) + "]"; }
-    protected:
+
+      protected:
         virtual ~MyObject1() { print_destroyed(this); }
-    private:
+
+      private:
         int value;
     };
-    py::class_<MyObject1, ref<MyObject1>>(m, "MyObject1", obj)
-        .def(py::init<int>());
+    py::class_<MyObject1, ref<MyObject1>>(m, "MyObject1", obj).def(py::init<int>());
     py::implicitly_convertible<py::int_, MyObject1>();
 
     m.def("make_object_1", []() -> Object * { return new MyObject1(1); });
@@ -123,19 +125,18 @@ TEST_SUBMODULE(smart_ptr, m) {
     // Expose constructor stats for the ref type
     m.def("cstats_ref", &ConstructorStats::get<ref_tag>);
 
-
     // Object managed by a std::shared_ptr<>
     class MyObject2 {
-    public:
+      public:
         MyObject2(const MyObject2 &) = default;
         MyObject2(int value) : value(value) { print_created(this, toString()); }
         std::string toString() const { return "MyObject2[" + std::to_string(value) + "]"; }
         virtual ~MyObject2() { print_destroyed(this); }
-    private:
+
+      private:
         int value;
     };
-    py::class_<MyObject2, std::shared_ptr<MyObject2>>(m, "MyObject2")
-        .def(py::init<int>());
+    py::class_<MyObject2, std::shared_ptr<MyObject2>>(m, "MyObject2").def(py::init<int>());
     m.def("make_myobject2_1", []() { return new MyObject2(6); });
     m.def("make_myobject2_2", []() { return std::make_shared<MyObject2>(7); });
     m.def("print_myobject2_1", [](const MyObject2 *obj) { py::print(obj->toString()); });
@@ -145,16 +146,16 @@ TEST_SUBMODULE(smart_ptr, m) {
 
     // Object managed by a std::shared_ptr<>, additionally derives from std::enable_shared_from_this<>
     class MyObject3 : public std::enable_shared_from_this<MyObject3> {
-    public:
+      public:
         MyObject3(const MyObject3 &) = default;
         MyObject3(int value) : value(value) { print_created(this, toString()); }
         std::string toString() const { return "MyObject3[" + std::to_string(value) + "]"; }
         virtual ~MyObject3() { print_destroyed(this); }
-    private:
+
+      private:
         int value;
     };
-    py::class_<MyObject3, std::shared_ptr<MyObject3>>(m, "MyObject3")
-        .def(py::init<int>());
+    py::class_<MyObject3, std::shared_ptr<MyObject3>>(m, "MyObject3").def(py::init<int>());
     m.def("make_myobject3_1", []() { return new MyObject3(8); });
     m.def("make_myobject3_2", []() { return std::make_shared<MyObject3>(9); });
     m.def("print_myobject3_1", [](const MyObject3 *obj) { py::print(obj->toString()); });
@@ -176,10 +177,11 @@ TEST_SUBMODULE(smart_ptr, m) {
     // test_unique_nodelete
     // Object with a private destructor
     class MyObject4 {
-    public:
+      public:
         MyObject4(int value) : value{value} { print_created(this); }
         int value;
-    private:
+
+      private:
         ~MyObject4() { print_destroyed(this); }
     };
     py::class_<MyObject4, std::unique_ptr<MyObject4, py::nodelete>>(m, "MyObject4")
@@ -188,7 +190,7 @@ TEST_SUBMODULE(smart_ptr, m) {
 
     // test_large_holder
     class MyObject5 { // managed by huge_unique_ptr
-    public:
+      public:
         MyObject5(int value) : value{value} { print_created(this); }
         ~MyObject5() { print_destroyed(this); }
         int value;
@@ -214,11 +216,11 @@ TEST_SUBMODULE(smart_ptr, m) {
     py::class_<SharedPtrRef>(m, "SharedPtrRef")
         .def(py::init<>())
         .def_readonly("ref", &SharedPtrRef::value)
-        .def_property_readonly("copy", [](const SharedPtrRef &s) { return s.value; },
-                               py::return_value_policy::copy)
+        .def_property_readonly(
+            "copy", [](const SharedPtrRef &s) { return s.value; }, py::return_value_policy::copy)
         .def_readonly("holder_ref", &SharedPtrRef::shared)
-        .def_property_readonly("holder_copy", [](const SharedPtrRef &s) { return s.shared; },
-                               py::return_value_policy::copy)
+        .def_property_readonly(
+            "holder_copy", [](const SharedPtrRef &s) { return s.shared; }, py::return_value_policy::copy)
         .def("set_ref", [](SharedPtrRef &, const A &) { return true; })
         .def("set_holder", [](SharedPtrRef &, std::shared_ptr<A>) { return true; });
 
@@ -240,11 +242,11 @@ TEST_SUBMODULE(smart_ptr, m) {
         .def(py::init<>())
         .def_readonly("bad_wp", &SharedFromThisRef::value)
         .def_property_readonly("ref", [](const SharedFromThisRef &s) -> const B & { return *s.shared; })
-        .def_property_readonly("copy", [](const SharedFromThisRef &s) { return s.value; },
-                               py::return_value_policy::copy)
+        .def_property_readonly(
+            "copy", [](const SharedFromThisRef &s) { return s.value; }, py::return_value_policy::copy)
         .def_readonly("holder_ref", &SharedFromThisRef::shared)
-        .def_property_readonly("holder_copy", [](const SharedFromThisRef &s) { return s.shared; },
-                               py::return_value_policy::copy)
+        .def_property_readonly(
+            "holder_copy", [](const SharedFromThisRef &s) { return s.shared; }, py::return_value_policy::copy)
         .def("set_ref", [](SharedFromThisRef &, const B &) { return true; })
         .def("set_holder", [](SharedFromThisRef &, std::shared_ptr<B>) { return true; });
 
@@ -264,8 +266,9 @@ TEST_SUBMODULE(smart_ptr, m) {
         C() { print_created(this); }
         ~C() { print_destroyed(this); }
     };
-    py::class_<C, custom_unique_ptr<C>>(m, "TypeWithMoveOnlyHolder")
-        .def_static("make", []() { return custom_unique_ptr<C>(new C); });
+    py::class_<C, custom_unique_ptr<C>>(m, "TypeWithMoveOnlyHolder").def_static("make", []() {
+        return custom_unique_ptr<C>(new C);
+    });
 
     // test_holder_with_addressof_operator
     struct TypeForHolderWithAddressOf {
@@ -273,9 +276,7 @@ TEST_SUBMODULE(smart_ptr, m) {
         TypeForHolderWithAddressOf(const TypeForHolderWithAddressOf &) { print_copy_created(this); }
         TypeForHolderWithAddressOf(TypeForHolderWithAddressOf &&) { print_move_created(this); }
         ~TypeForHolderWithAddressOf() { print_destroyed(this); }
-        std::string toString() const {
-            return "TypeForHolderWithAddressOf[" + std::to_string(value) + "]";
-        }
+        std::string toString() const { return "TypeForHolderWithAddressOf[" + std::to_string(value) + "]"; }
         int value = 42;
     };
     using HolderWithAddressOf = shared_ptr_with_addressof_operator<TypeForHolderWithAddressOf>;
@@ -291,9 +292,7 @@ TEST_SUBMODULE(smart_ptr, m) {
     struct TypeForMoveOnlyHolderWithAddressOf {
         TypeForMoveOnlyHolderWithAddressOf(int value) : value{value} { print_created(this); }
         ~TypeForMoveOnlyHolderWithAddressOf() { print_destroyed(this); }
-        std::string toString() const {
-            return "MoveOnlyHolderWithAddressOf[" + std::to_string(value) + "]";
-        }
+        std::string toString() const { return "MoveOnlyHolderWithAddressOf[" + std::to_string(value) + "]"; }
         int value;
     };
     using MoveOnlyHolderWithAddressOf = unique_ptr_with_addressof_operator<TypeForMoveOnlyHolderWithAddressOf>;
@@ -303,18 +302,20 @@ TEST_SUBMODULE(smart_ptr, m) {
         .def("print_object", [](const TypeForMoveOnlyHolderWithAddressOf *obj) { py::print(obj->toString()); });
 
     // test_smart_ptr_from_default
-    struct HeldByDefaultHolder { };
+    struct HeldByDefaultHolder {};
     py::class_<HeldByDefaultHolder>(m, "HeldByDefaultHolder")
         .def(py::init<>())
         .def_static("load_shared_ptr", [](std::shared_ptr<HeldByDefaultHolder>) {});
 
     // test_shared_ptr_gc
     // #187: issue involving std::shared_ptr<> return value policy & garbage collection
-    struct ElementBase { virtual void foo() { } /* Force creation of virtual table */ };
+    struct ElementBase {
+        virtual void foo() {} /* Force creation of virtual table */
+    };
     py::class_<ElementBase, std::shared_ptr<ElementBase>>(m, "ElementBase");
 
     struct ElementA : ElementBase {
-        ElementA(int v) : v(v) { }
+        ElementA(int v) : v(v) {}
         int value() { return v; }
         int v;
     };

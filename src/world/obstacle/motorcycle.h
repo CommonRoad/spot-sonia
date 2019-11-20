@@ -9,6 +9,7 @@
 
 #include <limits>
 
+
 class motorcycle: public vehicle {
 public:
 	/*
@@ -31,8 +32,8 @@ public:
 		compute_occ_m3 = occM3;
 		speedingFactor = factor;
 		onlyInLane = false;
-		wheelbase = 1.5;
-                maxSteeringAngle = 45.0;
+		wheelbase = constants::wheelbase_motorcycle;
+                maxSteeringAngle = constants::maxSteeringAngle_motorcycle;
 	}
 
 	motorcycle(double& amax, double& amax_long, double& amin_long, double& vmax, double& vs,
@@ -50,8 +51,8 @@ public:
 		compute_occ_m3 = occM3;
 		speedingFactor = factor;
 		onlyInLane = false;
-		wheelbase = 1.5;
-                maxSteeringAngle = 45.0;
+                wheelbase = constants::wheelbase_motorcycle;
+                maxSteeringAngle = constants::maxSteeringAngle_motorcycle;
 	}
 
 	/*

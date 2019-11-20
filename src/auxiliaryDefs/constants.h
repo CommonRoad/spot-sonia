@@ -16,6 +16,8 @@ class constants {
     constexpr static double const wheelbase_train                   = 0;
     constexpr static double const wheelbase_bus                     = 1.8;
     constexpr static double const wheelbase_priorityVehicle         = 1.8;
+    constexpr static double const wheelbase_motorcycle              = 1.5;
+
 
     //Max Steering Angle values for Vehicles
     constexpr static double const maxSteeringAngle_vehicle          = 32.0;
@@ -25,7 +27,9 @@ class constants {
     constexpr static double const maxSteeringAngle_train            = 20.0;
     constexpr static double const maxSteeringAngle_bus              = 30.0;
     constexpr static double const maxSteeringAngle_priorityVehicle  = 32.0;
-    
+    constexpr static double const maxSteeringAngle_motorcycle       = 45.0;
+
+
     //Default values for Vehicle creation
     constexpr static double const vehicle_v_s                       = 5;
     constexpr static double const vehicle_v_max                     = 83.3333;

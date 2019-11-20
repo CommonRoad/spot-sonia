@@ -40,8 +40,6 @@ std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicu
  */
 bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *lanelets,
                                          std::vector<vehicularLanelet *> *inLanelet, obstacle *obj);
-// algorithm for dinding lanelet by id of the lanelet
-vehicularLanelet *findLaneletById(std::vector<vehicularLanelet> *lanelets, size_t id);
 
 // algorithms for lanelet smoothing
 std::vector<vertice> resample_polyline(std::vector<vertice> polyline, size_t step = 2);

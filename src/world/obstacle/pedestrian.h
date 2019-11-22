@@ -5,7 +5,7 @@
 #ifndef HEADER_PEDESTRIAN
 #define HEADER_PEDESTRIAN
 
-#include "../../auxiliaryDefs/default_obstacle_parameters.h"
+#include "dynamicObstacle.h"
 
 class pedestrian : public dynamicObstacle {
   public:

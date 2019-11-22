@@ -28,8 +28,8 @@ class bus : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = constants::wheelbase_bus;
-        maxSteeringAngle = constants::maxSteeringAngle_bus;
+        wheelbase = default_obstacle_parameters::wheelbase_bus;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bus;
     }
 
     bus(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -47,8 +47,8 @@ class bus : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = constants::wheelbase_bus;
-        maxSteeringAngle = constants::maxSteeringAngle_bus;
+        wheelbase = default_obstacle_parameters::wheelbase_bus;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bus;
     }
 
     /*

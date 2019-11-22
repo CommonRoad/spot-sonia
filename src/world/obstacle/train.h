@@ -28,8 +28,8 @@ class train : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = constants::wheelbase_train;
-        maxSteeringAngle = constants::maxSteeringAngle_train;
+        wheelbase = default_obstacle_parameters::wheelbase_train;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_train;
     }
 
     train(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -47,8 +47,8 @@ class train : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = constants::wheelbase_train;
-        maxSteeringAngle = constants::maxSteeringAngle_train;
+        wheelbase = default_obstacle_parameters::wheelbase_train;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_train;
     }
 
     /*

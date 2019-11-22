@@ -29,8 +29,8 @@ class priorityVehicle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = constants::wheelbase_priorityVehicle;
-        maxSteeringAngle = constants::maxSteeringAngle_priorityVehicle;
+        wheelbase = default_obstacle_parameters::wheelbase_priorityVehicle;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_priorityVehicle;
     }
 
     priorityVehicle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
@@ -48,8 +48,8 @@ class priorityVehicle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = constants::wheelbase_priorityVehicle;
-        maxSteeringAngle = constants::maxSteeringAngle_priorityVehicle;
+        wheelbase = default_obstacle_parameters::wheelbase_priorityVehicle;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_priorityVehicle;
     }
 
     /*

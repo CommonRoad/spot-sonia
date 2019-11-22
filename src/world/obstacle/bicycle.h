@@ -15,8 +15,7 @@ class bicycle : public vehicle {
      */
     bicycle() : vehicle(){};
 
-    bicycle(double &amax, double &vmax, double &vs, double &factor,
-        bool &occM1, bool &occM2, bool &occM3) : vehicle() {
+    bicycle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;
@@ -33,8 +32,8 @@ class bicycle : public vehicle {
         maxSteeringAngle = constants::maxSteeringAngle_bicycle;
     }
 
-    bicycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
-        double &factor, bool &occM1, bool &occM2, bool &occM3)
+    bicycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
+            bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;
         v_max = vmax;

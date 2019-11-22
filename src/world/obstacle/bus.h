@@ -15,8 +15,7 @@ class bus : public vehicle {
      */
     bus() : vehicle(){};
 
-    bus(double &amax, double &vmax, double &vs, double &factor,
-            bool &occM1, bool &occM2, bool &occM3) : vehicle() {
+    bus(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;
@@ -33,8 +32,8 @@ class bus : public vehicle {
         maxSteeringAngle = constants::maxSteeringAngle_bus;
     }
 
-    bus(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
-            double &factor, bool &occM1, bool &occM2, bool &occM3)
+    bus(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
+        bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;
         v_max = vmax;

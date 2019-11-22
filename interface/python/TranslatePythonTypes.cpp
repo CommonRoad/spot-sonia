@@ -4,8 +4,8 @@
 #include "TranslatePythonTypes.h"
 #include <obstacle/bus.h>
 #include <obstacle/priorityVehicle.h>
-#include <obstacle/truck.h>
 #include <obstacle/train.h>
+#include <obstacle/truck.h>
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Convert the vehicular lanelets from Commonroad to the C++ counterpart
@@ -276,10 +276,10 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
-            IsRectangle = false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
+            IsRectangle =
+                false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
-            std::cout << "Obstacle type is "
-                      << py_ObstacleType << std::endl;
+            std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
             return 1;
         } else {
             std::cout << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "

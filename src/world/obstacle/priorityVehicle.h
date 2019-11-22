@@ -15,8 +15,8 @@ class priorityVehicle : public vehicle {
      */
     priorityVehicle() : vehicle(){};
 
-    priorityVehicle(double &amax, double &vmax, double &vs, double &factor,
-        bool &occM1, bool &occM2, bool &occM3) : vehicle() {
+    priorityVehicle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3)
+        : vehicle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;
@@ -33,8 +33,8 @@ class priorityVehicle : public vehicle {
         maxSteeringAngle = constants::maxSteeringAngle_priorityVehicle;
     }
 
-    priorityVehicle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
-        double &factor, bool &occM1, bool &occM2, bool &occM3)
+    priorityVehicle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
+                    bool &occM1, bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;
         v_max = vmax;

@@ -15,8 +15,7 @@ class train : public vehicle {
      */
     train() : vehicle(){};
 
-    train(double &amax, double &vmax, double &vs, double &factor,
-            bool &occM1, bool &occM2, bool &occM3) : vehicle() {
+    train(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
         v_s = vs;
         v_max = vmax;
         a_max = amax;
@@ -33,8 +32,8 @@ class train : public vehicle {
         maxSteeringAngle = constants::maxSteeringAngle_train;
     }
 
-    train(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs,
-            double &factor, bool &occM1, bool &occM2, bool &occM3)
+    train(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
+          bool &occM2, bool &occM3)
         : vehicle() {
         v_s = vs;
         v_max = vmax;

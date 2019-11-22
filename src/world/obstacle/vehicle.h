@@ -5,9 +5,9 @@
 #ifndef HEADER_VEHICLE
 #define HEADER_VEHICLE
 
+#include "../../auxiliaryDefs/constants.h"
 #include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
-#include "../../auxiliaryDefs/constants.h"
 #include <limits>
 
 class vehicle : public dynamicObstacle {
@@ -17,28 +17,28 @@ class vehicle : public dynamicObstacle {
      */
     vehicle() : dynamicObstacle() {
 
-        v_s                     = constants::vehicle_v_s;
-        v_max                   = constants::vehicle_v_max;
-        a_max                   = constants::vehicle_a_max;
-        a_max_long              = constants::vehicle_a_max_long;  // maximal longitudinal acceleration
-        a_min_long              = constants::vehicle_a_min_long; // minimal longitudinal acceleration
-        long_acceleration       = constants::vehicle_long_acceleration;
+        v_s = constants::vehicle_v_s;
+        v_max = constants::vehicle_v_max;
+        a_max = constants::vehicle_a_max;
+        a_max_long = constants::vehicle_a_max_long; // maximal longitudinal acceleration
+        a_min_long = constants::vehicle_a_min_long; // minimal longitudinal acceleration
+        long_acceleration = constants::vehicle_long_acceleration;
         long_acceleration_error = constants::vehicle_long_acceleration_error;
-        speedingFactor          = constants::vehicle_speedingFactor;
-        wheelbase               = constants::wheelbase_vehicle;
-        maxSteeringAngle        = constants::maxSteeringAngle_vehicle;
-        onlyInLane              = constants::vehicle_onlyInLane;
-        violated_cback          = constants::vehicle_violated_cback;
-        violated_cengine        = constants::vehicle_violated_cengine;
-        violated_cvmax_lane     = constants::vehicle_violated_cvmax_lane;
-        violated_camax_lon      = constants::vehicle_violated_camax_lon;
-        no_initial_lanelet      = constants::vehicle_no_initial_lanelet;
-        in_road_network         = constants::vehicle_in_road_network;
-        constr_no_backward      = constants::vehicle_constr_no_backward;
-        constr_no_lane_change   = constants::vehicle_constr_no_lane_change;
-        compute_occ_m1          = constants::vehicle_compute_occ_m1;
-        compute_occ_m2          = constants::vehicle_compute_occ_m2;
-        compute_occ_m3          = constants::vehicle_compute_occ_m3;
+        speedingFactor = constants::vehicle_speedingFactor;
+        wheelbase = constants::wheelbase_vehicle;
+        maxSteeringAngle = constants::maxSteeringAngle_vehicle;
+        onlyInLane = constants::vehicle_onlyInLane;
+        violated_cback = constants::vehicle_violated_cback;
+        violated_cengine = constants::vehicle_violated_cengine;
+        violated_cvmax_lane = constants::vehicle_violated_cvmax_lane;
+        violated_camax_lon = constants::vehicle_violated_camax_lon;
+        no_initial_lanelet = constants::vehicle_no_initial_lanelet;
+        in_road_network = constants::vehicle_in_road_network;
+        constr_no_backward = constants::vehicle_constr_no_backward;
+        constr_no_lane_change = constants::vehicle_constr_no_lane_change;
+        compute_occ_m1 = constants::vehicle_compute_occ_m1;
+        compute_occ_m2 = constants::vehicle_compute_occ_m2;
+        compute_occ_m3 = constants::vehicle_compute_occ_m3;
     }
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
@@ -46,27 +46,27 @@ class vehicle : public dynamicObstacle {
         : dynamicObstacle() {
 
         long_acceleration_error = constants::vehicle_long_acceleration_error;
-        long_acceleration       = constants::vehicle_long_acceleration;
-        wheelbase               = constants::wheelbase_vehicle;
-        maxSteeringAngle        = constants::maxSteeringAngle_vehicle;
-        onlyInLane              = constants::vehicle_onlyInLane;
-        violated_cback          = constants::vehicle_violated_cback;
-        violated_cengine        = constants::vehicle_violated_cengine;
-        violated_cvmax_lane     = constants::vehicle_violated_cvmax_lane;
-        violated_camax_lon      = constants::vehicle_violated_camax_lon;
-        no_initial_lanelet      = constants::vehicle_no_initial_lanelet;
-        in_road_network         = constants::vehicle_in_road_network;
-        constr_no_backward      = constants::vehicle_constr_no_backward;
-        constr_no_lane_change   = constants::vehicle_constr_no_lane_change;
-        v_s                     = vs;
-        v_max                   = vmax;
-        a_max                   = amax;
-        a_max_long              = amax;  // maximal longitudinal acceleration
-        a_min_long              = -amax; // minimal longitudinal acceleration
-        compute_occ_m1          = occM1;
-        compute_occ_m2          = occM2;
-        compute_occ_m3          = occM3;
-        speedingFactor          = factor;
+        long_acceleration = constants::vehicle_long_acceleration;
+        wheelbase = constants::wheelbase_vehicle;
+        maxSteeringAngle = constants::maxSteeringAngle_vehicle;
+        onlyInLane = constants::vehicle_onlyInLane;
+        violated_cback = constants::vehicle_violated_cback;
+        violated_cengine = constants::vehicle_violated_cengine;
+        violated_cvmax_lane = constants::vehicle_violated_cvmax_lane;
+        violated_camax_lon = constants::vehicle_violated_camax_lon;
+        no_initial_lanelet = constants::vehicle_no_initial_lanelet;
+        in_road_network = constants::vehicle_in_road_network;
+        constr_no_backward = constants::vehicle_constr_no_backward;
+        constr_no_lane_change = constants::vehicle_constr_no_lane_change;
+        v_s = vs;
+        v_max = vmax;
+        a_max = amax;
+        a_max_long = amax;  // maximal longitudinal acceleration
+        a_min_long = -amax; // minimal longitudinal acceleration
+        compute_occ_m1 = occM1;
+        compute_occ_m2 = occM2;
+        compute_occ_m3 = occM3;
+        speedingFactor = factor;
     }
 
     virtual ~vehicle() {}
@@ -86,8 +86,8 @@ class vehicle : public dynamicObstacle {
     void setCompute_Occ_M1(const bool m1);
     void setCompute_Occ_M2(const bool m2);
     void setCompute_Occ_M3(const bool m3);
-    void updateParameters(double &amax, double &vmax, double &vs, double &factor,
-                          bool &occM1, bool &occM2, bool &occM3);
+    void updateParameters(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2,
+                          bool &occM3);
     void setOnlyInLane(const bool val);
     void setWheelbase(const double wBase);
     void setMaxSteeringAngle(const double alpha);

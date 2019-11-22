@@ -276,8 +276,8 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
-            IsRectangle =
-                false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
+            // Pedestrian always are assigned the shape "circle" (even if they were rectangles in Commonroad)
+            IsRectangle = false;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
             std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
             return 1;

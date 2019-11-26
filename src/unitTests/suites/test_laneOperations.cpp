@@ -27,6 +27,7 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
     Vertices.outer().emplace_back(point_type{-10.0, 0.0});
     Vertices.outer().emplace_back(point_type{-5.0, 0.0});
     Vertices.outer().emplace_back(point_type{-7.5, 3});
+    Vertices.outer().emplace_back(point_type{-10.0, 0.0});
 
     polygon_type Out; // to hold new geometry
     boost::geometry::simplify(Vertices, Out, 0.01);
@@ -72,6 +73,7 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
     Vertices.outer().emplace_back(point_type{-10.0, 0.0});
     Vertices.outer().emplace_back(point_type{-5.0, 0.0});
     Vertices.outer().emplace_back(point_type{-7.5, 1.8});
+    Vertices.outer().emplace_back(point_type{-10.0, 0.0});
 
     polygon_type Out; // to hold new geometry
     boost::geometry::simplify(Vertices, Out, 0.01);

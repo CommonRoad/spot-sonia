@@ -11,10 +11,10 @@
 
 namespace bg = boost::geometry;
 
-class laneLaneletsInterface {
+class track {
 
   public:
-	virtual ~laneLaneletsInterface() {}
+	virtual ~track() {}
 
 	/*
 	 * setter functions
@@ -85,4 +85,4 @@ std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPo
  */
 template <typename _T_ptr> _T_ptr findTrackById(std::vector<_T_ptr> tracks, size_t id);
 
-#include "laneLaneletsInterface.ipp"
+#include "track.ipp"

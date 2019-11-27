@@ -6,7 +6,7 @@
 #define HEADER_LANE
 
 #include "../../auxiliaryDefs/structs.h"
-#include "../laneLaneletsInterface.h"
+#include "../track.h"
 #include <memory>
 #include <vector>
 
@@ -19,7 +19,7 @@ struct shortestPath {
     std::vector<double> curvature;
 };
 
-class lane : public laneLaneletsInterface {
+class lane : public track {
   public:
     /*
      * constructor

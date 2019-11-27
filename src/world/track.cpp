@@ -1,16 +1,16 @@
-#include "laneLaneletsInterface.h"
+#include "track.h"
 
 namespace bg = boost::geometry;
 
-void laneLaneletsInterface::setId(const size_t num) { id = num; }
+void track::setId(const size_t num) { id = num; }
 
-size_t laneLaneletsInterface::getId() const { return id; }
+size_t track::getId() const { return id; }
 
-const polygon_type &laneLaneletsInterface::getOuterPolygon() const { return outerPolygon; }
+const polygon_type &track::getOuterPolygon() const { return outerPolygon; }
 
-box laneLaneletsInterface::getBoundingBox() const { return boundingBox; }
+box track::getBoundingBox() const { return boundingBox; }
 
-void laneLaneletsInterface::constructOuterPolygon() {
+void track::constructOuterPolygon() {
 
 	const std::vector<vertice> &leftBorderTemp = this->getLeftBorderVertices();
 	const std::vector<vertice> &rightBorderTemp = this->getRightBorderVertices();

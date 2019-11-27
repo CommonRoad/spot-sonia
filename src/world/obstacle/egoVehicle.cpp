@@ -1,8 +1,8 @@
 #include "egoVehicle.h"
 #include "../../geometry/geometricOperations.h"
 #include "../../prediction/occupancyCalculation.h"
-#include "../laneLaneletsInterface.h"
 #include "../lanelets/lanelet_operations.h"
+#include "../track.h"
 
 double egoVehicle::getAcomfortMax() const { return a_comfort_max; }
 

@@ -6,9 +6,9 @@
 #define HEADER_LANELET
 
 #include "../../auxiliaryDefs/structs.h"
-#include "../laneLaneletsInterface.h"
+#include "../track.h"
 
-class lanelet : public laneLaneletsInterface {
+class lanelet : public track {
   public:
     /*
      * constructor

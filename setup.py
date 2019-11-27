@@ -16,8 +16,8 @@ import os
 __version__ = '0.0.1'
 
 # set compiler
-os.environ['CC'] = '/usr/bin/gcc'
-os.environ['CXX'] = '/usr/bin/g++'
+# os.environ['CC'] = 'gcc'
+# os.environ['CXX'] = 'g++'
 
 
 # add environment args

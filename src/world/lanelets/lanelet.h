@@ -27,9 +27,9 @@ class lanelet : public laneLaneletsInterface {
     void addRightVertice(const vertice right);
     void addCenterVertice(const vertice center);
     // Takes lvalue and copies the vectors --> obsolete?
-    void setLeftBorder(const std::vector<vertice> &leftBorderVertices);
-    void setRightBorder(const std::vector<vertice> &rightBorderVertices);
-    void setCenterVertices(const std::vector<vertice> &center);
+    virtual void setLeftBorderVertices(const std::vector<vertice> &leftBorderVertices);
+    virtual void setRightBorderVertices(const std::vector<vertice> &rightBorderVertices);
+    virtual void setCenterVertices(const std::vector<vertice> &center);
 
     // Takes rvalue and moves the data
     void moveLeftBorder(std::vector<vertice> &&leftBorderVertices);
@@ -44,17 +44,12 @@ class lanelet : public laneLaneletsInterface {
     std::vector<vertice> getRightBorder() const;
     std::vector<vertice> getCenter() const;
     const std::vector<vertice> &getCenterVertices() const;
-    const polygon_type &getOuterPolygon() const;
-    box getBoundingBox() const;
-
-    void constructOuterPolygon(); // construct outer polygon from borders
+    virtual const std::vector<vertice> &getLeftBorderVertices() const;
+    virtual const std::vector<vertice> &getRightBorderVertices() const;
 
   private:
-    std::vector<vertice> leftBorder;     // vertices of left border
-    std::vector<vertice> rightBorder;    // vertices of right border
-    std::vector<vertice> centerVertices; // center vertices of lanelet
-    polygon_type outerPolygon;           // outer shape of the lanelets as Boost polyon
-    box boundingBox;                     // Boost bounding box of the lanelet
+    std::vector<vertice> leftBorder;  // vertices of left border
+    std::vector<vertice> rightBorder; // vertices of right border
 };
 
 #endif

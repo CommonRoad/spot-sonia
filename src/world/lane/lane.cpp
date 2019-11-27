@@ -205,8 +205,6 @@ const std::vector<double> &lane::getRightBorderCurvature() const { return rightB
 
 const shortestPath &lane::getShortestPath() const { return shPath; }
 
-const polygon_type &lane::getOuterPolygon() const { return outerPolygon; }
-
 const std::vector<double> &lane::getCenterDistances() const { return centerDistances; }
 
 void lane::calcMaxSpeedLimit() {
@@ -231,30 +229,6 @@ void lane::calculateShortestPath() {
 
     // find the shortest path through the lane network (Definition 8)
     this->setShortestPath(findShortestPath(this->getLeftBorder(), this->getRightBorder()));
-}
-
-void lane::constructOuterPolygon() {
-    int i;
-    polygon_type poly;
-    const std::vector<vertice> &leftBorderTemp = this->getLeftBorderVertices();
-    const std::vector<vertice> &rightBorderTemp = this->getRightBorderVertices();
-
-    if (leftBorderTemp.size() > 0) {
-        poly.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
-        int idx = 0;
-        for (i = 0; i < (int)leftBorderTemp.size(); i++) {
-            poly.outer()[idx] = point_type{leftBorderTemp[i].x, leftBorderTemp[i].y};
-            idx++;
-        }
-        for (i = this->getLeftBorderVertices().size() - 1; i >= 0; i--) {
-            poly.outer()[idx] = point_type{rightBorderTemp[i].x, rightBorderTemp[i].y};
-            idx++;
-        }
-        poly.outer()[idx] = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};
-
-        boost::geometry::correct(poly);
-        outerPolygon = poly;
-    }
 }
 
 void lane::calcCenterVerticesDistances() {

@@ -11,9 +11,11 @@ lanelet::lanelet() { id = 0; }
 
 lanelet::~lanelet() {}
 
-void lanelet::setLeftBorder(const std::vector<vertice> &leftBorderVertices) { leftBorder = leftBorderVertices; }
+void lanelet::setLeftBorderVertices(const std::vector<vertice> &leftBorderVertices) { leftBorder = leftBorderVertices; }
 
-void lanelet::setRightBorder(const std::vector<vertice> &rightBorderVertices) { rightBorder = rightBorderVertices; }
+void lanelet::setRightBorderVertices(const std::vector<vertice> &rightBorderVertices) {
+    rightBorder = rightBorderVertices;
+}
 
 void lanelet::setCenterVertices(const std::vector<vertice> &center) { centerVertices = center; }
 
@@ -57,34 +59,5 @@ std::vector<vertice> lanelet::getRightBorder() const { return rightBorder; }
 std::vector<vertice> lanelet::getCenter() const { return centerVertices; }
 
 const std::vector<vertice> &lanelet::getCenterVertices() const { return centerVertices; }
-
-box lanelet::getBoundingBox() const { return boundingBox; }
-
-const polygon_type &lanelet::getOuterPolygon() const { return outerPolygon; }
-
-void lanelet::constructOuterPolygon() {
-    if (!leftBorder.empty()) {
-        int i;
-        int idx = 0;
-        polygon_type poly;
-        poly.outer().resize(leftBorder.size() + rightBorder.size() + 1);
-        for (i = 0; i < (int)leftBorder.size(); i++) {
-            poly.outer()[idx] = point_type{leftBorder[i].x, leftBorder[i].y};
-            idx++;
-        }
-        for (i = rightBorder.size() - 1; i >= 0; i--) {
-            poly.outer()[idx] = point_type{rightBorder[i].x, rightBorder[i].y};
-            idx++;
-        }
-
-        poly.outer().back() = point_type{leftBorder[0].x, leftBorder[0].y};
-        polygon_type polyTemp;                           // to hold new geometry
-        boost::geometry::simplify(poly, polyTemp, 0.01); // very small epsilon value(vertices);
-        boost::geometry::unique(polyTemp);
-        boost::geometry::correct(polyTemp);
-        outerPolygon = polyTemp; // Assign polyTemp to class member
-        // todo why not directly use outerPolygon?
-
-        boost::geometry::envelope(polyTemp, boundingBox); // set bounding box
-    }
-}
+const std::vector<vertice> &lanelet::getLeftBorderVertices() const { return leftBorder; }
+const std::vector<vertice> &lanelet::getRightBorderVertices() const { return rightBorder; }

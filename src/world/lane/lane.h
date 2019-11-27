@@ -38,14 +38,14 @@ class lane : public laneLaneletsInterface {
                        const std::vector<double> &curvature);
     void setRightBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
                         const std::vector<double> &curvature);
-    void setLeftBorderVertices(const std::vector<vertice> &vertices);
-    void setRightBorderVertices(const std::vector<vertice> &vertices);
+    virtual void setLeftBorderVertices(const std::vector<vertice> &vertices);
+    virtual void setRightBorderVertices(const std::vector<vertice> &vertices);
     void addAssemblingLanelet(vehicularLanelet *ass);
     void setAssemblingLanelets(std::vector<vehicularLanelet *> ass);
     void setSpeedLimit(const std::vector<double> lim);
     void setAdjacentLeft(lane *adjLane, const std::string drv);
     void setAdjacentRight(lane *adjLane, const std::string drv);
-    void setCenterVertices(const std::vector<vertice> &centerVer);
+    virtual void setCenterVertices(const std::vector<vertice> &centerVer);
     void addCenterVertice(const vertice &centerVer);
     void setLeftBorderDistances(const std::vector<double> &distances);
     void setRightBorderDistances(const std::vector<double> &distances);
@@ -67,13 +67,13 @@ class lane : public laneLaneletsInterface {
      * getter functions
      */
     const border &getLeftBorder() const;
-    const std::vector<vertice> &getLeftBorderVertices() const;
+    virtual const std::vector<vertice> &getLeftBorderVertices() const;
     const std::vector<double> &getLeftBorderDistances() const;
     const std::vector<double> &getLeftBorderCurvature() const;
     const std::vector<double> &getRightBorderDistances() const;
     const std::vector<double> &getRightBorderCurvature() const;
     const border &getRightBorder() const;
-    const std::vector<vertice> &getRightBorderVertices() const;
+    virtual const std::vector<vertice> &getRightBorderVertices() const;
     std::vector<vehicularLanelet *> getAssLanelets() const;
     std::vector<double> getSpeedLimit() const;
     double getMaxSpeedLimit() const;
@@ -84,11 +84,9 @@ class lane : public laneLaneletsInterface {
     const std::vector<vertice> &getCenterVertices() const;
     const shortestPath &getShortestPath() const;
     std::vector<double> getOptVelProfile() const;
-    const polygon_type &getOuterPolygon() const;
     const std::vector<double> &getCenterDistances() const;
 
     void calculateShortestPath();       // shortest path through lane
-    void constructOuterPolygon();       // construct outer shape from borders
     void calcCenterVerticesDistances(); // distances between neighboring center vertices
     void
     calculateOptimalVelocityProfile(); // calculate the maximal feasible velocity at every point of the shortest path
@@ -110,8 +108,6 @@ class lane : public laneLaneletsInterface {
     std::vector<lane *> adjacentRight;
     std::string adjacentRightDir;
     shortestPath shPath;
-    polygon_type outerPolygon;
-    std::vector<vertice> centerVertices;
     std::vector<double> centerDistances;
     std::vector<double> optVelocityProfile;
     double maxSpeedLimit;

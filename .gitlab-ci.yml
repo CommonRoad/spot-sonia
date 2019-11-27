@@ -7,7 +7,11 @@ build-standalone:
   image: lukass1/spotcmake
   script:
     - cmake .
-    - cmake --build . --target spot_exec
+    - cmake --build . --target all
+  artifacts:
+    paths:
+      - spot_test
+      - spot_coverage
 
 build-ros:
   stage: build
@@ -31,9 +35,9 @@ test:
   stage: test
   image: lukass1/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_test
     - ./spot_test -r junit > test_results.xml
+  dependencies:
+    - build-standalone
   artifacts:
     reports:
       junit: test_results.xml
@@ -42,9 +46,9 @@ coverage:
   stage: test
   image: lukass1/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_coverage
     - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
+  dependencies:
+    - build-standalone
   artifacts:
     paths:
       - spot_coverage

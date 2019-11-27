@@ -15,9 +15,15 @@ import os
 
 __version__ = '0.0.1'
 
-# set compiler
-# os.environ['CC'] = 'gcc'
-# os.environ['CXX'] = 'g++'
+# check compiler version
+def check_compiler_version(compiler):
+    version = subprocess.run([compiler, "-dumpversion"], capture_output=True).stdout
+    if int(version) < 7:
+        print(f"{compiler}>=7.0.0!")
+        exit(1)
+
+check_compiler_version("gcc")
+check_compiler_version("g++")
 
 
 # add environment args

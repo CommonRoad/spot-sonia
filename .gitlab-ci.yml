@@ -2,23 +2,23 @@ stages:
   - build
   - test
 
-# build-standalone:
-#   stage: build
-#   image: lukass1/spotcmake
-#   script:
-#     - cmake .
-#     - cmake --build . --target spot_exec
+build-standalone:
+  stage: build
+  image: lukass1/spotcmake
+  script:
+    - cmake .
+    - cmake --build . --target spot_exec
 
-# build-ros:
-#   stage: build
-#   image: lukass1/spotros
-#   script:
-#     - export SPOTDIR=$PWD
-#     - echo $PWD
-#     - cd ~/ws
-#     - cp -r $SPOTDIR src/
-#     - rosdep install --from-paths src -y -i
-#     - catkin_make -DVARIANT=ROS
+build-ros:
+  stage: build
+  image: lukass1/spotros
+  script:
+    - export SPOTDIR=$PWD
+    - echo $PWD
+    - cd ~/ws
+    - cp -r $SPOTDIR src/
+    - rosdep install --from-paths src -y -i
+    - catkin_make -DVARIANT=ROS
 
 build-python:
   stage: build

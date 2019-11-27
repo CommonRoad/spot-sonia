@@ -17,8 +17,8 @@ __version__ = '0.0.1'
 
 # check compiler version
 def check_compiler_version(compiler):
-    version = subprocess.run([compiler, "-dumpversion"], capture_output=True).stdout
-    if int(version) < 7:
+    version = subprocess.run([compiler, "-dumpversion"], stdout=subprocess.PIPE).stdout
+    if int(version[0]) < 7:
         print("{}>=7.0.0!".format(compiler))
         exit(1)
 

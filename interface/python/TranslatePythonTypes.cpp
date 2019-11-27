@@ -3,6 +3,7 @@
 //######################################################################################################################
 #include "TranslatePythonTypes.h"
 #include <obstacle/bus.h>
+#include <obstacle/motorcycle.h>
 #include <obstacle/priorityVehicle.h>
 #include <obstacle/train.h>
 #include <obstacle/truck.h>
@@ -270,6 +271,8 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<bus>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
             tempObstacle = std::make_shared<priorityVehicle>();
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
+            tempObstacle = std::make_shared<motorcycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
             tempObstacle = std::make_shared<bicycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {

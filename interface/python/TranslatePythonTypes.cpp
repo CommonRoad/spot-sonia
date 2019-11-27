@@ -2,11 +2,6 @@
 // DESCRIPTION: Implementation of the conversion functions defined in "TranslatePythonTypes.h"
 //######################################################################################################################
 #include "TranslatePythonTypes.h"
-#include <obstacle/bus.h>
-#include <obstacle/motorcycle.h>
-#include <obstacle/priorityVehicle.h>
-#include <obstacle/train.h>
-#include <obstacle/truck.h>
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Convert the vehicular lanelets from Commonroad to the C++ counterpart

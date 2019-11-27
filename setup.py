@@ -19,7 +19,7 @@ __version__ = '0.0.1'
 def check_compiler_version(compiler):
     version = subprocess.run([compiler, "-dumpversion"], capture_output=True).stdout
     if int(version) < 7:
-        print(f"{compiler}>=7.0.0!")
+        print("{}>=7.0.0!".format(compiler))
         exit(1)
 
 check_compiler_version("gcc")

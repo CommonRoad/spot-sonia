@@ -1,12 +1,11 @@
 /*
- * class of the ego vehicle
+ * class of truck
  */
 
 #ifndef HEADER_TRUCK
 #define HEADER_TRUCK
 
 #include "vehicle.h"
-
 #include <limits>
 
 class truck : public vehicle {
@@ -29,8 +28,8 @@ class truck : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 6.10;
-        alphaMax = 29.0;
+        wheelbase = default_obstacle_parameters::wheelbase_truck;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_truck;
     }
 
     truck(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -48,8 +47,8 @@ class truck : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 6.10;
-        alphaMax = 29.0;
+        wheelbase = default_obstacle_parameters::wheelbase_truck;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_truck;
     }
 
     /*

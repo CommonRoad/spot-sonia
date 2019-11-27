@@ -256,18 +256,29 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve
         // this? todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian =
         // circle)
-        bool IsRectangle = true;
+        bool IsRectangle = true; // Only the pedestrians should be circle, otherwise all objects are rectangle
 
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
             tempObstacle = std::make_shared<passengerCar>();
-            IsRectangle = true;
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
+            tempObstacle = std::make_shared<truck>();
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("BUS"))) {
+            tempObstacle = std::make_shared<bus>();
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
+            tempObstacle = std::make_shared<priorityVehicle>();
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
+            tempObstacle = std::make_shared<motorcycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
             tempObstacle = std::make_shared<bicycle>();
-            IsRectangle = true;
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
+            tempObstacle = std::make_shared<train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
-            IsRectangle =
-                false; // Pedestrian always are assigned the shape "circle" (even if the were rectangles in Commonroad
+            // Pedestrian always are assigned the shape "circle" (even if they were rectangles in Commonroad)
+            IsRectangle = false;
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
+            std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
+            return 1;
         } else {
             std::cout << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
                       << py_ObstacleType << std::endl;

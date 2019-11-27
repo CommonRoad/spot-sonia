@@ -6,8 +6,8 @@
 #define HEADER_VEHICLE
 
 #include "../lane/lane_operations.h"
+#include "../../auxiliaryDefs/default_obstacle_parameters.h"
 #include "dynamicObstacle.h"
-
 #include <limits>
 
 class vehicle : public dynamicObstacle {
@@ -16,55 +16,57 @@ class vehicle : public dynamicObstacle {
      * constructor
      */
     vehicle() : dynamicObstacle() {
-        v_s = 5;
-        v_max = 83.3333;
-        a_max = 8;
-        a_max_long = 8;  // maximal longitudinal acceleration
-        a_min_long = -8; // minimal longitudinal acceleration
+
         long_acceleration = 0;
         long_acceleration_error = 0;
-        constr_no_backward = true;
-        constr_no_lane_change = true;
-        compute_occ_m1 = true;
-        compute_occ_m2 = true;
-        compute_occ_m3 = true;
-        speedingFactor = 0.2;
-        onlyInLane = false;
-        wheelbase = 1.27;
-        alphaMax = 32.0;
-        violated_cback = false;
-        violated_cengine = false;
-        violated_cvmax_lane = false;
-        violated_camax_lon = false;
-        no_initial_lanelet = false;
-        in_road_network = false;
+        v_s = default_obstacle_parameters::vehicle_v_s;
+        v_max = default_obstacle_parameters::vehicle_v_max;
+        a_max = default_obstacle_parameters::vehicle_a_max;
+        a_max_long = default_obstacle_parameters::vehicle_a_max_long; // maximal longitudinal acceleration
+        a_min_long = default_obstacle_parameters::vehicle_a_min_long; // minimal longitudinal acceleration
+        speedingFactor = default_obstacle_parameters::vehicle_speedingFactor;
+        wheelbase = default_obstacle_parameters::wheelbase_vehicle;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_vehicle;
+        onlyInLane = default_obstacle_parameters::vehicle_onlyInLane;
+        violated_cback = default_obstacle_parameters::vehicle_violated_cback;
+        violated_cengine = default_obstacle_parameters::vehicle_violated_cengine;
+        violated_cvmax_lane = default_obstacle_parameters::vehicle_violated_cvmax_lane;
+        violated_camax_lon = default_obstacle_parameters::vehicle_violated_camax_lon;
+        no_initial_lanelet = default_obstacle_parameters::vehicle_no_initial_lanelet;
+        in_road_network = default_obstacle_parameters::vehicle_in_road_network;
+        constr_no_backward = default_obstacle_parameters::vehicle_constr_no_backward;
+        constr_no_lane_change = default_obstacle_parameters::vehicle_constr_no_lane_change;
+        compute_occ_m1 = default_obstacle_parameters::vehicle_compute_occ_m1;
+        compute_occ_m2 = default_obstacle_parameters::vehicle_compute_occ_m2;
+        compute_occ_m3 = default_obstacle_parameters::vehicle_compute_occ_m3;
     }
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
             const bool &occM2, const bool &occM3)
         : dynamicObstacle() {
+
+        long_acceleration = 0;
+        long_acceleration_error = 0;
+        wheelbase = default_obstacle_parameters::wheelbase_vehicle;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_vehicle;
+        onlyInLane = default_obstacle_parameters::vehicle_onlyInLane;
+        violated_cback = default_obstacle_parameters::vehicle_violated_cback;
+        violated_cengine = default_obstacle_parameters::vehicle_violated_cengine;
+        violated_cvmax_lane = default_obstacle_parameters::vehicle_violated_cvmax_lane;
+        violated_camax_lon = default_obstacle_parameters::vehicle_violated_camax_lon;
+        no_initial_lanelet = default_obstacle_parameters::vehicle_no_initial_lanelet;
+        in_road_network = default_obstacle_parameters::vehicle_in_road_network;
+        constr_no_backward = default_obstacle_parameters::vehicle_constr_no_backward;
+        constr_no_lane_change = default_obstacle_parameters::vehicle_constr_no_lane_change;
         v_s = vs;
         v_max = vmax;
         a_max = amax;
         a_max_long = amax;  // maximal longitudinal acceleration
         a_min_long = -amax; // minimal longitudinal acceleration
-        long_acceleration_error = 0;
-        long_acceleration = 0;
-        constr_no_backward = true;
-        constr_no_lane_change = true;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        onlyInLane = false;
-        wheelbase = 1.27;
-        alphaMax = 32.0;
-        violated_cback = false;
-        violated_cengine = false;
-        violated_cvmax_lane = false;
-        violated_camax_lon = false;
-        no_initial_lanelet = false;
-        in_road_network = false;
     }
 
     virtual ~vehicle() {}
@@ -85,10 +87,10 @@ class vehicle : public dynamicObstacle {
     void setCompute_Occ_M2(const bool m2);
     void setCompute_Occ_M3(const bool m3);
     void updateParameters(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2,
-                          bool &occM3); // currently not used
+                          bool &occM3);
     void setOnlyInLane(const bool val);
     void setWheelbase(const double wBase);
-    void setAlphaMax(const double alpha);
+    void setMaxSteeringAngle(const double alpha);
     void setViolatedCvmaxLane(const bool val);
     void setViolatedCengine(const bool val);
     void setViolatedCback(const bool val);
@@ -113,7 +115,7 @@ class vehicle : public dynamicObstacle {
     double getSpeedingFactor() const;
     bool getOnlyInLane() const;
     double getWheelbase() const;
-    double getAlphaMax() const;
+    double getMaxSteeringAngle() const;
     bool getViolatedCvmaxLane() const;
     bool getViolatedCengine() const;
     bool getViolatedCback() const;
@@ -151,12 +153,12 @@ class vehicle : public dynamicObstacle {
 
     // virtual functions
     // Todo check if all this different functions have to be virtual
-    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
-    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
     virtual void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
     virtual void M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpolygon_t *occM1);
     virtual void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
+    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
     void manageConstraints();
 
   protected:
@@ -168,13 +170,13 @@ class vehicle : public dynamicObstacle {
     bool constr_max_engine;     // modeling maximum engine power
     bool constr_max_acc;        // maximum absolute acceleration
 
-    // boolean variabeles; the respective abstraction is not incorporated if it is disabled
+    // boolean variables: the respective abstraction is not incorporated if it is disabled
     bool compute_occ_m1;
     bool compute_occ_m2;
     bool compute_occ_m3;
 
     double wheelbase;
-    double alphaMax; // maximum steering angle
+    double maxSteeringAngle; // maximum steering angle
 
     bool onlyInLane; // occupancy calculation only for lanes of position
 

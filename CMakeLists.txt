@@ -147,6 +147,3 @@ elseif (VARIANT STREQUAL ROS)
 else()
     message("INVALID VARIANT")
 endif()
-
-
-

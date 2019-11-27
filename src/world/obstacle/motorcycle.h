@@ -30,8 +30,8 @@ class motorcycle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 1.5;
-        alphaMax = 45.0;
+        wheelbase = default_obstacle_parameters::wheelbase_motorcycle;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_motorcycle;
     }
 
     motorcycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
@@ -49,8 +49,8 @@ class motorcycle : public vehicle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
         onlyInLane = false;
-        wheelbase = 1.5;
-        alphaMax = 45.0;
+        wheelbase = default_obstacle_parameters::wheelbase_motorcycle;
+        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_motorcycle;
     }
 
     /*

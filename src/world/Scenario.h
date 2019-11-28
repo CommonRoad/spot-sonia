@@ -22,10 +22,15 @@
 #include "lane/lane.h"
 #include "lanelets/vehicularLanelet.h"
 #include "obstacle/bicycle.h"
+#include "obstacle/bus.h"
 #include "obstacle/egoVehicle.h"
+#include "obstacle/motorcycle.h"
 #include "obstacle/passengerCar.h"
 #include "obstacle/pedestrian.h"
+#include "obstacle/priorityVehicle.h"
 #include "obstacle/staticObstacle.h"
+#include "obstacle/train.h"
+#include "obstacle/truck.h"
 
 #include <chrono> // for high_resolution_clock
 #include <iostream>

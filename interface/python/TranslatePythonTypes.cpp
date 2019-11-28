@@ -226,12 +226,6 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
     // assign the corresponding C++ version of the obstacles
     for (py::handle py_singleObstacle : py_dynamicObstacles) {
         //-----------------------------------------------------------
-        // Differentiate the different types of dynamic obstacles
-        // dynamicObstacle is the base class --> depending on actual obstacles create specific subclasses and store them
-        // inside the base class pointer
-        // todo For now only small adaptions on previous functionality --> To clarify: Which types of obstacles should
-        // be handled (Commonroad differentiates a lot of different types): Currently only CAR, PEDESTRIAN and
-        // BICYCLE obstacles
         // ToDo: Additionally revise how the default parameters of each class are set
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
         std::shared_ptr<dynamicObstacle> tempObstacle(
@@ -266,8 +260,9 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<bus>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
             tempObstacle = std::make_shared<priorityVehicle>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
-            tempObstacle = std::make_shared<motorcycle>();
+            //        ToDo: uncomment the lines below when commonroad-io supports motorcycles
+            //        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
+            //            tempObstacle = std::make_shared<motorcycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
             tempObstacle = std::make_shared<bicycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {

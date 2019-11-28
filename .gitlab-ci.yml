@@ -18,7 +18,7 @@ build-test:
   artifacts:
     paths:
       - spot_test
-    expire_in: 1 week
+    expire_in: 20 minutes
 
 build-coverage:
   stage: build
@@ -29,7 +29,7 @@ build-coverage:
   artifacts:
     paths:
       - spot_test_coverage
-    expire_in: 1 week
+    expire_in: 20 minutes
 
 build-ros:
   stage: build

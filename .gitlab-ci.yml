@@ -1,12 +1,35 @@
 stages:
   - build
   - test
+
 build-standalone:
   stage: build
   image: lukass1/spotcmake
   script:
     - cmake .
     - cmake --build . --target spot_exec
+
+build-test:
+  stage: build
+  image: lukass1/spotcmake
+  script:
+    - cmake .
+    - cmake --build . --target spot_test
+  artifacts:
+    paths:
+      - spot_test
+    expire_in: 20 minutes
+
+build-coverage:
+  stage: build
+  image: lukass1/spotcmake
+  script:
+    - cmake .
+    - cmake --build . --target spot_coverage
+  artifacts:
+    paths:
+      - spot_test_coverage
+    expire_in: 20 minutes
 
 build-ros:
   stage: build
@@ -19,13 +42,20 @@ build-ros:
     - rosdep install --from-paths src -y -i
     - catkin_make -DVARIANT=ROS
 
+build-python:
+  stage: build
+  image: lukass1/spotcmake
+  script:
+    - python3 -m pip install commonroad-io
+    - python3 setup.py build_ext -i
+
 test:
   stage: test
   image: lukass1/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_test
     - ./spot_test -r junit > test_results.xml
+  dependencies:
+    - build-test
   artifacts:
     reports:
       junit: test_results.xml
@@ -34,9 +64,9 @@ coverage:
   stage: test
   image: lukass1/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_coverage
     - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
+  dependencies:
+    - build-coverage
   artifacts:
     paths:
       - spot_coverage

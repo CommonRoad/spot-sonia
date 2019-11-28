@@ -2,7 +2,7 @@
 #include "../../geometry/geometricOperations.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../lanelets/lanelet_operations.h"
-#include "../track.h"
+#include "../track/track.h"
 
 double egoVehicle::getAcomfortMax() const { return a_comfort_max; }
 

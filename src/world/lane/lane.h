@@ -6,7 +6,7 @@
 #define HEADER_LANE
 
 #include "../../auxiliaryDefs/structs.h"
-#include "../track.h"
+#include "../track/track.h"
 #include <memory>
 #include <vector>
 

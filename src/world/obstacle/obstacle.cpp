@@ -1,5 +1,6 @@
 #include "obstacle.h"
 #include "../../geometry/geometricOperations.h"
+#include "../../geometry/rectangle.h"
 #include "../lane/lane_operations.h"
 #include "../lanelets/lanelet_operations.h"
 #include <cmath>
@@ -100,69 +101,9 @@ void obstacle::addInLane(lane *l) { inLane.emplace_back(l); }
 
 void obstacle::addInLanelet(vehicularLanelet *l) { inLanelets.emplace_back(l); }
 
-void obstacle::updateInLane(std::vector<lane *> &lanes) {
-    inLane.clear();
-    std::vector<lane *> lanesAtObjPosition;
-    lanesAtObjPosition = findLaneByPosition(lanes, this->getXpos(), this->getYpos());
-    vertice temp;
-    temp.x = this->getXpos();
-    temp.y = this->getYpos();
-    std::vector<double> laneOrientation(lanesAtObjPosition.size());
-    size_t i;
+void obstacle::updateInLane(std::vector<lane *> &lanes) { inLane = this->getInTracks(lanes); }
 
-    /*
-     * assume that a traffic participant is only in a lane, if its
-     * orientation differs less than +- pi/5 from the lane orientation
-     */
-    for (i = 0; i < lanesAtObjPosition.size(); i++) {
-        laneOrientation[i] = calcAngleOfVerticesAtPosition(lanesAtObjPosition[i]->getCenterVertices(), temp);
-
-        if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation[i]) - M_PI) < M_PI / 5) {
-            this->addInLane(lanesAtObjPosition[i]);
-        }
-    }
-
-    // consider lanes with opposite direction, if there is no lane with appropriate orientation
-    if (this->getInLane().size() == 0) {
-        for (i = 0; i < lanesAtObjPosition.size(); i++) {
-            if (M_PI - std::abs(std::abs(this->getOrientation() - laneOrientation[i]) - M_PI) > 4 * M_PI / 5) {
-                this->addInLane(lanesAtObjPosition[i]);
-            }
-        }
-    }
-}
-
-void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) {
-    inLanelets.clear();
-    std::vector<vehicularLanelet *> laneletsAtObjPosition;
-    laneletsAtObjPosition = findLaneletByPosition(lanelets, this->getXpos(), this->getYpos());
-    vertice temp;
-    temp.x = this->getXpos();
-    temp.y = this->getYpos();
-    std::vector<double> laneletsOrientation(laneletsAtObjPosition.size());
-    size_t i;
-
-    /*
-     * assume that a traffic participant is only in a lanelet, if its
-     * orientation differs less than +- pi/5 from the lanelet orientation
-     */
-    for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-        laneletsOrientation[i] = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenter(), temp);
-
-        if (M_PI - std::abs(std::abs(this->getOrientation() - laneletsOrientation[i]) - M_PI) < M_PI / 5) {
-            this->addInLanelet(laneletsAtObjPosition[i]);
-        }
-    }
-
-    // consider lanelets with opposite direction, if there is no lane with appropriate orientation
-    if (this->getInLanelets().size() == 0) {
-        for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-            if (M_PI - std::abs(std::abs(this->getOrientation() - laneletsOrientation[i]) - M_PI) > 4 * M_PI / 5) {
-                this->addInLanelet(laneletsAtObjPosition[i]);
-            }
-        }
-    }
-}
+void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inLanelets = this->getInTracks(lanelets); }
 
 void obstacle::setOccType(const size_t type) { occType = type; }
 
@@ -173,6 +114,8 @@ void obstacle::setTimeStamp(const double stamp) { timeStamp = stamp; }
 void obstacle::setClassProb(const double prob) { classProb = prob; }
 
 void obstacle::setClassType(const classType t) { type = t; }
+
+void obstacle::useShapeAsRef(const bool val) { useShape = val; }
 
 size_t obstacle::getOccType() const { return occType; }
 
@@ -200,6 +143,8 @@ double obstacle::getClassProb() const { return classProb; }
 
 classType obstacle::getClassType() const { return type; }
 
+const bool obstacle::getUseShape() const { return useShape; }
+
 const std::vector<std::vector<occTypes>> &obstacle::getOccupancyMatrix() const { return occupancyMatrix; }
 
 const std::vector<std::vector<occTypes>> *obstacle::getOccupancyMatrixPtr() { return &occupancyMatrix; }
@@ -207,3 +152,39 @@ const std::vector<std::vector<occTypes>> *obstacle::getOccupancyMatrixPtr() { re
 void obstacle::setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occMatrix) { occupancyMatrix = occMatrix; }
 
 void obstacle::setOccupancyMatrix(const std::vector<std::vector<occTypes>> &&occMatrix) { occupancyMatrix = occMatrix; }
+
+const polygon_type obstacle::getOccupancyPolygonShape() {
+
+    std::vector<vertice> boundingRectangleVertices;
+    polygon_type polygonShape;
+    // size_t i;
+    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
+
+    // p are vertices of the bounding rectangle
+    // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+    boundingRectangleVertices =
+        addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+
+    /*
+     * rotate and translate the vertices of the occupancy set in local
+     * coordinates to the object's reference position and rotation
+     */
+    std::vector<vertice> adjustedBoundingRectangleVertices = rotateAndTranslateVertices(
+        boundingRectangleVertices, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+
+    polygonShape.outer().resize(adjustedBoundingRectangleVertices.size() + 1);
+
+    // make polygonshape from previously created vertices
+    for (size_t i = 0; i < adjustedBoundingRectangleVertices.size(); i++) {
+        polygonShape.outer()[i] =
+            point_type{adjustedBoundingRectangleVertices[i].x, adjustedBoundingRectangleVertices[i].y};
+    }
+
+    // add first point once again at the end
+    if (adjustedBoundingRectangleVertices.size() > 0) {
+        polygonShape.outer().back() =
+            point_type{adjustedBoundingRectangleVertices[0].x, adjustedBoundingRectangleVertices[0].y};
+    }
+
+    return polygonShape;
+}

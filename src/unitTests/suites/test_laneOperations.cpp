@@ -1,5 +1,5 @@
 /*
- * test_laneletOperations.cpp
+ * test_laneOperations.cpp
  *
  *  Created on: 24.06.2019
  *      Author: Lukas Streit
@@ -39,7 +39,7 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findLaneByShape(TransLanes, &Out);
+    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, &Out);
     REQUIRE(LanesAtObjPosition.size() == 2);
 
     // We need to account for the parallel processing here
@@ -85,7 +85,7 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findLaneByShape(TransLanes, &Out);
+    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, &Out);
     REQUIRE(LanesAtObjPosition.size() == 1);
 
     std::vector<vehicularLanelet *> ResLanelets = LanesAtObjPosition[0]->getAssLanelets();
@@ -217,4 +217,52 @@ TEST_CASE("roadFork", "[roadFork]") {
     REQUIRE(!roadFork(DisjunctLane1, DisjunctLane1));
     // Disjunct lanes should not be forking
     REQUIRE(!roadFork(DisjunctLane1, DisjunctLane2));
+}
+
+TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
+    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i]->constructOuterPolygon();
+    }
+    std::vector<vehicularLanelet *> tempLaneletList;
+    for (auto &laneletPtr : lanelets) {
+        tempLaneletList.push_back(laneletPtr.get());
+    }
+
+    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+
+    std::unique_ptr<shape> tempShape =
+        std::make_unique<rectangle>(5, 6);   // make extra big to include all three lanelets
+    tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario
+    tempEgo->useShapeAsRef(true);
+    tempEgo->setPosition(-9, 56);
+    tempEgo->setOrientation(-1.841);
+    tempEgo->updateInLanelets(tempLaneletList);
+    REQUIRE(tempEgo->getInLanelets().size() == 3);
+}
+
+TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
+    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    // compute the shortest path for every lane
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i]->constructOuterPolygon();
+    }
+    std::vector<vehicularLanelet *> tempLaneletList;
+    for (auto &laneletPtr : lanelets) {
+        tempLaneletList.push_back(laneletPtr.get());
+    }
+
+    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+
+    std::unique_ptr<shape> tempShape =
+        std::make_unique<rectangle>(5, 4);   // make extra big to include all three lanelets
+    tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario
+    tempEgo->useShapeAsRef(true);
+    tempEgo->setPosition(0, 50);
+    tempEgo->setOrientation(-1.841); // egoVehicle is on lanelets with opposite directions
+    tempEgo->updateInLanelets(tempLaneletList);
+    REQUIRE(tempEgo->getInLanelets().size() == 2);
 }

@@ -49,6 +49,7 @@ class obstacle {
     void setClassProb(const double prob);
     void setClassType(const classType t);
     void setNewObst(const bool val);
+    void useShapeAsRef(const bool val);
 
     /*
      * getter functions
@@ -69,8 +70,9 @@ class obstacle {
     classType getClassType() const;
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
+    const bool getUseShape() const;
+    const polygon_type getOccupancyPolygonShape();
 
-    // finds all lanes in which the obstacle is positioned in.
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
 
@@ -89,6 +91,7 @@ class obstacle {
     std::vector<std::vector<occTypes>> occupancyMatrix; // occupancy
     std::vector<lane *> inLane;                         // lane, in which the obstacle is located in
     std::vector<vehicularLanelet *> inLanelets;         // lanelets, in which the obstacle is located in
+    bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
   private:
     size_t id;                       // unique id
@@ -103,6 +106,31 @@ class obstacle {
     double classProb; // Probability that the object is of the respective class
     classType type;
     bool newObst; // true, if the obstacle appears for the first time
+
+    //
+    /**
+     * @brief      Finds all tracks in which the obstacle is positioned in.
+     *
+     * @param      tracks All the tracks to check through.
+     *
+     * @return     All the tracks the obstacle is positioned in (determined by shape or only 2D point).
+     */
+    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks);
+
+    /**
+     * @brief      Find all tracks the obstacle is part of.
+     *
+     * @details    First find all tracks the obstacle is positioned in and then check for the tracks which orientiation
+     aligns approximately with the orientation of the obstacle.
+
+     *
+     * @param      tracks All the tracks to check through.
+     *
+     * @return     All the tracks the obstacle is part of.
+     */
+    template <typename _T_ptr> std::vector<_T_ptr> getInTracks(std::vector<_T_ptr> &tracks);
 };
+
+#include "obstacle.ipp"
 
 #endif

@@ -51,8 +51,8 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
     std::vector<double> curVector(curLanelet->getLeftBorder().size() - 1, curLanelet->getSpeedLimit());
     tempSpeed.insert(tempSpeed.end(), curVector.begin(), curVector.end());
     specificLane->setSpeedLimit(tempSpeed);
-    for (size_t m = 1; m < curLanelet->getCenter().size(); m++) {
-        specificLane->addCenterVertice(curLanelet->getCenter()[m]);
+    for (size_t m = 1; m < curLanelet->getCenterVertices().size(); m++) {
+        specificLane->addCenterVertice(curLanelet->getCenterVertices()[m]);
     }
 
     // for all successor vehicularLanelets, copy this lane in the next rows of the struct
@@ -88,7 +88,7 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
             std::vector<double> lim(specificLane->getAssLanelets().front()->getLeftBorder().size(),
                                     specificLane->getAssLanelets().front()->getSpeedLimit());
             aLane.setSpeedLimit(lim);
-            aLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenter());
+            aLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenterVertices());
             (*laneList).push_back(aLane);
             size_t p = 1;
 
@@ -116,8 +116,8 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
                                                (*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
                 tempSp.insert(tempSp.end(), currVector.begin(), currVector.end());
                 (*laneList).back().setSpeedLimit(tempSp);
-                for (size_t m = 1; m < (*laneList)[k - 1].getAssLanelets()[p]->getCenter().size(); m++) {
-                    (*laneList).back().addCenterVertice((*laneList)[k - 1].getAssLanelets()[p]->getCenter()[m]);
+                for (size_t m = 1; m < (*laneList)[k - 1].getAssLanelets()[p]->getCenterVertices().size(); m++) {
+                    (*laneList).back().addCenterVertice((*laneList)[k - 1].getAssLanelets()[p]->getCenterVertices()[m]);
                 }
                 p++;
             }
@@ -168,38 +168,6 @@ void insertLaneFromLanelet(vehicularLanelet *laneletPtr, std::vector<lane *> &la
     if (newLanes.size() > 0) {
         reachableLanes.emplace_back(newLanes[0]);
     }
-}
-
-// Todo: Verify handling structure (const lane pointer possible?)
-std::vector<lane *> findLaneByPosition(std::vector<lane *> &lanes, double xPos, double yPos) {
-
-    std::vector<lane *> cutedLanes;
-#pragma omp parallel for schedule(guided)
-    for (size_t i = 0; i < lanes.size(); i++) {
-        polygon_type polygonPos;
-
-        boost::geometry::append(polygonPos, point_type{xPos, yPos});
-
-        if (boost::geometry::intersects(polygonPos, lanes[i]->getOuterPolygon())) {
-#pragma omp critical
-            cutedLanes.push_back(lanes[i]);
-        }
-    }
-    return cutedLanes;
-}
-
-// Todo: Verify handling structure (const lane pointer possible?)
-std::vector<lane *> findLaneByShape(std::vector<lane *> &lanes, polygon_type *shape_poly) {
-    std::vector<lane *> cutedLanes;
-#pragma omp parallel for schedule(guided)
-    for (size_t i = 0; i < lanes.size(); i++) {
-
-        if (boost::geometry::intersects(*shape_poly, lanes[i]->getOuterPolygon())) {
-#pragma omp critical
-            cutedLanes.push_back(lanes[i]);
-        }
-    }
-    return cutedLanes;
 }
 
 lane *flipLane(lane *tempPointer) {

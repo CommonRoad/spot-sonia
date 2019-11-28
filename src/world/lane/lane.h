@@ -6,6 +6,7 @@
 #define HEADER_LANE
 
 #include "../../auxiliaryDefs/structs.h"
+#include "../track/track.h"
 #include <memory>
 #include <vector>
 
@@ -18,7 +19,7 @@ struct shortestPath {
     std::vector<double> curvature;
 };
 
-class lane {
+class lane : public track {
   public:
     /*
      * constructor
@@ -33,19 +34,18 @@ class lane {
     /*
      * setter functions
      */
-    void setId(const size_t num);
     void setLeftBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
                        const std::vector<double> &curvature);
     void setRightBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
                         const std::vector<double> &curvature);
-    void setLeftBorderVertices(const std::vector<vertice> &vertices);
-    void setRightBorderVertices(const std::vector<vertice> &vertices);
+    virtual void setLeftBorderVertices(const std::vector<vertice> &vertices);
+    virtual void setRightBorderVertices(const std::vector<vertice> &vertices);
     void addAssemblingLanelet(vehicularLanelet *ass);
     void setAssemblingLanelets(std::vector<vehicularLanelet *> ass);
     void setSpeedLimit(const std::vector<double> lim);
     void setAdjacentLeft(lane *adjLane, const std::string drv);
     void setAdjacentRight(lane *adjLane, const std::string drv);
-    void setCenterVertices(const std::vector<vertice> &centerVer);
+    virtual void setCenterVertices(const std::vector<vertice> &centerVer);
     void addCenterVertice(const vertice &centerVer);
     void setLeftBorderDistances(const std::vector<double> &distances);
     void setRightBorderDistances(const std::vector<double> &distances);
@@ -66,15 +66,14 @@ class lane {
     /*
      * getter functions
      */
-    size_t getId() const;
     const border &getLeftBorder() const;
-    const std::vector<vertice> &getLeftBorderVertices() const;
+    virtual const std::vector<vertice> &getLeftBorderVertices() const;
     const std::vector<double> &getLeftBorderDistances() const;
     const std::vector<double> &getLeftBorderCurvature() const;
     const std::vector<double> &getRightBorderDistances() const;
     const std::vector<double> &getRightBorderCurvature() const;
     const border &getRightBorder() const;
-    const std::vector<vertice> &getRightBorderVertices() const;
+    virtual const std::vector<vertice> &getRightBorderVertices() const;
     std::vector<vehicularLanelet *> getAssLanelets() const;
     std::vector<double> getSpeedLimit() const;
     double getMaxSpeedLimit() const;
@@ -85,11 +84,9 @@ class lane {
     const std::vector<vertice> &getCenterVertices() const;
     const shortestPath &getShortestPath() const;
     std::vector<double> getOptVelProfile() const;
-    const polygon_type &getOuterPolygon() const;
     const std::vector<double> &getCenterDistances() const;
 
     void calculateShortestPath();       // shortest path through lane
-    void constructOuterPolygon();       // construct outer shape from borders
     void calcCenterVerticesDistances(); // distances between neighboring center vertices
     void
     calculateOptimalVelocityProfile(); // calculate the maximal feasible velocity at every point of the shortest path
@@ -102,7 +99,6 @@ class lane {
     static bool initialized;
 
   private:
-    size_t id; // unique id
     border leftBorder;
     border rightBorder;
     std::vector<vehicularLanelet *> assemblingLanelets; // sorted list of lanelets which assemble to the lane object
@@ -112,8 +108,6 @@ class lane {
     std::vector<lane *> adjacentRight;
     std::string adjacentRightDir;
     shortestPath shPath;
-    polygon_type outerPolygon;
-    std::vector<vertice> centerVertices;
     std::vector<double> centerDistances;
     std::vector<double> optVelocityProfile;
     double maxSpeedLimit;

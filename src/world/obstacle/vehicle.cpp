@@ -86,8 +86,8 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
         onlyInLane = std::get<bool>(value);
     } else if (name == "wheelbase") {
         wheelbase = std::get<float>(value);
-    } else if (name == "alphaMax") {
-        alphaMax = std::get<float>(value);
+    } else if (name == "maxSteeringAngle") {
+        maxSteeringAngle = std::get<float>(value);
     } else {
         uint8_t result = dynamicObstacle::updateProperty(name, value);
         if (result) {
@@ -99,7 +99,7 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
 
 double vehicle::getWheelbase() const { return wheelbase; }
 
-double vehicle::getAlphaMax() const { return alphaMax; }
+double vehicle::getMaxSteeringAngle() const { return maxSteeringAngle; }
 
 double vehicle::getVs() const { return v_s; }
 
@@ -177,7 +177,7 @@ void vehicle::setOnlyInLane(const bool val) { onlyInLane = val; }
 
 void vehicle::setWheelbase(const double wBase) { wheelbase = wBase; }
 
-void vehicle::setAlphaMax(const double alpha) { alphaMax = alpha; }
+void vehicle::setMaxSteeringAngle(const double alpha) { maxSteeringAngle = alpha; }
 
 void vehicle::setNoInitialLanelet(const bool val) { no_initial_lanelet = val; }
 
@@ -192,7 +192,7 @@ void vehicle::printParameters() {
     std::cout << "pos: " << this->getXpos() << " " << this->getYpos() << std::endl;
     std::cout << "offset: " << this->getOffset() << std::endl;
     std::cout << "wheelbase: " << this->getWheelbase() << std::endl;
-    std::cout << "alphaMax: " << this->getAlphaMax() << std::endl;
+    std::cout << "maxSteeringAngle: " << this->getMaxSteeringAngle() << std::endl;
     this->getShape()->printParameters();
 }
 
@@ -1139,7 +1139,7 @@ void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpo
         }
     } else {
         mpolygon_t circles =
-            minimalTurningRadius(this->getWheelbase(), this->getAlphaMax(), this->getOrientationError());
+            minimalTurningRadius(this->getWheelbase(), this->getMaxSteeringAngle(), this->getOrientationError());
 
         size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
         occM1->resize(timeLength);

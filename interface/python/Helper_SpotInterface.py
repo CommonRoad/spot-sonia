@@ -12,7 +12,6 @@ import numpy as np
 
 def compute_field_of_view(cr_scenario: Scenario, cr_planning_problem_set: PlanningProblem, sensor_range: float = 50,
                           num_measurement_points: int = 360):
-
     # create sensor_area as circle with radius of sensor_range and discretization with num_measurement_points
     central_angle = 2 * np.pi / num_measurement_points
     sensor_area = np.empty([num_measurement_points + 1, 2], float)

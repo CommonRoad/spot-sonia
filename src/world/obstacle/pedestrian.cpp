@@ -661,7 +661,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 
 #if DEBUG
         std::cout << "pedestrian " << this->getId() << " has orientation = " << this->getOrientation()
-                  << ", alphaMin = " << alphaMin << ", alphaMax = " << alphaMax
+                  << ", alphaMin = " << alphaMin << ", maxSteeringAngle = " << maxSteeringAngle
                   << ", alpha_perp = " << this->getAlpha_perp()
                   << ", alphaMin >= this->getAlpha_perp() = " << (alphaMin >= this->getAlpha_perp())
                   << ", and !this->getNotOnRoad = " << !this->getNotOnRoad()

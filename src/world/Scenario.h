@@ -54,7 +54,7 @@ class Scenario {
     uint8_t doOccupancyPrediction(const float &GiveStartTime, const float &GiveTimeStep, const float &GiveEndTime,
                                   const int &NumThreads);
     uint8_t updateProperties(
-        const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams);
+        const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateMap);
     // Return Occupancy list (these should not be changed by receiver, but information is solely copied by interface in
     // specific ways)
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> getOccupcancyMatrices() const;

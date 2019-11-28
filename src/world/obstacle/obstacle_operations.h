@@ -16,6 +16,8 @@ obstacle *getObstacleByIdAndRemove(std::vector<obstacle *> *obstacleList, size_t
 // returns true if obstacle id is already present in previous obstacles
 bool obstacleInPreviousObstacles(std::vector<obstacle *> *obstacleList, size_t id);
 
+bool isObstacleTypeOfClass(const std::shared_ptr<obstacle> &Obstacle, const std::string &ClassName);
+
 // not implemented yet
 void obstacleInteraction(std::vector<obstacle *> obstacles);
 

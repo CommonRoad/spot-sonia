@@ -51,10 +51,10 @@ if test:
 
 # --------------------------- Update obstacle params ----------------------------------- #
 if update_obstacle_parameters:
-    # Play around a bit with these params and see what happens..
+    # Play around a bit with these params and see what happens.. (see Scenario::updateProperties() for details)
     update_dict = {
-        "obstacles": {
-            0: {  # 0 means that all obstacles will be changed
+        "vehicle": {
+            0: {  # 0 means that all vehicles will be changed
                 "a_max": 6.0,
                 "compute_occ_m1": True,
                 "compute_occ_m2": True,

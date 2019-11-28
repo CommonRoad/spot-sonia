@@ -34,10 +34,9 @@ boost::geometry::strategy::buffer::side_straight side_strategy;
 ///        - bperp
 ///        - bslack
 ///        - bprio
-///        - a_max
 ///        - a_stop
-///        - v_max
 ///        - dperp
+///        - dslack
 ///        - compute_bSlack
 ///        - compute_bStop
 ///        - compute_bPerp
@@ -71,14 +70,12 @@ uint8_t pedestrian::updateProperty(const std::string &name, const std::variant<b
         bslack = std::get<bool>(value);
     } else if (name == "bprio") {
         bprio = std::get<bool>(value);
-    } else if (name == "a_max") {
-        a_max = std::get<float>(value);
     } else if (name == "a_stop") {
         a_stop = std::get<float>(value);
-    } else if (name == "v_max") {
-        v_max = std::get<float>(value);
     } else if (name == "dperp") {
         dperp = std::get<float>(value);
+    } else if (name == "dslack") {
+        dslack = std::get<float>(value);
     } else if (name == "compute_bSlack") {
         compute_bSlack = std::get<bool>(value);
     } else if (name == "compute_bStop") {

@@ -36,7 +36,7 @@ Spot *Spot::getInstance() {
         std::cout << "Creating unique instance of Spot" << std::endl; // only for debugging
         Spot::Instance = new Spot();
     }
-    std::cout << "Returning instance of Spot" << std::endl; // only for debugging
+    // std::cout << "Returning instance of Spot" << std::endl; // only for debugging
     return Spot::Instance;
 }
 

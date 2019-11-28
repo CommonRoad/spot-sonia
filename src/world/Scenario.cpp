@@ -7,6 +7,7 @@
 #include "../geometry/rectangle.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
 #include "lanelets/lanelet_operations.h"
+#include "obstacle/obstacle_operations.h"
 #include "obstacle/passengerCar.h"
 #include "obstacle/staticObstacle.h"
 #include <ctime>
@@ -463,53 +464,71 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Updates properties of a Scenario according to UpdateParams map by calling obstacle::updateProperties()
 ///
-/// \param[in] UpdateParams Nested map with three levels: UpdateTargetType -> UpdateInstanceId ->
-/// (InstancePropertyName, Value)
+/// \param[in] UpdateParams Nested map with three levels: ObstacleType -> ObstacleId -> (ObstacleParameterName, Value)
 ///
-/// UpdateTargetType: either "obstacles" or "egoVehicle"
-/// UpdateInstanceId: ID of object (are all positive) or 0 to update all objects
-/// (InstancePropertyName, Value): see obstacle::updateProperties() for supported properties
+/// ObstacleType: any obstacle class (defined in src/world/obstacle)
+/// ObstacleId: (positive) ID of obstacle or 0 to update all obstacles (of given type)
+/// (ObstacleParameterName, Value): see obstacle::updateProperties() for supported properties
 ///
 /// An example for the structure of the update map:
 ///
 ///     UpdateParams = {
-///         "obstacles": {
+///         "vehicle": {
 ///             58: {
 ///                 "v_max": 100.0,
-///                 "compute_occ_m1": False,
-///                 "compute_occ_m2": True,
 ///                 "compute_occ_m3": False
+///             }
+///         },
+///         "pedestrian": {
+///             0: {
+///                 "notOnRoad": False
 ///             }
 ///         }
 ///     }
 ///
 /// \returns Number that indicates if update was successful
 ///          0 = success
-///          1 = obstacle not found
+///          1 = obstacle for given type and/or id not found
 ///          2 = obstacle property not found
 ///          more return values to be defined
 uint8_t Scenario::updateProperties(
-    const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
-    if (UpdateParams.count("obstacles")) {
-        std::map<size_t, std::map<std::string, std::variant<bool, float>>> ObstUpdate = UpdateParams.at("obstacles");
-        for (auto const &[key, val] : ObstUpdate) {
-            if (key > 0) {
-                std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(key);
-                // std::cout << "type of Obstacle is: " << typeid(Obstacle).name() << std::endl; // only for debugging
-                if (!Obstacle) {
-                    std::cout << "Obstacle with ID " << std::to_string(key) << " not found!" << std::endl;
+    const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateMap) {
+    for (auto const &[ObstacleType, UpdateMapById] : UpdateMap) {
+        for (auto const &[ObstacleId, UpdatePair] : UpdateMapById) {
+            if (ObstacleType == "egoVehicle") {
+                uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->updateProperties(UpdatePair);
+                if (EgoVehicleUpdateResult > 0) {
+                    return EgoVehicleUpdateResult;
+                }
+            } else if (ObstacleId > 0) {
+                std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(ObstacleId);
+                if (!Obstacle || !isObstacleTypeOfClass(Obstacle, ObstacleType)) {
+                    std::cout << "Cannot update, since obstacle with ID " << std::to_string(ObstacleId)
+                              << " and of type " << ObstacleType << " not found!" << std::endl;
                     return 1;
                 }
-                uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
+                uint8_t ObstacleUpdateResult = Obstacle->updateProperties(UpdatePair);
                 if (ObstacleUpdateResult > 0) {
                     return ObstacleUpdateResult;
                 }
-            } else if (key == 0) { // change val for all obstacles
+            } else if (ObstacleId == 0) { // change UpdatePair for all obstacles of ObstacleType
+                bool ObstacleTypeExists = false;
                 for (auto &Obstacle : Scenario::ObstacleList) {
-                    uint8_t ObstacleUpdateResult = Obstacle->updateProperties(val);
+                    if (!isObstacleTypeOfClass(Obstacle, ObstacleType)) {
+                        continue;
+                    }
+                    ObstacleTypeExists = true;
+                    uint8_t ObstacleUpdateResult = Obstacle->updateProperties(UpdatePair);
+                    // std::cout << "updated obstacle " << std::to_string(Obstacle->getId()) << " of type "
+                    //          << typeid(*Obstacle).name() << '\n'; // only for debugging
                     if (ObstacleUpdateResult > 0) {
                         return ObstacleUpdateResult;
                     }
+                }
+                if (!ObstacleTypeExists) {
+                    std::cout << "Warning in Scenario::updateProperties: No obstacle of type " << ObstacleType
+                              << " found! All parameters for this type have been skipped." << std::endl;
+                    // function does not return here to accept a general applicable UpdateMap
                 }
             } else {
                 std::cout << "Obstacle ID must be positive. Alternatively, use 0 to update all obstacles." << std::endl;
@@ -517,19 +536,6 @@ uint8_t Scenario::updateProperties(
             }
         }
     }
-
-    if (UpdateParams.count("egoVehicle")) {
-        std::map<size_t, std::map<std::string, std::variant<bool, float>>> EgoVehicleUpdate =
-            UpdateParams.at("egoVehicle");
-
-        for (auto const &map : EgoVehicleUpdate) {
-            uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->updateProperties(map.second);
-            if (EgoVehicleUpdateResult > 0) {
-                return EgoVehicleUpdateResult;
-            }
-        }
-    }
-
     return 0;
 }
 

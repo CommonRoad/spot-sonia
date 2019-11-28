@@ -37,8 +37,10 @@ obstacle::~obstacle() {
 ///     with the corresponding update map value by calling updateProperty().
 ///
 ///     Each Obstacle subclass supports different properties:
+///         - egoVehicle::updateProperty()
 ///         - vehicle::updateProperty()
 ///         - pedestrian::updateProperty()
+///         - dynamicObstacle::updateProperty()
 ///         - obstacle::updateProperty()
 ///
 ///     This function should probably not be overridden.

@@ -45,6 +45,9 @@ void egoVehicle::useShapeAsRef(const bool val) { useShape = val; }
 /// \param[in] name = Name of the property to be updated. The supported properties are:
 ///        - length
 ///        - width
+///        - a_comfort_max
+///        - a_comfort_min
+///        - useShape
 /// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
 ///                    that matches the property.
 /// \returns Number that indicates if run was successful
@@ -56,7 +59,7 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
         auto *rect = dynamic_cast<rectangle *>(this->getShape());
         auto widthOld = rect->getLength();
         std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthNew, widthOld);
-        this->setShape(std::move(tempShape));
+        setShape(std::move(tempShape));
         //        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
         //        std::cout << "egoVehicle shape now has length = " << rectNew->getLength()
         //                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
@@ -65,7 +68,13 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
         auto *rect = dynamic_cast<rectangle *>(this->getShape());
         auto lengthOld = rect->getLength();
         std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthOld, widthNew);
-        this->setShape(std::move(tempShape));
+        setShape(std::move(tempShape));
+    } else if (name == "a_comfort_max") {
+        setAccComfortMax(std::get<float>(value));
+    } else if (name == "a_comfort_min") {
+        setAccComfortMin(std::get<float>(value));
+    } else if (name == "useShape") {
+        useShapeAsRef(std::get<bool>(value));
     } else {
         uint8_t result = vehicle::updateProperty(name, value);
         if (result) {

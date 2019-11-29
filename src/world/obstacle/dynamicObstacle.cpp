@@ -22,6 +22,39 @@
         _a < _b ? _a : _b;                                                                                             \
     })
 
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update a specific property of this dynamic obstacle.
+///
+///     See Scenario::updateProperties() for more information.
+///
+/// \param[in] name = Name of the property to be updated. The supported properties are:
+///        - v_max
+///        - a_max
+///        - a_max_long
+///        - a_min_long
+/// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
+///                    that matches the property.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t dynamicObstacle::updateProperty(const std::string &name, const std::variant<bool, float> &value) {
+    if (name == "v_max") {
+        setVmax(std::get<float>(value));
+    } else if (name == "a_max") {
+        setAmax(std::get<float>(value));
+    } else if (name == "a_max_long") {
+        setAmaxLong(std::get<float>(value));
+    } else if (name == "a_min_long") {
+        setAminLong(std::get<float>(value));
+    } else {
+        uint8_t result = obstacle::updateProperty(name, value);
+        if (result) {
+            return result;
+        }
+    }
+    return 0;
+}
+
 void dynamicObstacle::setVelocity(const double velo) { velocity = velo; }
 
 void dynamicObstacle::setVelocityError(const double v_error) { velocity_error = v_error; }

@@ -28,6 +28,8 @@ class dynamicObstacle : public obstacle {
      */
     virtual ~dynamicObstacle() {}
 
+    virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
+
     /*
      * setter functions
      */

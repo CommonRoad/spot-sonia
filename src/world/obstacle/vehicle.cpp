@@ -35,10 +35,6 @@
 ///
 /// \param[in] name = Name of the property to be updated. The supported properties are:
 ///        - v_s
-///        - v_max
-///        - a_max
-///        - a_max_long
-///        - a_min_long
 ///        - constr_no_backward
 ///        - constr_no_lane_change
 ///        - compute_occ_m1
@@ -62,14 +58,6 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
      */
     if (name == "v_s") {
         v_s = std::get<float>(value);
-    } else if (name == "v_max") {
-        v_max = std::get<float>(value);
-    } else if (name == "a_max") {
-        a_max = std::get<float>(value);
-    } else if (name == "a_max_long") {
-        a_max_long = std::get<float>(value);
-    } else if (name == "a_min_long") {
-        a_min_long = std::get<float>(value);
     } else if (name == "constr_no_backward") {
         constr_no_backward = std::get<bool>(value);
     } else if (name == "constr_no_lane_change") {

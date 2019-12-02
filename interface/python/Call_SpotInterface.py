@@ -1,21 +1,3 @@
-from commonroad.common.file_reader import CommonRoadFileReader
-from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
-from commonroad.scenario.trajectory import State
-from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
-from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
-from commonroad.visualization.draw_dispatch_cr import draw_object
-
-from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
-
-import spot
-# from spot import updateScenario
-# from spot import removeScenario
-# from spot import doOccupancyPrediction
-# from spot import registerScenario
-
-import numpy as np
-import matplotlib.pyplot as plt
-
 # ------------------------------- User settings ----------------------------------- #
 scenario_name = 'DEU_Muc-3_1_T-1'
 scenario_path = './unittest_data/'  # or use path/to/commonroad_scenarios
@@ -29,6 +11,26 @@ update_obstacle_parameters = False  # whether you want to modify the default pre
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
+
+# ------------------------------- Import statements ----------------------------------- #
+from commonroad.common.file_reader import CommonRoadFileReader
+from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
+from commonroad.scenario.trajectory import State
+from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
+from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
+from commonroad.visualization.draw_dispatch_cr import draw_object
+
+if consider_occlusion:
+    from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
+
+import spot
+# from spot import updateScenario
+# from spot import removeScenario
+# from spot import doOccupancyPrediction
+# from spot import registerScenario
+
+import numpy as np
+import matplotlib.pyplot as plt
 
 # ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()

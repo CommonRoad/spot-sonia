@@ -194,7 +194,7 @@ The Python interface tests are designed to verify that the interface does not ma
 
     $ pip install nose
 
-With nose installed and your Conda environment activated, you can run the interface tests:
+With nose installed, your Conda environment activated, and the Python extension for SPOT compiled, you can run the interface tests:
 
     $ nosetests src/unitTests/python_interface_test.py
 

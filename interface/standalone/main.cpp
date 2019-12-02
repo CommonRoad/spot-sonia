@@ -8,11 +8,18 @@
 #include "main.h"
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
+#include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
 
 int main() {
+    // Debug mode can be turned OFF/ON by using Journal class as depicted below.
+    // By default debug mode is OFF and all the logs are omitted.
+    /*
+    Journal::getJournal()->setDebugMode(true);
+     */
+
     timeStruct timeHorizon{0.0, 0.1, 1.0};
 
     std::string xmlInput = "DEU_Muc-3_1_T-1.xml";

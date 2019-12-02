@@ -3,6 +3,7 @@
 //
 
 #include "ros.h"
+#include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
 #include "rviz/exportToRVIZ.h"
 
@@ -166,6 +167,12 @@ void chatterCallback(const std_msgs::Int32::ConstPtr &msg, publisher_array *pub_
 }
 
 int main(int argc, char **argv) {
+    // Debug mode can be turned OFF/ON by using Journal class as depicted below.
+    // By default debug mode is OFF and all the logs are omitted.
+    /*
+    Journal::getJournal()->setDebugMode(true);
+     */
+
     omp_set_dynamic(false);
 
     ros::init(argc, argv, "dynamic_tutorials");

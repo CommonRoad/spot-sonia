@@ -17,6 +17,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # ------------------------------- User settings ----------------------------------- #
+# Debug mode can be turned OFF/ON by using Journal class as depicted below.
+# By default debug mode is OFF(0) and all the logs are omitted.
+# spot.setDebugMode(1)
+
 scenario_name = 'DEU_Muc-3_1_T-1'
 scenario_path = './unittest_data/'  # or use path/to/commonroad_scenarios
 

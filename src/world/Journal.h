@@ -1,7 +1,14 @@
-//
-// Singleton Journal class for debug operations
-//
-
+// ######################################################################################################################
+/// \file This file contains the Journal singleton class
+/// \class Journal Journal.h
+/// \brief Singleton-Class, that handles all log operations
+///
+///        An instance of Journal is created when it is requested by getJournal method.
+///
+///        Class has different methods for managing logs.
+///
+/// \author Batuhan Canlıtürk
+/// \date 02.12.2019
 #ifndef SPOT_JOURNAL_H
 #define SPOT_JOURNAL_H
 
@@ -26,14 +33,18 @@ class Journal {
 
   private:
     // Constructor
-    Journal() { debugMode = true; };
+    Journal() {
+#ifdef DEBUG
+        debugMode = true;
+#endif
+    };
     // Preventing object creation
     Journal(Journal const &);
     void operator=(Journal const &);
 
     static Journal *journal;
     std::vector<std::string> logs_list;
-    bool debugMode;
+    bool debugMode{false};
 };
 
 #endif // SPOT_JOURNAL_H

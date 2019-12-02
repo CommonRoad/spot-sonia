@@ -55,7 +55,7 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
         $ python setup.py build_ext -i
 
-6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface.
+6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 
 Optionally, if you require the handling of uncertain intial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py36/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
 
@@ -194,7 +194,7 @@ The Python interface tests are designed to verify that the interface does not ma
 
     $ pip install nose
 
-With nose installed and your Conda environment activated, you can run the interface tests:
+With nose installed, your Conda environment activated, and the Python extension for SPOT compiled, you can run the interface tests:
 
     $ nosetests src/unitTests/python_interface_test.py
 

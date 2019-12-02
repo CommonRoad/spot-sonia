@@ -1,3 +1,18 @@
+# ------------------------------- User settings ----------------------------------- #
+scenario_name = 'DEU_Muc-3_1_T-1'
+scenario_path = './unittest_data/'  # or use path/to/commonroad_scenarios
+
+start_time = 0.0
+time_step_size = 0.1
+end_time = 15 * time_step_size + start_time
+num_threads = 4
+
+update_obstacle_parameters = False  # whether you want to modify the default predition prameters
+consider_occlusion = False  # whether you want SPOT to create phantom obstacles
+print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
+write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
+
+# ------------------------------- Import statements ----------------------------------- #
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.trajectory import State
@@ -5,7 +20,8 @@ from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
 from commonroad.visualization.draw_dispatch_cr import draw_object
 
-from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
+if consider_occlusion:
+    from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
 
 import spot
 # from spot import updateScenario

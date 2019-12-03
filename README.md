@@ -155,6 +155,18 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 **Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
 
+## Defining Build Configuration
+
+Users can use the defualt CMakeList file to define debug build configuration.
+
+If release build configuration is needed:
+
+- Commenting the line `add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)`
+
+- Uncommenting the lines `set(CMAKE_CONFIGURATION_TYPES "Release" CACHE STRING "" FORCE)` and `add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)`
+
+in CMakeList will be enough for setting release build config.
+
 
 # 2. Development
 

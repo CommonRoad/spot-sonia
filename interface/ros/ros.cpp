@@ -169,6 +169,7 @@ void chatterCallback(const std_msgs::Int32::ConstPtr &msg, publisher_array *pub_
 int main(int argc, char **argv) {
     // Debug mode can be turned OFF/ON by using Journal class as depicted below.
     // By default debug mode is OFF and all the logs are omitted.
+    // If compile configuration is DEBUG, then default value for debug mode is also ON(true).
     /*
     Journal::getJournal()->setDebugMode(true);
      */

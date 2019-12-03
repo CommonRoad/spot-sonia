@@ -34,10 +34,10 @@ struct border {
 /*
  * time horizon for prediction
  */
-struct timeStruct {
-    float startingTime;
-    float timeStep;
-    float ending;
+struct timeStruct {  // ToDo: change to double everywhere and rename to timeStepSize
+    double startingTime;
+    double timeStep;
+    double ending;
 };
 
 typedef struct {

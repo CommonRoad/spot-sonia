@@ -518,6 +518,7 @@ void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
 
     this->setOccupancyMatrix(std::move(occMatrix));
 }
+
 void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
 
     occupancyMatrix.clear();
@@ -780,9 +781,14 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct time
                     continue;
                 }
                 vehicle *tempCar = dynamic_cast<vehicle *>(obstacles[j]);
-                mpolygon_t polygonM1;
-                tempCar->M1_fast(timeStruct{0.0, 0.0, 0.0}, &polygonM1);
-                if (boost::geometry::intersects(polygonM1[0], this->getInLane()[i]->getOuterPolygon())) {
+
+                // determine if vehicle is located in the ego's lane
+                // ToDo: introduce parameter to interface so that users can choose what "located in lane" means
+                // mpolygon_t polygonM1;
+                // tempCar->M1_fast(timeStruct{0.0, 0.0, 0.0}, &polygonM1);
+                // if(boost::geometry::intersects(polygonM1[0], this->getInLane()[i]->getOuterPolygon()))
+                boost::geometry::model::d2::point_xy<double> point2(tempCar->getXpos(), tempCar->getYpos());
+                if (boost::geometry::intersects(point2, this->getInLane()[i]->getOuterPolygon())) {
                     size_t closestVert_id = findVerticeOfPosition(vertice{tempCar->getXpos(), tempCar->getYpos()},
                                                                   this->getInLane()[i]->getCenterVertices());
 

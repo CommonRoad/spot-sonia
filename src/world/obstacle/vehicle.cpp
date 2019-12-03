@@ -4,6 +4,7 @@
 #include "../../geometry/rectangle.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../lanelets/lanelet_operations.h"
+#include "egoVehicle.h"
 #include <boost/math/tools/precision.hpp>
 
 #include <chrono>
@@ -1377,15 +1378,36 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
               << " and overtakingPossible = " << overtakingPossible << std::endl;
 #endif
 
-    // get time (depending on whether vehicle can already be in front of the ego vehicle)
+    double DelayEgo = 0.3; // reaction delay of ego vehicle //ToDo: add as input parameter
+    auto ego = dynamic_cast<class egoVehicle *>(egoVehicle); // ToDo: change input type of egoVehicle (currently obstacle *)
+
+    //assert(fmod(DelayEgo, timeInterval.timeStep) == 0 &&
+    //       "Reaction delay of ego vehicle is not expressible with time step size"); // ToDo: assert really necessary?
+
+    // get time step (depending on whether vehicle can already be in front of the ego vehicle)
     size_t t;
+    size_t TimeEgo;
+    size_t TimeThis;
     if (*time_inFrontOfEgo < 0) {
         t = k;
+        TimeEgo = k + size_t(floor(DelayEgo / timeInterval.timeStep));
     } else {
-        t = *time_inFrontOfEgo;
+        t = *time_inFrontOfEgo; // = t_cut-in
+        TimeEgo = *time_inFrontOfEgo + size_t(floor(DelayEgo / timeInterval.timeStep));
     }
 
-    // calculate maximal velocity of vehicle
+    // get relevant velocities
+    double VelocityEgo = egoVehicle->getTrajectory()[egoLane_idx].trajectory[t].velocities[1]; // replacing t with
+    // TimeEgo will cause a seg fault only in cmake --build . --target spot_coverage
+
+
+    // safe distance is empty for negative velocities
+    if (this->getVelocity() + this->getVelocityError() < 0 || ego->getVelocity() + ego->getVelocityError() < 0) {
+        occM3_complement = nullptr; // ToDo: make sure that prediction treats this as occM3 = empty
+        return;
+    }
+
+    // calculate maximal velocity of vehicle (based on M2)
     double v_max_comb = min(this->getVmax(), egoLane->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
     double vehicleVelocity_max =
         min(maximalVelocity((t + 1) * timeInterval.timeStep + timeInterval.startingTime, this->getAmaxLong(),
@@ -1393,15 +1415,14 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
             v_max_comb);
 
     // calculate safe distance
-    double delta = 0.3; // reaction delay of ego vehicle
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
-    double xiSafe_front = max(
-        (1.0 /
-         (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
-                *
-                (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
-            egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
-        0.0);
+    double xiSafe_front =
+        max((1.0 / (2.0 * this->getAmax()))
+                    // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
+                    * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                       std::pow(vehicleVelocity_max, 2.0)) +
+                egoVehicleTrajectory.trajectory[t].velocities[1] * DelayEgo,
+            0.0);
 #if DEBUG == 1 // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), egoVehicle->getAMinLong())?
     std::cout << "xiSafe_front = " << xiSafe_front << " with a_max = " << this->getAmax()
               << ", egoVehicle v_max(t) = " << egoVehicleTrajectory.trajectory[t].velocities[1]
@@ -1429,33 +1450,39 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
                 min(maximalVelocity((t + 1) * timeInterval.timeStep + timeInterval.startingTime, this->getAmaxLong(),
                                     this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
                     v_max_comb);
-            xiSafe_front = max((1.0 / (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(),
-                                                               // egoVehicle->getAMinLong())?
-                                       * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
-                                          std::pow(vehicleVelocity_max, 2.0)) +
-                                   egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
-                               0.0);
+            xiSafe_front =
+                max((1.0 / (2.0 * this->getAmax()))
+                            // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
+                            * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                               std::pow(vehicleVelocity_max, 2.0)) +
+                        egoVehicleTrajectory.trajectory[t].velocities[1] * DelayEgo,
+                    0.0);
         }
     }
 
-    // update the minimal distance the other vehicle has traveled after it was allowed to brake
-    //(but only if it has not reached zero velocity yet, so that driving backwards is not considered)
-    double vehicleVelocity_min = minimalVelocity(t * timeInterval.timeStep + timeInterval.startingTime,
-                                                 this->getVelocity() - this->getVelocityError(), -this->getAminLong());
-    if (*time_inFrontOfEgo >= 0 &&
-        (vehicleVelocity_min + this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime) >
-         0)) {
-        *vehicleBrakeDistance =
-            vehicleVelocity_min * ((k - t) * timeInterval.timeStep + timeInterval.startingTime) +
-            this->getAminLong() / 2.0 * std::pow(((k - t) * timeInterval.timeStep + timeInterval.startingTime), 2.0);
-    }
+    // update the minimal distance the other vehicle has traveled (without driving backwards) after it was allowed to
+    // brake
+    if (*time_inFrontOfEgo >= 0) {
+        double vehicleVelocity_min = minimalVelocity(t * timeInterval.timeStep + timeInterval.startingTime,
+                                                     this->getVelocity() - this->getVelocityError(),
+                                                     -this->getAminLong()); // ToDo: use vehicleVelocity_max at t?
+        double k_stoppped =
+            min(k, ((-vehicleVelocity_min / this->getAminLong()) - timeInterval.startingTime) / timeInterval.timeStep);
+        *vehicleBrakeDistance = // ToDo: use of vehicleVelocity_min is incorrect;
+            vehicleVelocity_min * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime) +
+            this->getAminLong() / 2.0 *
+                std::pow(((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime), 2.0);
 #if DEBUG == 1
-    std::cout << "vehicleBrakeDistance = " << *vehicleBrakeDistance
-              << " with vehicleVelocity_min = " << vehicleVelocity_min << " while v(k) = "
-              << vehicleVelocity_min +
-                     this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime)
-              << std::endl;
+        std::cout << "vehicleBrakeDistance = " << *vehicleBrakeDistance
+                  << " with vehicleVelocity_min = " << vehicleVelocity_min << " while v(k) = "
+                  << vehicleVelocity_min +
+                         this->getAminLong() * ((k - t) * timeInterval.timeStep + timeInterval.startingTime)
+                  << ", k_stoppped = " << k_stoppped << ", v(k_stoppped) = "
+                  << vehicleVelocity_min +
+                         this->getAminLong() * ((k_stoppped - t) * timeInterval.timeStep + timeInterval.startingTime)
+                  << std::endl;
 #endif
+    }
 
     // get access to shape values of ego vehicle
     rectangle *rect = dynamic_cast<rectangle *>(egoVehicle->getShape());
@@ -1474,7 +1501,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 #endif
 
     // construct M3 for the current time interval along the lane
-    // (note that other followCenterLine function does not compute the complement)
+    // (note that the other followCenterLine function does not compute the complement)
     vertice temp = vertice{egoVehicle->getXpos(), egoVehicle->getYpos()}; // dummy to call followCenterLine
     bool frontInfinity = false;
     if (*time_inFrontOfEgo < 0) {
@@ -1482,6 +1509,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     } // the vehicle can be nowhere in front of the ego vehicle
     *occM3_complement =
         followCenterLine(egoLane, egoVehicleTrajectory.iPath, closest, furthest, false, -1, temp, frontInfinity);
+    // ToDo: remove parts in occM3_complement that overlap with egoLane
 
     // fix to add parts of the reachableLanes_i to occM3_complement which is constructed along egoLane
     // (fix is only required since we have to use the complement of M3 due to buggy difference function)
@@ -1613,7 +1641,8 @@ bool vehicle::isInFrontOfEgo_Markus(obstacle *egoVehicle, size_t egoLane_idx, la
     if (vehicleShape_area < boost::geometry::area(occM1M2)) {
         // get access to shape values of ego vehicle
         rectangle *rect = dynamic_cast<rectangle *>(egoVehicle->getShape());
-        double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+        double diagonal = sqrt(rect->getLength() * rect->getLength() +
+                               rect->getWidth() * rect->getWidth()); // ToDo: use only length as under-approximation?
 
         // create polygon of the lane area in front of the ego vehicle
         double front = 9999999; // infinity

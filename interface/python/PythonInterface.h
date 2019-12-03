@@ -40,9 +40,9 @@ namespace py = pybind11;
 ///
 /// Functions are exposed over pybind11 so that they can be called from Commonroad in Python.
 /// More information can be found in \ref PythonInterface.h
-/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list&
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_obstacles, py::list&
 /// py_planningProblem, py::array_t<double> &py_fieldOfView);
-/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_dynamicObstacles, py::list&
+/// - uint8_t py_registerScenario(py::int_& ScenarioID, py::list& py_lanelets, py::list& py_obstacles, py::list&
 /// py_planningProblem);
 /// - uint8_t py_updateScenario();
 /// - uint8_t py_writeScenarioToXML(py::int_& ScenarioID, py::str& FileName);
@@ -53,9 +53,9 @@ namespace py = pybind11;
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_obstacles,
                             py::list &py_planningProblem, py::array_t<double> &py_fieldOfView);
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_obstacles,
                             py::list &py_planningProblem);
 uint8_t py_updateScenario();
 uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName);
@@ -81,10 +81,10 @@ PYBIND11_MODULE(spot, m) {
     m.def(
         "registerScenario",
         py::overload_cast<py::int_ &, py::list &, py::list &, py::list &, py::array_t<double> &>(&py_registerScenario),
-        "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_dynamicObstacles"),
+        "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_obstacles"),
         py::arg("py_planningProblem"), py::arg("py_fieldOfView"));
     m.def("registerScenario", py::overload_cast<py::int_ &, py::list &, py::list &, py::list &>(&py_registerScenario),
-          "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_dynamicObstacles"),
+          "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_obstacles"),
           py::arg("py_planningProblem"));
     m.def("updateScenario", &py_updateScenario, "Update an existing scenario");
     m.def("writeScenarioToXML", &py_writeScenarioToXML, "Export scenario to XML");

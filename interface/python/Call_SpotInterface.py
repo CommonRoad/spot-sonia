@@ -43,7 +43,7 @@ if consider_occlusion:
 
 # --------------------------- Call SPOT-Interface ----------------------------------- #
 spot_scenario_id = 1
-test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
+test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.obstacles,
                              [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
@@ -79,9 +79,9 @@ print('Calling SPOT prediction with ', num_threads, 'threads and for time interv
 test = spot.doOccupancyPrediction(spot_scenario_id, float(start_time), float(time_step_size), float(end_time),
                                   num_threads)
 
-# copy prediction into dynamic obstacles of commonroad scenario
+# copy prediction into obstacles of commonroad scenario
 print('Number of predicted obstacles:', len(test))
-k = 0  # iterator over cr_dynamic_obstacles
+k = 0  # iterator over cr_obstacles
 phantom_obstacles_id_begin = 50000000  # to avoid non-unique ids in cr_scenario
 for cpp_obstacle in test:
     # print('Copying output for obstacle with ID ', cpp_obstacle[0], 'to CommonRoad scenario')
@@ -128,13 +128,13 @@ for cpp_obstacle in test:
                   v_min, ",", v_max, "]")
 
     # for phantom object from spot, create new cr_obstacle
-    if k >= len(cr_scenario.dynamic_obstacles):
+    if k >= len(cr_scenario.obstacles):
         cr_scenario.add_objects(DynamicObstacle(k + 1 + phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
                                                 Rectangle(0, 0), State(position=np.array([0, 0]), orientation=0,
                                                                        time_step=0)))
 
     # set occupancy as prediction of cr_obstacle
-    cr_scenario.dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, occupancy_list[0:])
+    cr_scenario.obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, occupancy_list[0:])
     k += 1
 
 # --------------------------- write and display result ----------------------------------- #

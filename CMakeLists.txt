@@ -7,10 +7,13 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 #SET(CMAKE_CXX_COMPILER /usr/bin/clang++-6.0)
 
 #Setting the configuration type
-#set(CMAKE_CONFIGURATION_TYPES "Debug" CACHE STRING "" FORCE)
+#For debug build config
+add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
+
+#For release build config
+#add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
 #set(CMAKE_CONFIGURATION_TYPES "Release" CACHE STRING "" FORCE)
 
-add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
 find_package(OpenMP)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")

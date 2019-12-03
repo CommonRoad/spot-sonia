@@ -457,7 +457,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_obstacles,
 
         //-----------------------------------------------------------
         // Assign Velocity (depending on uncertainty)
-        if (dynamicObstacle *tempDynamicObstacle = dynamic_cast<dynamicObstacle *>(tempObstacle.get())) {
+        if (auto tempDynamicObstacle = dynamic_cast<dynamicObstacle *>(tempObstacle.get())) {
             if (py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"), "start") &&
                 py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"), "end")) {
                 // Uncertain orientation: Intervall is given

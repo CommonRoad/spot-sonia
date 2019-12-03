@@ -31,7 +31,8 @@ class staticObstacle : public obstacle {
 
     // Implements pure virtual function from interface "obstacle"
     void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                              const std::vector<obstacle *> &obstacles);
 
     // Empty implementation (but forced by obstacle parent class to build this function
     // Needed for dynamic obstacles

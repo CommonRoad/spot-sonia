@@ -77,7 +77,8 @@ class obstacle {
     // Pure virtual interface functions:
     // predicts the occupancy of the obstacle on the given map for the given time interval
     virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) = 0;
+                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                                      const std::vector<obstacle *> &obstacles) = 0;
 
     // determine if obstacle is relevant for the occupancy calculation
     virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) = 0;

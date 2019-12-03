@@ -447,7 +447,8 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     for (size_t i = 0; i < ObstacleList.size(); i++) {
         ObstacleList[i]->updateInLane(TempLanelist); // Needed?
         ObstacleList[i]->manageConstraints();
-        ObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets);
+        ObstacleList[i]->computeOccupancyCore(TempLaneletlist, TempLanelist, timeInterval, EgoCar.get(), unionLanelets,
+                                              TempObstacleList);
 
         // Todo rewrite underlying functions so that they use std::vector<unique_ptr<const T>> vec
     }

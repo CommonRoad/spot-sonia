@@ -157,7 +157,8 @@ class vehicle : public dynamicObstacle {
     virtual void M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpolygon_t *occM1);
     virtual void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
     void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                              const std::vector<obstacle *> &obstacles);
     bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
     void manageConstraints();
 

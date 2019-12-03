@@ -200,7 +200,8 @@ void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &f
 }
 
 void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                   timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
+                                   timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                                   const std::vector<obstacle *> &obstacles) {
 
     /*
      * if the uncertainties of an obstacle for the current obstacle is too high we use

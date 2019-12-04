@@ -28,7 +28,8 @@ build-coverage:
     - cmake --build . --target spot_coverage
   artifacts:
     paths:
-      - spot_test_coverage
+      - CMakeFiles/
+      - spot_coverage
     expire_in: 20 minutes
 
 build-ros:

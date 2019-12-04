@@ -17,11 +17,11 @@
 ///
 /// \param[in] Boolean variable to set debug mode to false or true
 ///
-uint8_t py_setDebugMode(py::int_ flag) {
+uint8_t py_setLoggingMode(py::int_ flag) {
     if (flag == 1) {
-        Journal::getJournal()->setDebugMode(true);
+        Journal::getJournal()->setLoggingMode(true);
     } else {
-        Journal::getJournal()->setDebugMode(false);
+        Journal::getJournal()->setLoggingMode(false);
     }
     return 0;
 }

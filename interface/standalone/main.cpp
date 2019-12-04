@@ -14,11 +14,10 @@
 #include "../../src/world/obstacle/obstacle_operations.h"
 
 int main() {
-    // Debug mode can be turned OFF/ON by using Journal class as depicted below.
-    // By default debug mode is OFF and all the logs are omitted.
-    // If compile configuration is DEBUG, then default value for debug mode is also ON(true).
+    // By default, logging is OFF. Use Journal class as depicted below to print the logs.
+    // If compile configuration is DEBUG, then default value for logging mode is also ON(true).
     /*
-    Journal::getJournal()->setDebugMode(true);
+    Journal::getJournal()->setLoggingMode(true);
      */
 
     timeStruct timeHorizon{0.0, 0.1, 1.0};

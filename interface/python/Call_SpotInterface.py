@@ -7,6 +7,7 @@ time_step_size = 0.1
 end_time = 15 * time_step_size + start_time
 num_threads = 4
 
+log_and_print_debbuging_information = False  # whether you want SPOT to print the debug logs
 update_obstacle_parameters = False  # whether you want to modify the default predition prameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
@@ -32,12 +33,6 @@ import spot
 import numpy as np
 import matplotlib.pyplot as plt
 
-# ------------------------------- Setting DEBUG mode for Journal---------------------------------- #
-# Debug mode can be turned OFF/ON by using Journal class as depicted below.
-# By default, debug mode is OFF(0) and all the logs are omitted.
-# If compile configuration is DEBUG, then default value for debug mode is also ON(1).
-# spot.setDebugMode(1)
-
 # ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
 cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
@@ -56,6 +51,9 @@ test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanel
 print('Register Scenario finish with status:', test)
 if test:
     quit()
+
+if log_and_print_debbuging_information:
+    spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
 
 # --------------------------- Update obstacle params ----------------------------------- #
 if update_obstacle_parameters:

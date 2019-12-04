@@ -19,7 +19,7 @@ Journal *Journal::getJournal() {
 
 // Log operations
 /// \brief Clearing log list for further new usage
-void Journal::clearLogsList() { logs_list.clear(); }
+void Journal::clearLogsList() { logsList.clear(); }
 
 /// \brief Getting log message for given index
 /// \param[in] Array index
@@ -27,7 +27,7 @@ void Journal::clearLogsList() { logs_list.clear(); }
 std::string Journal::getLog(int index) {
     std::string log;
     try {
-        log = logs_list[index];
+        log = logsList[index];
     } catch (const std::out_of_range &e) {
         addLog("Array is out of bounds when accessing with index.");
     }
@@ -38,8 +38,8 @@ std::string Journal::getLog(int index) {
 /// \param[in] Log to be added
 /// \param[in] Show is set to be true if log wants to be printed. ('True' by default.)
 void Journal::addLog(const std::string &new_log, bool show) {
-    if (debugMode) {
-        logs_list.push_back(new_log);
+    if (loggingMode) {
+        logsList.push_back(new_log);
 
         // By default, it prints the logs
         if (show) {
@@ -50,20 +50,20 @@ void Journal::addLog(const std::string &new_log, bool show) {
 
 /// \brief Getting the log vector
 /// \returns Vector logs
-std::vector<std::string> Journal::getLogsList() { return logs_list; }
+std::vector<std::string> Journal::getLogsList() { return logsList; }
 
 /// \brief Displaying all the logs in the vector
 void Journal::displayLogs() {
-    for (int i = 0; i < logs_list.size(); i++) {
-        std::cout << logs_list[i] << std::endl;
+    for (const auto & i : logsList) {
+        std::cout << i << std::endl;
     }
 }
 
 // Debug options
 /// \brief Setting debug mode
 /// \param[in] Boolean flag to set debug mode
-void Journal::setDebugMode(bool flag) { debugMode = flag; }
+void Journal::setLoggingMode(bool flag) { loggingMode = flag; }
 
 /// \brief Getting the debug mode value
 /// \returns debugMode
-bool Journal::checkDebugMode() { return debugMode; }
+bool Journal::checkLoggingMode() { return loggingMode; }

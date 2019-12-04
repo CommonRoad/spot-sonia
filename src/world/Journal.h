@@ -28,14 +28,14 @@ class Journal {
     void displayLogs();
 
     // Debug options
-    void setDebugMode(bool flag = false);
-    bool checkDebugMode();
+    void setLoggingMode(bool flag = false);
+    bool checkLoggingMode();
 
   private:
     // Constructor
     Journal() {
 #ifdef DEBUG
-        debugMode = true;
+        loggingMode = true;
 #endif
     };
     // Preventing object creation
@@ -43,8 +43,8 @@ class Journal {
     void operator=(Journal const &);
 
     static Journal *journal;
-    std::vector<std::string> logs_list;
-    bool debugMode{false};
+    std::vector<std::string> logsList;
+    bool loggingMode{false};
 };
 
 #endif // SPOT_JOURNAL_H

@@ -37,6 +37,7 @@ class Journal {
 #ifdef DEBUG
         loggingMode = true;
 #endif
+        addLog("Created Journal instance. Logging mode is " + std::to_string(loggingMode) + '.');
     };
     // Preventing object creation
     Journal(Journal const &);

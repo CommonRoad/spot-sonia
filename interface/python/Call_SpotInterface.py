@@ -45,15 +45,15 @@ if consider_occlusion:
                                           num_measurement_points=360)
 
 # --------------------------- Call SPOT-Interface ----------------------------------- #
+if log_and_print_debbuging_information:
+    spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
+
 spot_scenario_id = 1
 test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
                              [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
     quit()
-
-if log_and_print_debbuging_information:
-    spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
 
 # --------------------------- Update obstacle params ----------------------------------- #
 if update_obstacle_parameters:

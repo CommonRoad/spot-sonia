@@ -62,7 +62,10 @@ void Journal::displayLogs() {
 // Debug options
 /// \brief Setting debug mode
 /// \param[in] Boolean flag to set debug mode
-void Journal::setLoggingMode(bool flag) { loggingMode = flag; }
+void Journal::setLoggingMode(bool flag) {
+    loggingMode = flag;
+    addLog("Logging mode of Journal set to " + std::to_string(loggingMode) + '.');
+}
 
 /// \brief Getting the debug mode value
 /// \returns debugMode

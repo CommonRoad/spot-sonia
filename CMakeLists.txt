@@ -45,6 +45,8 @@ if (VARIANT STREQUAL STANDALONE)
         "src/unitTests/suites/*.cpp"
     )
 
+    # Add support for std::filesystem for older compilers
+    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++fs")
     # Set the output folder where your program will be created
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
     set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})

@@ -12,19 +12,22 @@
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
 
-int main() {
+int main(int argc, char **argv) {
+
+    std::string xmlFileName, xmlFilePath;
+    xmlFileName = "DEU_Muc-3_1_T-1";
+    xmlFilePath = "unittest_data/";
+    xmlFilePath += xmlFileName;
+    xmlFilePath += ".xml";
+
     timeStruct timeHorizon{0.0, 0.1, 1.0};
 
-    std::string xmlInput = "DEU_Muc-3_1_T-1.xml";
-    std::string xmlFile = "unittest_data/";
-    xmlFile += xmlInput;
-
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFile);
+    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
 
     std::vector<std::shared_ptr<obstacle>> obstacleVector{};
     parameters param;
     int timeStamp = 0;
-    obstacleVector = XMLReader::createObstacleFromXML(xmlFile, &param, timeStamp);
+    obstacleVector = XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
 
     std::shared_ptr<egoVehicle> tempEgo =
         std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
@@ -48,7 +51,7 @@ int main() {
         return 2;
     }
 
-    SpotInterface->writeScenarioToXML(ScenarioID, xmlInput);
+    SpotInterface->writeScenarioToXML(ScenarioID, xmlFileName);
 
     returnValue = SpotInterface->removeScenario(ScenarioID);
     if (returnValue) {

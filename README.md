@@ -71,7 +71,7 @@ This guide demonstrates how to compile spot as standalone executable. For a give
 
 2. Run spot:
 
-        $ ./spot_exec
+        $ ./spot_exec [filename]
 
 
 ## Installation for ROS

@@ -86,6 +86,7 @@ class vehicle : public dynamicObstacle {
     void setCompute_Occ_M1(const bool m1);
     void setCompute_Occ_M2(const bool m2);
     void setCompute_Occ_M3(const bool m3);
+    void setCompute_Occ_Static_Interaction(const bool m3);
     void updateParameters(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2,
                           bool &occM3);
     void setOnlyInLane(const bool val);
@@ -112,6 +113,7 @@ class vehicle : public dynamicObstacle {
     const bool &getCompute_Occ_M1() const;
     const bool &getCompute_Occ_M2() const;
     const bool &getCompute_Occ_M3() const;
+    const bool &getCompute_Occ_Static_Interaction() const;
     double getSpeedingFactor() const;
     bool getOnlyInLane() const;
     double getWheelbase() const;
@@ -175,6 +177,7 @@ class vehicle : public dynamicObstacle {
     bool compute_occ_m1;
     bool compute_occ_m2;
     bool compute_occ_m3;
+    bool compute_occ_static_interaction{false};
 
     double wheelbase;
     double maxSteeringAngle; // maximum steering angle

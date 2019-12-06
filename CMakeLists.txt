@@ -10,6 +10,17 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 #By default: debug build configuration
 add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
 
+#Setting the configuration type
+
+if (CMAKE_BUILD_TYPE MATCHES "Release")
+    add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
+    message("Build configuration = RELEASE")
+else ()
+    add_definitions(-DDEBUG_CONFIG=true)
+    add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
+    message("Build configuration = DEBUG")
+endif ()
+
 find_package(OpenMP)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
@@ -67,11 +78,12 @@ if (VARIANT STREQUAL STANDALONE)
                 src/inputs/pugi_xml/pugixml.cpp
                 src/unitTests/*
         )
-
-        include(CodeCoverage)
-        SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
-                EXECUTABLE spot_test_coverage
-                DEPENDENCIES spot_test_coverage)
+        if (CMAKE_BUILD_TYPE MATCHES "Debug")
+            include(CodeCoverage)
+            SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
+                    EXECUTABLE spot_test_coverage
+                    DEPENDENCIES spot_test_coverage)
+        endif()
     endif()
 elseif (VARIANT STREQUAL PYTHON)
     message("USING VARIANT PYTHON")

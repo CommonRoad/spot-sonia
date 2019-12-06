@@ -78,12 +78,11 @@ if (VARIANT STREQUAL STANDALONE)
                 src/inputs/pugi_xml/pugixml.cpp
                 src/unitTests/*
         )
-        if (CMAKE_BUILD_TYPE MATCHES "Debug")
-            include(CodeCoverage)
-            SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
-                    EXECUTABLE spot_test_coverage
-                    DEPENDENCIES spot_test_coverage)
-        endif()
+        
+        include(CodeCoverage)
+        SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
+                EXECUTABLE spot_test_coverage
+                DEPENDENCIES spot_test_coverage)
     endif()
 elseif (VARIANT STREQUAL PYTHON)
     message("USING VARIANT PYTHON")

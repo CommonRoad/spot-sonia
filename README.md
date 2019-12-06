@@ -176,6 +176,14 @@ The branch `master` is always deployable. New features or fixes are developed in
 We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
 Clang-format is defined accordingly for this project and included in the repository.
 
+### Using Assertions
+
+Assertions should only be used for the assumptions which the developer is sure about. 
+During development, developer can utilize assertions to provide himself/herself feedbacks and check the flows that should not be executed.
+Pre-conditions, post-conditions, and invariants can be checked with assert statements.
+
+Assertions are only for debug purposes. They are omitted in release build configuration. For runtime errors which the developer might expect, exceptions can be used.
+
 ## Running the tests
 
 To run the spot unit-tests, use the *spot_test* build target to build and run the tests using 

@@ -5,8 +5,10 @@
 #ifndef HEADER_VEHICLE
 #define HEADER_VEHICLE
 
-#include "../lane/lane_operations.h"
 #include "../../auxiliaryDefs/default_obstacle_parameters.h"
+#include "../../geometry/rectangle.h"
+#include "../../geometry/shape.h"
+#include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
 #include <limits>
 
@@ -39,6 +41,7 @@ class vehicle : public dynamicObstacle {
         compute_occ_m1 = default_obstacle_parameters::vehicle_compute_occ_m1;
         compute_occ_m2 = default_obstacle_parameters::vehicle_compute_occ_m2;
         compute_occ_m3 = default_obstacle_parameters::vehicle_compute_occ_m3;
+        geoShape = new rectangle(0, 0);
     }
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
@@ -67,6 +70,7 @@ class vehicle : public dynamicObstacle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
+        geoShape = new rectangle(0, 0);
     }
 
     virtual ~vehicle() {}
@@ -99,6 +103,7 @@ class vehicle : public dynamicObstacle {
     void setInRoadNetwork(const bool val);
     void setAccelerationLongitudinal(const double acc);
     void setAccelerationLongitudinalError(const double acc_error);
+    // void setGeoShape(shape *geoShape) override;
 
     /*
      * getter functions
@@ -124,6 +129,7 @@ class vehicle : public dynamicObstacle {
     bool getInRoadNetwork() const;
     double getAccelerationLongitudinal() const;
     double getAccelerationLongitudinalError() const;
+    shape *getGeoShape() override;
 
     void printParameters();
 
@@ -194,6 +200,9 @@ class vehicle : public dynamicObstacle {
 
     double long_acceleration;       // longitudinal acceleration of the obstacle in m/s^2
     double long_acceleration_error; // measurement uncertainty regarding longitudinal acceleration
+
+    // shape type
+    rectangle *geoShape;
 
   private:
 };

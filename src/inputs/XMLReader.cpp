@@ -41,10 +41,10 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
                 for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
                     if (!(strcmp(child.name(), "shape"))) {
                         if (!(strcmp(child.first_child().name(), "rectangle"))) {
-                            std::unique_ptr<shape> rect =
-                                std::make_unique<rectangle>(child.first_child().child("length").text().as_double(),
-                                                            child.first_child().child("width").text().as_double());
-                            tempObstacle->setShape(std::move(rect));
+                            tempObstacle->getGeoShape()->setLength(
+                                child.first_child().child("length").text().as_double());
+                            tempObstacle->getGeoShape()->setWidth(
+                                child.first_child().child("width").text().as_double());
                         }
                         continue;
                     }
@@ -97,9 +97,9 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
                         // tempObstacle->setOrientation(var.child("orientation").text().as_double());
                         // tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
                         //                         var.child("center").child("y").text().as_double());
-                        std::unique_ptr<shape> rect = std::make_unique<rectangle>(
-                            var.child("length").text().as_double(), var.child("width").text().as_double());
-                        tempObstacle->setShape(std::move(rect));
+                        tempObstacle->getGeoShape()->setLength(var.child("length").text().as_double());
+                        tempObstacle->getGeoShape()->setWidth(var.child("width").text().as_double());
+
                     } else if (!(strcmp(child.name(), "initialState"))) {
                         pugi::xml_node states = child;
                         // tempObstacle->setTimeStamp(timeStamp / 10.0);

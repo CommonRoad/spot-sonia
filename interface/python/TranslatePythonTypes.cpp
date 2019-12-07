@@ -240,18 +240,6 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // if they were like this in Commonroad)
         // might be interesting to look at with level 2 architecture change
 
-        // Todo: Current structure with shape as baseclass of circle and rectangle make polymorphic calls very hard
-        // todo (basically in occupancy calculation the algorithm needs to know whether this is a rectangle or a circle)
-        // todo Suggestion: Add string to subclasses: std::string shape = "Rectangle" or similar
-        // todo Otherwise check if another structure can be found, that uses polymorphism (principle "tell not ask")
-        // todo E.g. The shapes contain the information of their specific occupancy calculations (= level 2 Architecture
-        // change)
-
-        // Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve
-        // this? todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian =
-        // circle)
-        bool IsRectangle = true; // Only the pedestrians should be circle, otherwise all objects are rectangle
-
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
             tempObstacle = std::make_shared<passengerCar>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
@@ -269,8 +257,6 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
-            // Pedestrian always are assigned the shape "circle" (even if they were rectangles in Commonroad)
-            IsRectangle = false;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
             std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
             return 1;
@@ -355,9 +341,11 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         std::string CommonroadShape =
             py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
 
+        std::string geoShapeType = tempObstacle->getGeoShape()->getType();
+
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (IsRectangle) {
+        if (geoShapeType == "Rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
@@ -385,7 +373,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             }
 
             tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
-        } else {
+        } else if (geoShapeType == "Circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before
@@ -426,7 +414,8 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             }
             tempShape = std::make_unique<circle>(Radius, CenterPoint);
         }
-        tempObstacle->setShape(std::move(tempShape)); // Assign created shape to obstacle
+
+        tempObstacle->setGeoShape(tempShape); // Assign created shape to obstacle
 
         //-----------------------------------------------------------
         // Assign orientation (depending on uncertainty)

@@ -41,7 +41,6 @@ class obstacle {
     void setOrientationError(const double &value);
     void addInLane(lane *l);
     void addInLanelet(vehicularLanelet *l);
-    void setShape(std::unique_ptr<shape> gShape);
     void setOccType(const size_t type);
     void setTimeStamp(const double stamp);
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occMatrix);
@@ -50,6 +49,7 @@ class obstacle {
     void setClassType(const classType t);
     void setNewObst(const bool val);
     void useShapeAsRef(const bool val);
+    // virtual void setGeoShape(shape *geoShape) = 0;
 
     /*
      * getter functions
@@ -61,7 +61,6 @@ class obstacle {
     double getOrientationError() const;
     std::vector<lane *> getInLane() const;
     std::vector<vehicularLanelet *> getInLanelets() const;
-    shape *getShape() const;
     const std::vector<std::vector<occTypes>> &getOccupancyMatrix() const;
     const std::vector<std::vector<occTypes>> *getOccupancyMatrixPtr();
     size_t getOccType() const;
@@ -72,6 +71,7 @@ class obstacle {
     bool getNewObst() const;
     const bool getUseShape() const;
     const polygon_type getOccupancyPolygonShape();
+    virtual shape *getGeoShape() = 0;
 
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
@@ -94,12 +94,11 @@ class obstacle {
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
   private:
-    size_t id;                       // unique id
-    double xPosition;                // x-coordinate of the obstacle
-    double yPosition;                // y-coordinate of the obstacle
-    double orientation;              // orientation of the obstacle
-    double orientation_error;        // measurment uncertainty regarding orientation
-    std::unique_ptr<shape> geoShape; // geometric shape of the object
+    size_t id;                // unique id
+    double xPosition;         // x-coordinate of the obstacle
+    double yPosition;         // y-coordinate of the obstacle
+    double orientation;       // orientation of the obstacle
+    double orientation_error; // measurment uncertainty regarding orientation
 
     size_t occType;
     double timeStamp;

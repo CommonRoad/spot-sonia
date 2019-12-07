@@ -138,6 +138,8 @@ double pedestrian::getPrevVelo() const { return prev_maxVelo; }
 
 polygon_type pedestrian::getOperp() const { return O_perp; }
 
+shape *pedestrian::getGeoShape() { return geoShape; }
+
 /*
  * setter functions
  */
@@ -177,11 +179,11 @@ void pedestrian::setAlpha_perp(const double val) { alpha_perp = val; }
 
 void pedestrian::setOperp(const polygon_type poly) { O_perp = poly; }
 
+// void pedestrian::setGeoShape(shape *geoShape) { this->geoShape = dynamic_cast<circle *>(geoShape); }
+
 // functions
 polygon_type pedestrian::accOccPedestrian(double t, double dt) {
     std::vector<vertice> M1_vertices;
-
-    circle *circle_obj = dynamic_cast<circle *>(this->getShape());
 
     circle circle_t1, circle_t2;
 
@@ -202,7 +204,7 @@ polygon_type pedestrian::accOccPedestrian(double t, double dt) {
     }
 
     // input solutions plus dimensions
-    double radius_input = 0.5 * this->getAmax() * std::pow((t2), 2.0) + circle_obj->getRadius();
+    double radius_input = 0.5 * this->getAmax() * std::pow((t2), 2.0) + geoShape->getRadius();
 
     // homogeneous solution is annulus sector
     double uncertain_orientation = this->getOrientationError();
@@ -408,8 +410,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 #endif
 
         // get lanelets of pedestrian initial occupancy
-        circle *circ = dynamic_cast<circle *>(this->getShape());
-        std::vector<vertice> vertices_circ = encloseByPolygon(circ, this->getNumVert());
+        std::vector<vertice> vertices_circ = encloseByPolygon(geoShape, this->getNumVert());
         vertices_circ = rotateAndTranslateVertices(vertices_circ, pos, 0);
         polygon_type polygonShape;
         polygonShape.outer().resize(vertices_circ.size() + 1);
@@ -675,8 +676,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                            std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) < this->getdSlack())) {
                 this->setbSlack(false);
             } else if (std::sqrt(std::pow(this->getPRoadBoundary().x - this->getXpos(), 2.0) +
-                                 std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) <
-                       dynamic_cast<circle *>(this->getShape())->getRadius()) {
+                                 std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) < geoShape->getRadius()) {
                 // shape is in road network
                 this->setbSlack(false);
             }
@@ -751,8 +751,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             if (!this->getNotOnRoad() || !inLanelet.empty()) {
                 this->setbPerp(false);
             } else if (std::sqrt(std::pow(this->getPRoadBoundary().x - this->getXpos(), 2.0) +
-                                 std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) <
-                       dynamic_cast<circle *>(this->getShape())->getRadius()) {
+                                 std::pow(this->getPRoadBoundary().y - this->getYpos(), 2.0)) < geoShape->getRadius()) {
                 // shape is in road network
                 this->setbPerp(false);
             }

@@ -25,3 +25,5 @@ double circle::getRadius() const { return radius; }
 vertice circle::getCenter() const { return center; }
 
 void circle::scaleShape(double factor) { this->setRadius(this->getRadius() * factor); }
+
+std::string circle::getType() { return "Circle"; }

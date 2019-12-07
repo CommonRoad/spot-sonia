@@ -17,7 +17,6 @@ obstacle::obstacle() {
     timeStamp = 0;
     occupancyMatrix = std::vector<std::vector<occTypes>>{};
     inLane = std::vector<lane *>{};
-    geoShape = nullptr;
     xPosition = 0.0;
     yPosition = 0.0;
     newObst = false;
@@ -109,8 +108,6 @@ void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inL
 
 void obstacle::setOccType(const size_t type) { occType = type; }
 
-void obstacle::setShape(std::unique_ptr<shape> gShape) { geoShape = std::move(gShape); }
-
 void obstacle::setTimeStamp(const double stamp) { timeStamp = stamp; }
 
 void obstacle::setClassProb(const double prob) { classProb = prob; }
@@ -137,8 +134,6 @@ std::vector<lane *> obstacle::getInLane() const { return inLane; }
 
 std::vector<vehicularLanelet *> obstacle::getInLanelets() const { return inLanelets; }
 
-shape *obstacle::getShape() const { return geoShape.get(); }
-
 std::vector<trajLane> obstacle::getTrajectory() const { return std::vector<trajLane>{}; }
 
 double obstacle::getClassProb() const { return classProb; }
@@ -160,12 +155,12 @@ const polygon_type obstacle::getOccupancyPolygonShape() {
     std::vector<vertice> boundingRectangleVertices;
     polygon_type polygonShape;
     // size_t i;
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
+    shape *obstacleShape = this->getGeoShape();
 
     // p are vertices of the bounding rectangle
     // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-    boundingRectangleVertices =
-        addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+    boundingRectangleVertices = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, obstacleShape->getLength(),
+                                                    obstacleShape->getWidth());
 
     /*
      * rotate and translate the vertices of the occupancy set in local

@@ -6,6 +6,8 @@
 
 void staticObstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                           timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
+    shape *obstacleShape = this->getGeoShape();
+
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
     std::vector<std::vector<vertice>> verticesM1;
 
@@ -15,15 +17,14 @@ void staticObstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanel
     // compute the occupancy for static and dynamic objects
     // std::cout << this->getShape() << std::endl;
     polygon_type polygon;
-    if (dynamic_cast<rectangle *>(this->getShape())) {
-        rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
+    if (obstacleShape->getType() == "Rectangle") {
         vertice q1;
 
         q1.x = 0;
         q1.y = 0;
         q.push_back(q1);
         // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-        p = addObjectDimensions(std::vector<vertice>{q}, rect->getLength(), rect->getWidth());
+        p = addObjectDimensions(std::vector<vertice>{q}, obstacleShape->getLength(), obstacleShape->getWidth());
         /*
          * rotate and translate the vertices of the occupancy set in local
          * coordinates to the object's reference position and rotation
@@ -60,12 +61,13 @@ void staticObstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanel
 }
 
 bool staticObstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
+    shape *obstacleShape = this->getGeoShape();
+
     std::vector<vertice> p;
     std::vector<vertice> q;
 
     polygon_type polygon;
-    if (dynamic_cast<rectangle *>(this->getShape())) {
-        rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
+    if (obstacleShape->getType() == "Rectangle") {
         vertice q1;
 
         vertice position;
@@ -76,7 +78,7 @@ bool staticObstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct
         q1.y = 0;
         q.push_back(q1);
         // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-        p = addObjectDimensions(std::vector<vertice>{q}, rect->getLength(), rect->getWidth());
+        p = addObjectDimensions(std::vector<vertice>{q}, obstacleShape->getLength(), obstacleShape->getWidth());
 
         q = rotateAndTranslateVertices(p, position, this->getOrientation());
 
@@ -99,3 +101,5 @@ bool staticObstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct
 
 // Todo check how to implement this function for staticObstacles --> Just empty function?
 void staticObstacle::manageConstraints() { std::cout << "Empty object has no constraints" << std::endl; }
+shape *staticObstacle::getGeoShape() { return nullptr; }
+// void staticObstacle::setGeoShape(shape *geoShape) {}

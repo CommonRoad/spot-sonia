@@ -341,7 +341,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         std::string CommonroadShape =
             py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
 
-        shape *obstacleShape = tempObstacle->getGeoShape()->getType();
+        shape *obstacleShape = tempObstacle->getGeoShape();
 
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
@@ -377,7 +377,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             obstacleShape->setLength_raw(RawLength);
             obstacleShape->setWidth_raw(RawWidth);
 
-        } else if (geoShapeType == "Circle") {
+        } else if (obstacleShape->getType() == "Circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before

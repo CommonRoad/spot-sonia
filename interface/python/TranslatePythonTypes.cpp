@@ -417,7 +417,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 XorY++;
             }
 
-            obstacleShape->setCenter(CenterPoint);
+            obstacleShape->setCenter(CenterPoint.x, CenterPoint.y);
             obstacleShape->setRadius(Radius);
         }
 

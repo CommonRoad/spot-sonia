@@ -341,11 +341,11 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         std::string CommonroadShape =
             py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
 
-        std::string geoShapeType = tempObstacle->getGeoShape()->getType();
+        shape *obstacleShape = tempObstacle->getGeoShape()->getType();
 
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (geoShapeType == "Rectangle") {
+        if (obstacleShape->getType() == "Rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
@@ -372,7 +372,11 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 return 3; // Don't know obstacle shape
             }
 
-            tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
+            obstacleShape->setLength(RectLength);
+            obstacleShape->setWidth(RectWidth);
+            obstacleShape->setLength_raw(RawLength);
+            obstacleShape->setWidth_raw(RawWidth);
+
         } else if (geoShapeType == "Circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
@@ -412,10 +416,10 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 }
                 XorY++;
             }
-            tempShape = std::make_unique<circle>(Radius, CenterPoint);
-        }
 
-        tempObstacle->setGeoShape(tempShape); // Assign created shape to obstacle
+            obstacleShape->setCenter(CenterPoint);
+            obstacleShape->setRadius(Radius);
+        }
 
         //-----------------------------------------------------------
         // Assign orientation (depending on uncertainty)
@@ -491,9 +495,10 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
             i++;
         }
         tempEgo->setPosition(xPos, yPos);
-        std::unique_ptr<shape> tempShape =
-            std::make_unique<rectangle>();       // Create rectangle with standard width (1,8) and length (4,5)
-        tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario //ToDo: is this best practise?
+
+        tempEgo->getGeoShape()->setLength(4.5);
+        tempEgo->getGeoShape()->setWidth(1.8);
+
         // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
     }
 }

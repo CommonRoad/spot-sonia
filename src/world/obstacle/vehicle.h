@@ -103,7 +103,6 @@ class vehicle : public dynamicObstacle {
     void setInRoadNetwork(const bool val);
     void setAccelerationLongitudinal(const double acc);
     void setAccelerationLongitudinalError(const double acc_error);
-    // void setGeoShape(shape *geoShape) override;
 
     /*
      * getter functions

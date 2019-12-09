@@ -88,7 +88,6 @@ class pedestrian : public dynamicObstacle {
     void setAlpha_perp(const double val);
     void setPrevVelo(const double velo);
     void setOperp(const polygon_type poly);
-    // void setGeoShape(shape *geoShape) override;
 
     /*
      * getter functions

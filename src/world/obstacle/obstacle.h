@@ -49,7 +49,6 @@ class obstacle {
     void setClassType(const classType t);
     void setNewObst(const bool val);
     void useShapeAsRef(const bool val);
-    // virtual void setGeoShape(shape *geoShape) = 0;
 
     /*
      * getter functions

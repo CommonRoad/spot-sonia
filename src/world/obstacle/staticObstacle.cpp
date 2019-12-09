@@ -101,5 +101,9 @@ bool staticObstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct
 
 // Todo check how to implement this function for staticObstacles --> Just empty function?
 void staticObstacle::manageConstraints() { std::cout << "Empty object has no constraints" << std::endl; }
-shape *staticObstacle::getGeoShape() { return nullptr; }
-// void staticObstacle::setGeoShape(shape *geoShape) {}
+shape *staticObstacle::getGeoShape() {
+    if (geoShape == nullptr) {
+        geoShape = new rectangle(0, 0);
+    }
+    return geoShape;
+}

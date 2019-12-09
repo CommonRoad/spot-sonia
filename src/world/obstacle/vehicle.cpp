@@ -170,8 +170,6 @@ void vehicle::setMaxSteeringAngle(const double alpha) { maxSteeringAngle = alpha
 
 void vehicle::setNoInitialLanelet(const bool val) { no_initial_lanelet = val; }
 
-// void vehicle::setGeoShape(shape *geoShape) { this->geoShape = dynamic_cast<rectangle *>(geoShape); }
-
 shape *vehicle::getGeoShape() { return geoShape; }
 
 void vehicle::printParameters() {

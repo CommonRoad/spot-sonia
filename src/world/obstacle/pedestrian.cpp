@@ -179,8 +179,6 @@ void pedestrian::setAlpha_perp(const double val) { alpha_perp = val; }
 
 void pedestrian::setOperp(const polygon_type poly) { O_perp = poly; }
 
-// void pedestrian::setGeoShape(shape *geoShape) { this->geoShape = dynamic_cast<circle *>(geoShape); }
-
 // functions
 polygon_type pedestrian::accOccPedestrian(double t, double dt) {
     std::vector<vertice> M1_vertices;

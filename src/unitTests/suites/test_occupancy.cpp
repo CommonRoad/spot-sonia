@@ -145,13 +145,6 @@ TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]") {
     param.occM1_vehicles = true;
     param.occM2_vehicles = true;
     param.occM3_vehicles = true;
-    param.a_max_vehicles = 8;
-    param.v_max_vehicles = 83.3333;
-    param.v_s_vehicles = 5;
-    param.speedingFactor = 0.2;
-    param.occM1_vehicles = true;
-    param.occM2_vehicles = true;
-    param.occM3_vehicles = true;
 
     // Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";

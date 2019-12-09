@@ -66,13 +66,13 @@ This guide demonstrates how to compile spot as standalone executable. For a give
 
 1. Compile the project: 
 
-For debug build config:
+Default: Release build config
+
+        $ cmake .
+        
+Alternative: For debug build config
 
         $ cmake -DCMAKE_BUILD_TYPE=Debug .
-        
-For release build config:
-
-        $ cmake -DCMAKE_BUILD_TYPE=Release .
 
 Then:
 

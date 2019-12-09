@@ -7,11 +7,6 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 #SET(CMAKE_CXX_COMPILER /usr/bin/clang++-6.0)
 
 #Setting the configuration type
-#By default: debug build configuration
-add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
-
-#Setting the configuration type
-
 if (CMAKE_BUILD_TYPE MATCHES "Release")
     add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
     message("Build configuration = RELEASE")

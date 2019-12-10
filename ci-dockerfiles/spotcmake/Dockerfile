@@ -1,5 +1,5 @@
-FROM python:3.6-alpine3.7
+FROM gcc:9
 
-RUN apk update
-RUN apk add --no-cache cmake boost gcovr gcc libxml2-dev libxslt-dev linux-headers musl-dev
+RUN apt-get update
+RUN apt-get install -y cmake libboost-dev gcovr python3-pip
 RUN python3 -m pip install gcovr

@@ -49,23 +49,20 @@ std::vector<vehicularLanelet *> findAllSuccessorLanelets(vehicularLanelet *lanel
 std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> *lanelets,
                                                               polygon_type *polygonShape) {
 
-    // copy intersection lanelets in order to delete lanelets which are already investigated
-    std::vector<vehicularLanelet *> laneletsCopy = *lanelets;
-
-    // only consider lanelets with opposite orientation if obstacle is in no lanelet with approx. same orientation
-
     std::vector<vehicularLanelet *> intersectionLanelets;
 
     intersectionLanelets.reserve(lanelets->size());
 
     // check if obstacle intersects with any lanelet, add this lanelet to intersectionLanelets
     // also delete lanelet from lanelets, it is not considered anymore
-    for (size_t i = 0; i < laneletsCopy.size(); i++) {
-        if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getBoundingBox())) {
-            if (boost::geometry::intersects(*polygonShape, laneletsCopy[i]->getOuterPolygon())) {
-                intersectionLanelets.emplace_back(laneletsCopy[i]);
-                lanelets->erase(lanelets->begin() + i);
-            }
+
+    for (auto it = lanelets->begin(); it != lanelets->end();) {
+        if (boost::geometry::intersects(*polygonShape, (*it)->getBoundingBox()) &&
+            boost::geometry::intersects(*polygonShape, (*it)->getOuterPolygon())) {
+            intersectionLanelets.emplace_back(*it);
+            it = lanelets->erase(it);
+        } else {
+            ++it;
         }
     }
 
@@ -94,8 +91,6 @@ bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *inters
         } else if (inLanelet->empty() && (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) >
                                           4 * M_PI / 5 + obj->getOrientationError())) {
             // oppositeLanelets.emplace_back((*lanelets)[i]);
-            // DONE: replaced this with intersectionLanelets[i] because that makes a lot more sense
-            // TODO: show this to Markus
             // TODO: create test for this else branch
             oppositeLanelets.emplace_back((*intersectionLanelets)[i]);
         }

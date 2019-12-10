@@ -32,6 +32,7 @@ class egoVehicle : public vehicle {
     void addTrajectory(const trajLane calcualtedTraj);
     void setAccComfortMin(const double val);
     void setAccComfortMax(const double val);
+    void setReactionDelay(const double val);
     void setAllTrajectories(std::vector<trajLane> &&trajectory);
     void setInLanelet(vehicularLanelet *l);
     void setDistRearAxisRear(const double dist);
@@ -44,6 +45,7 @@ class egoVehicle : public vehicle {
      */
     double getAcomfortMax() const;
     double getAcomfortMin() const;
+    double getReactionDelay() const;
     std::vector<trajLane> getTrajectory() const;
     vehicularLanelet *getInLanelet();
     double getDistRearAxisRear() const;
@@ -76,6 +78,7 @@ class egoVehicle : public vehicle {
 
   private:
     double a_comfort_max, a_comfort_min; // used for trajectory prediction
+    double reactionDelay{0.3}; // used for M3_safe_distance
     std::vector<trajLane> trajectory;    // predicted trajectory of the ego vehicle
     vehicularLanelet *inLanelet;         // current lanelet
     double dist_rearAxis_rear;           // needed for BMW ROS

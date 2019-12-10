@@ -7,6 +7,8 @@ double egoVehicle::getAcomfortMax() const { return a_comfort_max; }
 
 double egoVehicle::getAcomfortMin() const { return a_comfort_min; }
 
+double egoVehicle::getReactionDelay() const { return reactionDelay; }
+
 bool egoVehicle::getUseShape() const { return useShape; }
 
 vehicularLanelet *egoVehicle::getInLanelet() { return inLanelet; }
@@ -22,6 +24,8 @@ void egoVehicle::addTrajectory(const trajLane calculatedTraj) { trajectory.push_
 void egoVehicle::setAccComfortMin(const double val) { a_comfort_min = val; }
 
 void egoVehicle::setAccComfortMax(const double val) { a_comfort_max = val; }
+
+void egoVehicle::setReactionDelay(const double val) { reactionDelay = val; }
 
 void egoVehicle::setAllTrajectories(std::vector<trajLane> &&trajectoryObj) { trajectory = trajectoryObj; }
 
@@ -47,6 +51,7 @@ void egoVehicle::useShapeAsRef(const bool val) { useShape = val; }
 ///        - width
 ///        - a_comfort_max
 ///        - a_comfort_min
+///        - reactionDelay
 ///        - useShape
 /// \param[in] value = variant<bool, float> of the value that the property should be set to. Should contain a value
 ///                    that matches the property.
@@ -73,6 +78,8 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
         setAccComfortMax(std::get<float>(value));
     } else if (name == "a_comfort_min") {
         setAccComfortMin(std::get<float>(value));
+    } else if (name == "reactionDelay") {
+        setReactionDelay(std::get<float>(value));
     } else if (name == "useShape") {
         useShapeAsRef(std::get<bool>(value));
     } else {

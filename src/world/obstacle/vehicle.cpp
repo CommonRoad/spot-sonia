@@ -1378,8 +1378,8 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
               << " and overtakingPossible = " << overtakingPossible << std::endl;
 #endif
 
-    double DelayEgo = 0.3; // reaction delay of ego vehicle //ToDo: add as input parameter
     auto ego = dynamic_cast<class egoVehicle *>(egoVehicle); // ToDo: change input type of egoVehicle (currently obstacle *)
+    double DelayEgo = ego->getReactionDelay();
 
     //assert(fmod(DelayEgo, timeInterval.timeStep) == 0 &&
     //       "Reaction delay of ego vehicle is not expressible with time step size"); // ToDo: assert really necessary?

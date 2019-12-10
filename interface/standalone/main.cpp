@@ -4,7 +4,7 @@
  *  Created on: 02.01.2018>
  *      Author: Sebastian
  */
-#include <filesystem>
+#include <boost/filesystem.hpp>
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
@@ -13,14 +13,14 @@
 #include "../../src/world/obstacle/obstacle_operations.h"
 #include "main.h"
 
-namespace fs = std::filesystem;
+namespace fs = boost::filesystem;
 
 int main(int argc, char **argv) {
 
     std::string xmlFileName, xmlFilePath;
     if (argc == 2) {
         xmlFilePath = argv[1];
-        xmlFileName = fs::path(xmlFilePath).stem();
+        xmlFileName = fs::path(xmlFilePath).stem().string();
     } else if (argc == 1) {
         xmlFileName = "DEU_Muc-3_1_T-1";
         xmlFilePath = "unittest_data/";

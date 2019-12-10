@@ -46,13 +46,15 @@ if (VARIANT STREQUAL STANDALONE)
     )
 
     # Add support for std::filesystem for older compilers
-    set (CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lstdc++fs")
+	find_package( Boost REQUIRED COMPONENTS filesystem)
+	include_directories( ${Boost_INCLUDE_DIRS} )
     # Set the output folder where your program will be created
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
     set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
     add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
+	target_link_libraries (spot_exec ${Boost_LIBRARIES})
 
     if(CMAKE_COMPILER_IS_GNUCXX)
         # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage -fPIC -O0")

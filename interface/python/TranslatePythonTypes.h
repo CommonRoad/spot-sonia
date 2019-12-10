@@ -27,8 +27,7 @@ void convertLanletes(const py::list &py_lanelets, std::vector<std::shared_ptr<ve
 void setLaneletPointer(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);
 
 // Fill the C++ vector with translated commonroad obstacles
-uint8_t convertObstacles(const py::list &py_dynamicObstacles,
-                         std::vector<std::shared_ptr<obstacle>> &ObstacleContainer);
+uint8_t convertObstacles(const py::list &py_obstacles, std::vector<std::shared_ptr<obstacle>> &ObstacleContainer);
 
 // Create an egoVehicle from python information
 void convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<egoVehicle> tempEgo);

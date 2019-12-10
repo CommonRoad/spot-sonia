@@ -41,6 +41,7 @@
 ///        - compute_occ_m1
 ///        - compute_occ_m2
 ///        - compute_occ_m3
+///        - compute_occ_static_interaction
 ///        - speedingFactor
 ///        - onlyInLane
 ///        - wheelbase
@@ -69,6 +70,8 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
         compute_occ_m2 = std::get<bool>(value);
     } else if (name == "compute_occ_m3") {
         compute_occ_m3 = std::get<bool>(value);
+    } else if (name == "compute_occ_static_interaction") {
+        compute_occ_static_interaction = std::get<bool>(value);
     } else if (name == "speedingFactor") {
         speedingFactor = std::get<float>(value);
     } else if (name == "onlyInLane") {
@@ -152,6 +155,8 @@ const bool &vehicle::getCompute_Occ_M2() const { return compute_occ_m2; }
 
 const bool &vehicle::getCompute_Occ_M3() const { return compute_occ_m3; }
 
+const bool &vehicle::getCompute_Occ_Static_Interaction() const { return compute_occ_static_interaction; }
+
 void vehicle::setSpeedingFactor(const double factor) { speedingFactor = factor; }
 
 double vehicle::getSpeedingFactor() const { return speedingFactor; }
@@ -161,6 +166,8 @@ void vehicle::setCompute_Occ_M1(const bool m1) { compute_occ_m1 = m1; }
 void vehicle::setCompute_Occ_M2(const bool m2) { compute_occ_m2 = m2; }
 
 void vehicle::setCompute_Occ_M3(const bool m3) { compute_occ_m3 = m3; }
+
+void vehicle::setCompute_Occ_Static_Interaction(const bool interaction) { compute_occ_static_interaction = interaction; }
 
 void vehicle::setOnlyInLane(const bool val) { onlyInLane = val; }
 
@@ -187,6 +194,7 @@ void vehicle::printParameters() {
 
 void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2,
                                bool &occM3) {
+    // ToDo: remove this function if not required?
     v_s = vs;
     v_max = vmax;
     a_max = amax;
@@ -201,7 +209,8 @@ void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &f
 }
 
 void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                   timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
+                                   timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                                   const std::vector<obstacle *> &obstacles) {
 
     /*
      * if the uncertainties of an obstacle for the current obstacle is too high we use
@@ -641,6 +650,45 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         std::cout << std::endl;
 #endif
 
+        // compute the parts of the current reachableLanes[i] that are not blocked due to static obstacles
+        mpolygon_t reachableAreaDespiteInteraction;
+        if (this->getCompute_Occ_Static_Interaction() && !v_adjacentLanelets) { // overtaking is not possible
+            for (const auto obstacle : obstacles) {
+                if (const auto blockingObstacle = dynamic_cast<staticObstacle *>(obstacle)) {
+#if DEBUG == 1
+                    std::cout << "trying interaction with static obst " << std::to_string(blockingObstacle->getId())
+                              << " with InLane[0] id " << blockingObstacle->getInLane()[0]->getId()
+                              << ", while reachableLanes[i] id " << reachableLanes[i]->getId() << '\n';
+#endif
+                    const std::vector<lane *> inLaneBlockingObstacle =
+                        blockingObstacle->getInLane(); // require tmp assignment since pybind causes segfault otherwise
+                    auto sharedLane = std::find_if(inLaneBlockingObstacle.begin(), inLaneBlockingObstacle.end(),
+                                                   [reachableLanes, i](const auto &inLane) {
+                                                       return inLane->getId() == reachableLanes[i]->getId();
+                                                   });
+                    if (sharedLane != inLaneBlockingObstacle.end()) {
+                        auto pos = vertice{blockingObstacle->getXpos(), blockingObstacle->getYpos()};
+                        size_t iPath = findVerticeOfPosition(pos, (*sharedLane)->getCenterVertices());
+                        double projectedDist = calcProjectedDistance(iPath, (*sharedLane)->getCenterVertices(),
+                                                                     (*sharedLane)->getCenterDistances(), pos);
+                        const auto shape = dynamic_cast<rectangle *>(blockingObstacle->getShape());
+                        // the vehicle is not allowed to penetrate nor to be anywhere in front of the static obstacle
+                        double lowerBound = projectedDist - shape->getLength() / 2;
+                        double upperBound = 9999999;
+#if DEBUG == 1
+                        std::cout << "calling followCenterLine with iPath: " << iPath << ", at ["
+                                  << (*sharedLane)->getCenterVertices()[iPath].x << ", "
+                                  << (*sharedLane)->getCenterVertices()[iPath].y << "], while obstacle center is ["
+                                  << blockingObstacle->getXpos() << ", " << blockingObstacle->getYpos()
+                                  << "], lowerBound = " << lowerBound << '\n';
+#endif
+                        reachableAreaDespiteInteraction = followCenterLine(reachableLanes[i], iPath, lowerBound,
+                                                                           upperBound, false, -1, vertice{0, 0}, true);
+                    }
+                }
+            }
+        }
+
         bool skip = false;              // skip subsequent time steps
         ssize_t time_inFrontOfEgo = -1; // for M3: time when the vehicle can be legally in front of the ego vehicle
         double vehicleBrakeDistance =
@@ -868,6 +916,14 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                 std::cout << "Complement of M3 is empty for obstacle " << this->getId() << " at lane "
                           << reachableLanes[i]->getId() << std::endl;
 #endif
+            }
+
+            if (!std::empty(reachableAreaDespiteInteraction)) {
+                std::vector<polygon_type> output;
+                assert(occMatrix[k][i].vertices.size() == 1 && reachableAreaDespiteInteraction.size() == 1 &&
+                       "occMatrix.vertices contains more elements than expected");
+                boost::geometry::intersection(occMatrix[k][i].vertices[0], reachableAreaDespiteInteraction[0], output);
+                occMatrix[k][i].vertices = output;
             }
 
             occMatrix[k][i].forLane.emplace_back(reachableLanes[i]);

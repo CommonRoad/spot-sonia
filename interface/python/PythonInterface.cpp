@@ -18,22 +18,22 @@
 ///     scenario, planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
 ///     planning_problem = list(planning_problem_set.planning_problem_dict.values())[0]
 ///     lanelets = scenario.lanelet_network.lanelets
-///     dynamicObstacles = scenario.dynamic_obstacles
+///     obstacles = scenario.obstacles
 ///     planning_list = [planning_problem]
 ///
-///     result = registerScenario(1, lanelets, dynamicObstacles, planning_list)
+///     result = registerScenario(1, lanelets, obstacles, planning_list)
 /// \endcode
 ///
 /// \param[in] ScenarioID Unique Id for differentiation between different Scenarios
 /// \param[in] py_lanelets Python-List of instances of the Commonroad class "Lanelet"
-/// \param[in] py_dynamicObstacles Python-List of instances of the Commonroad class "DynamicObstacle"
+/// \param[in] py_obstacles Python-List of instances of the Commonroad class "Obstacle"
 /// \param[in] py_planningProblem One instance of the Commonroad class "PlanningProblem" wrapped in a python-list
 /// \param[in] py_fieldOfView <b>[optional argument]</b> polygon as np.array (n x 2) describing the field of view of the
 /// ego vehicle
 ///
 /// \returns Integer that indicates if function terminated successfully
 /// \note Variables with python specific types contain a "py_" prefix
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_obstacles,
                             py::list &py_planningProblem, py::array_t<double> &py_fieldOfView) {
     // todo Possible to give parameters as const? (as c++ shouldn't change the python side)
 
@@ -54,10 +54,10 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
     //------------------------------- Lane creation  -------------------------------
     // Lanes are now created when constructing the scenario from transfered lanelets (by private member function)
 
-    //------------------------------- Dynamic obstacles  -------------------------------
-    // temporary pointer which stores translated dynamic obstacles
+    //------------------------------- Obstacles  -------------------------------
+    // temporary pointer which stores translated obstacles
     std::vector<std::shared_ptr<obstacle>> tempObstacleContainer{};
-    uint8_t ObstacleConversionFlag = TranslatePythonTypes::convertObstacles(py_dynamicObstacles, tempObstacleContainer);
+    uint8_t ObstacleConversionFlag = TranslatePythonTypes::convertObstacles(py_obstacles, tempObstacleContainer);
     if (ObstacleConversionFlag) {
         // Todo One undefined obstacle parameter brings the program to a stop --> Check if this is desired
         // Otherwise only give an error and proceed with next obstacle (or set default values)
@@ -107,11 +107,11 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
 /// \brief This function is called from the Python-interface to create a new scenario
 ///
 /// \overload
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_obstacles,
                             py::list &py_planningProblem) {
     // create dummy and call overlaoded py_registerScenario (default argument did not work with bindings)
     auto dummy_py_fieldOfView = py::array_t<double>();
-    py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
+    py_registerScenario(ScenarioID, py_lanelets, py_obstacles, py_planningProblem, dummy_py_fieldOfView);
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

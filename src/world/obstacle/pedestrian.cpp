@@ -285,7 +285,8 @@ polygon_type pedestrian::accOccPedestrian(double t, double dt) {
 
 // predicts the occupancy of the obstacle on the given map for the given time interval
 void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
+                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                                      const std::vector<obstacle *> &obstacles) {
 
     // get time interval properties
     float ts = timeInterval.startingTime;

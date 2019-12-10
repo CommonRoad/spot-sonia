@@ -217,22 +217,23 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
 ///
 ///     This function is called from the PythonInterface.cpp
 ///
-/// \param[in] py_dynamicObstacles = Commonroad version of obstacles
+/// \param[in] py_obstacles = Commonroad version of obstacles
 /// \param[in] ObstacleContainer = Container for SPOT version of the obstacles (filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacles,
+uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_obstacles,
                                                std::vector<std::shared_ptr<obstacle>> &ObstacleContainer) {
-    // loop through all the given dynamic obstacles and differentiate between different commonroad types
+    // loop through all the given py_obstacles and differentiate between different commonroad types
     // assign the corresponding C++ version of the obstacles
-    for (py::handle py_singleObstacle : py_dynamicObstacles) {
+    for (py::handle py_singleObstacle : py_obstacles) {
         //-----------------------------------------------------------
         // ToDo: Additionally revise how the default parameters of each class are set
+        py::object py_ObstacleRole = py_singleObstacle.attr("obstacle_role");
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
-        std::shared_ptr<dynamicObstacle> tempObstacle(
+        std::shared_ptr<obstacle> tempObstacle(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle type)
 
         // Vehicles get the shape rectangular and pedestrian a circle in SPOT
-        // The the subclasses of dynamicObstacle: vehicle and pedestrian have their own specific
+        // The subclasses of obstacle: vehicle and pedestrian have their own specific
         // implementations of "Compute occupancy core --> There either a rectangle or a circle is extracted from shape
         // Todo this implicit handling might not be advisable for the future (needs assumption, that here the corect
         // subclass of shape is assigned)
@@ -252,32 +253,40 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // circle)
         bool IsRectangle = true; // Only the pedestrians should be circle, otherwise all objects are rectangle
 
-        if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
-            tempObstacle = std::make_shared<passengerCar>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
-            tempObstacle = std::make_shared<truck>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("BUS"))) {
-            tempObstacle = std::make_shared<bus>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
-            tempObstacle = std::make_shared<priorityVehicle>();
-            //        ToDo: uncomment the lines below when commonroad-io supports motorcycles
-            //        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
-            //            tempObstacle = std::make_shared<motorcycle>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
-            tempObstacle = std::make_shared<bicycle>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
-            tempObstacle = std::make_shared<train>();
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
-            tempObstacle = std::make_shared<pedestrian>();
-            // Pedestrian always are assigned the shape "circle" (even if they were rectangles in Commonroad)
-            IsRectangle = false;
-        } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
-            std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
-            return 1;
+        if (py_ObstacleRole.is(py_ObstacleRole.attr("STATIC"))) {
+            tempObstacle = std::make_shared<staticObstacle>();
+        } else if (py_ObstacleRole.is(py_ObstacleRole.attr("DYNAMIC"))) {
+            if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
+                tempObstacle = std::make_shared<passengerCar>();
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
+                tempObstacle = std::make_shared<truck>();
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("BUS"))) {
+                tempObstacle = std::make_shared<bus>();
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
+                tempObstacle = std::make_shared<priorityVehicle>();
+                //        ToDo: uncomment the lines below when commonroad-io supports motorcycles
+                //        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
+                //            tempObstacle = std::make_shared<motorcycle>();
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
+                tempObstacle = std::make_shared<bicycle>();
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
+                tempObstacle = std::make_shared<train>();
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
+                tempObstacle = std::make_shared<pedestrian>();
+                // Pedestrian always are assigned the shape "circle" (even if they were rectangles in Commonroad)
+                IsRectangle = false;
+            } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
+                // ToDo: after prediction method for dynamicObstacle has been implemented, remove return and use
+                //  tempObstacle =  std::make_shared<dynamicObstacle>();
+                std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
+                return 1;
+            } else {
+                std::cout << "Received obstacle type ( " << py_ObstacleType << " ) is not supported." << std::endl;
+                return 1; // Don't know obstacle type
+            }
         } else {
-            std::cout << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
-                      << py_ObstacleType << std::endl;
-            return 1; // Don't know obstacle type
+            std::cout << "Received obstacle role ( " << py_ObstacleRole << " ) is not supported." << std::endl;
+            return 1;
         }
 
         //-----------------------------------------------------------
@@ -448,19 +457,23 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         //-----------------------------------------------------------
         // Assign Velocity (depending on uncertainty)
-        if (py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"), "start") &&
-            py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"), "end")) {
-            // Uncertain orientation: Intervall is given
-            double StartVelocity =
-                py_singleObstacle.attr("initial_state").attr("velocity").attr("start").cast<double>();
-            double EndVelocity = py_singleObstacle.attr("initial_state").attr("velocity").attr("end").cast<double>();
-            double MeanVelocity = (StartVelocity + EndVelocity) / 2.0;
+        if (auto tempDynamicObstacle = dynamic_cast<dynamicObstacle *>(tempObstacle.get())) {
+            if (py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"), "start") &&
+                py::hasattr(py_singleObstacle.attr("initial_state").attr("velocity"), "end")) {
+                // Uncertain orientation: Intervall is given
+                double StartVelocity =
+                    py_singleObstacle.attr("initial_state").attr("velocity").attr("start").cast<double>();
+                double EndVelocity =
+                    py_singleObstacle.attr("initial_state").attr("velocity").attr("end").cast<double>();
+                double MeanVelocity = (StartVelocity + EndVelocity) / 2.0;
 
-            tempObstacle->setVelocity(MeanVelocity);
-            tempObstacle->setVelocityError(abs(MeanVelocity - StartVelocity));
-        } else {
-            // No uncertainty: get one value
-            tempObstacle->setVelocity(py_singleObstacle.attr("initial_state").attr("velocity").cast<double>());
+                tempDynamicObstacle->setVelocity(MeanVelocity);
+                tempDynamicObstacle->setVelocityError(abs(MeanVelocity - StartVelocity));
+            } else {
+                // No uncertainty: get one value
+                tempDynamicObstacle->setVelocity(
+                    py_singleObstacle.attr("initial_state").attr("velocity").cast<double>());
+            }
         }
 
         //-----------------------------------------------------------

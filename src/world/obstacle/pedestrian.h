@@ -111,7 +111,8 @@ class pedestrian : public dynamicObstacle {
     // Implementation of virtual functions (forced by parent class)
     // predicts the occupancy of the obstacle on the given map for the given time interval
     void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
+                              const std::vector<obstacle *> &obstacles);
 
     // determines if there is a possible intersection with the ego vehicle for the time horizon
     bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);

@@ -7,6 +7,7 @@
 void staticObstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                           timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets,
                                           const std::vector<obstacle *> &obstacles) {
+    // ToDo: decide if required and then revise
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
     std::vector<std::vector<vertice>> verticesM1;
 

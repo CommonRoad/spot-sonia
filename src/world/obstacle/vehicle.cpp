@@ -649,56 +649,44 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         std::cout << std::endl;
 #endif
 
-        // remove parts of the lane that are not reachable due to static obstacles
+        // compute the parts of the current reachableLanes[i] that are not blocked due to static obstacles
         mpolygon_t reachableAreaDespiteInteraction;
-        if (this->getCompute_Occ_Static_Interaction() && !v_adjacentLanelets) { // overtaking not possible
-                for (const auto obstacle : obstacles) {
-                    if (const auto blockingObstacle = dynamic_cast<staticObstacle *>(obstacle)) {
-                        std::cout << "trying static obst: " << std::to_string(blockingObstacle->getId())
-                                  << " with InLane id " << blockingObstacle->getInLane()[0]->getId()
-                                  << ", while reachableLanes[i] id " << reachableLanes[i]->getId() << '\n';
-                        std::vector<lane *> inLaneBlockingObstacle =
-                            blockingObstacle->getInLane(); // required since pybind causes segfault otherwise
-                        auto sharedLane = std::find_if(inLaneBlockingObstacle.begin(), inLaneBlockingObstacle.end(),
-                                                       [reachableLanes, i](const auto &inLane) {
-                                                           std::cout << "trying inLane " << inLane->getId() << '\n';
-                                                           return inLane->getId() == reachableLanes[i]->getId();
-                                                       });
-                        if (sharedLane != inLaneBlockingObstacle.end()) {
-                            std::cout << "found sharedLane with id = " << std::to_string((*sharedLane)->getId())
-                                      << " and lanelet id "
-                                      << std::to_string((*sharedLane)->getAssLanelets()[0]->getId())
-                                      << " with center: [" << (*sharedLane)->getCenterVertices()[0].x << ", "
-                                      << (*sharedLane)->getCenterVertices()[0].y << "] \n";
-                            auto pos = vertice{blockingObstacle->getXpos(), blockingObstacle->getYpos()};
-                            size_t iPath = findVerticeOfPosition(pos, (*sharedLane)->getCenterVertices());
-                            double projectedDist = calcProjectedDistance(iPath, (*sharedLane)->getCenterVertices(),
-                                                                         (*sharedLane)->getCenterDistances(), pos);
-                            const auto shape = dynamic_cast<rectangle *>(blockingObstacle->getShape());
-                            double lowerBound = projectedDist - shape->getLength() / 2;
-                            double upperBound = 9999999;
-                            std::cout << "calling followCenterLine with iPath: " << iPath << ", at ["
-                                      << (*sharedLane)->getCenterVertices()[iPath].x << ", "
-                                      << (*sharedLane)->getCenterVertices()[iPath].y << "], while obstacle center is ["
-                                      << blockingObstacle->getXpos() << ", " << blockingObstacle->getYpos()
-                                      << "], lowerBound = " << lowerBound << '\n';
-                            reachableAreaDespiteInteraction = followCenterLine(
-                                reachableLanes[i], iPath, lowerBound, upperBound, false, -1, vertice{0, 0}, true);
-
-                            std::cout << "reachableAreaDespiteInteraction: size = "
-                                      << reachableAreaDespiteInteraction.size() << " and area "
-                                      << boost::geometry::area(reachableAreaDespiteInteraction[0]) << '\n';
-                            // occMatrix[k][i].vertices = reachableAreaDespiteInteraction;
-                            // std::vector<polygon_type> output;
-                            // boost::geometry::intersection(occMatrix[k][i].vertices[0],
-                            //                              reachableAreaDespiteInteraction[0], output);
-                            // std::swap(occMatrix[k][i].vertices[0], output[0]);
-                        }
-                        std::cout << "end obst: " << std::to_string(obstacle->getId()) << std::endl;
+        if (this->getCompute_Occ_Static_Interaction() && !v_adjacentLanelets) { // overtaking is not possible
+            for (const auto obstacle : obstacles) {
+                if (const auto blockingObstacle = dynamic_cast<staticObstacle *>(obstacle)) {
+#if DEBUG == 1
+                    std::cout << "trying interaction with static obst " << std::to_string(blockingObstacle->getId())
+                              << " with InLane[0] id " << blockingObstacle->getInLane()[0]->getId()
+                              << ", while reachableLanes[i] id " << reachableLanes[i]->getId() << '\n';
+#endif
+                    const std::vector<lane *> inLaneBlockingObstacle =
+                        blockingObstacle->getInLane(); // require tmp assignment since pybind causes segfault otherwise
+                    auto sharedLane = std::find_if(inLaneBlockingObstacle.begin(), inLaneBlockingObstacle.end(),
+                                                   [reachableLanes, i](const auto &inLane) {
+                                                       return inLane->getId() == reachableLanes[i]->getId();
+                                                   });
+                    if (sharedLane != inLaneBlockingObstacle.end()) {
+                        auto pos = vertice{blockingObstacle->getXpos(), blockingObstacle->getYpos()};
+                        size_t iPath = findVerticeOfPosition(pos, (*sharedLane)->getCenterVertices());
+                        double projectedDist = calcProjectedDistance(iPath, (*sharedLane)->getCenterVertices(),
+                                                                     (*sharedLane)->getCenterDistances(), pos);
+                        const auto shape = dynamic_cast<rectangle *>(blockingObstacle->getShape());
+                        // the vehicle is not allowed to penetrate nor to be anywhere in front of the static obstacle
+                        double lowerBound = projectedDist - shape->getLength() / 2;
+                        double upperBound = 9999999;
+#if DEBUG == 1
+                        std::cout << "calling followCenterLine with iPath: " << iPath << ", at ["
+                                  << (*sharedLane)->getCenterVertices()[iPath].x << ", "
+                                  << (*sharedLane)->getCenterVertices()[iPath].y << "], while obstacle center is ["
+                                  << blockingObstacle->getXpos() << ", " << blockingObstacle->getYpos()
+                                  << "], lowerBound = " << lowerBound << '\n';
+#endif
+                        reachableAreaDespiteInteraction = followCenterLine(reachableLanes[i], iPath, lowerBound,
+                                                                           upperBound, false, -1, vertice{0, 0}, true);
                     }
                 }
             }
-
+        }
 
         bool skip = false;              // skip subsequent time steps
         ssize_t time_inFrontOfEgo = -1; // for M3: time when the vehicle can be legally in front of the ego vehicle
@@ -930,12 +918,10 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             }
 
             if (!std::empty(reachableAreaDespiteInteraction)) {
-                std::cout << "size occMatrix[k][i].vertices: " << occMatrix[k][i].vertices.size() << '\n';
-                // occMatrix[k][i].vertices = reachableAreaDespiteInteraction;
                 std::vector<polygon_type> output;
+                assert(occMatrix[k][i].vertices.size() == 1 && reachableAreaDespiteInteraction.size() == 1 &&
+                       "occMatrix.vertices contains more elements than expected");
                 boost::geometry::intersection(occMatrix[k][i].vertices[0], reachableAreaDespiteInteraction[0], output);
-                // std::swap(occMatrix[k][i].vertices[0], output[0]);
-                std::cout << "size output: " << output.size() << '\n';
                 occMatrix[k][i].vertices = output;
             }
 

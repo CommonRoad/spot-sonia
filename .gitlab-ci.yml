@@ -4,14 +4,14 @@ stages:
 
 build-standalone:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - cmake .
     - cmake --build . --target spot_exec
 
 build-test:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - cmake .
     - cmake --build . --target spot_test
@@ -22,7 +22,7 @@ build-test:
 
 build-coverage:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - cmake .
     - cmake --build . --target spot_coverage
@@ -45,16 +45,16 @@ build-ros:
 
 build-python:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - python3 -m pip install commonroad-io
     - python3 setup.py build_ext -i
 
 test:
   stage: test
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
-    - ./spot_test -r junit > test_results.xml
+    - ./spot_test -r junit | test_results.xml
   dependencies:
     - build-test
   artifacts:
@@ -63,7 +63,7 @@ test:
 
 coverage:
   stage: test
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
   dependencies:

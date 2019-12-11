@@ -8,14 +8,15 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 
 #Setting the configuration type
 # Default is release configuration
-add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
-message("Build configuration = RELEASE")
-
-if (CMAKE_BUILD_TYPE MATCHES "Debug")
+if (CMAKE_BUILD_TYPE MATCHES "Release")
+    add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
+    message("Build configuration = RELEASE")
+else ()
     add_definitions(-DDEBUG_CONFIG=true)
     add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
     message("Build configuration = DEBUG")
 endif ()
+
 
 find_package(OpenMP)
 if (OPENMP_FOUND)

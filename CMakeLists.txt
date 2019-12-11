@@ -27,8 +27,8 @@ elseif (CMAKE_BUILD_TYPE MATCHES "Debug")
 else()
     message("Parameter for the build configuration should be provided!"
 	    "\nOptions:"
-	    "\ncmake -DCMAKE_BUILD_TYPE=Release ."
-	    "\ncmake -DCMAKE_BUILD_TYPE=Debug ." )
+	    "\nmake debug"
+	    "\nmake release")
     return()
 endif ()
 

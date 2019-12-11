@@ -6,17 +6,31 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 #SET(CMAKE_C_COMPILER /usr/bin/clang-6.0)
 #SET(CMAKE_CXX_COMPILER /usr/bin/clang++-6.0)
 
+ADD_CUSTOM_TARGET(debug
+  COMMAND ${CMAKE_COMMAND} -DCMAKE_BUILD_TYPE=Debug ${CMAKE_SOURCE_DIR}
+  COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target all
+)
+
+ADD_CUSTOM_TARGET(release
+  COMMAND ${CMAKE_COMMAND} -DCMAKE_BUILD_TYPE=Release ${CMAKE_SOURCE_DIR}
+  COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target all
+)
+
 #Setting the configuration type
-# Default is debug configuration
 if (CMAKE_BUILD_TYPE MATCHES "Release")
     add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
     message("Build configuration = RELEASE")
-else ()
+elseif (CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG_CONFIG=true)
-    add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer -O3)
+    add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer)
     message("Build configuration = DEBUG")
+else()
+    message("Parameter for the build configuration should be provided!"
+	    "\nOptions:"
+	    "\ncmake -DCMAKE_BUILD_TYPE=Release ."
+	    "\ncmake -DCMAKE_BUILD_TYPE=Debug ." )
+    return()
 endif ()
-
 
 find_package(OpenMP)
 if (OPENMP_FOUND)

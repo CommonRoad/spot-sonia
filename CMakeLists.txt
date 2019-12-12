@@ -45,7 +45,7 @@ if (VARIANT STREQUAL STANDALONE)
         "src/unitTests/suites/*.cpp"
     )
 
-    # Add support for std::filesystem for older compilers
+    cmake_minimum_required(VERSION 3.5)
 	find_package(Boost REQUIRED COMPONENTS filesystem)
 	include_directories( ${Boost_INCLUDE_DIRS} )
     # Set the output folder where your program will be created
@@ -54,7 +54,6 @@ if (VARIANT STREQUAL STANDALONE)
 
     add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
-	# target_link_libraries (spot_exec ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY})
 	target_link_libraries (spot_exec Boost::filesystem)
 
     if(CMAKE_COMPILER_IS_GNUCXX)

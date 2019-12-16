@@ -40,12 +40,15 @@ void track::constructOuterPolygon() {
 		bg::envelope(outerPolygon, boundingBox); // set bounding box
 	}
 }
-uint8_t validOrientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError) {
+uint8_t validOrientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError,
+								std::pair<double, double> validTrackOrientations) {
+	double sameTrackOrientation = validTrackOrientations.first;
+	double oppositeTrackOrientation = validTrackOrientations.second;
 	if (M_PI - std::abs(std::abs(obstacleOrientation - laneletOrientation) - M_PI) <
-		config::sameTrackOrientation + orientationError) {
+		sameTrackOrientation + orientationError) {
 		return SAME_IN_LANELET;
 	} else if ((M_PI - std::abs(std::abs(obstacleOrientation - laneletOrientation) - M_PI) >
-				config::oppositeTrackOrientation + orientationError)) {
+				oppositeTrackOrientation + orientationError)) {
 		// TODO: create test for this else branch
 		return OPPOSITE_IN_LANELET;
 	}

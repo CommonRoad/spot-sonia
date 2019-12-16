@@ -64,21 +64,19 @@ Optionally, if you require the handling of uncertain intial states, copy the fil
 
 This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
-1. Compile the project: 
-
-For release build config:
+1. Create build files for the release configuration:
 
        $ cmake -DCMAKE_BUILD_TYPE=Release .
 
-For debug build config:
+1. Alternatively, create build files for the debug configuration:
 
        $ cmake -DCMAKE_BUILD_TYPE=Debug .
-       
-Then:
 
-        $ make spot_exec .
+2. Build the executable (if you want to build other targets, replace `spot_exec` accordingyl):
 
-2. Run spot:
+        $ make spot_exec
+
+3. Run spot:
 
        $ ./spot_exec
 

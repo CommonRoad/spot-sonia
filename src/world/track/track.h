@@ -10,9 +10,9 @@
 #include <algorithm>
 
 #ifndef LANELET_ORIENTATIONS
-#define NOT_IN_LANELET 0
-#define OPPOSITE_IN_LANELET 1
-#define SAME_IN_LANELET 2
+#define NOT_IN_TRACK 0
+#define OPPOSITE_IN_TRACK 1
+#define SAME_IN_TRACK 2
 #endif
 
 namespace bg = boost::geometry;
@@ -56,7 +56,8 @@ class track {
  *
  * @return     Either not in lanelet, in lanelet but opposite direction or in lanelet with same direction.
  */
-uint8_t validOrientationToLanelet(double obstacleOrientation, double laneletOrientation, double orientationError);
+uint8_t validOrientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError,
+								std::pair<double, double> &validTrackOrientations);
 
 /**
  * @brief      Find all tracks that intersect with a polygon.

@@ -35,6 +35,7 @@ file(GLOB_RECURSE spot_files
     "src/inputs/XMLReader.h"
     "src/inputs/XMLReader.cpp"
     "src/auxiliaryDefs/*.h"
+	"src/auxiliaryDefs/*.cpp"
 )
 
 set(VARIANT "STANDALONE" CACHE STRING "Variant to build. Can be one of STANDALONE, ROS, ROSBMW (not yet implemented), PYTHON")

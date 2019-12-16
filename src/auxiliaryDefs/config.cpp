@@ -11,6 +11,6 @@ uint8_t config::updateProperties(const std::string &name, const std::variant<boo
     return 0;
 }
 
-const std::pair<double, double> config::getValidTrackOrientations() const {
+std::pair<double, double> config::getValidTrackOrientations() const {
     return std::pair<double, double>(sameTrackOrientation, oppositeTrackOrientation);
 }

@@ -1,4 +1,5 @@
 #include "lanelet_operations.h"
+#include "../../auxiliaryDefs/config.h"
 
 #include "../../geometry/geometricOperations.h"
 #include "../../geometry/rectangle.h"
@@ -80,20 +81,38 @@ bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *inters
     // if obstacle intersects with any lanelet --> obstacle is in road network
 
     vertice pos = vertice{obj->getXpos(), obj->getYpos()};
+    config conf = config();
+    std::pair<double, double> validOrientations = conf.getValidTrackOrientations();
     for (i = 0; i < intersectionLanelets->size(); i++) {
         // calculate orientation of lanelet at obstacle position
         orientation = calcAngleOfVerticesAtPosition((*intersectionLanelets)[i]->getCenterVertices(), pos);
 
+        size_t relationToLanelet =
+            validOrientationToTrack(obstacleOrientation, orientation, obj->getOrientationError(), validOrientations);
         // obstacle is only in a lanelet if it has approx. the same orientation
-        if (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) <
-            M_PI / 5 + obj->getOrientationError()) {
-            inLanelet->emplace_back((*intersectionLanelets)[i]);
-        } else if (inLanelet->empty() && (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) >
-                                          4 * M_PI / 5 + obj->getOrientationError())) {
-            // oppositeLanelets.emplace_back((*lanelets)[i]);
-            // TODO: create test for this else branch
+        // if (condition) {
+
+        // }
+        switch (relationToLanelet) {
+        case OPPOSITE_IN_TRACK: {
             oppositeLanelets.emplace_back((*intersectionLanelets)[i]);
+            break;
         }
+        case SAME_IN_TRACK: {
+            inLanelet->emplace_back((*intersectionLanelets)[i]);
+            break;
+        }
+        default:
+            break;
+        }
+        // if (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) <
+        //     M_PI / 5 + obj->getOrientationError()) {
+        //     inLanelet->emplace_back((*intersectionLanelets)[i]);
+        // } else if (inLanelet->empty() && (M_PI - std::abs(std::abs(obstacleOrientation - orientation) - M_PI) >
+        //                                   4 * M_PI / 5 + obj->getOrientationError())) {
+        //     // oppositeLanelets.emplace_back((*lanelets)[i]);
+        //     // TODO: create test for this else branch
+        // }
     }
 
     if (inLanelet->empty()) {

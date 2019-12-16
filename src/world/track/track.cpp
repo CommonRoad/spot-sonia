@@ -41,16 +41,16 @@ void track::constructOuterPolygon() {
 	}
 }
 uint8_t validOrientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError,
-								std::pair<double, double> validTrackOrientations) {
+								std::pair<double, double> &validTrackOrientations) {
 	double sameTrackOrientation = validTrackOrientations.first;
 	double oppositeTrackOrientation = validTrackOrientations.second;
 	if (M_PI - std::abs(std::abs(obstacleOrientation - laneletOrientation) - M_PI) <
 		sameTrackOrientation + orientationError) {
-		return SAME_IN_LANELET;
+		return SAME_IN_TRACK;
 	} else if ((M_PI - std::abs(std::abs(obstacleOrientation - laneletOrientation) - M_PI) >
 				oppositeTrackOrientation + orientationError)) {
 		// TODO: create test for this else branch
-		return OPPOSITE_IN_LANELET;
+		return OPPOSITE_IN_TRACK;
 	}
-	return NOT_IN_LANELET;
+	return NOT_IN_TRACK;
 }

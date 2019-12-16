@@ -8,11 +8,17 @@
 #include "main.h"
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
+#include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
 
 int main(int argc, char **argv) {
+    // By default, logging is OFF. Use Journal class as depicted below to print the logs.
+    // If compile configuration is DEBUG, then default value for logging mode is also ON(true).
+    /*
+    Journal::getJournal()->setLoggingMode(true);
+     */
 
     std::string xmlFileName, xmlFilePath;
     xmlFileName = "DEU_Muc-3_1_T-1";

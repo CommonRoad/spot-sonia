@@ -4,9 +4,8 @@
 #include "../../prediction/occupancyCalculation.h"
 #include <typeinfo>
 
+#include "../Journal.h"
 #include <chrono>
-
-#define DEBUG 0
 
 #define max(a, b)                                                                                                      \
     ({                                                                                                                 \
@@ -115,12 +114,11 @@ void dynamicObstacle::manageConstraints() {
 
     // if speed of obstacle is higher than its v_max, set v_max to actual speed
     if (std::abs(this->getVelocity()) + this->getVelocityError() > this->getVmax()) {
-#if DEBUG == 1
-        std::cout << "The speed of obstacle " << this->getId()
-                  << " (v = " << std::abs(this->getVelocity()) + this->getVelocityError()
-                  << ") is higher than its parameterized maximum speed (v_max = " << this->getVmax() << ")."
-                  << std::endl;
-#endif
+        Journal::getJournal()->addLog(
+            "The speed of obstacle " + std::to_string(this->getId()) +
+            " (v = " + std::to_string(std::abs(this->getVelocity()) + this->getVelocityError()) +
+            ") is higher than its parameterized maximum speed (v_max = " + std::to_string(this->getVmax()) + ").");
+
         this->setVmax(std::abs(this->getVelocity()) + this->getVelocityError());
 
         this->setViolatedCvmax(true); // set flag for violation of assumption
@@ -131,12 +129,11 @@ void dynamicObstacle::manageConstraints() {
      * to actual acceleration
      */
     if (std::abs(this->getAcceleration()) + this->getAccelerationError() > this->getAmax()) {
-#if DEBUG == 1
-        std::cout << "The acceleration of obstacle " << this->getId()
-                  << " (a = " << std::abs(this->getAcceleration()) + this->getAccelerationError()
-                  << " is higher than its "
-                  << "maximum allowed acceleration (a_max = " << this->getAmax() << ")." << std::endl;
-#endif
+        Journal::getJournal()->addLog(
+            "The acceleration of obstacle " + std::to_string(this->getId()) +
+            " (a = " + std::to_string((std::abs(this->getAcceleration()) + this->getAccelerationError())) +
+            " is higher than its " + "maximum allowed acceleration (a_max = " + std::to_string(this->getAmax()) + ").");
+
         this->setAmax(std::abs(this->getAcceleration()) + this->getAccelerationError());
 
         this->setViolatedCamax(true); // set flag for violation of assumption

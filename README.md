@@ -64,14 +64,21 @@ Optionally, if you require the handling of uncertain intial states, copy the fil
 
 This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
-1. Compile the project: 
+1. Create build files for the release configuration:
 
-        $ cmake .
-        $ cmake --build . --target spot_exec
+       $ cmake -DCMAKE_BUILD_TYPE=Release .
 
-2. Run spot:
+1. Alternatively, create build files for the debug configuration:
 
-        $ ./spot_exec
+       $ cmake -DCMAKE_BUILD_TYPE=Debug .
+
+2. Build the executable (if you want to build other targets, replace `spot_exec` accordingyl):
+
+        $ make spot_exec
+
+3. Run spot:
+
+       $ ./spot_exec
 
 
 ## Installation for ROS
@@ -154,7 +161,6 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 
 **Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
-
 
 # 2. Development
 

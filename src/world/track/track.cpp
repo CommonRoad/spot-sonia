@@ -1,4 +1,5 @@
 #include "track.h"
+#include "../../auxiliaryDefs/config.h"
 
 namespace bg = boost::geometry;
 
@@ -35,8 +36,18 @@ void track::constructOuterPolygon() {
 		bg::simplify(polygon, outerPolygon, 0.01);
 		bg::unique(outerPolygon);
 		bg::correct(outerPolygon);
-		// outerPolygon = polygon;
 
 		bg::envelope(outerPolygon, boundingBox); // set bounding box
 	}
+}
+uint8_t validOrientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError) {
+	if (M_PI - std::abs(std::abs(obstacleOrientation - laneletOrientation) - M_PI) <
+		config::sameTrackOrientation + orientationError) {
+		return SAME_IN_LANELET;
+	} else if ((M_PI - std::abs(std::abs(obstacleOrientation - laneletOrientation) - M_PI) >
+				config::oppositeTrackOrientation + orientationError)) {
+		// TODO: create test for this else branch
+		return OPPOSITE_IN_LANELET;
+	}
+	return NOT_IN_LANELET;
 }

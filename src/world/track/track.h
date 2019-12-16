@@ -9,6 +9,12 @@
 #include "../../auxiliaryDefs/structs.h"
 #include <algorithm>
 
+#ifndef LANELET_ORIENTATIONS
+#define NOT_IN_LANELET 0
+#define OPPOSITE_IN_LANELET 1
+#define SAME_IN_LANELET 2
+#endif
+
 namespace bg = boost::geometry;
 
 class track {
@@ -43,6 +49,14 @@ class track {
 	box boundingBox;           // Boost bounding box of the lanelet
 	std::vector<vertice> centerVertices;
 };
+/**
+ * @brief      Determine whether an obstacle is in a lanelet using its orientation.
+ *
+ * @param      TODO
+ *
+ * @return     Either not in lanelet, in lanelet but opposite direction or in lanelet with same direction.
+ */
+uint8_t validOrientationToLanelet(double obstacleOrientation, double laneletOrientation, double orientationError);
 
 /**
  * @brief      Find all tracks that intersect with a polygon.

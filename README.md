@@ -62,23 +62,25 @@ Optionally, if you require the handling of uncertain intial states, copy the fil
 
 ## Installation SPOT-Standalone
 
-This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
+This guide demonstrates how to compile spot as standalone executable. For a given CommonRoad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
-1. Create build files for the release configuration:
+1. Create build files:
 
-       $ cmake -DCMAKE_BUILD_TYPE=Release .
+    - for the release configuration:
 
-1. Alternatively, create build files for the debug configuration:
+            $ cmake -DCMAKE_BUILD_TYPE=Release .
 
-       $ cmake -DCMAKE_BUILD_TYPE=Debug .
+    - or alternatively for the debug configuration:
 
-2. Build the executable (if you want to build other targets, replace `spot_exec` accordingyl):
+            $ cmake -DCMAKE_BUILD_TYPE=Debug .
+
+2. Build the executable (if you want to build other targets, replace `spot_exec` accordingly):
 
         $ make spot_exec
 
-3. Run spot:
+3. Run spot with a specific CommonRoad xml-file (where filename includes the relative path to the file):
 
-       $ ./spot_exec
+        $ ./spot_exec filename.xml
 
 
 ## Installation for ROS

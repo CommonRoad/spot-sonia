@@ -4,14 +4,17 @@
  *  Created on: 02.01.2018>
  *      Author: Sebastian
  */
+#include <boost/filesystem.hpp>
 
-#include "main.h"
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
+#include "main.h"
+
+namespace fs = boost::filesystem;
 
 int main(int argc, char **argv) {
     // By default, logging is OFF. Use Journal class as depicted below to print the logs.
@@ -21,10 +24,20 @@ int main(int argc, char **argv) {
      */
 
     std::string xmlFileName, xmlFilePath;
-    xmlFileName = "DEU_Muc-3_1_T-1";
-    xmlFilePath = "unittest_data/";
-    xmlFilePath += xmlFileName;
-    xmlFilePath += ".xml";
+    if (argc == 2) {
+        xmlFilePath = argv[1];
+        xmlFileName = fs::path(xmlFilePath).stem().string();
+    } else if (argc == 1) {
+        xmlFileName = "DEU_Muc-3_1_T-1";
+        xmlFilePath = "unittest_data/";
+        xmlFilePath += xmlFileName;
+        xmlFilePath += ".xml";
+    } else {
+        std::cout << "Usage: " << argv[0] << " [file]" << std::endl;
+        exit(1);
+    }
+
+    std::cout << "Using file " << xmlFilePath << std::endl;
 
     timeStruct timeHorizon{0.0, 0.1, 1.0};
 

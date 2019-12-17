@@ -3,8 +3,28 @@
 //######################################################################################################################
 
 #include "PythonInterface.h"
+#include "../../src/world/Journal.h"
 #include "TranslatePythonTypes.h"
 #include <cmath>
+
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief This function is called from the Python-interface to set debug mode to store and display log messages
+///
+///     Create a new scenarios (multiple ones can be hold by SPOT at the same time
+///     A new instance of the class defined in \ref Scenario.h is build.
+///     Needs information for Lanelets, Obstacles and egoVehicle
+///
+///
+/// \param[in] Boolean variable to set debug mode to false or true
+///
+uint8_t py_setLoggingMode(py::int_ flag) {
+    if (flag == 1) {
+        Journal::getJournal()->setLoggingMode(true);
+    } else {
+        Journal::getJournal()->setLoggingMode(false);
+    }
+    return 0;
+}
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function is called from the Python-interface to create a new scenario

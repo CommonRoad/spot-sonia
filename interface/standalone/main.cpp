@@ -8,6 +8,7 @@
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
+#include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
@@ -16,6 +17,11 @@
 namespace fs = boost::filesystem;
 
 int main(int argc, char **argv) {
+    // By default, logging is OFF. Use Journal class as depicted below to print the logs.
+    // If compile configuration is DEBUG, then default value for logging mode is also ON(true).
+    /*
+    Journal::getJournal()->setLoggingMode(true);
+     */
 
     std::string xmlFileName, xmlFilePath;
     if (argc == 2) {

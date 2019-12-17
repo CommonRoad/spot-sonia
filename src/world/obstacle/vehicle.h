@@ -5,8 +5,8 @@
 #ifndef HEADER_VEHICLE
 #define HEADER_VEHICLE
 
-#include "../lane/lane_operations.h"
 #include "../../auxiliaryDefs/default_obstacle_parameters.h"
+#include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
 #include <limits>
 

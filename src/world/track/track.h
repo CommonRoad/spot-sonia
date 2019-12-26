@@ -8,7 +8,6 @@
 
 #include "../../auxiliaryDefs/structs.h"
 #include <algorithm>
-#include <variant>
 
 const size_t PARTIALLY_CONTAINED = 1;
 const size_t COMPLETELY_CONTAINED = 2;
@@ -40,9 +39,6 @@ class track {
     virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
 
     void constructOuterPolygon(); // construct outer shape from borders
-
-    // bool checkIntersection(std::variant<polygon_type, point_type> &intersectingObject, size_t intersection_flags)
-    // const;
 
     const bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
     const bool checkIntersection(const point_type &point, size_t intersection_flag) const;

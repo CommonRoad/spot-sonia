@@ -1642,7 +1642,6 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
             polygon_temp.outer()[idx_poly] =
                 point_type{lanelet_temp->getLeftBorder()[0].x, lanelet_temp->getLeftBorder()[0].y};
         }
-        // boost::geometry::intersects(occ, lanelets[i]->getOuterPolygon())
 
         if (boost::geometry::intersects(occ, polygon_temp)) {
 

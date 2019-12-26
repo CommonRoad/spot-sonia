@@ -10,7 +10,6 @@
 #include <algorithm>
 #include <variant>
 
-const size_t POINT_CONTAINED = 0;
 const size_t PARTIALLY_CONTAINED = 1;
 const size_t COMPLETELY_CONTAINED = 2;
 
@@ -19,36 +18,42 @@ namespace bg = boost::geometry;
 class track {
 
   public:
-	virtual ~track() {}
+    virtual ~track() {}
 
-	/*
-	 * setter functions
-	 */
-	void setId(const size_t num);
+    /*
+     * setter functions
+     */
+    void setId(const size_t num);
 
-	virtual void setCenterVertices(const std::vector<vertice> &vertices) = 0;
-	virtual void setLeftBorderVertices(const std::vector<vertice> &vertices) = 0;
-	virtual void setRightBorderVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setCenterVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setLeftBorderVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setRightBorderVertices(const std::vector<vertice> &vertices) = 0;
 
-	/*
-	 * getter functions
-	 */
-	size_t getId() const;
-	box getBoundingBox() const;
-	virtual const polygon_type &getOuterPolygon() const;
-	virtual const std::vector<vertice> &getCenterVertices() const = 0;
-	virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
-	virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
+    /*
+     * getter functions
+     */
+    size_t getId() const;
+    box getBoundingBox() const;
+    virtual const polygon_type &getOuterPolygon() const;
+    virtual const std::vector<vertice> &getCenterVertices() const = 0;
+    virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
+    virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
 
-	void constructOuterPolygon(); // construct outer shape from borders
+    void constructOuterPolygon(); // construct outer shape from borders
 
-	bool checkIntersection(std::variant<polygon_type, point_type> &intersectingObject, size_t intersection_flags) const;
+    // bool checkIntersection(std::variant<polygon_type, point_type> &intersectingObject, size_t intersection_flags)
+    // const;
+
+    const bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
+    const bool checkIntersection(const point_type &point, size_t intersection_flag) const;
 
   protected:
-	size_t id;
-	polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
-	box boundingBox;           // Boost bounding box of the lanelet
-	std::vector<vertice> centerVertices;
+    size_t id;
+    polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
+    box boundingBox;           // Boost bounding box of the lanelet
+    std::vector<vertice> centerVertices;
+
+    template <typename T> const inline bool applyIntersectionTesting(const T &intersecting) const;
 };
 
 /**
@@ -64,7 +69,7 @@ class track {
  * @return     The tracks which intersect with the polygon.
  */
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape);
+std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon_type &polygonShape);
 
 /**
  * @brief      Find all tracks that are at a certain position.

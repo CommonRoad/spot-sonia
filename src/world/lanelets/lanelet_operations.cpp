@@ -57,8 +57,7 @@ std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicu
     // also delete lanelet from lanelets, it is not considered anymore
 
     for (auto it = lanelets->begin(); it != lanelets->end();) {
-        if (boost::geometry::intersects(*polygonShape, (*it)->getBoundingBox()) &&
-            boost::geometry::intersects(*polygonShape, (*it)->getOuterPolygon())) {
+		if((*it)->checkIntersection(*polygonShape, PARTIALLY_CONTAINED)){
             intersectionLanelets.emplace_back(*it);
             it = lanelets->erase(it);
         } else {

@@ -1,4 +1,5 @@
 #include "track.h"
+#include <boost/geometry/algorithms/detail/intersects/interface.hpp>
 
 namespace bg = boost::geometry;
 
@@ -12,52 +13,51 @@ box track::getBoundingBox() const { return boundingBox; }
 
 void track::constructOuterPolygon() {
 
-	const std::vector<vertice> &leftBorderTemp = this->getLeftBorderVertices();
-	const std::vector<vertice> &rightBorderTemp = this->getRightBorderVertices();
+    const std::vector<vertice> &leftBorderTemp = this->getLeftBorderVertices();
+    const std::vector<vertice> &rightBorderTemp = this->getRightBorderVertices();
 
-	if (!leftBorderTemp.empty()) {
+    if (!leftBorderTemp.empty()) {
 
-		ssize_t i, idx = 0;
-		// int idx = 0;
-		polygon_type polygon;
-		polygon.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
+        ssize_t i, idx = 0;
+        // int idx = 0;
+        polygon_type polygon;
+        polygon.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
 
-		for (i = 0; i < leftBorderTemp.size(); i++) {
-			polygon.outer()[idx] = point_type{leftBorderTemp[i].x, leftBorderTemp[i].y};
-			idx++;
-		}
-		for (i = rightBorderTemp.size() - 1; i >= 0; i--) {
-			polygon.outer()[idx] = point_type{rightBorderTemp[i].x, rightBorderTemp[i].y};
-			idx++;
-		}
-		polygon.outer().back() = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};
+        for (i = 0; i < leftBorderTemp.size(); i++) {
+            polygon.outer()[idx] = point_type{leftBorderTemp[i].x, leftBorderTemp[i].y};
+            idx++;
+        }
+        for (i = rightBorderTemp.size() - 1; i >= 0; i--) {
+            polygon.outer()[idx] = point_type{rightBorderTemp[i].x, rightBorderTemp[i].y};
+            idx++;
+        }
+        polygon.outer().back() = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};
 
-		bg::simplify(polygon, outerPolygon, 0.01);
-		bg::unique(outerPolygon);
-		bg::correct(outerPolygon);
-		bg::envelope(outerPolygon, boundingBox); // set bounding box
-	}
+        bg::simplify(polygon, outerPolygon, 0.01);
+        bg::unique(outerPolygon);
+        bg::correct(outerPolygon);
+        bg::envelope(outerPolygon, boundingBox); // set bounding box
+    }
 }
 
-bool track::checkIntersection(std::variant<polygon_type, point_type> &intersectingObject,
-									size_t intersection_flag) const {
-	switch (intersection_flag) {
-	case POINT_CONTAINED: {
-		polygon_type polygonPos;
-		bg::append(polygonPos, std::get<point_type>(intersectingObject));
-		return bg::intersects(polygonPos, this->getOuterPolygon());
-		break;
-	}
-	case PARTIALLY_CONTAINED: {
+template <typename T> const inline bool track::applyIntersectionTesting(const T &intersecting) const {
+    return bg::intersects(intersecting, this->getBoundingBox()) &&
+           bg::intersects(intersecting, this->getOuterPolygon());
+}
 
-		return bg::intersects(std::get<polygon_type>(intersectingObject), this->getOuterPolygon());
-		break;
-	}
-	case COMPLETELY_CONTAINED: {
-		return bg::within(this->getOuterPolygon(), std::get<polygon_type>(intersectingObject));
-		break;
-	}
-	default:
-		return false;
-	}
+const bool track::checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const {
+    switch (intersection_flag) {
+    case PARTIALLY_CONTAINED: {
+        return this->applyIntersectionTesting(intersecting);
+    }
+    case COMPLETELY_CONTAINED: {
+        return bg::within(this->getOuterPolygon(), intersecting);
+    }
+    default:
+        return false;
+    }
+}
+
+const bool track::checkIntersection(const point_type &point, size_t intersection_flag) const {
+    return this->applyIntersectionTesting(point);
 }

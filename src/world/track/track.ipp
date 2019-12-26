@@ -17,7 +17,7 @@ std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon
 #pragma omp parallel for schedule(guided)
     for (size_t i = 0; i < tracks.size(); i++) {
 
-        if (bg::intersects(*polygonShape, tracks[i]->getOuterPolygon())) {
+		if (tracks[i]->checkIntersection(polygonShape, PARTIALLY_CONTAINED)){
 #pragma omp critical
             inTrack.push_back(tracks[i]);
         }

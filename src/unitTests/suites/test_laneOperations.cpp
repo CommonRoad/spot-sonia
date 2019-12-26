@@ -39,7 +39,7 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, &Out);
+    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
     REQUIRE(LanesAtObjPosition.size() == 2);
 
     // We need to account for the parallel processing here
@@ -85,7 +85,7 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, &Out);
+    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
     REQUIRE(LanesAtObjPosition.size() == 1);
 
     std::vector<vehicularLanelet *> ResLanelets = LanesAtObjPosition[0]->getAssLanelets();

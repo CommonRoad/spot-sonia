@@ -2,11 +2,12 @@
 
 #include "../../auxiliaryDefs/structs.h"
 #include "boost/geometry.hpp"
+#include "track.h"
 
 namespace bg = boost::geometry;
 
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape) {
+std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon_type &polygonShape) {
 
     std::vector<_T_ptr> inTrack;
 
@@ -32,7 +33,7 @@ std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPo
     polygon_type polygonPos;
     bg::append(polygonPos, point_type{xPos, yPos});
 
-    return findTracksByShape(tracks, &polygonPos);
+    return findTracksByShape(tracks, polygonPos);
     // solution using std functions but can not be easily parallelized
     // std::copy_if(tracks.begin(), tracks.end(), std::back_inserter(cuttedTracks),
     //			 [polygonPos](auto val) { return bg::intersects(polygonPos, val->getOuterPolygon()); });

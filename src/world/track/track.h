@@ -8,6 +8,11 @@
 
 #include "../../auxiliaryDefs/structs.h"
 #include <algorithm>
+#include <variant>
+
+const size_t POINT_CONTAINED = 0;
+const size_t PARTIALLY_CONTAINED = 1;
+const size_t COMPLETELY_CONTAINED = 2;
 
 namespace bg = boost::geometry;
 
@@ -36,6 +41,8 @@ class track {
 	virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
 
 	void constructOuterPolygon(); // construct outer shape from borders
+
+	bool checkIntersection(std::variant<polygon_type, point_type> &intersectingObject, size_t intersection_flags) const;
 
   protected:
 	size_t id;

@@ -35,8 +35,29 @@ void track::constructOuterPolygon() {
 		bg::simplify(polygon, outerPolygon, 0.01);
 		bg::unique(outerPolygon);
 		bg::correct(outerPolygon);
-		// outerPolygon = polygon;
-
 		bg::envelope(outerPolygon, boundingBox); // set bounding box
+	}
+}
+
+bool track::checkIntersection(std::variant<polygon_type, point_type> &intersectingObject,
+									size_t intersection_flag) const {
+	switch (intersection_flag) {
+	case POINT_CONTAINED: {
+		polygon_type polygonPos;
+		bg::append(polygonPos, std::get<point_type>(intersectingObject));
+		return bg::intersects(polygonPos, this->getOuterPolygon());
+		break;
+	}
+	case PARTIALLY_CONTAINED: {
+
+		return bg::intersects(std::get<polygon_type>(intersectingObject), this->getOuterPolygon());
+		break;
+	}
+	case COMPLETELY_CONTAINED: {
+		return bg::within(this->getOuterPolygon(), std::get<polygon_type>(intersectingObject));
+		break;
+	}
+	default:
+		return false;
 	}
 }

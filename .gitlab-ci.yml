@@ -6,15 +6,15 @@ build-standalone:
   stage: build
   image: spotcpp/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_exec
+    - cmake -DCMAKE_BUILD_TYPE=Debug .
+    - make spot_exec
 
 build-test:
   stage: build
   image: spotcpp/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_test
+    - cmake -DCMAKE_BUILD_TYPE=Debug .
+    - make spot_test
   artifacts:
     paths:
       - spot_test
@@ -24,8 +24,8 @@ build-coverage:
   stage: build
   image: spotcpp/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_coverage
+    - cmake -DCMAKE_BUILD_TYPE=Debug .
+    - make spot_coverage
   artifacts:
     paths:
       - CMakeFiles/
@@ -34,7 +34,7 @@ build-coverage:
 
 build-ros:
   stage: build
-  image: lukass1/spotros
+  image: spotcpp/spotros
   script:
     - export SPOTDIR=$PWD
     - echo $PWD

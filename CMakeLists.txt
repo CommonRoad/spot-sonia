@@ -2,10 +2,22 @@ cmake_minimum_required(VERSION 2.8.12)
 project(spot)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 
-## Compile as C++11, supported in ROS Kinetic and newer
-#SET(CMAKE_C_COMPILER /usr/bin/clang-6.0)
-#SET(CMAKE_CXX_COMPILER /usr/bin/clang++-6.0)
-add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
+#Setting the configuration type
+if (CMAKE_BUILD_TYPE MATCHES "Release")
+    add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
+    message("Build configuration = RELEASE")
+elseif (CMAKE_BUILD_TYPE MATCHES "Debug")
+    add_definitions(-DDEBUG_CONFIG=true)
+    add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer)
+    message("Build configuration = DEBUG")
+else()
+    message("ERROR: Parameter for the build configuration must be provided."
+	    "\nOptions:"
+	    "\ncmake -DCMAKE_BUILD_TYPE=Release ."
+	    "\ncmake -DCMAKE_BUILD_TYPE=Debug .")
+    return()
+endif ()
+
 find_package(OpenMP)
 if (OPENMP_FOUND)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
@@ -46,12 +58,16 @@ if (VARIANT STREQUAL STANDALONE)
         "src/unitTests/suites/*.cpp"
     )
 
+    cmake_minimum_required(VERSION 3.5)
+	find_package(Boost REQUIRED COMPONENTS filesystem)
+	include_directories( ${Boost_INCLUDE_DIRS} )
     # Set the output folder where your program will be created
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
     set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
     add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
+	target_link_libraries (spot_exec Boost::filesystem)
 
     if(CMAKE_COMPILER_IS_GNUCXX)
         # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage -fPIC -O0")
@@ -64,7 +80,7 @@ if (VARIANT STREQUAL STANDALONE)
                 src/inputs/pugi_xml/pugixml.cpp
                 src/unitTests/*
         )
-
+        
         include(CodeCoverage)
         SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
                 EXECUTABLE spot_test_coverage

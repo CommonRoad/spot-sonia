@@ -34,7 +34,7 @@ build-coverage:
 
 build-ros:
   stage: build
-  image: lukass1/spotros
+  image: spotcpp/spotros
   script:
     - export SPOTDIR=$PWD
     - echo $PWD

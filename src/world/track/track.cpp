@@ -51,7 +51,7 @@ const bool track::checkIntersection(const polygon_type &intersecting, size_t int
         return this->applyIntersectionTesting(intersecting);
     }
     case COMPLETELY_CONTAINED: {
-        return bg::within(this->getOuterPolygon(), intersecting);
+        return bg::within(intersecting, this->getOuterPolygon());
     }
     default:
         return false;

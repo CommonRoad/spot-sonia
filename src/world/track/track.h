@@ -9,55 +9,53 @@
 #include "../../auxiliaryDefs/structs.h"
 #include <algorithm>
 
-#ifndef LANELET_ORIENTATIONS
-#define NOT_IN_TRACK 0
-#define OPPOSITE_IN_TRACK 1
-#define SAME_IN_TRACK 2
-#endif
+const size_t NOT_IN_TRACK = 0;
+const size_t OPPOSITE_IN_TRACK = 1;
+const size_t SAME_IN_TRACK = 2;
 
 namespace bg = boost::geometry;
 
 class track {
 
   public:
-	virtual ~track() {}
+    virtual ~track() {}
 
-	/*
-	 * setter functions
-	 */
-	void setId(const size_t num);
+    /*
+     * setter functions
+     */
+    void setId(const size_t num);
 
-	virtual void setCenterVertices(const std::vector<vertice> &vertices) = 0;
-	virtual void setLeftBorderVertices(const std::vector<vertice> &vertices) = 0;
-	virtual void setRightBorderVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setCenterVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setLeftBorderVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setRightBorderVertices(const std::vector<vertice> &vertices) = 0;
 
-	/*
-	 * getter functions
-	 */
-	size_t getId() const;
-	box getBoundingBox() const;
-	virtual const polygon_type &getOuterPolygon() const;
-	virtual const std::vector<vertice> &getCenterVertices() const = 0;
-	virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
-	virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
+    /*
+     * getter functions
+     */
+    size_t getId() const;
+    box getBoundingBox() const;
+    virtual const polygon_type &getOuterPolygon() const;
+    virtual const std::vector<vertice> &getCenterVertices() const = 0;
+    virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
+    virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
 
-	void constructOuterPolygon(); // construct outer shape from borders
+    void constructOuterPolygon(); // construct outer shape from borders
 
   protected:
-	size_t id;
-	polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
-	box boundingBox;           // Boost bounding box of the lanelet
-	std::vector<vertice> centerVertices;
+    size_t id;
+    polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
+    box boundingBox;           // Boost bounding box of the lanelet
+    std::vector<vertice> centerVertices;
 };
 /**
  * @brief      Determine whether an obstacle is in a lanelet using its orientation.
  *
  * @param      TODO
  *
- * @return     Either not in lanelet, in lanelet but opposite direction or in lanelet with same direction.
+ * @return     Either not in lanelet (nothing), in lanelet but opposite direction (negative orientation difference value) or in lanelet with same direction (positive orientation difference value).
  */
-uint8_t validOrientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError,
-								std::pair<double, double> &validTrackOrientations);
+std::optional<double> orientationToTrack(double obstacleOrientation, double laneletOrientation, double orientationError,
+                                std::pair<double, double> &validTrackOrientations);
 
 /**
  * @brief      Find all tracks that intersect with a polygon.

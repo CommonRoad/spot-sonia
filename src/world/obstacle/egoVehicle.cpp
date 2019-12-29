@@ -1,4 +1,5 @@
 #include "egoVehicle.h"
+#include "../../auxiliaryDefs/config.h"
 #include "../../geometry/geometricOperations.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../lanelets/lanelet_operations.h"
@@ -97,16 +98,22 @@ void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehic
      */
     vehicularLanelet *lanelet_of_position = NULL;
     double min_diff = 99999;
+    std::pair<double, double> validTrackOrientation = config::getValidTrackOrientations();
 
     for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-        double lanelet_orientation = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenterVertices(), temp);
-        double diff = M_PI - std::abs(std::abs(this->getOrientation() - lanelet_orientation) - M_PI);
+        double laneletOrientation = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenterVertices(), temp);
+        auto orientationToLanelet = orientationToTrack(this->getOrientation(), laneletOrientation,
+                                                       this->getOrientationError(), validTrackOrientation);
 
-        if (diff < M_PI / 10) {
+        if (orientationToLanelet) {
+            // double diff = M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI);
+
+            // if (diff < M_PI / 10) {
             std::vector<lane *> lanes_of_pos = findLaneByLanelet(lanes, laneletsAtObjPosition[i]->getId());
             for (j = 0; j < lanes_of_pos.size(); j++) {
                 this->addInLane(lanes_of_pos[j]);
             }
+            double diff = std::abs(orientationToLanelet.value());
             if (diff < min_diff) {
                 lanelet_of_position = laneletsAtObjPosition[i];
                 min_diff = diff;

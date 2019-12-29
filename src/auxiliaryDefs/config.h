@@ -10,12 +10,12 @@
 #endif
 class config {
   public:
-	config() : sameTrackOrientation(M_PI / 5), oppositeTrackOrientation(4 * M_PI / 5) {}
+	config() {}
 	virtual ~config() {}
-	uint8_t updateProperties(const std::string &name, const std::variant<bool, float> &value);
-	std::pair<double, double> getValidTrackOrientations() const;
+	static uint8_t updateProperties(const std::string &name, const std::variant<bool, float> &value);
+	static std::pair<double, double> getValidTrackOrientations();
 
   private:
-	double sameTrackOrientation;
-	double oppositeTrackOrientation;
+	static double sameTrackOrientation;
+	static double oppositeTrackOrientation;
 };

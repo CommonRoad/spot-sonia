@@ -86,8 +86,8 @@ PYBIND11_MODULE(spot, m) {
         "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_dynamicObstacles"),
         py::arg("py_planningProblem"), py::arg("py_fieldOfView"));
     m.def("registerScenario", py::overload_cast<py::int_ &, py::list &, py::list &, py::list &>(&py_registerScenario),
-          "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_dynamicObstacles"),
-          py::arg("py_planningProblem"));
+          "Add new scenario to SPOT without field of view", py::arg("ScenarioID"), py::arg("py_lanelets"),
+          py::arg("py_dynamicObstacles"), py::arg("py_planningProblem"));
     m.def("updateScenario", &py_updateScenario, "Update an existing scenario");
     m.def("writeScenarioToXML", &py_writeScenarioToXML, "Export scenario to XML");
     m.def("removeScenario", &py_removeScenario, "Remove an existing scenario from SPOT");

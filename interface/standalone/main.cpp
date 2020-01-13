@@ -4,27 +4,49 @@
  *  Created on: 02.01.2018>
  *      Author: Sebastian
  */
+#include <boost/filesystem.hpp>
 
-#include "main.h"
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
+#include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
+#include "main.h"
 
-int main() {
+namespace fs = boost::filesystem;
+
+int main(int argc, char **argv) {
+    // By default, logging is OFF. Use Journal class as depicted below to print the logs.
+    // If compile configuration is DEBUG, then default value for logging mode is also ON(true).
+    /*
+    Journal::getJournal()->setLoggingMode(true);
+     */
+
+    std::string xmlFileName, xmlFilePath;
+    if (argc == 2) {
+        xmlFilePath = argv[1];
+        xmlFileName = fs::path(xmlFilePath).stem().string();
+    } else if (argc == 1) {
+        xmlFileName = "DEU_Muc-3_1_T-1";
+        xmlFilePath = "unittest_data/";
+        xmlFilePath += xmlFileName;
+        xmlFilePath += ".xml";
+    } else {
+        std::cout << "Usage: " << argv[0] << " [file]" << std::endl;
+        exit(1);
+    }
+
+    std::cout << "Using file " << xmlFilePath << std::endl;
+
     timeStruct timeHorizon{0.0, 0.1, 1.0};
 
-    std::string xmlInput = "DEU_Muc-3_1_T-1.xml";
-    std::string xmlFile = "unittest_data/";
-    xmlFile += xmlInput;
-
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFile);
+    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
 
     std::vector<std::shared_ptr<obstacle>> obstacleVector{};
     parameters param;
     int timeStamp = 0;
-    obstacleVector = XMLReader::createObstacleFromXML(xmlFile, &param, timeStamp);
+    obstacleVector = XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
 
     std::shared_ptr<egoVehicle> tempEgo =
         std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
@@ -48,7 +70,7 @@ int main() {
         return 2;
     }
 
-    SpotInterface->writeScenarioToXML(ScenarioID, xmlInput);
+    SpotInterface->writeScenarioToXML(ScenarioID, xmlFileName);
 
     returnValue = SpotInterface->removeScenario(ScenarioID);
     if (returnValue) {

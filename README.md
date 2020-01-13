@@ -62,16 +62,25 @@ Optionally, if you require the handling of uncertain intial states, copy the fil
 
 ## Installation SPOT-Standalone
 
-This guide demonstrates how to compile spot as standalone executable. For a given commonroad xml-file, spot calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
+This guide demonstrates how to compile spot as standalone executable. For a given CommonRoad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
-1. Compile the project: 
+1. Create build files:
 
-        $ cmake .
-        $ cmake --build . --target spot_exec
+    - for the release configuration:
 
-2. Run spot:
+            $ cmake -DCMAKE_BUILD_TYPE=Release .
 
-        $ ./spot_exec
+    - or alternatively for the debug configuration:
+
+            $ cmake -DCMAKE_BUILD_TYPE=Debug .
+
+2. Build the executable (if you want to build other targets, replace `spot_exec` accordingly):
+
+        $ make spot_exec
+
+3. Run spot with a specific CommonRoad xml-file (where filename includes the relative path to the file):
+
+        $ ./spot_exec filename.xml
 
 
 ## Installation for ROS
@@ -155,7 +164,6 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 **Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
 
-
 # 2. Development
 
 ## Branching Model
@@ -167,6 +175,14 @@ The branch `master` is always deployable. New features or fixes are developed in
 
 We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
 Clang-format is defined accordingly for this project and included in the repository.
+
+### Using Assertions
+
+Assertions should only be used for the assumptions which the developer is sure about. 
+During development, developer can utilize assertions to provide himself/herself feedbacks and check the flows that should not be executed.
+Pre-conditions, post-conditions, and invariants can be checked with assert statements.
+
+Assertions are only for debug purposes. They are omitted in release build configuration. For runtime errors which the developer might expect, exceptions can be used.
 
 ## Running the tests
 

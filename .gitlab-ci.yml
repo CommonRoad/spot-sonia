@@ -4,17 +4,17 @@ stages:
 
 build-standalone:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_exec
+    - cmake -DCMAKE_BUILD_TYPE=Debug .
+    - make spot_exec
 
 build-test:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_test
+    - cmake -DCMAKE_BUILD_TYPE=Debug .
+    - make spot_test
   artifacts:
     paths:
       - spot_test
@@ -22,10 +22,10 @@ build-test:
 
 build-coverage:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
-    - cmake .
-    - cmake --build . --target spot_coverage
+    - cmake -DCMAKE_BUILD_TYPE=Debug .
+    - make spot_coverage
   artifacts:
     paths:
       - CMakeFiles/
@@ -34,7 +34,7 @@ build-coverage:
 
 build-ros:
   stage: build
-  image: lukass1/spotros
+  image: spotcpp/spotros
   script:
     - export SPOTDIR=$PWD
     - echo $PWD
@@ -45,16 +45,16 @@ build-ros:
 
 build-python:
   stage: build
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - python3 -m pip install commonroad-io
     - python3 setup.py build_ext -i
 
 test:
   stage: test
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
-    - ./spot_test -r junit > test_results.xml
+    - ./spot_test -r junit | tee test_results.xml
   dependencies:
     - build-test
   artifacts:
@@ -63,7 +63,7 @@ test:
 
 coverage:
   stage: test
-  image: lukass1/spotcmake
+  image: spotcpp/spotcmake
   script:
     - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
   dependencies:

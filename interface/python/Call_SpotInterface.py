@@ -7,6 +7,7 @@ time_step_size = 0.1
 end_time = 15 * time_step_size + start_time
 num_threads = 4
 
+log_and_print_debbuging_information = False  # whether you want SPOT to print the debug logs
 update_obstacle_parameters = False  # whether you want to modify the default predition prameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
@@ -44,6 +45,9 @@ if consider_occlusion:
                                           num_measurement_points=360)
 
 # --------------------------- Call SPOT-Interface ----------------------------------- #
+if log_and_print_debbuging_information:
+    spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
+
 spot_scenario_id = 1
 test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
                              [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...

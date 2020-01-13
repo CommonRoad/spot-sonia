@@ -8,12 +8,11 @@
 #include "pedestrian.h"
 #include "../../geometry/geometricOperations.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../Journal.h"
 #include "../lane/lane_operations.h"
 #include "../lanelets/lanelet_operations.h"
 
 #include <chrono> // for high_resolution_clock
-
-#define DEBUG false
 
 // Declare strategies for buffer operation (enlarge polygon)
 boost::geometry::strategy::buffer::join_round join_strategy;
@@ -399,13 +398,12 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 
         // get lanelets of pedestrian pos (x,y)
         std::vector<vehicularLanelet *> inLaneletOfCenterPos = findTracksByPosition(lanelets, pos.x, pos.y);
-#if DEBUG
+        Journal::getJournal()->addLog("inLaneletOfCenterPos contains the lanelets with id ");
+
         std::cout << "inLaneletOfCenterPos contains the lanelets with id ";
         for (i = 0; i < inLaneletOfCenterPos.size(); i++) {
-            std::cout << inLaneletOfCenterPos[i]->getId() << ", ";
+            Journal::getJournal()->addLog(std::to_string(inLaneletOfCenterPos[i]->getId()) + ", ");
         }
-        std::cout << "." << std::endl;
-#endif
 
         // get lanelets of pedestrian initial occupancy
         std::vector<vertice> vertices_circ = encloseByPolygon(geoShape, this->getNumVert());
@@ -419,13 +417,10 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             polygonShape.outer().back() = point_type{vertices_circ[0].x, vertices_circ[0].y};
         }
         std::vector<vehicularLanelet *> inLanelet = findTracksByShape(lanelets, &polygonShape);
-#if DEBUG
-        std::cout << "inLanelet contains the lanelets with id ";
+        Journal::getJournal()->addLog("inLanelet contains the lanelets with id ");
         for (i = 0; i < inLanelet.size(); i++) {
-            std::cout << inLanelet[i]->getId() << ", ";
+            Journal::getJournal()->addLog(std::to_string(inLanelet[i]->getId()) + ", ");
         }
-        std::cout << "." << std::endl;
-#endif
 
         // find closest point on lanelet boundary
         if (inLanelet.empty()) {
@@ -611,18 +606,15 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             outer_vert = closest_vert_left;
         }
         this->setPRoadBoundary(closer_vert);
-
-#if DEBUG
-        std::cout << "adjLeftPointer is " << adjLeftPointer->getId() << " and adjRightPointer is "
-                  << adjRightPointer->getId() << std::endl;
-
-        std::cout << "closest_vert_left = [" << closest_vert_left.x << ", " << closest_vert_left.y << "] "
-                  << "closest_vert_right = [" << closest_vert_right.x << ", " << closest_vert_right.y << "] "
-                  << std::endl;
-
-        std::cout << "closer_vert (pRoadBoundary) = [" << closer_vert.x << ", " << closer_vert.y << "] "
-                  << "outer_vert = [" << outer_vert.x << ", " << outer_vert.y << "] " << std::endl;
-#endif
+        Journal::getJournal()->addLog("adjLeftPointer is " + std::to_string(adjLeftPointer->getId()) +
+                                      " and adjRightPointer is " + std::to_string(adjRightPointer->getId()));
+        Journal::getJournal()->addLog("closest_vert_left = [" + std::to_string(closest_vert_left.x) + ", " +
+                                      std::to_string(closest_vert_left.y) + "] " + "closest_vert_right = [" +
+                                      std::to_string(closest_vert_right.x) + ", " +
+                                      std::to_string(closest_vert_right.y) + "] ");
+        Journal::getJournal()->addLog("closer_vert (pRoadBoundary) = [" + std::to_string(closer_vert.x) + ", " +
+                                      std::to_string(closer_vert.y) + "] " + "outer_vert = [" +
+                                      std::to_string(outer_vert.x) + ", " + std::to_string(outer_vert.y) + "] ");
 
         // b_slack multipolygon of the whole road network
         mpolygon_t bSlack_polygon_temp = bSlack_of_union(unionLanelets, this->getdSlack());
@@ -647,23 +639,26 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             alphaMax = std::max(
                 M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
                 M_PI - std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
-#if DEBUG
-            std::cout << "updated angles, since !inLanelet.empty() && alphaMin > M_PI/2.0; thus "
-                      << "theta_perp = " << theta_perp << ", alphaMin = " << alphaMin << std::endl;
-#endif
+            Journal::getJournal()->addLog(
+                std::string("updated angles, since !inLanelet.empty() && alphaMin > M_PI/2.0; thus ") +
+                "theta_perp = " + std::to_string(theta_perp) + ", alphaMin = " + std::to_string(alphaMin));
         }
 
         double d_stop = (std::pow(this->getVelocity() + this->getVelocityError(), 2.0)) / (this->getAstop() * 2.0);
-
-#if DEBUG
-        std::cout << "pedestrian " << this->getId() << " has orientation = " << this->getOrientation()
-                  << ", alphaMin = " << alphaMin << ", maxSteeringAngle = " << maxSteeringAngle
-                  << ", alpha_perp = " << this->getAlpha_perp()
-                  << ", alphaMin >= this->getAlpha_perp() = " << (alphaMin >= this->getAlpha_perp())
-                  << ", and !this->getNotOnRoad = " << !this->getNotOnRoad()
-                  << ", this->getbStop() = " << this->getbStop() << ", !inLanelet.empty() = " << !inLanelet.empty()
-                  << std::endl;
-#endif
+        // There is no maxSteeringAngle in pedestrian!
+        /*Journal::getJournal()->addLog("pedestrian "
+                                     + std::to_string(this->getId()) + " has orientation = " +
+           std::to_string(this->getOrientation())
+                                     + ", alphaMin = " + std::to_string(alphaMin) + ", maxSteeringAngle = " +
+           std::to_string(maxSteeringAngle)
+                                     + ", alpha_perp = " + std::to_string(this->getAlpha_perp())
+                                     + ", alphaMin >= this->getAlpha_perp() = " +
+           boost::lexical_cast<std::string>((alphaMin >= this->getAlpha_perp())
+                                     + ", and !this->getNotOnRoad = " +
+           boost::lexical_cast<std::string>(!this->getNotOnRoad())
+                                     + ", this->getbStop() = " + boost::lexical_cast<std::string>(this->getbStop())
+                                     + ", !inLanelet.empty() = " +
+           boost::lexical_cast<std::string>(!inLanelet.empty()));*/
 
         // constraint management for rules
         if (alphaMin >= this->getAlpha_perp()) {
@@ -763,7 +758,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         mpolygon_t bSlack_polygon;
 
         if (this->getCompute_bSlack()) {
-
             if (!this->getbSlack()) {
 
                 // b_slack polygon (multi_polygon)
@@ -775,7 +769,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         // if onRoad, use closest point on lanelet boundary; else, use position
         polygon_type vertices_stop;
         if (this->getCompute_bStop()) {
-
             if (!this->getbStop()) {
                 double d_stop =
                     (std::pow(this->getVelocity() + this->getVelocityError(), 2.0)) / (this->getAstop() * 2.0);
@@ -856,9 +849,8 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         if (this->getCompute_bPerp() && !this->getbPerp()) {
             vertices_perp = this->getOperp();
             if (!boost::geometry::intersects(vertices_perp, point_type(this->getXpos(), this->getYpos()))) {
-#if DEBUG
-                std::cout << "computing new Operp" << std::endl;
-#endif
+                Journal::getJournal()->addLog("computing new Operp");
+
                 vertice facing_vert = outer_vert;
                 vertice other_vert = closer_vert;
                 double angle = std::atan2(facing_vert.y - this->getYpos(), facing_vert.x - this->getXpos());
@@ -872,10 +864,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                         facing_vert = closer_vert;
                         other_vert = outer_vert;
                         angle = angleOuter;
-
-#if DEBUG
-                        std::cout << "swopped facing_vert and other_vert" << std::endl;
-#endif
+                        Journal::getJournal()->addLog("swopped facing_vert and other_vert");
                     }
                 }
 
@@ -904,15 +893,13 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                 lengthVector.x *= 1.0 / norm;
                 lengthVector.y *= 1.0 / norm;
                 vertice widthVector{-lengthVector.y, lengthVector.x};
-
-#if DEBUG
-                std::cout << "facing_vert = [" << facing_vert.x << ", " << facing_vert.y << "] "
-                          << "other_vert = [" << other_vert.x << ", " << other_vert.y << "] "
-                          << "right = " << right << std::endl;
-
-                std::cout << "lengthVector = [" << lengthVector.x << ", " << lengthVector.y << "]"
-                          << "; widthVector = [" << widthVector.x << ", " << widthVector.y << "]" << std::endl;
-#endif
+                Journal::getJournal()->addLog("facing_vert = [" + std::to_string(facing_vert.x) + ", " +
+                                              std::to_string(facing_vert.y) + "] " + "other_vert = [" +
+                                              std::to_string(other_vert.x) + ", " + std::to_string(other_vert.y) +
+                                              "] " + "right = " + std::to_string(right));
+                Journal::getJournal()->addLog(
+                    "lengthVector = [" + std::to_string(lengthVector.x) + ", " + std::to_string(lengthVector.y) + "]" +
+                    "; widthVector = [" + std::to_string(widthVector.x) + ", " + std::to_string(widthVector.y) + "]");
 
                 vertices_perp.outer()[0] = point_type{widthVector.x * this->getdPerp() / 2.0 + other_vert.x,
                                                       widthVector.y * this->getdPerp() / 2.0 + other_vert.y};
@@ -990,12 +977,12 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                 if (dynamicRuleOccMpolygon.size() == 1) {
                     index = 0;
                 } else {
-#if DEBUG
-                    std::cout << "occupancy (after intersection of rule-based with dyn-based) contains "
-                              << dynamicRuleOccMpolygon.size() << " disjoint polygons at time step " << i
-                              << "; thus, we select only the one closest to the initial position." << std::endl;
                     // note that the separation results from Oslack
-#endif
+                    Journal::getJournal()->addLog(
+                        "occupancy (after intersection of rule-based with dyn-based) contains " +
+                        std::to_string(dynamicRuleOccMpolygon.size()) + " disjoint polygons at time step " +
+                        std::to_string(i) + "; thus, we select only the one closest to the initial position.");
+
                     double shortest_dist = 99999;
                     double cur_dist;
                     for (size_t j = 0; j < dynamicRuleOccMpolygon.size(); j++) {
@@ -1005,10 +992,10 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                             shortest_dist = cur_dist;
                             index = j;
                         }
-#if DEBUG
-                        std::cout << "for j = " << j << ", cur_dist = " << cur_dist
-                                  << ", shortest_dist = " << shortest_dist << ", index = " << index << std::endl;
-#endif
+                        Journal::getJournal()->addLog("for j = " + std::to_string(j) +
+                                                      ", cur_dist = " + std::to_string(cur_dist) +
+                                                      ", shortest_dist = " + std::to_string(shortest_dist) +
+                                                      ", index = " + std::to_string(index));
                     }
                 }
                 mpolygon_t dynamicRuleOcc;
@@ -1035,10 +1022,10 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                     // ToDo: clear previously written vertices?
                     break;
                 } else {
-#if DEBUG
-                    std::cout << "at t = " << (ts + dt * i) << ", computed only dyn-based occ "
-                              << "(since rule-based occ is enabled, but intersection is empty)" << std::endl;
-#endif
+                    Journal::getJournal()->addLog("at t = " + std::to_string((ts + dt * i)) +
+                                                  ", computed only dyn-based occ " +
+                                                  "(since rule-based occ is enabled, but intersection is empty)");
+
                     occMatrix[i][0].vertices.push_back(dynamicOcc[i]);
                     occMatrix[i][0].timeInterval = {ts + dt * i, dt, ts + dt * (i + 1)};
                     occMatrix[i][0].minVelo = minimalVelocity(
@@ -1051,11 +1038,11 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
     }
 
     if (!this->getComputeOccRuleBased() || !this->getComputeOccDynamicBased()) {
-#if DEBUG
-        std::cout << "no intersection of dyn-based occ with rule-based occ, since one is disabled: "
-                  << "getComputeOccDynamicBased = " << this->getComputeOccDynamicBased()
-                  << ", getComputeOccRuleBased = " << this->getComputeOccRuleBased() << std::endl;
-#endif
+        Journal::getJournal()->addLog(
+            std::string("no intersection of dyn-based occ with rule-based occ, since one is disabled: ") +
+            "getComputeOccDynamicBased = " + std::to_string(this->getComputeOccDynamicBased()) +
+            ", getComputeOccRuleBased = " + std::to_string(this->getComputeOccRuleBased()));
+
         for (i = 0; i < numTimeIntervals; i++) {
             if (this->getComputeOccDynamicBased()) {
                 occMatrix[i][0].vertices.push_back(dynamicOcc[i]);

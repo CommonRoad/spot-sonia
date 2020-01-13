@@ -53,6 +53,7 @@ namespace py = pybind11;
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
+uint8_t py_setLoggingMode(py::int_ flag);
 uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
                             py::list &py_planningProblem, py::array_t<double> &py_fieldOfView);
 uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
@@ -78,6 +79,7 @@ PYBIND11_MODULE(spot, m) {
     // Definition of the externally available functions in python
     // These can be used in Python with e.g. "from spot import removeScenario"
     m.doc() = "SPOT to Python with pybind11";
+    m.def("setLoggingMode", &py_setLoggingMode, "Sets the debug mode in Journal");
     m.def(
         "registerScenario",
         py::overload_cast<py::int_ &, py::list &, py::list &, py::list &, py::array_t<double> &>(&py_registerScenario),

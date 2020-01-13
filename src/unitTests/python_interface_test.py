@@ -4,7 +4,6 @@ import sys
 import os
 import pytest
 
-import ipdb
 
 sys.path.insert(1, os.path.join(sys.path[0], '../..'))
 import spot

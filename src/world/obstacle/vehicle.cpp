@@ -477,7 +477,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         laneIds_egoVehicle[i] = egoVehicle->getInLane()[i]->getId();
     }
 
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
+    rectangle *rect = dynamic_cast<rectangle *>(this->getGeoShape());
     double minimalSize = rect->getLength() * rect->getWidth();
     Journal::getJournal()->addLog(
         "vehicle " + std::to_string(this->getId()) + " has shape_area = " + std::to_string(shape_area) +

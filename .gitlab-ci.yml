@@ -71,6 +71,8 @@ test-python:
   script:
     - python3 -m pip install commonroad-io pytest
     - pytest src/unitTests/python_interface_test.py
+  dependencies:
+    - build-python
 
 publish-coverage:
   stage: test
@@ -78,7 +80,7 @@ publish-coverage:
   script:
     - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
   dependencies:
-    - build-coverage
+    - build-run-coverage
   artifacts:
     paths:
       - spot_coverage

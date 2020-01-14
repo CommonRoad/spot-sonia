@@ -25,7 +25,8 @@ build-run-coverage:
   image: spotcpp/spotcmake
   script:
     - cmake -DCMAKE_BUILD_TYPE=Debug .
-    - make spot_coverage -j4
+    - make spot_coverage -j4; exit_code=$?
+    - if [ $exit_code -ne 0 ]; then echo "Previous command failed"; fi;
   artifacts:
     paths:
       - CMakeFiles/

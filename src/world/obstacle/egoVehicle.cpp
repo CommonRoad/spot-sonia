@@ -106,9 +106,7 @@ void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehic
                                                        this->getOrientationError(), validTrackOrientation);
 
         if (orientationToLanelet) {
-            // double diff = M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI);
 
-            // if (diff < M_PI / 10) {
             std::vector<lane *> lanes_of_pos = findLaneByLanelet(lanes, laneletsAtObjPosition[i]->getId());
             for (j = 0; j < lanes_of_pos.size(); j++) {
                 this->addInLane(lanes_of_pos[j]);

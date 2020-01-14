@@ -7,25 +7,25 @@ build-standalone:
   image: spotcpp/spotcmake
   script:
     - cmake -DCMAKE_BUILD_TYPE=Debug .
-    - make spot_exec
+    - make spot_exec -j4
 
 build-test:
   stage: build
   image: spotcpp/spotcmake
   script:
     - cmake -DCMAKE_BUILD_TYPE=Debug .
-    - make spot_test
+    - make spot_test -j4
   artifacts:
     paths:
       - spot_test
     expire_in: 20 minutes
 
-build-coverage:
+build-run-coverage:
   stage: build
   image: spotcpp/spotcmake
   script:
     - cmake -DCMAKE_BUILD_TYPE=Debug .
-    - make spot_coverage
+    - make spot_coverage -j4
   artifacts:
     paths:
       - CMakeFiles/
@@ -49,6 +49,10 @@ build-python:
   script:
     - python3 -m pip install commonroad-io
     - python3 setup.py build_ext -i
+  artifacts:
+    paths:
+      - spot.cpython*
+    expire_in: 20 minutes
 
 test:
   stage: test
@@ -61,7 +65,14 @@ test:
     reports:
       junit: test_results.xml
 
-coverage:
+test-python:
+  stage: test
+  image: spotcpp/spotcmake
+  script:
+    - python3 -m pip install commonroad-io pytest
+    - pytest src/unitTests/python_interface_test.py
+
+publish-coverage:
   stage: test
   image: spotcpp/spotcmake
   script:

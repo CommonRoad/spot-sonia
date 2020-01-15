@@ -494,8 +494,8 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
         }
         tempEgo->setPosition(xPos, yPos);
 
-        tempEgo->getGeoShape()->setLength(4.5);
-        tempEgo->getGeoShape()->setWidth(1.8);
+        tempEgo->getGeoShape().setLength(4.5);
+        tempEgo->getGeoShape().setWidth(1.8);
 
         // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
     }

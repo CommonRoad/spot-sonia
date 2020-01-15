@@ -70,7 +70,7 @@ class obstacle {
     bool getNewObst() const;
     const bool getUseShape() const;
     const polygon_type getOccupancyPolygonShape();
-    virtual shape *getGeoShape() = 0;
+    virtual shape &getGeoShape() = 0;
 
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);

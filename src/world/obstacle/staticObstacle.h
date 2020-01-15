@@ -39,10 +39,10 @@ class staticObstacle : public obstacle {
     // Todo Verify, that this structure is optimal (level 2 architecture change)
     void manageConstraints();
 
-    shape *getGeoShape() override;
+    shape &getGeoShape() override;
 
   private:
-    rectangle *geoShape;
+    rectangle geoShape;
 };
 
 #endif

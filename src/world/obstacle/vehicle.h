@@ -41,7 +41,6 @@ class vehicle : public dynamicObstacle {
         compute_occ_m1 = default_obstacle_parameters::vehicle_compute_occ_m1;
         compute_occ_m2 = default_obstacle_parameters::vehicle_compute_occ_m2;
         compute_occ_m3 = default_obstacle_parameters::vehicle_compute_occ_m3;
-        geoShape = new rectangle(0, 0);
     }
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
@@ -70,7 +69,6 @@ class vehicle : public dynamicObstacle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        geoShape = new rectangle(0, 0);
     }
 
     virtual ~vehicle() {}
@@ -128,7 +126,7 @@ class vehicle : public dynamicObstacle {
     bool getInRoadNetwork() const;
     double getAccelerationLongitudinal() const;
     double getAccelerationLongitudinalError() const;
-    shape *getGeoShape() override;
+    shape &getGeoShape() override;
 
     void printParameters();
 
@@ -201,7 +199,7 @@ class vehicle : public dynamicObstacle {
     double long_acceleration_error; // measurement uncertainty regarding longitudinal acceleration
 
     // shape type
-    rectangle *geoShape;
+    rectangle geoShape;
 
   private:
 };

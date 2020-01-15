@@ -233,8 +233,8 @@ TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
 
-    tempEgo->getGeoShape()->setLength(5);
-    tempEgo->getGeoShape()->setWidth(6);
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(6);
     tempEgo->useShapeAsRef(true);
     tempEgo->setPosition(-9, 56);
     tempEgo->setOrientation(-1.841);
@@ -256,8 +256,8 @@ TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") 
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
 
-    tempEgo->getGeoShape()->setLength(5);
-    tempEgo->getGeoShape()->setWidth(4);
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(4);
     tempEgo->useShapeAsRef(true);
     tempEgo->setPosition(0, 50);
     tempEgo->setOrientation(-1.841); // egoVehicle is on lanelets with opposite directions

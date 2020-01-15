@@ -379,8 +379,8 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
 
-    tempEgo->getGeoShape()->setLength(5);
-    tempEgo->getGeoShape()->setWidth(2);
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(tempEgo));
@@ -463,8 +463,8 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
 
-    tempEgo->getGeoShape()->setLength(5);
-    tempEgo->getGeoShape()->setWidth(2);
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
     tempEgo->setVelocity(0);
@@ -524,8 +524,8 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
 
-    tempEgo->getGeoShape()->setLength(5);
-    tempEgo->getGeoShape()->setWidth(2);
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
     tempEgo->setVelocity(11.1111);
@@ -581,8 +581,8 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
 
-    tempEgo->getGeoShape()->setLength(5);
-    tempEgo->getGeoShape()->setWidth(2);
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
     tempEgo->setVelocity(25.0);
@@ -634,7 +634,7 @@ TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain") {
     pedo.setVelocity(1.0);
     pedo.setOrientation(0.2);
 
-    pedo.getGeoShape()->setRadius(0.5);
+    pedo.getGeoShape().setRadius(0.5);
 
     for (size_t i = 0; i < 10; i++) {
         pedo.setVelocityError(0.0);

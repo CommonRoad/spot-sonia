@@ -41,9 +41,9 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
                 for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
                     if (!(strcmp(child.name(), "shape"))) {
                         if (!(strcmp(child.first_child().name(), "rectangle"))) {
-                            tempObstacle->getGeoShape()->setLength(
+                            tempObstacle->getGeoShape().setLength(
                                 child.first_child().child("length").text().as_double());
-                            tempObstacle->getGeoShape()->setWidth(
+                            tempObstacle->getGeoShape().setWidth(
                                 child.first_child().child("width").text().as_double());
                         }
                         continue;
@@ -97,8 +97,8 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
                         // tempObstacle->setOrientation(var.child("orientation").text().as_double());
                         // tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
                         //                         var.child("center").child("y").text().as_double());
-                        tempObstacle->getGeoShape()->setLength(var.child("length").text().as_double());
-                        tempObstacle->getGeoShape()->setWidth(var.child("width").text().as_double());
+                        tempObstacle->getGeoShape().setLength(var.child("length").text().as_double());
+                        tempObstacle->getGeoShape().setWidth(var.child("width").text().as_double());
 
                     } else if (!(strcmp(child.name(), "initialState"))) {
                         pugi::xml_node states = child;

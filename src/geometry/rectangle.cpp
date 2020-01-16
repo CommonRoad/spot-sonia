@@ -50,3 +50,5 @@ void rectangle::printParameters() {
     std::cout << "length: " << this->getRawLength() << std::endl;
     std::cout << "width: " << this->getRawWidth() << std::endl;
 }
+
+std::string rectangle::getType() { return "Rectangle"; }

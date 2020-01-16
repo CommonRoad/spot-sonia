@@ -17,19 +17,12 @@ obstacle::obstacle() {
     timeStamp = 0;
     occupancyMatrix = std::vector<std::vector<occTypes>>{};
     inLane = std::vector<lane *>{};
-    geoShape = nullptr;
     xPosition = 0.0;
     yPosition = 0.0;
     newObst = false;
 }
 
-obstacle::~obstacle() {
-    // Changed to unique_pointer
-    /*if (geoShape != 0) {
-                delete geoShape;
-                geoShape = 0;
-        }*/
-}
+obstacle::~obstacle() {}
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Update this obstacle's properties according to an update map.
@@ -109,8 +102,6 @@ void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inL
 
 void obstacle::setOccType(const size_t type) { occType = type; }
 
-void obstacle::setShape(std::unique_ptr<shape> gShape) { geoShape = std::move(gShape); }
-
 void obstacle::setTimeStamp(const double stamp) { timeStamp = stamp; }
 
 void obstacle::setClassProb(const double prob) { classProb = prob; }
@@ -137,8 +128,6 @@ std::vector<lane *> obstacle::getInLane() const { return inLane; }
 
 std::vector<vehicularLanelet *> obstacle::getInLanelets() const { return inLanelets; }
 
-shape *obstacle::getShape() const { return geoShape.get(); }
-
 std::vector<trajLane> obstacle::getTrajectory() const { return std::vector<trajLane>{}; }
 
 double obstacle::getClassProb() const { return classProb; }
@@ -160,33 +149,34 @@ const polygon_type obstacle::getOccupancyPolygonShape() {
     std::vector<vertice> boundingRectangleVertices;
     polygon_type polygonShape;
     // size_t i;
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
 
-    // p are vertices of the bounding rectangle
-    // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-    boundingRectangleVertices =
-        addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+    if (this->getGeoShape().getType() == "Rectangle") {
 
-    /*
-     * rotate and translate the vertices of the occupancy set in local
-     * coordinates to the object's reference position and rotation
-     */
-    std::vector<vertice> adjustedBoundingRectangleVertices = rotateAndTranslateVertices(
-        boundingRectangleVertices, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
+        // p are vertices of the bounding rectangle
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        boundingRectangleVertices = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}},
+                                                        this->getGeoShape().getLength(), this->getGeoShape().getWidth());
 
-    polygonShape.outer().resize(adjustedBoundingRectangleVertices.size() + 1);
+        /*
+         * rotate and translate the vertices of the occupancy set in local
+         * coordinates to the object's reference position and rotation
+         */
+        std::vector<vertice> adjustedBoundingRectangleVertices = rotateAndTranslateVertices(
+            boundingRectangleVertices, vertice{this->getXpos(), this->getYpos()}, this->getOrientation());
 
-    // make polygonshape from previously created vertices
-    for (size_t i = 0; i < adjustedBoundingRectangleVertices.size(); i++) {
-        polygonShape.outer()[i] =
-            point_type{adjustedBoundingRectangleVertices[i].x, adjustedBoundingRectangleVertices[i].y};
+        polygonShape.outer().resize(adjustedBoundingRectangleVertices.size() + 1);
+
+        // make polygonshape from previously created vertices
+        for (size_t i = 0; i < adjustedBoundingRectangleVertices.size(); i++) {
+            polygonShape.outer()[i] =
+                point_type{adjustedBoundingRectangleVertices[i].x, adjustedBoundingRectangleVertices[i].y};
+        }
+
+        // add first point once again at the end
+        if (adjustedBoundingRectangleVertices.size() > 0) {
+            polygonShape.outer().back() =
+                point_type{adjustedBoundingRectangleVertices[0].x, adjustedBoundingRectangleVertices[0].y};
+        }
     }
-
-    // add first point once again at the end
-    if (adjustedBoundingRectangleVertices.size() > 0) {
-        polygonShape.outer().back() =
-            point_type{adjustedBoundingRectangleVertices[0].x, adjustedBoundingRectangleVertices[0].y};
-    }
-
     return polygonShape;
 }

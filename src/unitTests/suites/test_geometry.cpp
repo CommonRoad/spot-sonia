@@ -953,7 +953,7 @@ TEST_CASE("encloseByPolygon", "[encloseByPolygon]") {
     double radius = 1.0;
     circle circle_obj(radius);
 
-    vertices = encloseByPolygon(&circle_obj, 8, 0.0);
+    vertices = encloseByPolygon(circle_obj, 8, 0.0);
 
     REQUIRE(vertices.size() == 8);
     REQUIRE(std::abs(vertices[0].x - 0.765367) < epsilon);

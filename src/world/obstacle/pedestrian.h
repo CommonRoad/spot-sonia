@@ -34,7 +34,6 @@ class pedestrian : public dynamicObstacle {
         prev_maxVelo = 0;
         firstOccurence = true;
         O_perp = polygon_type{};
-        geoShape = new circle();
     }
 
     pedestrian(double amax, double astop, double vmax, size_t numVert, bool occDynamicBased, bool occRuleBased,
@@ -60,7 +59,6 @@ class pedestrian : public dynamicObstacle {
         prev_maxVelo = 0;
         firstOccurence = true;
         O_perp = polygon_type{};
-        geoShape = new circle();
     }
 
     virtual ~pedestrian() {}
@@ -110,7 +108,7 @@ class pedestrian : public dynamicObstacle {
     double getAlpha_perp() const;
     double getPrevVelo() const;
     polygon_type getOperp() const;
-    shape *getGeoShape() override;
+    shape &getGeoShape() override;
 
     // Implementation of virtual functions (forced by parent class)
     // predicts the occupancy of the obstacle on the given map for the given time interval
@@ -181,7 +179,7 @@ class pedestrian : public dynamicObstacle {
     double prev_maxVelo; // maximum initial velocity of previous measurement v_0 + \Delta_v
 
     // shape type
-    circle *geoShape;
+    circle geoShape;
 };
 
 #endif

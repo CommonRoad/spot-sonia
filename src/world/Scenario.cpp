@@ -298,8 +298,8 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
                              (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) / 2.0);
 
-            car->getGeoShape()->setLength(length);
-            car->getGeoShape()->setWidth(width);
+            car->getGeoShape().setLength(length);
+            car->getGeoShape().setWidth(width);
 
             double laneletSpeedLimit = phantomSegments[i].laneletPtr->getSpeedLimit();
             double speedLimit = std::min(laneletSpeedLimit * (1 + car->getSpeedingFactor()), car->getVmax());
@@ -330,8 +330,8 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                                    (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) /
                                        2.0);
 
-            staticObj->getGeoShape()->setLength(length);
-            staticObj->getGeoShape()->setWidth(width);
+            staticObj->getGeoShape().setLength(length);
+            staticObj->getGeoShape().setWidth(width);
             staticObj->setOrientation(orientation + M_PI / 2.0);
             staticObj->setId(i + 1);
 
@@ -693,7 +693,6 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 exact.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             }
         } else if (dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())) {
-            shape *obstacleShape = ObstacleList[i]->getGeoShape();
 
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("dynamic");
@@ -703,9 +702,9 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node shape_obst = curObstacle.append_child("shape");
                 pugi::xml_node rect_shape = shape_obst.append_child("rectangle");
                 pugi::xml_node length = rect_shape.append_child("length");
-                length.append_child(pugi::node_pcdata).set_value(ToString(obstacleShape->getLength()).c_str());
+                length.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getGeoShape().getLength()).c_str());
                 pugi::xml_node width = rect_shape.append_child("width");
-                width.append_child(pugi::node_pcdata).set_value(ToString(obstacleShape->getWidth()).c_str());
+                width.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getGeoShape().getWidth()).c_str());
                 pugi::xml_node initial_st = curObstacle.append_child("initialState");
                 pugi::xml_node pos = initial_st.append_child("position");
                 pugi::xml_node point = pos.append_child("point");
@@ -729,7 +728,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node shape_obst = curObstacle.append_child("shape");
                 pugi::xml_node circle_sh = shape_obst.append_child("circle");
                 pugi::xml_node radius = circle_sh.append_child("radius");
-                radius.append_child(pugi::node_pcdata).set_value(ToString(obstacleShape->getRadius()).c_str());
+                radius.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getGeoShape().getRadius()).c_str());
                 pugi::xml_node initial_st = curObstacle.append_child("initialState");
                 pugi::xml_node pos = initial_st.append_child("position");
                 pugi::xml_node point = pos.append_child("point");

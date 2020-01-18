@@ -341,11 +341,9 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         std::string CommonroadShape =
             py_singleObstacle.attr("obstacle_shape").get_type().attr("__name__").cast<std::string>();
 
-        shape *obstacleShape = tempObstacle->getGeoShape();
-
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (obstacleShape->getType() == "Rectangle") {
+        if (tempObstacle->getGeoShape().getType() == "Rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
@@ -372,12 +370,12 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 return 3; // Don't know obstacle shape
             }
 
-            obstacleShape->setLength(RectLength);
-            obstacleShape->setWidth(RectWidth);
-            obstacleShape->setLength_raw(RawLength);
-            obstacleShape->setWidth_raw(RawWidth);
+            tempObstacle->getGeoShape().setLength(RectLength);
+            tempObstacle->getGeoShape().setWidth(RectWidth);
+            tempObstacle->getGeoShape().setLength_raw(RawLength);
+            tempObstacle->getGeoShape().setWidth_raw(RawWidth);
 
-        } else if (obstacleShape->getType() == "Circle") {
+        } else if (tempObstacle->getGeoShape().getType() == "Circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before
@@ -417,8 +415,8 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 XorY++;
             }
 
-            obstacleShape->setCenter(CenterPoint.x, CenterPoint.y);
-            obstacleShape->setRadius(Radius);
+            tempObstacle->getGeoShape().setCenter(CenterPoint.x, CenterPoint.y);
+            tempObstacle->getGeoShape().setRadius(Radius);
         }
 
         //-----------------------------------------------------------
@@ -496,8 +494,8 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
         }
         tempEgo->setPosition(xPos, yPos);
 
-        tempEgo->getGeoShape()->setLength(4.5);
-        tempEgo->getGeoShape()->setWidth(1.8);
+        tempEgo->getGeoShape().setLength(4.5);
+        tempEgo->getGeoShape().setWidth(1.8);
 
         // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
     }

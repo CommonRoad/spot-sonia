@@ -149,14 +149,13 @@ const polygon_type obstacle::getOccupancyPolygonShape() {
     std::vector<vertice> boundingRectangleVertices;
     polygon_type polygonShape;
     // size_t i;
-    shape *obstacleShape = this->getGeoShape();
 
-    if (obstacleShape->getType() == "Rectangle") {
+    if (this->getGeoShape().getType() == "Rectangle") {
 
         // p are vertices of the bounding rectangle
         // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
         boundingRectangleVertices = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}},
-                                                        obstacleShape->getLength(), obstacleShape->getWidth());
+                                                        this->getGeoShape().getLength(), this->getGeoShape().getWidth());
 
         /*
          * rotate and translate the vertices of the occupancy set in local

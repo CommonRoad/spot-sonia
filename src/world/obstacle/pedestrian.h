@@ -2,18 +2,17 @@
  * representation for pedestrian obstacles.
  */
 
-#ifndef HEADER_PEDESTRIAN
-#define HEADER_PEDESTRIAN
-
+#ifndef HEADER_PEDESTRIAN_NEW
+#define HEADER_PEDESTRIAN_NEW
 #include "../../geometry/circle.h"
-#include "dynamicObstacle.h"
+#include "obstacle.h"
 
-class pedestrian : public dynamicObstacle {
+class pedestrian : public obstacle {
   public:
     /*
      * constructor
      */
-    pedestrian() : dynamicObstacle() {
+    pedestrian() : obstacle() {
         num_vert = 24;
         computeOccDynamicBased = true;
         computeOccRuleBased = true;
@@ -38,7 +37,7 @@ class pedestrian : public dynamicObstacle {
 
     pedestrian(double amax, double astop, double vmax, size_t numVert, bool occDynamicBased, bool occRuleBased,
                double d_slack, bool b_stop, bool b_slack, bool b_perp)
-        : dynamicObstacle() {
+        : obstacle() {
         num_vert = numVert;
         computeOccDynamicBased = occDynamicBased;
         computeOccRuleBased = occRuleBased;
@@ -62,8 +61,6 @@ class pedestrian : public dynamicObstacle {
     }
 
     virtual ~pedestrian() {}
-
-    uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
     /*
      * setter functions
@@ -108,15 +105,6 @@ class pedestrian : public dynamicObstacle {
     double getAlpha_perp() const;
     double getPrevVelo() const;
     polygon_type getOperp() const;
-    shape &getGeoShape() override;
-
-    // Implementation of virtual functions (forced by parent class)
-    // predicts the occupancy of the obstacle on the given map for the given time interval
-    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
-
-    // determines if there is a possible intersection with the ego vehicle for the time horizon
-    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
 
     /*
      * function to compute acceleration-constrained
@@ -126,60 +114,59 @@ class pedestrian : public dynamicObstacle {
      */
     polygon_type accOccPedestrian(double t, double dt);
 
+    /*
+     * Overriden methods
+     */
+    // predicts the occupancy of the obstacle on the given map for the given time interval
+    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) override;
+
+    // determines if there is a possible intersection with the ego vehicle for the time horizon
+    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) override;
+
+    // checks if assumptions for constraints are still valid for the obstacle
+    void manageConstraints() override;
+
+    // return specific shape type for sub obstacle types
+    shape &getGeoShape() override;
+
+    uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
+
   private:
     /* constraints for occupancy prediction*/
     size_t num_vert; // number of vertices for circumscribing polygons
     bool computeOccDynamicBased;
     bool computeOccRuleBased;
 
-    /*
-     * bstop
-     * true: does not enter vehicular lanelets
-     * false: brakes with a_stop when stepping on vehicular lanelet boundary
-     */
-    bool bstop;
+    bool bstop; // true: does not enter vehicular lanelets
+    // false: brakes with a_stop when stepping on vehicular lanelet boundary
 
-    /*
-     * bperp
-     * true: does not enter vehicular lanelets
-     * false: takes shortest perpendicular crossing
-     */
-    bool bperp;
+    bool bperp; // true: does not enter vehicular lanelets
+    // false: takes shortest perpendicular crossing
     double alpha_perp;
     polygon_type O_perp;
 
-    /*
-     * bprio
-     * true: enters only crossings with higher priorit
-     * false: enters all crossings
-     */
-    bool bprio;
+    bool bprio; // true: enters only crossings with higher priorit
+    // false: enters all crossings
 
-    /*
-     * bslack
-     * true: does not enter vehicular lanelet
-     * false: enters vehicular lanelets by the margin dslack
-     */
-    bool bslack;
+    bool bslack; // true: does not enter vehicular lanelet
+    // false: enters vehicular lanelets by the margin dslack
 
     vertice pRoadBoundary;
     double dperp;
     double dslack;
     double a_stop;
 
-    // if set to false, rule based constraint will not be taken into account
-    bool compute_bSlack;
+    bool compute_bSlack; // if set to false, rule based constraint will not be taken into account
     bool compute_bStop;
     bool compute_bPerp;
 
-    // if set to false, pedestrian is assumed to be already on the road (overwrites inLanelet.empty())
-    bool notOnRoad;
+    bool notOnRoad; // if set to false, pedestrian is assumed to be already on the road (overwrites inLanelet.empty())
 
     bool firstOccurence; // is this the first time the pedestrian is detected in the measurements
     double prev_maxVelo; // maximum initial velocity of previous measurement v_0 + \Delta_v
 
-    // shape type
-    circle geoShape;
+    circle geoShape; // shape type
 };
 
 #endif

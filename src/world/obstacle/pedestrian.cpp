@@ -1,18 +1,9 @@
-/*
- * pedestrian.cpp
- *
- *  Created on: Jun 26, 2018
- *      Author: sebastian
- */
-
 #include "pedestrian.h"
 #include "../../geometry/geometricOperations.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../Journal.h"
-#include "../lane/lane_operations.h"
 #include "../lanelets/lanelet_operations.h"
-
-#include <chrono> // for high_resolution_clock
+#include <chrono>
 
 // Declare strategies for buffer operation (enlarge polygon)
 boost::geometry::strategy::buffer::join_round join_strategy;
@@ -90,7 +81,7 @@ uint8_t pedestrian::updateProperty(const std::string &name, const std::variant<b
     } else if (name == "firstOccurence") {
         firstOccurence = std::get<bool>(value);
     } else {
-        uint8_t result = dynamicObstacle::updateProperty(name, value);
+        uint8_t result = obstacle::updateProperty(name, value);
         if (result) {
             return result;
         }
@@ -645,20 +636,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         }
 
         double d_stop = (std::pow(this->getVelocity() + this->getVelocityError(), 2.0)) / (this->getAstop() * 2.0);
-        // There is no maxSteeringAngle in pedestrian!
-        /*Journal::getJournal()->addLog("pedestrian "
-                                     + std::to_string(this->getId()) + " has orientation = " +
-           std::to_string(this->getOrientation())
-                                     + ", alphaMin = " + std::to_string(alphaMin) + ", maxSteeringAngle = " +
-           std::to_string(maxSteeringAngle)
-                                     + ", alpha_perp = " + std::to_string(this->getAlpha_perp())
-                                     + ", alphaMin >= this->getAlpha_perp() = " +
-           boost::lexical_cast<std::string>((alphaMin >= this->getAlpha_perp())
-                                     + ", and !this->getNotOnRoad = " +
-           boost::lexical_cast<std::string>(!this->getNotOnRoad())
-                                     + ", this->getbStop() = " + boost::lexical_cast<std::string>(this->getbStop())
-                                     + ", !inLanelet.empty() = " +
-           boost::lexical_cast<std::string>(!inLanelet.empty()));*/
 
         // constraint management for rules
         if (alphaMin >= this->getAlpha_perp()) {
@@ -674,70 +651,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                 this->setbSlack(false);
             }
         }
-
-#if 0
-			if(this->getOperp().outer().empty() && this->getPrevVelo() < this->getVelocity() + this->getVelocityError())
-			{
-				// b_stop
-				if(!inLanelet.empty())
-				{
-					if(this->getbSlack())
-					{
-						if(!boost::geometry::intersects(bSlack_polygon_temp, point_type{this->getXpos(), this->getYpos()}))
-						{
-							// road network is intruded by more than d_slack
-							this->setbStop(false);
-						}
-					}
-					else
-					{
-						this->setbStop(false);
-					}
-
-				}
-				else
-				{
-
-					bool within_forbidden = false; // does intrude forbidden areas of the road network
-
-					mpolygon_t w_forbidden_resized;
-
-					if(!this->getbSlack())
-					{
-						// w_forbidden = roadNetwork/O_slack
-						boost::geometry::strategy::buffer::distance_symmetric<double> distance_strategy_sh(
-								dynamic_cast<circle*>(this->getShape())->getRadius()-this->getdSlack());
-						boost::geometry::buffer(*unionLanelets, w_forbidden_resized, distance_strategy_sh, side_strategy,
-								join_strategy, end_strategy, point_strategy);
-					}
-					else
-					{
-						// w_forbidden = roadNetwork
-						boost::geometry::strategy::buffer::distance_symmetric<double> distance_strategy_sh(
-								dynamic_cast<circle*>(this->getShape())->getRadius());
-						boost::geometry::buffer(*unionLanelets, w_forbidden_resized, distance_strategy_sh, side_strategy,
-								join_strategy, end_strategy, point_strategy);
-					}
-
-					// check if w_forbidden is violated by more than r_ped
-					for(i = 0; i < dynamicOcc.size(); i++)
-					{
-
-						if(boost::geometry::within(dynamicOcc[i], w_forbidden_resized))
-						{
-							within_forbidden = true;
-							break;
-						}
-					}
-
-					 if(within_forbidden)
-					 {
-						this->setbStop(false);
-					 }
-				}
-			}
-
-#endif
 
         if (this->getbStop() && alphaMin < this->getAlpha_perp()) {
             // b_perp
@@ -1106,3 +1019,5 @@ bool pedestrian::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &ti
     }
     return false;
 }
+
+void pedestrian::manageConstraints() {}

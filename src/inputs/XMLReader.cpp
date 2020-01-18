@@ -7,6 +7,7 @@
 #include "../geometry/rectangle.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
 #include "../world/obstacle/vehicle.h"
+#include "../world/obstacle/obstacle.h"
 
 // namespace XMLReader
 //{
@@ -31,7 +32,7 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
             {
                 bool timeStampAvailable = false;
 
-                std::shared_ptr<dynamicObstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
+                std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
                                                                         // depending on obstacle type)
                 tempObstacle = std::make_shared<vehicle>(
                     param->a_max_vehicles, param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
@@ -87,9 +88,10 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
             }
             // Todo Add other obstacles than cars
             else if (!(strcmp(roadElements.first_child().text().as_string(), "static"))) {
-                std::shared_ptr<staticObstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
+                std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
                 // depending on obstacle type)
-                tempObstacle = std::make_shared<staticObstacle>();
+                tempObstacle = std::make_shared<obstacle>();
+                tempObstacle->setIsStatic(true);
                 tempObstacle->setId(roadElements.first_attribute().as_int());
                 for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
                     if (!(strcmp(child.name(), "shape"))) {

@@ -4,12 +4,10 @@
 
 #include "Scenario.h"
 #include "../geometry/geometricOperations.h"
-#include "../geometry/rectangle.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
 #include "lanelets/lanelet_operations.h"
 #include "obstacle/obstacle_operations.h"
 #include "obstacle/passengerCar.h"
-#include "obstacle/staticObstacle.h"
 #include <ctime>
 
 // required for createPhantomObstacles
@@ -312,7 +310,8 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                 phantomObstacles.emplace_back(car);
             }
         } else {
-            staticObstacle *staticObj = new staticObstacle();
+            obstacle *staticObj = new obstacle();
+            staticObj->setIsStatic(true);
 
             double length = 0.01;
             double width =
@@ -666,7 +665,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
         curObstacle.append_attribute("id") = ObstacleList[i]->getId();
 
         // Go through obstacle
-        if (dynamic_cast<staticObstacle *>(ObstacleList[i].get())) {
+        if (ObstacleList[i].get()->getIsStatic()) {
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("static");
             pugi::xml_node type = curObstacle.append_child("type");
@@ -692,10 +691,11 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node exact = time.append_child("exact");
                 exact.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             }
-        } else if (dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())) {
+        } else {
 
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("dynamic");
+
             if (dynamic_cast<vehicle *>(ObstacleList[i].get())) {
                 pugi::xml_node type = curObstacle.append_child("type");
                 type.append_child(pugi::node_pcdata).set_value("car");
@@ -718,7 +718,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node velocity = initial_st.append_child("velocity");
                 pugi::xml_node exact2 = velocity.append_child("exact");
                 exact2.append_child(pugi::node_pcdata)
-                    .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                    .set_value(ToString(dynamic_cast<vehicle *>(ObstacleList[i].get())->getVelocity()).c_str());
                 pugi::xml_node time = initial_st.append_child("time");
                 pugi::xml_node exact3 = time.append_child("exact");
                 exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
@@ -742,18 +742,19 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node velocity = initial_st.append_child("velocity");
                 pugi::xml_node exact2 = velocity.append_child("exact");
                 exact2.append_child(pugi::node_pcdata)
-                    .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                    .set_value(ToString(dynamic_cast<pedestrian *>(ObstacleList[i].get())->getVelocity()).c_str());
                 pugi::xml_node time = initial_st.append_child("time");
                 pugi::xml_node exact3 = time.append_child("exact");
                 exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             }
+
 
             // Only create occupancy node if prediction has been made
             if (PredictionDone) {
                 pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
 
                 std::vector<std::vector<occTypes>> occupancyMatrix = ObstacleList[i]->getOccupancyMatrix();
-                // add occupancy objetcs
+                // add occupancy objects
                 for (size_t k = 0; k < occupancyMatrix.size(); k++) {
                     pugi::xml_node occupancy = occupancySet.append_child("occupancy");
                     pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");

@@ -8,7 +8,6 @@
 #include "passengerCar.h"
 #include "pedestrian.h"
 #include "priorityVehicle.h"
-#include "staticObstacle.h"
 #include "train.h"
 #include "truck.h"
 
@@ -58,9 +57,10 @@ bool obstacleInPreviousObstacles(std::vector<obstacle *> *obstacleList, size_t i
 bool isObstacleTypeOfClass(const std::shared_ptr<obstacle> &Obstacle, const std::string &ClassName) {
     if (ClassName == "obstacle" && dynamic_cast<obstacle *>(Obstacle.get())) {
         return true;
-    } else if (ClassName == "dynamicObstacle" && dynamic_cast<dynamicObstacle *>(Obstacle.get())) {
+    } /*else if (ClassName == "dynamicObstacle" && dynamic_cast<dynamicObstacle *>(Obstacle.get())) {
         return true;
-    } else if (ClassName == "vehicle" && dynamic_cast<vehicle *>(Obstacle.get())) {
+    } */
+    else if (ClassName == "vehicle" && dynamic_cast<vehicle *>(Obstacle.get())) {
         return true;
     } else if (ClassName == "bicycle" && dynamic_cast<bicycle *>(Obstacle.get())) {
         return true;
@@ -76,9 +76,10 @@ bool isObstacleTypeOfClass(const std::shared_ptr<obstacle> &Obstacle, const std:
         return true;
     } else if (ClassName == "priorityVehicle" && dynamic_cast<priorityVehicle *>(Obstacle.get())) {
         return true;
-    } else if (ClassName == "staticObstacle" && dynamic_cast<staticObstacle *>(Obstacle.get())) {
+    } /*else if (ClassName == "staticObstacle" && dynamic_cast<staticObstacle *>(Obstacle.get())) {
         return true;
-    } else {
+    } */
+    else {
         // std::cout << "obstacle " << std::to_string(Obstacle->getId()) << " of type "
         //           << typeid(*Obstacle).name() << " is not part of Class " << ClassName << '\n'; // only for debugging
         return false;

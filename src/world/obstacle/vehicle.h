@@ -2,22 +2,22 @@
  * representation for vehicles.
  */
 
-#ifndef HEADER_VEHICLE
-#define HEADER_VEHICLE
+#ifndef HEADER_VEHICLE_NEW
+#define HEADER_VEHICLE_NEW
 
 #include "../../auxiliaryDefs/default_obstacle_parameters.h"
 #include "../../geometry/rectangle.h"
 #include "../../geometry/shape.h"
 #include "../lane/lane_operations.h"
-#include "dynamicObstacle.h"
+#include "obstacle.h"
 #include <limits>
 
-class vehicle : public dynamicObstacle {
+class vehicle : public obstacle {
   public:
     /*
      * constructor
      */
-    vehicle() : dynamicObstacle() {
+    vehicle() : obstacle() {
 
         long_acceleration = 0;
         long_acceleration_error = 0;
@@ -45,7 +45,7 @@ class vehicle : public dynamicObstacle {
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
             const bool &occM2, const bool &occM3)
-        : dynamicObstacle() {
+        : obstacle() {
 
         long_acceleration = 0;
         long_acceleration_error = 0;
@@ -72,8 +72,6 @@ class vehicle : public dynamicObstacle {
     }
 
     virtual ~vehicle() {}
-
-    uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
     /*
      * setter functions
@@ -126,7 +124,6 @@ class vehicle : public dynamicObstacle {
     bool getInRoadNetwork() const;
     double getAccelerationLongitudinal() const;
     double getAccelerationLongitudinalError() const;
-    shape &getGeoShape() override;
 
     void printParameters();
 
@@ -155,17 +152,23 @@ class vehicle : public dynamicObstacle {
                                double vehicleShape_area, double xiSafe_front, size_t k);
 
     // virtual functions
-    // Todo check if all this different functions have to be virtual
     virtual void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
     virtual void M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpolygon_t *occM1);
     virtual void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
+
+    /*
+     * Overriden functions
+     */
     void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
-    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
-    void manageConstraints();
+                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) override;
+    bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) override;
+    void manageConstraints() override;
+    shape &getGeoShape() override;
+    uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
   protected:
-    double v_s; // switching velocity in m/s (modeling limited engine power)
+    rectangle geoShape; // shape type
+    double v_s;         // switching velocity in m/s (modeling limited engine power)
 
     bool constr_no_backward;    // backward driving is not allowed by default
     bool constr_no_lane_change; // changing and crossing lanes is forbidden unless allowed by traffic regulations
@@ -173,35 +176,26 @@ class vehicle : public dynamicObstacle {
     bool constr_max_engine;     // modeling maximum engine power
     bool constr_max_acc;        // maximum absolute acceleration
 
-    // boolean variables: the respective abstraction is not incorporated if it is disabled
-    bool compute_occ_m1;
+    bool compute_occ_m1; // boolean variables: the respective abstraction is not incorporated if it is disabled
     bool compute_occ_m2;
     bool compute_occ_m3;
 
     double wheelbase;
     double maxSteeringAngle; // maximum steering angle
+    bool onlyInLane;         // occupancy calculation only for lanes of position
+    double speedingFactor;   // parameter, how many percent above the speed limit the obstacle's
 
-    bool onlyInLane; // occupancy calculation only for lanes of position
-
-    double speedingFactor; // parameter, how many percent above the speed limit the obstacle's
-
-    // for counting number of violations
-    bool violated_cengine;
+    bool violated_cengine; // for counting number of violations
     bool violated_cvmax_lane;
     bool violated_cback;
     bool violated_camax_lon;
 
-    // true if the vehicle is in the road network but no lanelet has approximately the same orientation
-    bool no_initial_lanelet;
-    bool in_road_network;
+    bool no_initial_lanelet; // true if the vehicle is in the road network but no lanelet has approximately the same
+    // orientation
 
+    bool in_road_network;
     double long_acceleration;       // longitudinal acceleration of the obstacle in m/s^2
     double long_acceleration_error; // measurement uncertainty regarding longitudinal acceleration
-
-    // shape type
-    rectangle geoShape;
-
-  private:
 };
 
 #endif

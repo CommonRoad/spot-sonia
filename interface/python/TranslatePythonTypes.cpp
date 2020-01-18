@@ -228,7 +228,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         //-----------------------------------------------------------
         // ToDo: Additionally revise how the default parameters of each class are set
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
-        std::shared_ptr<dynamicObstacle> tempObstacle(
+        std::shared_ptr<obstacle> tempObstacle(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle type)
 
         // Vehicles get the shape rectangular and pedestrian a circle in SPOT

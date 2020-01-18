@@ -6,10 +6,9 @@
 #define SPOT_XMLREADER_H
 
 #include "../auxiliaryDefs/structs.h"
-#include "../world/obstacle/dynamicObstacle.h"
-#include "../world/obstacle/staticObstacle.h"
 #include <memory>
 #include <vector>
+#include "../world/obstacle/obstacle.h"
 
 namespace XMLReader {
 

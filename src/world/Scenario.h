@@ -28,7 +28,6 @@
 #include "obstacle/passengerCar.h"
 #include "obstacle/pedestrian.h"
 #include "obstacle/priorityVehicle.h"
-#include "obstacle/staticObstacle.h"
 #include "obstacle/train.h"
 #include "obstacle/truck.h"
 

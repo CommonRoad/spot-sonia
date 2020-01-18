@@ -78,7 +78,7 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
     } else if (name == "maxSteeringAngle") {
         maxSteeringAngle = std::get<float>(value);
     } else {
-        uint8_t result = dynamicObstacle::updateProperty(name, value);
+        uint8_t result = obstacle::updateProperty(name, value);
         if (result) {
             return result;
         }
@@ -232,7 +232,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
     if (this->getCompute_Occ_M1()) {
 
         if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently
-               // disabled
+            // disabled
         {
             this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
         } else {
@@ -583,35 +583,6 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                 }
             }
 
-            // old implementations which did not work:
-            /*			// find all current lanelets of ego vehicle (via its InLane) // did not work with
-               pybind, since pointer of pointer? for (j = 0; j < egoVehicle->getInLane().size(); j++) { std::vector
-               <vehicularLanelet*> temp = findLaneletByPosition(egoVehicle->getInLane()[j]->getAssLanelets()[k],
-                                                                    egoVehicle->getXpos(), egoVehicle->getYpos());
-                                    }
-                                    std::vector <vehicularLanelet*> egoVehicle_currentLanelets =
-               findLaneletByPosition(&temp, egoVehicle->getXpos(), egoVehicle->getYpos()); */
-
-            /*			// find all reachable ego lanelets (via its InLane) // does not work, since predecessors
-               are also included std::vector <size_t> laneletIds_egoVehicle; int count = 0; for (j = 0; j <
-               egoVehicle->getInLane().size(); j++) { for (k = 0; k <
-               egoVehicle->getInLane()[j]->getAssLanelets().size(); k++) {
-                                                    laneletIds_egoVehicle.emplace_back(egoVehicle->getInLane()[j]->getAssLanelets()[k]->getId());
-
-                                                    for (m = 0; m < reachableLanes[i]->getAssLanelets().size(); m++) {
-                                                            if(laneletIds_egoVehicle[count] ==
-               reachableLanes[i]->getAssLanelets()[m]->getId())
-                                                            {
-                                                                    inEgo_Lanelet = true;
-                                                                    egoLane_idx = j;
-                                                                    std::cout << "lanelet " <<
-               laneletIds_egoVehicle[count] << " is reachable." << std::endl; break;
-                                                            }
-                                                    }
-                                                    count++;
-                                            }
-                                    }
-                                    laneletIds_egoVehicle.shrink_to_fit();*/
         }
         Journal::getJournal()->addLog("inEgo_Lane is " + std::to_string(inEgo_Lane) +
                                       " and the laneIds_egoVehicle are ");
@@ -878,7 +849,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 void vehicle::manageConstraints() {
 
     // Todo check if this can be done differently (e.g. rename parent)
-    dynamicObstacle::manageConstraints();
+    obstacle::manageConstraints();
 
     /*
      * manage constr_no_backward (not allowing backward driving):
@@ -928,7 +899,7 @@ void vehicle::manageConstraints() {
     if (this->getVelocity() + this->getVelocityError() < this->getVmax() &&
         this->getVelocity() + this->getVelocityError() > this->getVs() &&
         this->getAcceleration() >
-            (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
+        (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
         Journal::getJournal()->addLog(
             "The acceleration of obstacle " + std::to_string(this->getId()) +
             "(a= " + std::to_string(this->getAcceleration()) +
@@ -1362,9 +1333,9 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     double xiSafe_front = max(
         (1.0 /
          (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
-                *
-                (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
-            egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+        *
+        (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
+        egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
         0.0);
     // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), egoVehicle->getAMinLong())?
     Journal::getJournal()->addLog(
@@ -1392,10 +1363,10 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
                                     this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
                     v_max_comb);
             xiSafe_front = max((1.0 / (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(),
-                                                               // egoVehicle->getAMinLong())?
-                                       * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
-                                          std::pow(vehicleVelocity_max, 2.0)) +
-                                   egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                               // egoVehicle->getAMinLong())?
+                               * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                                  std::pow(vehicleVelocity_max, 2.0)) +
+                               egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
                                0.0);
         }
     }

@@ -23,6 +23,7 @@ add_compile_options(
 if (CMAKE_BUILD_TYPE MATCHES "Release")
     message("Build configuration = RELEASE")
 elseif (CMAKE_BUILD_TYPE MATCHES "Debug")
+    add_definitions(-DDEBUG_CONFIG=true)
     message("Build configuration = DEBUG")
 else()
     message("ERROR: Parameter for the build configuration must be provided."

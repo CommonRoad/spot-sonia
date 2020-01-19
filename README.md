@@ -73,6 +73,9 @@ This guide demonstrates how to compile spot as standalone executable. For a give
     - or alternatively for the debug configuration:
 
             $ cmake -DCMAKE_BUILD_TYPE=Debug .
+			
+	If you do not specify a MAKE_BUILD_TYPE, cmake will try to figure out which one is appropriate.
+	If a .git subfolder is present, the Debug configuration is chosen, else the Release configuration.
 
 2. Build the executable (if you want to build other targets, replace `spot_exec` accordingly):
 

@@ -5,6 +5,7 @@
 #ifndef HEADER_STATICOBSTACLE
 #define HEADER_STATICOBSTACLE
 
+#include "../../geometry/rectangle.h"
 #include "obstacle.h"
 
 class staticObstacle : public obstacle {
@@ -38,7 +39,10 @@ class staticObstacle : public obstacle {
     // Todo Verify, that this structure is optimal (level 2 architecture change)
     void manageConstraints();
 
+    shape &getGeoShape() override;
+
   private:
+    rectangle geoShape;
 };
 
 #endif

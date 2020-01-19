@@ -41,6 +41,7 @@ class circle : public shape {
     vertice getCenter() const;
 
     void scaleShape(double factor);
+    std::string getType() override;
 
   private:
     double radius;

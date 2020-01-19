@@ -827,26 +827,26 @@ void getLocalConstantRegions(std::vector<double> *radius, std::vector<size_t> *m
     }
 }
 
-std::vector<vertice> encloseByPolygon(circle *geometry, double num_vertices, double orientation) {
+std::vector<vertice> encloseByPolygon(circle geometry, double num_vertices, double orientation) {
     std::vector<vertice> vertices(num_vertices);
 
     // comupte circumradius of polygon determined by inradius and number of
     // corners of polygon
     double central_angle = 2.0 * M_PI / num_vertices;
-    double circumradius = geometry->getRadius() / (cos(central_angle / 2.0));
+    double circumradius = geometry.getRadius() / (cos(central_angle / 2.0));
 
     // generate polygon vertices clockwise
     int idx = 0;
     for (int i = num_vertices - 1; i >= 0; i--) {
-        vertices[idx] = vertice{circumradius * (cos(orientation + i * central_angle)) + geometry->getCenter().x,
-                                circumradius * (sin(orientation + i * central_angle)) + geometry->getCenter().y};
+        vertices[idx] = vertice{circumradius * (cos(orientation + i * central_angle)) + geometry.getCenter().x,
+                                circumradius * (sin(orientation + i * central_angle)) + geometry.getCenter().y};
         idx++;
     }
 
     return vertices;
 }
 
-std::vector<vertice> encloseSectionByPolygon(circle *geometry, double num_vertices, double start_orientation,
+std::vector<vertice> encloseSectionByPolygon(circle geometry, double num_vertices, double start_orientation,
                                              double end_orientation) {
 
     std::vector<vertice> vertices(num_vertices);
@@ -857,13 +857,13 @@ std::vector<vertice> encloseSectionByPolygon(circle *geometry, double num_vertic
     // compute circumradius of polygon portion determined by in radius and number of
     // corner polygons
     double central_angle = sector_angle / (num_vertices - 1);
-    double circumradius = geometry->getRadius() / cos(central_angle / 2.0);
+    double circumradius = geometry.getRadius() / cos(central_angle / 2.0);
 
     // generate polygon vertices clockwise
     int idx = 0;
     for (int i = num_vertices - 1; i >= 0; i--) {
-        vertices[idx] = vertice{circumradius * (cos(start_orientation + i * central_angle)) + geometry->getCenter().x,
-                                circumradius * (sin(start_orientation + i * central_angle)) + geometry->getCenter().y};
+        vertices[idx] = vertice{circumradius * (cos(start_orientation + i * central_angle)) + geometry.getCenter().x,
+                                circumradius * (sin(start_orientation + i * central_angle)) + geometry.getCenter().y};
         idx++;
     }
 

@@ -2,6 +2,7 @@
 
 #include "../../geometry/geometricOperations.h"
 #include "../../geometry/rectangle.h"
+#include "../../geometry/shape.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../Journal.h"
 #include "../lanelets/lanelet_operations.h"
@@ -169,6 +170,8 @@ void vehicle::setMaxSteeringAngle(const double alpha) { maxSteeringAngle = alpha
 
 void vehicle::setNoInitialLanelet(const bool val) { no_initial_lanelet = val; }
 
+shape &vehicle::getGeoShape() { return geoShape; }
+
 void vehicle::printParameters() {
     std::cout << "--- obstacle parameters of " << this->getId() << " ---" << std::endl;
     std::cout << "velocity: " << this->getVelocity() << std::endl;
@@ -181,7 +184,7 @@ void vehicle::printParameters() {
     std::cout << "offset: " << this->getOffset() << std::endl;
     std::cout << "wheelbase: " << this->getWheelbase() << std::endl;
     std::cout << "maxSteeringAngle: " << this->getMaxSteeringAngle() << std::endl;
-    this->getShape()->printParameters();
+    geoShape.printParameters();
 }
 
 void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2,
@@ -474,12 +477,11 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         laneIds_egoVehicle[i] = egoVehicle->getInLane()[i]->getId();
     }
 
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-    double minimalSize = rect->getLength() * rect->getWidth();
+    double minimalSize = geoShape.getLength() * geoShape.getWidth();
     Journal::getJournal()->addLog(
         "vehicle " + std::to_string(this->getId()) + " has shape_area = " + std::to_string(shape_area) +
-        " and minimalSize = " + std::to_string(minimalSize) + " with length = " + std::to_string(rect->getLength()) +
-        " and width = " + std::to_string(rect->getWidth()));
+        " and minimalSize = " + std::to_string(minimalSize) + " with length = " + std::to_string(geoShape.getLength()) +
+        " and width = " + std::to_string(geoShape.getWidth()));
 
     // compute occupancy for all reachable lanes
     for (i = 0; i < reachableLanes.size(); i++) {
@@ -947,40 +949,36 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
 
     // compute the occupancy for static and dynamic objects
     if (timeInterval.startingTime == timeInterval.ending) {
-        if (typeid(this->getShape()) == typeid(rectangle)) {
+        vertice q1;
+        q1.x = 0;
+        q1.y = 0;
+        q.push_back(q1);
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        p = addObjectDimensions(q, geoShape.getLength(), geoShape.getWidth());
+        /*
+         * rotate and translate the vertices of the occupancy set in local
+         * coordinates to the object's reference position and rotation
+         */
+        vertice position;
+        position.x = this->getXpos();
+        position.y = this->getYpos();
+        polygon_type polygon;
 
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-            vertice q1;
-            q1.x = 0;
-            q1.y = 0;
-            q.push_back(q1);
-            // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-            p = addObjectDimensions(q, rect->getLength(), rect->getWidth());
-            /*
-             * rotate and translate the vertices of the occupancy set in local
-             * coordinates to the object's reference position and rotation
-             */
-            vertice position;
-            position.x = this->getXpos();
-            position.y = this->getYpos();
-            polygon_type polygon;
-
-            std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
-            for (size_t i = 0; i < temp.size(); i++) {
-                boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
-            }
-            if (temp.size() > 0) {
-                boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
-            }
-            occM1->push_back(polygon);
+        std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
+        for (size_t i = 0; i < temp.size(); i++) {
+            boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
         }
+        if (temp.size() > 0) {
+            boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
+        }
+        occM1->push_back(polygon);
     } else {
 
         size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
         occM1->resize(timeLength);
 
-        rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-        double diagonal = std::sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+        double diagonal =
+            std::sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
         double width, length;
 
         //#pragma omp parallel for schedule(guided) num_threads(NESTED_THREADS)
@@ -1025,12 +1023,13 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
 
             if (directionChange < 0.785399) // the box is a square if change is greater than 45 degrees
             {
-                width = std::sin(directionChange) * rect->getLength() + std::cos(directionChange) * rect->getWidth();
+                width = std::sin(directionChange) * geoShape.getLength() +
+                        std::cos(directionChange) * geoShape.getWidth();
 
                 if (directionChange < 0.3926991) // length is maximal for 22,5 degrees
                 {
-                    length =
-                        std::cos(directionChange) * rect->getLength() + std::sin(directionChange) * rect->getWidth();
+                    length = std::cos(directionChange) * geoShape.getLength() +
+                             std::sin(directionChange) * geoShape.getWidth();
                 } else {
                     length = diagonal;
                 }
@@ -1070,33 +1069,29 @@ void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpo
 
     // compute the occupancy for static and dynamic objects
     if (timeInterval.startingTime == timeInterval.ending) {
-        if (typeid(this->getShape()) == typeid(rectangle)) {
+        vertice q1;
+        q1.x = 0;
+        q1.y = 0;
+        q.push_back(q1);
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        p = addObjectDimensions(q, geoShape.getLength(), geoShape.getWidth());
+        /*
+         * rotate and translate the vertices of the occupancy set in local
+         * coordinates to the object's reference position and rotation
+         */
+        vertice position;
+        position.x = this->getXpos();
+        position.y = this->getYpos();
+        polygon_type polygon;
 
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-            vertice q1;
-            q1.x = 0;
-            q1.y = 0;
-            q.push_back(q1);
-            // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-            p = addObjectDimensions(q, rect->getLength(), rect->getWidth());
-            /*
-             * rotate and translate the vertices of the occupancy set in local
-             * coordinates to the object's reference position and rotation
-             */
-            vertice position;
-            position.x = this->getXpos();
-            position.y = this->getYpos();
-            polygon_type polygon;
-
-            std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
-            for (size_t i = 0; i < temp.size(); i++) {
-                boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
-            }
-            if (temp.size() > 0) {
-                boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
-            }
-            occM1->push_back(polygon);
+        std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
+        for (size_t i = 0; i < temp.size(); i++) {
+            boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
         }
+        if (temp.size() > 0) {
+            boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
+        }
+        occM1->push_back(polygon);
     } else {
         mpolygon_t circles =
             minimalTurningRadius(this->getWheelbase(), this->getMaxSteeringAngle(), this->getOrientationError());
@@ -1104,10 +1099,9 @@ void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpo
         size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
         occM1->resize(timeLength);
 
-        rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
         // calculate bounding box
-        double diagonal = std::sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+        double diagonal =
+            std::sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
         for (size_t t = 0; t < timeLength; t++) {
             /*
@@ -1188,14 +1182,13 @@ void vehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
     // compute the occupancy for static and dynamic objects
     if (timeInterval.startingTime == timeInterval.ending) {
         occM1->resize(1);
-        rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
 
         vertice q1;
         q1.x = 0;
         q1.y = 0;
         q.push_back(q1);
         // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-        p = addObjectDimensions(q, rect->getLength(), rect->getWidth());
+        p = addObjectDimensions(q, geoShape.getLength(), geoShape.getWidth());
         /*
          * rotate and translate the vertices of the occupancy set in local
          * coordinates to the object's reference position and rotation
@@ -1228,9 +1221,8 @@ void vehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
                                                 timeInterval.startingTime + (t + 1) * timeInterval.timeStep,
                                                 this->getOrientationError());
 
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
-            double diagonal = std::sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+            double diagonal =
+                std::sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
             // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
             p = addObjectDimensions(q, diagonal, diagonal);
@@ -1300,9 +1292,8 @@ void vehicle::M2_laneFollowingOccupancy(lane *curLane, timeStruct timeInterval,
     double xiObstacle = calcProjectedDistance(iBorder, innerBound, temp);
 
     double xiClosest_t, xiClosest_tdt, xiFurthest, xiClosest;
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
 
-    double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+    double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
     // compute the occupancy M2 for each time interval
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
@@ -1426,8 +1417,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
         std::to_string(this->getAminLong() * ((k - t) * timeInterval.timeStep) + timeInterval.startingTime));
 
     // get access to shape values of ego vehicle
-    rectangle *rect = dynamic_cast<rectangle *>(egoVehicle->getShape());
-    double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+    double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
     // compute the bounds of M3
     double closest = egoVehicleTrajectory.projectedDist -
@@ -1546,8 +1536,8 @@ bool vehicle::performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane
     if (shape_area < boost::geometry::area(poly)) {
 
         // get access to shape values of ego vehicle
-        rectangle *rect = dynamic_cast<rectangle *>(egoVehicle->getShape());
-        double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+        double diagonal =
+            sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
         double front = 9999999; // infinity
 
@@ -1576,8 +1566,8 @@ bool vehicle::isInFrontOfEgo_Markus(obstacle *egoVehicle, size_t egoLane_idx, la
 
     if (vehicleShape_area < boost::geometry::area(occM1M2)) {
         // get access to shape values of ego vehicle
-        rectangle *rect = dynamic_cast<rectangle *>(egoVehicle->getShape());
-        double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+        double diagonal =
+            sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
         // create polygon of the lane area in front of the ego vehicle
         double front = 9999999; // infinity

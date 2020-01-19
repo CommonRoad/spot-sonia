@@ -240,18 +240,6 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // if they were like this in Commonroad)
         // might be interesting to look at with level 2 architecture change
 
-        // Todo: Current structure with shape as baseclass of circle and rectangle make polymorphic calls very hard
-        // todo (basically in occupancy calculation the algorithm needs to know whether this is a rectangle or a circle)
-        // todo Suggestion: Add string to subclasses: std::string shape = "Rectangle" or similar
-        // todo Otherwise check if another structure can be found, that uses polymorphism (principle "tell not ask")
-        // todo E.g. The shapes contain the information of their specific occupancy calculations (= level 2 Architecture
-        // change)
-
-        // Todo Update: Pedestrians seem to be interpreted as circles --> Change location of shape storage to solve
-        // this? todo (one could directly store the specific shape pointer (if vehicle = rectangle and pedestrian =
-        // circle)
-        bool IsRectangle = true; // Only the pedestrians should be circle, otherwise all objects are rectangle
-
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
             tempObstacle = std::make_shared<passengerCar>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
@@ -269,8 +257,6 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<pedestrian>();
-            // Pedestrian always are assigned the shape "circle" (even if they were rectangles in Commonroad)
-            IsRectangle = false;
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
             std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
             return 1;
@@ -357,7 +343,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (IsRectangle) {
+        if (tempObstacle->getGeoShape().getType() == "Rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
@@ -384,8 +370,12 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 return 3; // Don't know obstacle shape
             }
 
-            tempShape = std::make_unique<rectangle>(RectLength, RectWidth, RawLength, RawWidth);
-        } else {
+            tempObstacle->getGeoShape().setLength(RectLength);
+            tempObstacle->getGeoShape().setWidth(RectWidth);
+            tempObstacle->getGeoShape().setLength_raw(RawLength);
+            tempObstacle->getGeoShape().setWidth_raw(RawWidth);
+
+        } else if (tempObstacle->getGeoShape().getType() == "Circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before
@@ -424,9 +414,10 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 }
                 XorY++;
             }
-            tempShape = std::make_unique<circle>(Radius, CenterPoint);
+
+            tempObstacle->getGeoShape().setCenter(CenterPoint.x, CenterPoint.y);
+            tempObstacle->getGeoShape().setRadius(Radius);
         }
-        tempObstacle->setShape(std::move(tempShape)); // Assign created shape to obstacle
 
         //-----------------------------------------------------------
         // Assign orientation (depending on uncertainty)
@@ -502,9 +493,10 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
             i++;
         }
         tempEgo->setPosition(xPos, yPos);
-        std::unique_ptr<shape> tempShape =
-            std::make_unique<rectangle>();       // Create rectangle with standard width (1,8) and length (4,5)
-        tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario //ToDo: is this best practise?
+
+        tempEgo->getGeoShape().setLength(4.5);
+        tempEgo->getGeoShape().setWidth(1.8);
+
         // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
     }
 }

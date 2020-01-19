@@ -6,6 +6,8 @@
 #define HEADER_VEHICLE
 
 #include "../../auxiliaryDefs/default_obstacle_parameters.h"
+#include "../../geometry/rectangle.h"
+#include "../../geometry/shape.h"
 #include "../lane/lane_operations.h"
 #include "dynamicObstacle.h"
 #include <limits>
@@ -124,6 +126,7 @@ class vehicle : public dynamicObstacle {
     bool getInRoadNetwork() const;
     double getAccelerationLongitudinal() const;
     double getAccelerationLongitudinalError() const;
+    shape &getGeoShape() override;
 
     void printParameters();
 
@@ -194,6 +197,9 @@ class vehicle : public dynamicObstacle {
 
     double long_acceleration;       // longitudinal acceleration of the obstacle in m/s^2
     double long_acceleration_error; // measurement uncertainty regarding longitudinal acceleration
+
+    // shape type
+    rectangle geoShape;
 
   private:
 };

@@ -145,13 +145,6 @@ TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]") {
     param.occM1_vehicles = true;
     param.occM2_vehicles = true;
     param.occM3_vehicles = true;
-    param.a_max_vehicles = 8;
-    param.v_max_vehicles = 83.3333;
-    param.v_s_vehicles = 5;
-    param.speedingFactor = 0.2;
-    param.occM1_vehicles = true;
-    param.occM2_vehicles = true;
-    param.occM3_vehicles = true;
 
     // Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
@@ -385,8 +378,9 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5, 2);
-    tempEgo->setShape(std::move(tempShape)); // To change sizes use updateScenario
+
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(tempEgo));
@@ -468,8 +462,9 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5, 2);
-    tempEgo->setShape(std::move(tempShape));
+
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
     tempEgo->setVelocity(0);
@@ -528,8 +523,9 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5, 2);
-    tempEgo->setShape(std::move(tempShape));
+
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
     tempEgo->setVelocity(11.1111);
@@ -584,8 +580,9 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     }
 
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
-    std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(5, 2);
-    tempEgo->setShape(std::move(tempShape));
+
+    tempEgo->getGeoShape().setLength(5);
+    tempEgo->getGeoShape().setWidth(2);
     tempEgo->setPosition(-11.4238, 58.9059);
     tempEgo->setOrientation(wrapToPi(-1.8411));
     tempEgo->setVelocity(25.0);
@@ -637,9 +634,7 @@ TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain") {
     pedo.setVelocity(1.0);
     pedo.setOrientation(0.2);
 
-    double radius = 0.5;
-    std::unique_ptr<shape> tempShape = std::make_unique<circle>(radius);
-    pedo.setShape(std::move(tempShape));
+    pedo.getGeoShape().setRadius(0.5);
 
     for (size_t i = 0; i < 10; i++) {
         pedo.setVelocityError(0.0);

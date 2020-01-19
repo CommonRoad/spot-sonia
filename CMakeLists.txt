@@ -58,7 +58,7 @@ if (VARIANT STREQUAL STANDALONE)
     )
 
     cmake_minimum_required(VERSION 3.5)
-	find_package(Boost REQUIRED COMPONENTS filesystem)
+	find_package(Boost REQUIRED COMPONENTS filesystem program_options)
 	include_directories( ${Boost_INCLUDE_DIRS} )
     # Set the output folder where your program will be created
     set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
@@ -66,7 +66,7 @@ if (VARIANT STREQUAL STANDALONE)
 
     add_executable(spot_exec ${spot_files} interface/standalone/main.h interface/standalone/main.cpp)
     add_executable(spot_test ${spot_files} ${spot_tests} src/unitTests/runners/test.cpp)
-	target_link_libraries (spot_exec Boost::filesystem)
+	target_link_libraries (spot_exec Boost::filesystem Boost::program_options)
 
     if(CMAKE_COMPILER_IS_GNUCXX)
         # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage -fPIC -O0")

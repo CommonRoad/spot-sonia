@@ -11,11 +11,11 @@ One optimization that I can think of right now:
 - **spotros**: used to build the ros variant.
 
 ## Maintenance guide
-Currently, all docker images are uploaded to my Dockerhub account (lukass1). If you want to make any changes to the Docker images, you will first have to edit the Dockerfile, then build and push the image to your Dockerhub account. Lastly, update the .gitlab-ci to fetch the Docker images from the new location on Dockerhub. A quick tutorial:
+Currently, all docker images are uploaded to the spotcpp Dockerhub account. If you want to make any changes to the Docker images, you will first have to edit the Dockerfile, then build and push the image to the spotcpp Dockerhub account. Lastly, update the .gitlab-ci to fetch the Docker images from the new location on Dockerhub. A quick tutorial:
 
-1. Create an account on [Dockerhub](https://hub.docker.com/)
+1. Get the credentials for Dockerhub from the project lead [Dockerhub](https://hub.docker.com/)
 2. Edit the Dockerfile
-3. Build the Dockerfile using `docker build . --tag <username>/<imagename>` (username is your Dockerhub handle, imagename likely spotcmake or spotros)
-4. Login to your docker account: `docker login`
-5. Push the image to Dockerhub: `docker push <username>/<imagename>`
+3. Build the Dockerfile using `docker build . --tag spotcpp/<imagename>` (imagename likely spotcmake or spotros)
+4. Login to the spotcpp docker account: `docker login`
+5. Push the image to Dockerhub: `docker push spotcpp/<imagename>`
 6. Change the image name in `.gitlab-ci` accordingly.

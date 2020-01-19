@@ -51,21 +51,24 @@ void egoVehicle::setFollowLaneId(const size_t lane_id) { followed_laneId = lane_
 ///          0 = success
 ///          2 = property not found
 uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<bool, float> &value) {
+
     if (name == "length") {
         auto lengthNew = std::get<float>(value);
-        auto *rect = dynamic_cast<rectangle *>(this->getShape());
-        auto widthOld = rect->getLength();
-        std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthNew, widthOld);
-        setShape(std::move(tempShape));
+        auto widthOld = geoShape.getLength();
+
+        geoShape.setLength(lengthNew);
+        geoShape.setWidth(widthOld);
+
         //        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
         //        std::cout << "egoVehicle shape now has length = " << rectNew->getLength()
         //                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
     } else if (name == "width") {
         auto widthNew = std::get<float>(value);
-        auto *rect = dynamic_cast<rectangle *>(this->getShape());
-        auto lengthOld = rect->getLength();
-        std::unique_ptr<shape> tempShape = std::make_unique<rectangle>(lengthOld, widthNew);
-        setShape(std::move(tempShape));
+        auto lengthOld = geoShape.getLength();
+
+        geoShape.setLength(lengthOld);
+        geoShape.setWidth(widthNew);
+
     } else if (name == "a_comfort_max") {
         setAccComfortMax(std::get<float>(value));
     } else if (name == "a_comfort_min") {
@@ -187,33 +190,29 @@ void egoVehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygo
 
     // compute the occupancy for static and dynamic objects
     if (timeInterval.startingTime == timeInterval.ending) {
-        if (typeid(this->getShape()) == typeid(rectangle)) {
+        vertice q1;
+        q1.x = 0;
+        q1.y = 0;
+        q.push_back(q1);
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        p = addObjectDimensions(q, geoShape.getLength(), geoShape.getWidth());
+        /*
+         * rotate and translate the vertices of the occupancy set in local
+         * coordinates to the object's reference position and rotation
+         */
+        vertice position;
+        position.x = this->getXpos();
+        position.y = this->getYpos();
+        polygon_type polygon;
 
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-            vertice q1;
-            q1.x = 0;
-            q1.y = 0;
-            q.push_back(q1);
-            // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-            p = addObjectDimensions(q, rect->getLength(), rect->getWidth());
-            /*
-             * rotate and translate the vertices of the occupancy set in local
-             * coordinates to the object's reference position and rotation
-             */
-            vertice position;
-            position.x = this->getXpos();
-            position.y = this->getYpos();
-            polygon_type polygon;
-
-            std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
-            for (size_t i = 0; i < temp.size(); i++) {
-                boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
-            }
-            if (temp.size() > 0) {
-                boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
-            }
-            occM1->push_back(polygon);
+        std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
+        for (size_t i = 0; i < temp.size(); i++) {
+            boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
         }
+        if (temp.size() > 0) {
+            boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
+        }
+        occM1->push_back(polygon);
     } else {
         for (double t = timeInterval.startingTime; t <= 1.000001 * (timeInterval.ending - timeInterval.timeStep);
              t = t + timeInterval.timeStep) {
@@ -227,10 +226,9 @@ void egoVehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygo
             accelerationOccupancyLocal(this->getVelocity(), this->getVelocityError(), this->getAmax(), t,
                                        t + timeInterval.timeStep, this->getOrientationError(), &q);
 
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
             // calculate bounding box
-            double diagonal = std::sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+            double diagonal =
+                std::sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
             double width, length;
             width = diagonal;
             length = diagonal;
@@ -317,16 +315,14 @@ void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
         occMatrix[i].resize(lanes_of_pos.size());
     }
 
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
-    double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+    double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
     polygon_type poly;
 
     std::vector<vertice> p;
 
     // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-    p = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+    p = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, geoShape.getLength(), geoShape.getWidth());
     /*
      * rotate and translate the vertices of the occupancy set in local
      * coordinates to the object's reference position and rotation
@@ -454,16 +450,14 @@ void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
         occMatrix[i].resize(lanes_of_pos.size());
     }
 
-    rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
-    double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+    double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
     polygon_type poly;
 
     std::vector<vertice> p;
 
     // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-    p = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, rect->getLength(), rect->getWidth());
+    p = addObjectDimensions(std::vector<vertice>{vertice{0.0, 0.0}}, geoShape.getLength(), geoShape.getWidth());
     /*
      * rotate and translate the vertices of the occupancy set in local
      * coordinates to the object's reference position and rotation
@@ -566,33 +560,29 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
 
     // compute the occupancy for static and dynamic objects
     if (timeInterval.startingTime == timeInterval.ending) {
-        if (typeid(this->getShape()) == typeid(rectangle)) {
+        vertice q1;
+        q1.x = 0;
+        q1.y = 0;
+        q.push_back(q1);
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        p = addObjectDimensions(q, geoShape.getLength(), geoShape.getWidth());
+        /*
+         * rotate and translate the vertices of the occupancy set in local
+         * coordinates to the object's reference position and rotation
+         */
+        vertice position;
+        position.x = this->getXpos();
+        position.y = this->getYpos();
+        polygon_type polygon;
 
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-            vertice q1;
-            q1.x = 0;
-            q1.y = 0;
-            q.push_back(q1);
-            // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-            p = addObjectDimensions(q, rect->getLength(), rect->getWidth());
-            /*
-             * rotate and translate the vertices of the occupancy set in local
-             * coordinates to the object's reference position and rotation
-             */
-            vertice position;
-            position.x = this->getXpos();
-            position.y = this->getYpos();
-            polygon_type polygon;
-
-            std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
-            for (size_t i = 0; i < temp.size(); i++) {
-                boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
-            }
-            if (temp.size() > 0) {
-                boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
-            }
-            occM1->push_back(polygon);
+        std::vector<vertice> temp = rotateAndTranslateVertices(p, position, this->getOrientation());
+        for (size_t i = 0; i < temp.size(); i++) {
+            boost::geometry::append(polygon, point_type{temp[i].x, temp[i].y});
         }
+        if (temp.size() > 0) {
+            boost::geometry::append(polygon, point_type{temp[0].x, temp[0].y});
+        }
+        occM1->push_back(polygon);
     } else {
         size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
         occM1->resize(timeLength);
@@ -608,10 +598,8 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
                                                 timeInterval.startingTime + (t + 1) * timeInterval.timeStep,
                                                 this->getOrientationError());
 
-            assert(this->getShape() && "Shape of ego vehicle is empty");
-            rectangle *rect = dynamic_cast<rectangle *>(this->getShape());
-
-            double diagonal = std::sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+            double diagonal =
+                std::sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
             // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
             p = addObjectDimensions(q, diagonal, diagonal);
@@ -766,8 +754,8 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct time
                     double xiObstacle = calcProjectedDistance(
                         ids[1], innerBound, vertice{precedingVehicle->getXpos(), precedingVehicle->getYpos()});
 
-                    rectangle *rect = dynamic_cast<rectangle *>(closestObstacle->getShape());
-                    double diagonal = sqrt(rect->getLength() * rect->getLength() + rect->getWidth() * rect->getWidth());
+                    double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() +
+                                           geoShape.getWidth() * geoShape.getWidth());
 
                     vertice temp;
 

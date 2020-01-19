@@ -37,11 +37,10 @@ class rectangle : public shape {
     double getRawLength() const;
     double getRawWidth() const;
 
-    /*
-     * virtual functions
-     */
+
     void scaleShape(double factor);
     void printParameters();
+    std::string getType() override;
 
   private:
     double length;

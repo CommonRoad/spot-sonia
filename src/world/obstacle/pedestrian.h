@@ -5,6 +5,7 @@
 #ifndef HEADER_PEDESTRIAN
 #define HEADER_PEDESTRIAN
 
+#include "../../geometry/circle.h"
 #include "dynamicObstacle.h"
 
 class pedestrian : public dynamicObstacle {
@@ -107,6 +108,7 @@ class pedestrian : public dynamicObstacle {
     double getAlpha_perp() const;
     double getPrevVelo() const;
     polygon_type getOperp() const;
+    shape &getGeoShape() override;
 
     // Implementation of virtual functions (forced by parent class)
     // predicts the occupancy of the obstacle on the given map for the given time interval
@@ -175,6 +177,9 @@ class pedestrian : public dynamicObstacle {
 
     bool firstOccurence; // is this the first time the pedestrian is detected in the measurements
     double prev_maxVelo; // maximum initial velocity of previous measurement v_0 + \Delta_v
+
+    // shape type
+    circle geoShape;
 };
 
 #endif

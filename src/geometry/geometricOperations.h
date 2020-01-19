@@ -110,14 +110,14 @@ double wrapToPi(double rad);
 void getLocalConstantRegions(std::vector<double> *radius, std::vector<size_t> *minima, std::vector<region> *regions);
 
 // circumscribedPolygon of circle - function to compute circumscribing polygon with num_vertices corners
-std::vector<vertice> encloseByPolygon(circle *geometry, double num_vertices, double orientation = 0);
+std::vector<vertice> encloseByPolygon(circle geometry, double num_vertices, double orientation = 0);
 
 /*
  * function to compute circumscribing polygon
  * portion with num_vertices corners, i.e. over-approximation of circle
  * sector specified by the start and end orientation
  */
-std::vector<vertice> encloseSectionByPolygon(circle *geometry, double num_vertices, double start_orientation,
+std::vector<vertice> encloseSectionByPolygon(circle geometry, double num_vertices, double start_orientation,
                                              double end_orientation);
 
 /*

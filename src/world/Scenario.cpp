@@ -410,6 +410,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
+    vehicle egoVehicleObj = EgoCar->getVehicleObj();
 
     // add phantom obstacles to scenario
     if (Scenario::FieldOfView) {
@@ -418,8 +419,8 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
         std::vector<obstacle *> phantomObstacles;
         phantomObstacles =
-            Scenario::createPhantomObstacles(TempLaneletlist, vertice{EgoCar->getXpos(), EgoCar->getYpos()},
-                                             EgoCar->getOrientation(), &param, &egoPolygonM1[0]);
+            Scenario::createPhantomObstacles(TempLaneletlist, vertice{egoVehicleObj.getXpos(), egoVehicleObj.getYpos()},
+                                             egoVehicleObj.getOrientation(), &param, &egoPolygonM1[0]);
         std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
         for (auto &phantomObstacle : phantomObstacles) {
             ObstacleList.emplace_back(phantomObstacle);  // TODO: is this a shared_ptr?
@@ -428,9 +429,9 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     }
 
     // Update ego vehicle properties
-    EgoCar->manageConstraints();
-    EgoCar->updateInLane(TempLanelist);
-    EgoCar->updateInLanelets(TempLaneletlist);
+    egoVehicleObj.manageConstraints();
+    egoVehicleObj.updateInLane(TempLanelist);
+    egoVehicleObj.updateInLanelets(TempLaneletlist);
     EgoCar->calcTrajectory(timeInterval);
     EgoCar->calcM3Bound(TempObstacleList, timeInterval);
     // EgoCar->constantVelocityPrediction(timeInterval); //Todo is included in some test cases --> should do here too?
@@ -497,7 +498,7 @@ uint8_t Scenario::updateProperties(
     for (auto const &[ObstacleType, UpdateMapById] : UpdateMap) {
         for (auto const &[ObstacleId, UpdatePair] : UpdateMapById) {
             if (ObstacleType == "egoVehicle") {
-                uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->updateProperties(UpdatePair);
+                uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->getVehicleObj().updateProperties(UpdatePair);
                 if (EgoVehicleUpdateResult > 0) {
                     return EgoVehicleUpdateResult;
                 }
@@ -702,9 +703,11 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node shape_obst = curObstacle.append_child("shape");
                 pugi::xml_node rect_shape = shape_obst.append_child("rectangle");
                 pugi::xml_node length = rect_shape.append_child("length");
-                length.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getGeoShape().getLength()).c_str());
+                length.append_child(pugi::node_pcdata)
+                    .set_value(ToString(ObstacleList[i]->getGeoShape().getLength()).c_str());
                 pugi::xml_node width = rect_shape.append_child("width");
-                width.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getGeoShape().getWidth()).c_str());
+                width.append_child(pugi::node_pcdata)
+                    .set_value(ToString(ObstacleList[i]->getGeoShape().getWidth()).c_str());
                 pugi::xml_node initial_st = curObstacle.append_child("initialState");
                 pugi::xml_node pos = initial_st.append_child("position");
                 pugi::xml_node point = pos.append_child("point");
@@ -728,7 +731,8 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node shape_obst = curObstacle.append_child("shape");
                 pugi::xml_node circle_sh = shape_obst.append_child("circle");
                 pugi::xml_node radius = circle_sh.append_child("radius");
-                radius.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getGeoShape().getRadius()).c_str());
+                radius.append_child(pugi::node_pcdata)
+                    .set_value(ToString(ObstacleList[i]->getGeoShape().getRadius()).c_str());
                 pugi::xml_node initial_st = curObstacle.append_child("initialState");
                 pugi::xml_node pos = initial_st.append_child("position");
                 pugi::xml_node point = pos.append_child("point");
@@ -747,7 +751,6 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node exact3 = time.append_child("exact");
                 exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             }
-
 
             // Only create occupancy node if prediction has been made
             if (PredictionDone) {

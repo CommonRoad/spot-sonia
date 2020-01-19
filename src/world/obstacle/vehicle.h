@@ -2,14 +2,12 @@
  * representation for vehicles.
  */
 
-#ifndef HEADER_VEHICLE_NEW
-#define HEADER_VEHICLE_NEW
-
+#ifndef HEADER_VEHICLE
+#define HEADER_VEHICLE
 #include "../../auxiliaryDefs/default_obstacle_parameters.h"
 #include "../../geometry/rectangle.h"
 #include "../../geometry/shape.h"
 #include "../lane/lane_operations.h"
-#include "obstacle.h"
 #include <limits>
 
 class vehicle : public obstacle {
@@ -131,7 +129,7 @@ class vehicle : public obstacle {
      * The Vienna Convention on Road Traffic demands sufficient distance between two successive vehicles.
      * Therefore a safe distance is calculated with respect to the ego vehicle
      */
-    void M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, size_t k, obstacle *egoVehicle,
+    void M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, size_t k, egoVehicle *egoVehicle,
                                   size_t egoLane_idx, mpolygon_t *occM3_complement, bool overtakingPossible,
                                   ssize_t *time_inFrontOfEgo, double *vehicleBrakeDistance, polygon_type occM1M2,
                                   double vehicleShape_area, lane *reachableLanes_i);
@@ -141,14 +139,14 @@ class vehicle : public obstacle {
                                    mpolygon_t *occM2);
 
     // infers if it is possible to perform an overtaking maneuver
-    bool overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t egoLane_idx, lane *curLane);
+    bool overtakingPossible(bool multiLanes, egoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane);
 
     // infers if an obstacle could have changed to a lane; needed for M3
-    bool performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
+    bool performedLaneChange(egoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
                              double shape_area, size_t k);
 
     // infers if the vehicle can be legally in front of the ego vehicle (need for M3)
-    bool isInFrontOfEgo_Markus(obstacle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
+    bool isInFrontOfEgo_Markus(egoVehicle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
                                double vehicleShape_area, double xiSafe_front, size_t k);
 
     // virtual functions
@@ -160,7 +158,7 @@ class vehicle : public obstacle {
      * Overriden functions
      */
     void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                              timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) override;
+                              timeStruct &timeInterval, egoVehicle *egoVehicle, mpolygon_t &unionLanelets) override;
     bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) override;
     void manageConstraints() override;
     shape &getGeoShape() override;

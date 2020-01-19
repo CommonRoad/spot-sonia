@@ -154,8 +154,6 @@ void obstacle::setTimeStamp(const double stamp) { timeStamp = stamp; }
 
 void obstacle::setClassProb(const double prob) { classProb = prob; }
 
-void obstacle::setClassType(const classType t) { type = t; }
-
 void obstacle::useShapeAsRef(const bool val) { useShape = val; }
 
 size_t obstacle::getOccType() const { return occType; }
@@ -179,8 +177,6 @@ std::vector<vehicularLanelet *> obstacle::getInLanelets() const { return inLanel
 std::vector<trajLane> obstacle::getTrajectory() const { return std::vector<trajLane>{}; }
 
 double obstacle::getClassProb() const { return classProb; }
-
-classType obstacle::getClassType() const { return type; }
 
 const bool obstacle::getUseShape() const { return useShape; }
 
@@ -287,7 +283,7 @@ void obstacle::setIsStatic(const bool isStatic) { this->isStatic = isStatic; }
 const bool obstacle::getIsStatic() const { return isStatic; }
 
 void obstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                    timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
+                                    timeStruct &timeInterval, egoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
     if (isStatic) {
         size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
         std::vector<std::vector<vertice>> verticesM1;

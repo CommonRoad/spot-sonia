@@ -6,8 +6,8 @@
 #include "../geometry/circle.h"
 #include "../geometry/rectangle.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
-#include "../world/obstacle/vehicle.h"
 #include "../world/obstacle/obstacle.h"
+#include "../world/obstacle/vehicle.h"
 
 // namespace XMLReader
 //{
@@ -33,7 +33,7 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
                 bool timeStampAvailable = false;
 
                 std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
-                                                                        // depending on obstacle type)
+                                                                 // depending on obstacle type)
                 tempObstacle = std::make_shared<vehicle>(
                     param->a_max_vehicles, param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
                     param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
@@ -44,8 +44,7 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
                         if (!(strcmp(child.first_child().name(), "rectangle"))) {
                             tempObstacle->getGeoShape().setLength(
                                 child.first_child().child("length").text().as_double());
-                            tempObstacle->getGeoShape().setWidth(
-                                child.first_child().child("width").text().as_double());
+                            tempObstacle->getGeoShape().setWidth(child.first_child().child("width").text().as_double());
                         }
                         continue;
                     }

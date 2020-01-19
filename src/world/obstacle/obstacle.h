@@ -1,15 +1,12 @@
-
-#ifndef HEADER_OBSTACLE_NEW
-#define HEADER_OBSTACLE_NEW
+#ifndef HEADER_OBSTACLE
+#define HEADER_OBSTACLE
 
 #include "../../auxiliaryDefs/structs.h"
+#include "../../geometry/rectangle.h"
 #include "../../geometry/shape.h"
 #include "../lane/lane.h"
 #include "../lanelets/vehicularLanelet.h"
-#include "../../geometry/rectangle.h"
 #include <variant>
-
-enum class classType { Truck = 1, Car, Motorcycle, Bicycle, Pedestrian, Static }; // ToDo: required?
 
 struct occTypes {
     std::vector<lane *> forLane;
@@ -56,7 +53,6 @@ class obstacle {
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occMatrix);
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &&occMatrix);
     void setClassProb(const double prob);
-    void setClassType(const classType t);
     void setNewObst(const bool val);
     void useShapeAsRef(const bool val);
     void setVelocity(const double velo);
@@ -100,7 +96,6 @@ class obstacle {
     size_t getOccType() const;
     double getTimeStamp() const;
     double getClassProb() const;
-    classType getClassType() const;
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
     const bool getUseShape() const;
@@ -117,7 +112,7 @@ class obstacle {
      */
     // predicts the occupancy of the obstacle on the given map for the given time interval
     virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets);
+                                      timeStruct &timeInterval, class egoVehicle *egoVehicle, mpolygon_t &unionLanelets);
 
     // determine if obstacle is relevant for the occupancy calculation
     virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
@@ -148,27 +143,27 @@ class obstacle {
     bool violated_camax;
 
   private:
-    size_t id;                // unique id
     double xPosition;         // x-coordinate of the obstacle
     double yPosition;         // y-coordinate of the obstacle
     double orientation;       // orientation of the obstacle
     double orientation_error; // measurment uncertainty regarding orientation
 
-    size_t occType;
     double timeStamp;
     double classProb; // Probability that the object is of the respective class
-    classType type;
-    bool newObst; // true, if the obstacle appears for the first time
-
     double velocity;           // scalar velocity of the obstacle in m/s
     double velocity_error;     // measurement uncertainty regarding velocity
     double acceleration;       // absoulte acceleration of the obstacle in m/s^2
     double acceleration_error; // measurement uncertainty regarding absoulute acceleration
     double offset;             // delta_t; used if state of last measurement is preferred instead of the current state
-    std::vector<size_t> reachableLanes; // ids of the reachable lanes
-
+    bool newObst; // true, if the obstacle appears for the first time
     bool isStatic; // true if obstacle is static
     rectangle geoShape;
+    std::vector<size_t> reachableLanes; // ids of the reachable lanes
+    size_t occType;
+    size_t id;                // unique id
+
+
+
 
     //
     /**

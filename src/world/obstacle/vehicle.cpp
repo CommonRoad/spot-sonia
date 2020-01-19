@@ -1,14 +1,10 @@
 #include "vehicle.h"
-
 #include "../../geometry/geometricOperations.h"
-#include "../../geometry/rectangle.h"
-#include "../../geometry/shape.h"
 #include "../../prediction/occupancyCalculation.h"
 #include "../Journal.h"
 #include "../lanelets/lanelet_operations.h"
-
+#include "egoVehicle.h"
 #include <boost/math/tools/precision.hpp>
-
 #include <chrono>
 
 #ifndef M_PI
@@ -203,7 +199,8 @@ void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &f
 }
 
 void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                   timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
+                                   timeStruct &timeInterval, egoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
+    vehicle egoVehicleObj = egoVehicle->getVehicleObj();
 
     /*
      * if the uncertainties of an obstacle for the current obstacle is too high we use
@@ -232,7 +229,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
     if (this->getCompute_Occ_M1()) {
 
         if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently
-            // disabled
+               // disabled
         {
             this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
         } else {
@@ -472,9 +469,9 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
     }
 
     // get lane ids of ego vehicles for M3 calc
-    std::vector<size_t> laneIds_egoVehicle(egoVehicle->getInLane().size());
-    for (i = 0; i < egoVehicle->getInLane().size(); i++) {
-        laneIds_egoVehicle[i] = egoVehicle->getInLane()[i]->getId();
+    std::vector<size_t> laneIds_egoVehicle(egoVehicleObj.getInLane().size());
+    for (i = 0; i < egoVehicleObj.getInLane().size(); i++) {
+        laneIds_egoVehicle[i] = egoVehicleObj.getInLane()[i]->getId();
     }
 
     double minimalSize = geoShape.getLength() * geoShape.getWidth();
@@ -521,7 +518,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         std::vector<size_t> egoVehicle_lanelets_ids;
         if (!inEgo_Lane) {
             // get current lanelets of ego vehicle
-            egoVehicle_currentLanelets = egoVehicle->getInLanelets();
+            egoVehicle_currentLanelets = egoVehicleObj.getInLanelets();
             Journal::getJournal()->addLog("egoVehicle_currentLanelets contains " +
                                           std::to_string(egoVehicle_currentLanelets.size()) +
                                           " lanelets from obstacle::getInLanelets().");
@@ -582,7 +579,6 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     }
                 }
             }
-
         }
         Journal::getJournal()->addLog("inEgo_Lane is " + std::to_string(inEgo_Lane) +
                                       " and the laneIds_egoVehicle are ");
@@ -650,7 +646,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                 if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && boost::geometry::is_valid(output[0], failure) &&
                     this->getCompute_Occ_M3()) {
                     mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                    this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                    egoVehicle, egoLane_idx, &verticesM3,
                                                    (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                    &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
@@ -719,7 +715,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                 // function (boost)
                 if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && this->getCompute_Occ_M3()) {
                     mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                    this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                    egoVehicle, egoLane_idx, &verticesM3,
                                                    (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                    &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
@@ -752,7 +748,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
                 if ((inEgo_Lane || inEgo_Lanelet) && this->getCompute_Occ_M3()) {
                     mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                    this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                    egoVehicle, egoLane_idx, &verticesM3,
                                                    (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                    &vehicleBrakeDistance, verticesM2[k], shape_area, reachableLanes[i]);
@@ -801,7 +797,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
                 // displaying complement of M3
                 mpolygon_t verticesM3;
-                this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                egoVehicle, egoLane_idx, &verticesM3,
                                                (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                &vehicleBrakeDistance, output, shape_area, reachableLanes[i]);
@@ -899,7 +895,7 @@ void vehicle::manageConstraints() {
     if (this->getVelocity() + this->getVelocityError() < this->getVmax() &&
         this->getVelocity() + this->getVelocityError() > this->getVs() &&
         this->getAcceleration() >
-        (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
+            (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
         Journal::getJournal()->addLog(
             "The acceleration of obstacle " + std::to_string(this->getId()) +
             "(a= " + std::to_string(this->getAcceleration()) +
@@ -994,8 +990,8 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
 
             if (directionChange < 0.785399) // the box is a square if change is greater than 45 degrees
             {
-                width = std::sin(directionChange) * geoShape.getLength() +
-                        std::cos(directionChange) * geoShape.getWidth();
+                width =
+                    std::sin(directionChange) * geoShape.getLength() + std::cos(directionChange) * geoShape.getWidth();
 
                 if (directionChange < 0.3926991) // length is maximal for 22,5 degrees
                 {
@@ -1303,7 +1299,7 @@ void vehicle::M2_laneFollowingOccupancy(lane *curLane, timeStruct timeInterval,
     }
 }
 
-void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, size_t k, obstacle *egoVehicle,
+void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, size_t k, egoVehicle *egoVehicle,
                                        size_t egoLane_idx, mpolygon_t *occM3_complement, bool overtakingPossible,
                                        ssize_t *time_inFrontOfEgo, double *vehicleBrakeDistance, polygon_type occM1M2,
                                        double vehicleShape_area, lane *reachableLanes_i) {
@@ -1333,9 +1329,9 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     double xiSafe_front = max(
         (1.0 /
          (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
-        *
-        (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
-        egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                *
+                (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
+            egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
         0.0);
     // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), egoVehicle->getAMinLong())?
     Journal::getJournal()->addLog(
@@ -1363,10 +1359,10 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
                                     this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
                     v_max_comb);
             xiSafe_front = max((1.0 / (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(),
-                               // egoVehicle->getAMinLong())?
-                               * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
-                                  std::pow(vehicleVelocity_max, 2.0)) +
-                               egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                                                               // egoVehicle->getAMinLong())?
+                                       * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                                          std::pow(vehicleVelocity_max, 2.0)) +
+                                   egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
                                0.0);
         }
     }
@@ -1403,7 +1399,8 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 
     // construct M3 for the current time interval along the lane
     // (note that other followCenterLine function does not compute the complement)
-    vertice temp = vertice{egoVehicle->getXpos(), egoVehicle->getYpos()}; // dummy to call followCenterLine
+    vertice temp = vertice{egoVehicle->getVehicleObj().getXpos(),
+                           egoVehicle->getVehicleObj().getYpos()}; // dummy to call followCenterLine
     bool frontInfinity = false;
     if (*time_inFrontOfEgo < 0) {
         frontInfinity = true;
@@ -1473,7 +1470,7 @@ bool vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeI
 }
 
 // folowing vehicles can not overtake ego vehicle
-bool vehicle::overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t egoLane_idx, lane *curLane) {
+bool vehicle::overtakingPossible(bool multiLanes, egoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane) {
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
 
     if (!multiLanes) {
@@ -1499,7 +1496,7 @@ bool vehicle::overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t e
     return true;
 }
 
-bool vehicle::performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
+bool vehicle::performedLaneChange(egoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
                                   double shape_area, size_t k) {
 
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
@@ -1507,8 +1504,7 @@ bool vehicle::performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane
     if (shape_area < boost::geometry::area(poly)) {
 
         // get access to shape values of ego vehicle
-        double diagonal =
-            sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
+        double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
         double front = 9999999; // infinity
 
@@ -1532,13 +1528,12 @@ bool vehicle::performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane
 
 // determines whether the vehicle can already be legally in front of the ego vehicle
 // (based on performedLaneChange)
-bool vehicle::isInFrontOfEgo_Markus(obstacle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
+bool vehicle::isInFrontOfEgo_Markus(egoVehicle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
                                     double vehicleShape_area, double xiSafe_front, size_t k) {
 
     if (vehicleShape_area < boost::geometry::area(occM1M2)) {
         // get access to shape values of ego vehicle
-        double diagonal =
-            sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
+        double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
         // create polygon of the lane area in front of the ego vehicle
         double front = 9999999; // infinity

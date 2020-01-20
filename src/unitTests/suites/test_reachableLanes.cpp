@@ -19,7 +19,6 @@
 
 TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
-    parameters param;
 
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
@@ -35,7 +34,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     tempEgoVehicleObj.getGeoShape().setLength(5);
     tempEgoVehicleObj.getGeoShape().setWidth(2);
 
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<obstacle *> TempObstacleList;
 
     REQUIRE(obstacles.size() == 1);
@@ -61,7 +60,6 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
 
 TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
-    parameters param;
 
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
@@ -77,7 +75,7 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     tempEgoVehicleObj.getGeoShape().setLength(5);
     tempEgoVehicleObj.getGeoShape().setWidth(2);
 
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<obstacle *> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(

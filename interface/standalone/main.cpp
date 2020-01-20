@@ -44,9 +44,8 @@ int main(int argc, char **argv) {
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
 
     std::vector<std::shared_ptr<obstacle>> obstacleVector{};
-    parameters param;
     int timeStamp = 0;
-    obstacleVector = XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
+    obstacleVector = XMLReader::createObstacleFromXML(xmlFilePath, timeStamp);
 
     std::shared_ptr<egoVehicle> tempEgo =
         std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor

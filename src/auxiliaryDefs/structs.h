@@ -51,27 +51,27 @@ typedef struct {
  */
 struct parameters {
     double scale = 0.1;
-    double a_max_vehicles = 8;
-    double a_long_max_vehicles = 8;
+    double a_max_vehicles;
+    double a_long_max_vehicles;
     double a_long_max_bicycle = 8;
-    double a_long_min_vehicles = -8;
+    double a_long_min_vehicles;
     double a_long_min_bicycle = -8;
     double a_max_bicycle = 0.8;
     double a_max_pedestrians = 0.6;
     double a_stop_pedestrians = 0.6;
-    double v_max_vehicles = 83.3333;
-    double v_s_vehicles = 5;
+    double v_max_vehicles;
+    double v_s_vehicles;
     double v_s_bicycle = 5;
     double v_max_pedestrians = 2;
     double v_max_bicycle = 12;
     double dSlack = 1.0;
-    double speedingFactor = 0.2;
+    double speedingFactor;
     size_t num_vertices = 24;
     bool occRuleBased_pedestrians = true;
     bool occDynamicBased_pedestrians = true;
-    bool occM1_vehicles = true;
-    bool occM2_vehicles = true;
-    bool occM3_vehicles = true;
+    bool occM1_vehicles;
+    bool occM2_vehicles;
+    bool occM3_vehicles;
     bool bstop = true;
     bool bslack = true;
     bool bperp = true;

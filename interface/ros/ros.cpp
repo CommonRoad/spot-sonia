@@ -115,7 +115,7 @@ int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp
     // This part is a little hacky - we need to supply an ego vehicle to SpotInterface::registerScenario,
     // which is why we initialize a default one here and mvoe it out of the relevant frame.
     std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
-    tempEgo->setPosition(-100000, -100000);
+    tempEgo->getVehicleObj().setPosition(-100000, -100000);
 
     // See reasoning for copying obstacles above
     std::vector<std::shared_ptr<vehicularLanelet>> laneletsCpy(lanelets);

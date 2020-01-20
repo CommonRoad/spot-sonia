@@ -211,9 +211,10 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 ///  \note This function has been copied from obstacle_operations.cpp and requires review! This function is still in
 ///  development.
 std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
-                                                         const vertice pos, const double orientation, parameters *param,
+                                                         const vertice pos, const double orientation,
                                                          polygon_type *egoM1) {
     std::vector<obstacle *> phantomObstacles; // return object
+    parameters param;
 
     /*
     // create FieldOfView as a polygon around the current state of the ego vehicle
@@ -274,10 +275,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                     (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
 
         if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
-            passengerCar *car =
-                new passengerCar(param->a_max_vehicles, param->a_long_max_vehicles, param->a_long_min_vehicles,
-                                 param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
-                                 param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
+            passengerCar *car = new passengerCar();
 
             vertice areaSegment;
             areaSegment.x = phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x();
@@ -306,7 +304,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setOrientation(laneletOrientation);
             car->setOrientationError(0.10473); // 6 degrees
             car->setId(i + 1);                 // TODO: not unique to existing obstacles
-            if (car->possibleIntersection(egoM1, param->timeHorizon)) {
+            if (car->possibleIntersection(egoM1, param.timeHorizon)) {
                 phantomObstacles.emplace_back(car);
             }
         } else {
@@ -334,7 +332,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             staticObj->setOrientation(orientation + M_PI / 2.0);
             staticObj->setId(i + 1);
 
-            if (staticObj->possibleIntersection(egoM1, param->timeHorizon)) {
+            if (staticObj->possibleIntersection(egoM1, param.timeHorizon)) {
                 phantomObstacles.emplace_back(staticObj);
             }
         }
@@ -414,13 +412,12 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 
     // add phantom obstacles to scenario
     if (Scenario::FieldOfView) {
-        parameters param;
         mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
         EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
         std::vector<obstacle *> phantomObstacles;
         phantomObstacles =
             Scenario::createPhantomObstacles(TempLaneletlist, vertice{egoVehicleObj.getXpos(), egoVehicleObj.getYpos()},
-                                             egoVehicleObj.getOrientation(), &param, &egoPolygonM1[0]);
+                                             egoVehicleObj.getOrientation(), &egoPolygonM1[0]);
         std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
         for (auto &phantomObstacle : phantomObstacles) {
             ObstacleList.emplace_back(phantomObstacle);  // TODO: is this a shared_ptr?

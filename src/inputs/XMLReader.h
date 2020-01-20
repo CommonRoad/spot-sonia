@@ -16,6 +16,8 @@ namespace XMLReader {
 std::vector<std::shared_ptr<obstacle>> createObstacleFromXML(const std::string &xmlFile, const parameters *param,
                                                              const double &timeStamp);
 
+std::vector<std::shared_ptr<obstacle>> createObstacleFromXML(const std::string &xmlFile, const double &timeStamp);
+
 // creates all vehicular lanelet objects from the XML input
 std::vector<std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::string &xmlFile);
 

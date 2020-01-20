@@ -19,25 +19,11 @@ struct occTypes {
 class obstacle {
   public:
     obstacle() {
-        orientation_error = 0.0;
-        occType = 0;
-        timeStamp = 0;
         occupancyMatrix = std::vector<std::vector<occTypes>>{};
         inLane = std::vector<lane *>{};
-        xPosition = 0.0;
-        yPosition = 0.0;
-        newObst = false;
-        velocity = 0;
-        velocity_error = 0.0;
-        acceleration = 0;
-        acceleration_error = 0;
-        offset = 0;
         reachableLanes = std::vector<size_t>{};
-        violated_cvmax = false;
-        violated_camax = false;
-        isStatic = false;
     }
-    virtual ~obstacle(){};
+    virtual ~obstacle() = default;
 
     /*
      * setter functions
@@ -112,7 +98,8 @@ class obstacle {
      */
     // predicts the occupancy of the obstacle on the given map for the given time interval
     virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, class egoVehicle *egoVehicle, mpolygon_t &unionLanelets);
+                                      timeStruct &timeInterval, class egoVehicle *egoVehicle,
+                                      mpolygon_t &unionLanelets);
 
     // determine if obstacle is relevant for the occupancy calculation
     virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
@@ -133,37 +120,34 @@ class obstacle {
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
     /* defined in subclass */
-    double v_max;      // maximum velocity of the obstacle in m/s
-    double a_max;      // maximum absolute acceleration of the obstacle in m/s^2
-    double a_max_long; // maximal longitudinal acceleration
-    double a_min_long; // minimal longitudinal acceleration
+    double v_max; // maximum velocity of the obstacle in m/s
+    double a_max;       // maximum absolute acceleration of the obstacle in m/s^2
+    double a_max_long;     // maximal longitudinal acceleration
+    double a_min_long;     // minimal longitudinal acceleration
 
     // counting number of violations
-    bool violated_cvmax;
-    bool violated_camax;
+    bool violated_cvmax{false};
+    bool violated_camax{false};
 
   private:
-    double xPosition;         // x-coordinate of the obstacle
-    double yPosition;         // y-coordinate of the obstacle
-    double orientation;       // orientation of the obstacle
-    double orientation_error; // measurment uncertainty regarding orientation
+    double xPosition{0.0};         // x-coordinate of the obstacle
+    double yPosition{0.0};         // y-coordinate of the obstacle
+    double orientation;            // orientation of the obstacle
+    double orientation_error{0.0}; // measurment uncertainty regarding orientation
 
-    double timeStamp;
-    double classProb; // Probability that the object is of the respective class
-    double velocity;           // scalar velocity of the obstacle in m/s
-    double velocity_error;     // measurement uncertainty regarding velocity
-    double acceleration;       // absoulte acceleration of the obstacle in m/s^2
-    double acceleration_error; // measurement uncertainty regarding absoulute acceleration
-    double offset;             // delta_t; used if state of last measurement is preferred instead of the current state
-    bool newObst; // true, if the obstacle appears for the first time
-    bool isStatic; // true if obstacle is static
+    double timeStamp{0};
+    double classProb;             // Probability that the object is of the respective class
+    double velocity{0};           // scalar velocity of the obstacle in m/s
+    double velocity_error{0.0};   // measurement uncertainty regarding velocity
+    double acceleration{0};       // absoulte acceleration of the obstacle in m/s^2
+    double acceleration_error{0}; // measurement uncertainty regarding absoulute acceleration
+    double offset{0};     // delta_t; used if state of last measurement is preferred instead of the current state
+    bool newObst{false};  // true, if the obstacle appears for the first time
+    bool isStatic{false}; // true if obstacle is static
     rectangle geoShape;
     std::vector<size_t> reachableLanes; // ids of the reachable lanes
-    size_t occType;
-    size_t id;                // unique id
-
-
-
+    size_t occType{0};
+    size_t id; // unique id
 
     //
     /**

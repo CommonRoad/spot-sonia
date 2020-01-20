@@ -4,6 +4,7 @@
 
 #ifndef HEADER_PEDESTRIAN_NEW
 #define HEADER_PEDESTRIAN_NEW
+#include "../../auxiliaryDefs/default_obstacle_parameters.h"
 #include "../../geometry/circle.h"
 #include "obstacle.h"
 
@@ -13,25 +14,8 @@ class pedestrian : public obstacle {
      * constructor
      */
     pedestrian() : obstacle() {
-        num_vert = 24;
-        computeOccDynamicBased = true;
-        computeOccRuleBased = true;
-        bstop = true;
-        bperp = true;
-        bslack = true;
-        bprio = true;
-        a_max = 0.6;
-        a_stop = 0.6;
-        v_max = 2;  // 7.2 km/h
-        dperp = 2;  // Pre-defined width of perpendicular crossing
-        dslack = 1; // distance by how much the vehicular lanelets can be entered
-        compute_bSlack = true;
-        compute_bStop = true;
-        compute_bPerp = true;
-        notOnRoad = true;
-        alpha_perp = M_PI / 3;
-        prev_maxVelo = 0;
-        firstOccurence = true;
+        a_max = default_obstacle_parameters::pedestrian_a_max;
+        v_max = default_obstacle_parameters::pedestrian_v_max;
         O_perp = polygon_type{};
     }
 
@@ -41,26 +25,17 @@ class pedestrian : public obstacle {
         num_vert = numVert;
         computeOccDynamicBased = occDynamicBased;
         computeOccRuleBased = occRuleBased;
-        bprio = true;
         bslack = b_slack;
         a_max = amax;
         a_stop = astop;
         bstop = b_stop;
         bperp = b_perp;
-        dslack = d_slack;      // distance by how much the vehicular lanelets can be entered
-        v_max = vmax;          // 7.2 km/h
-        dperp = 2;             // Pre-defined width of perpendicular crossing
-        compute_bSlack = true; // true;
-        compute_bStop = true;  // true;
-        compute_bPerp = true;
-        notOnRoad = true;
-        alpha_perp = M_PI / 3;
-        prev_maxVelo = 0;
-        firstOccurence = true;
+        dslack = d_slack;
+        v_max = vmax;
         O_perp = polygon_type{};
     }
 
-    virtual ~pedestrian() {}
+    ~pedestrian() {}
 
     /*
      * setter functions
@@ -133,40 +108,38 @@ class pedestrian : public obstacle {
     uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
   private:
-    /* constraints for occupancy prediction*/
-    size_t num_vert; // number of vertices for circumscribing polygons
-    bool computeOccDynamicBased;
-    bool computeOccRuleBased;
-
-    bool bstop; // true: does not enter vehicular lanelets
-    // false: brakes with a_stop when stepping on vehicular lanelet boundary
-
-    bool bperp; // true: does not enter vehicular lanelets
-    // false: takes shortest perpendicular crossing
-    double alpha_perp;
+    circle geoShape;     // shape type
+    size_t num_vert{24}; // number of vertices for circumscribing polygons
     polygon_type O_perp;
-
-    bool bprio; // true: enters only crossings with higher priorit
-    // false: enters all crossings
-
-    bool bslack; // true: does not enter vehicular lanelet
-    // false: enters vehicular lanelets by the margin dslack
-
     vertice pRoadBoundary;
-    double dperp;
-    double dslack;
-    double a_stop;
 
-    bool compute_bSlack; // if set to false, rule based constraint will not be taken into account
-    bool compute_bStop;
-    bool compute_bPerp;
+    bool computeOccDynamicBased{true};
+    bool computeOccRuleBased{true};
+    bool compute_bSlack{true}; // if set to false, rule based constraint will not be taken into account
+    bool compute_bStop{true};
+    bool compute_bPerp{true};
 
-    bool notOnRoad; // if set to false, pedestrian is assumed to be already on the road (overwrites inLanelet.empty())
+    double alpha_perp{M_PI / 3};
+    double dperp{2};
+    double dslack{1};
+    double a_stop{0.6};
+    double prev_maxVelo{0}; // maximum initial velocity of previous measurement v_0 + \Delta_v
 
-    bool firstOccurence; // is this the first time the pedestrian is detected in the measurements
-    double prev_maxVelo; // maximum initial velocity of previous measurement v_0 + \Delta_v
+    bool bstop{true}; // true: does not enter vehicular lanelets
+                      // false: brakes with a_stop when stepping on vehicular lanelet boundary
 
-    circle geoShape; // shape type
+    bool bperp{true}; // true: does not enter vehicular lanelets
+                      // false: takes shortest perpendicular crossing
+
+    bool bprio{true}; // true: enters only crossings with higher priorit
+                      // false: enters all crossings
+
+    bool bslack{true}; // true: does not enter vehicular lanelet
+                       // false: enters vehicular lanelets by the margin dslack
+
+    // if set to false, pedestrian is assumed to be already on the road (overwrites inLanelet.empty())
+    bool notOnRoad{true};
+    bool firstOccurence{true}; // is this the first time the pedestrian is detected in the measurements
 };
 
 #endif

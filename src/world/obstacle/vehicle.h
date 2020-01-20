@@ -17,59 +17,27 @@ class vehicle : public obstacle {
      */
     vehicle() : obstacle() {
 
-        long_acceleration = 0;
-        long_acceleration_error = 0;
-        v_s = default_obstacle_parameters::vehicle_v_s;
-        v_max = default_obstacle_parameters::vehicle_v_max;
         a_max = default_obstacle_parameters::vehicle_a_max;
-        a_max_long = default_obstacle_parameters::vehicle_a_max_long; // maximal longitudinal acceleration
-        a_min_long = default_obstacle_parameters::vehicle_a_min_long; // minimal longitudinal acceleration
-        speedingFactor = default_obstacle_parameters::vehicle_speedingFactor;
-        wheelbase = default_obstacle_parameters::wheelbase_vehicle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_vehicle;
-        onlyInLane = default_obstacle_parameters::vehicle_onlyInLane;
-        violated_cback = default_obstacle_parameters::vehicle_violated_cback;
-        violated_cengine = default_obstacle_parameters::vehicle_violated_cengine;
-        violated_cvmax_lane = default_obstacle_parameters::vehicle_violated_cvmax_lane;
-        violated_camax_lon = default_obstacle_parameters::vehicle_violated_camax_lon;
-        no_initial_lanelet = default_obstacle_parameters::vehicle_no_initial_lanelet;
-        in_road_network = default_obstacle_parameters::vehicle_in_road_network;
-        constr_no_backward = default_obstacle_parameters::vehicle_constr_no_backward;
-        constr_no_lane_change = default_obstacle_parameters::vehicle_constr_no_lane_change;
-        compute_occ_m1 = default_obstacle_parameters::vehicle_compute_occ_m1;
-        compute_occ_m2 = default_obstacle_parameters::vehicle_compute_occ_m2;
-        compute_occ_m3 = default_obstacle_parameters::vehicle_compute_occ_m3;
+        v_max = default_obstacle_parameters::vehicle_v_max;
+        a_max_long = default_obstacle_parameters::vehicle_a_max_long;
+        a_min_long = default_obstacle_parameters::vehicle_a_min_long;
     }
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
             const bool &occM2, const bool &occM3)
         : obstacle() {
-
-        long_acceleration = 0;
-        long_acceleration_error = 0;
-        wheelbase = default_obstacle_parameters::wheelbase_vehicle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_vehicle;
-        onlyInLane = default_obstacle_parameters::vehicle_onlyInLane;
-        violated_cback = default_obstacle_parameters::vehicle_violated_cback;
-        violated_cengine = default_obstacle_parameters::vehicle_violated_cengine;
-        violated_cvmax_lane = default_obstacle_parameters::vehicle_violated_cvmax_lane;
-        violated_camax_lon = default_obstacle_parameters::vehicle_violated_camax_lon;
-        no_initial_lanelet = default_obstacle_parameters::vehicle_no_initial_lanelet;
-        in_road_network = default_obstacle_parameters::vehicle_in_road_network;
-        constr_no_backward = default_obstacle_parameters::vehicle_constr_no_backward;
-        constr_no_lane_change = default_obstacle_parameters::vehicle_constr_no_lane_change;
         v_s = vs;
         v_max = vmax;
         a_max = amax;
-        a_max_long = amax;  // maximal longitudinal acceleration
-        a_min_long = -amax; // minimal longitudinal acceleration
+        a_max_long = amax;
+        a_min_long = -amax;
         compute_occ_m1 = occM1;
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
     }
 
-    virtual ~vehicle() {}
+    virtual ~vehicle() = default;
 
     /*
      * setter functions
@@ -166,34 +134,33 @@ class vehicle : public obstacle {
 
   protected:
     rectangle geoShape; // shape type
-    double v_s;         // switching velocity in m/s (modeling limited engine power)
+    double v_s{5};      // switching velocity in m/s (modeling limited engine power)
 
-    bool constr_no_backward;    // backward driving is not allowed by default
-    bool constr_no_lane_change; // changing and crossing lanes is forbidden unless allowed by traffic regulations
-    bool constr_max_speed;      // maximum speed of obstacle
-    bool constr_max_engine;     // modeling maximum engine power
-    bool constr_max_acc;        // maximum absolute acceleration
+    bool constr_no_backward{true};    // backward driving is not allowed by default
+    bool constr_no_lane_change{true}; // changing and crossing lanes is forbidden unless allowed by traffic regulations
+    bool constr_max_speed;            // maximum speed of obstacle
+    bool constr_max_engine;           // modeling maximum engine power
+    bool constr_max_acc;              // maximum absolute acceleration
 
-    bool compute_occ_m1; // boolean variables: the respective abstraction is not incorporated if it is disabled
-    bool compute_occ_m2;
-    bool compute_occ_m3;
+    bool compute_occ_m1{true}; // boolean variables: the respective abstraction is not incorporated if it is disabled
+    bool compute_occ_m2{true};
+    bool compute_occ_m3{true};
 
-    double wheelbase;
-    double maxSteeringAngle; // maximum steering angle
-    bool onlyInLane;         // occupancy calculation only for lanes of position
-    double speedingFactor;   // parameter, how many percent above the speed limit the obstacle's
+    bool violated_cengine{false}; // for counting number of violations
+    bool violated_cvmax_lane{false};
+    bool violated_cback{false};
+    bool violated_camax_lon{false};
 
-    bool violated_cengine; // for counting number of violations
-    bool violated_cvmax_lane;
-    bool violated_cback;
-    bool violated_camax_lon;
+    double long_acceleration{0};       // longitudinal acceleration of the obstacle in m/s^2
+    double long_acceleration_error{0}; // measurement uncertainty regarding longitudinal acceleration
+    double wheelbase{1.27};
+    double maxSteeringAngle{32.0}; // maximum steering angle
+    double speedingFactor{0.2};    // parameter, how many percent above the speed limit the obstacle's
 
-    bool no_initial_lanelet; // true if the vehicle is in the road network but no lanelet has approximately the same
-    // orientation
-
-    bool in_road_network;
-    double long_acceleration;       // longitudinal acceleration of the obstacle in m/s^2
-    double long_acceleration_error; // measurement uncertainty regarding longitudinal acceleration
+    // true if the vehicle is in the road network but no lanelet has approximately the same orientation
+    bool no_initial_lanelet{false};
+    bool in_road_network{false};
+    bool onlyInLane{false}; // occupancy calculation only for lanes of position
 };
 
 #endif

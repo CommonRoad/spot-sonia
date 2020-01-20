@@ -65,7 +65,7 @@ class Scenario {
     std::shared_ptr<obstacle> findObstacleById(const int &Id);
     std::vector<vehicularLanelet *> findLaneStarts() const; // Called solely during laneCreation
     std::vector<obstacle *> createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets, vertice pos,
-                                                   double orientation, parameters *param, polygon_type *egoM1);
+                                                   double orientation, polygon_type *egoM1);
 
     //-------------- Variables -------------------------------
   private:

@@ -19,7 +19,7 @@ class egoVehicle {
         curvature_vehicle_move = 0.0;
     }
 
-    virtual ~egoVehicle() = default;
+    ~egoVehicle() = default;
 
     /*
      * setter functions
@@ -70,13 +70,13 @@ class egoVehicle {
 
   private:
     double a_comfort_max, a_comfort_min; // used for trajectory prediction
+    double dist_rearAxis_rear;           // needed for BMW ROS
+    double curvature_vehicle_move;       // Curvature of the vehicle motion
     std::vector<trajLane> trajectory;    // predicted trajectory of the ego vehicle
     vehicularLanelet *inLanelet;         // current lanelet
-    double dist_rearAxis_rear;           // needed for BMW ROS
-    size_t followed_laneId;        // id of the lane chosen for the constant velocity/acceleration motion in the last
-                                   // measurement
-    double curvature_vehicle_move; // Curvature of the vehicle motion
-    vehicle vehicleObj;            // Vehicle object
+    size_t followed_laneId; // id of the lane chosen for the constant velocity/acceleration motion in the last
+                            // measurement
+    vehicle vehicleObj;     // Vehicle object
 };
 
 #endif

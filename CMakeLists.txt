@@ -2,13 +2,28 @@ cmake_minimum_required(VERSION 2.8.12)
 project(spot)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
 
+# Set a default build type if none was specified
+set(default_build_type "Release")
+if(EXISTS "${CMAKE_SOURCE_DIR}/.git")
+  set(default_build_type "Debug")
+endif()
+
+if(NOT CMAKE_BUILD_TYPE)
+  message(STATUS "Setting build type to '${default_build_type}' as none was specified.")
+  set(CMAKE_BUILD_TYPE "${default_build_type}" CACHE
+      STRING "Choose the type of build." FORCE)
+endif()
+
 #Setting the configuration type
+add_compile_options("-std=c++17" "-march=native" "-fomit-frame-pointer")
+add_compile_options(
+    "$<$<CONFIG:RELEASE>:-O3>"
+    "$<$<CONFIG:DEBUG>:-DDEBUG;-Wall;-ggdb;-O0;-g3>"
+)
 if (CMAKE_BUILD_TYPE MATCHES "Release")
-    add_compile_options(-std=c++17 -march=native -fomit-frame-pointer -O3)
     message("Build configuration = RELEASE")
 elseif (CMAKE_BUILD_TYPE MATCHES "Debug")
     add_definitions(-DDEBUG_CONFIG=true)
-    add_compile_options("$<$<CONFIG:DEBUG>:-DDEBUG>" -std=c++17 -march=native -fomit-frame-pointer)
     message("Build configuration = DEBUG")
 else()
     message("ERROR: Parameter for the build configuration must be provided."

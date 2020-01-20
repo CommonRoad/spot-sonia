@@ -53,7 +53,9 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
 5. Compile the extension of spot:
 
-        $ python setup.py build_ext -i
+        $ python setup.py build_ext -i # for the release configuration
+		
+		$ python setup.py build_ext -i --debug # for the debug configuration
 
 6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 

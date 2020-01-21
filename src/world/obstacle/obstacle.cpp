@@ -79,11 +79,16 @@ uint8_t obstacle::updateProperty(const std::string &name, const std::variant<boo
         setAmaxLong(std::get<float>(value));
     } else if (name == "a_min_long") {
         setAminLong(std::get<float>(value));
+    } else if (name == "violated_cvmax") {
+        setViolatedCvmax(std::get<bool>(value));
+    } else if (name == "violated_camax") {
+        setViolatedCamax(std::get<bool>(value));
+    } else if (name == "offset") {
+        setOffset(std::get<float>(value));
     } else {
-        uint8_t result = updateProperty(name, value);
-        if (result) {
-            return result;
-        }
+        std::cout << "Obstacle " << std::to_string(obstacle::id) << " does not support updating property \"" << name
+                  << "\"" << std::endl;
+        return 2;
     }
     return 0;
 }
@@ -142,8 +147,6 @@ void obstacle::setOrientationError(const double &value) { orientation_error = va
 
 void obstacle::addInLane(lane *l) { inLane.emplace_back(l); }
 
-void obstacle::addInLanelet(vehicularLanelet *l) { inLanelets.emplace_back(l); }
-
 void obstacle::updateInLane(std::vector<lane *> &lanes) { inLane = this->getInTracks(lanes); }
 
 void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inLanelets = this->getInTracks(lanelets); }
@@ -151,8 +154,6 @@ void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inL
 void obstacle::setOccType(const size_t type) { occType = type; }
 
 void obstacle::setTimeStamp(const double stamp) { timeStamp = stamp; }
-
-void obstacle::setClassProb(const double prob) { classProb = prob; }
 
 void obstacle::useShapeAsRef(const bool val) { useShape = val; }
 
@@ -175,8 +176,6 @@ std::vector<lane *> obstacle::getInLane() const { return inLane; }
 std::vector<vehicularLanelet *> obstacle::getInLanelets() const { return inLanelets; }
 
 std::vector<trajLane> obstacle::getTrajectory() const { return std::vector<trajLane>{}; }
-
-double obstacle::getClassProb() const { return classProb; }
 
 const bool obstacle::getUseShape() const { return useShape; }
 

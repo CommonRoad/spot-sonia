@@ -110,10 +110,6 @@ class vehicle : public obstacle {
     // infers if it is possible to perform an overtaking maneuver
     bool overtakingPossible(bool multiLanes, EgoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane);
 
-    // infers if an obstacle could have changed to a lane; needed for M3
-    bool performedLaneChange(EgoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
-                             double shape_area, size_t k);
-
     // infers if the vehicle can be legally in front of the ego vehicle (need for M3)
     bool isInFrontOfEgo_Markus(EgoVehicle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
                                double vehicleShape_area, double xiSafe_front, size_t k);

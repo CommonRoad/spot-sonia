@@ -10,9 +10,7 @@
 #include "../../prediction/occupancyCalculation.h"
 #include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
-#include "../../world/lane/lane_operations.h"
 #include "../../world/lanelets/lanelet_operations.h"
-#include "../../world/obstacle/obstacle_operations.h"
 #include "../../world/obstacle/pedestrian.h"
 #include "../catch.hpp"
 
@@ -60,12 +58,9 @@ TEST_CASE("constantAccelerationMotion", "[constantAccelerationMotion]") {
 
     double t = 1;
     double a = 8;
-    ;
     double v0 = 10;
-    ;
     double v_max = 30;
     double newVelocity;
-
     double dist = constantAccelerationMotion(t, a, v0, v_max, &newVelocity);
 
     REQUIRE(std::abs(dist - 14.0) < EPSILON);
@@ -122,8 +117,6 @@ TEST_CASE("minimalVelocity", "[minimalVelocity]") {
     double a_max = 8;
     double v0 = 16;
     double t = 1;
-    double v_s = 5.0;
-    double v_max = 40;
     double v_error = 0;
 
     double result = minimalVelocity(t, v0 - v_error, a_max);
@@ -437,6 +430,8 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     tempEgo->setAccComfortMin(-1.0);
     tempEgo->setAccComfortMax(4.0);
 
+    tempEgo->setVehicleObj(tempEgoVehicleObj);
+
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 1);
     std::shared_ptr<EgoVehicle> CopyEgo = tempEgo;
     std::vector<obstacle *> TempObstacleList = {obstacles[0].get()}; // Store only first obstacle
@@ -457,20 +452,19 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
     // (otherwise there would be no ego trajectory)
     timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
-    //tempEgo->constantVelocityPrediction(TimeInterval);
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     // only the first obstacle is checked against EgoVehicle
-    //bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
-    //REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
-                    // vehicle// todo check again
+    bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
+    REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
+                    // vehicle
 
     car->setCompute_Occ_M3(true);
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
-    bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
+    safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
     REQUIRE(safe);
 }
-
 
 TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
@@ -511,12 +505,12 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
     // (otherwise there would be no ego trajectory)
     timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
-    //tempEgo->constantVelocityPrediction(TimeInterval); // todo check later
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     // Only first obstacle is checked against EgoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
-    // The ego vehicle is behind anoter car. Due to same velocity following ego
+    // The ego vehicle is behind another car. Due to same velocity following ego
     // and preceding car vehicle, the following ego vehicle will not crash with
     // the preceding car.
     REQUIRE(safe);
@@ -532,13 +526,12 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(2);
-    tempEgoVehicleObj.setPosition(-11.4238, 58.9059);
-    tempEgoVehicleObj.setOrientation(wrapToPi(-1.8411));
-    tempEgoVehicleObj.setVelocity(25.0);
+    tempEgo->getVehicleObj().getGeoShape().setLength(5);
+    tempEgo->getVehicleObj().getGeoShape().setWidth(2);
+    tempEgo->getVehicleObj().setPosition(-11.4238, 58.9059);
+    tempEgo->getVehicleObj().setOrientation(wrapToPi(-1.8411));
+    tempEgo->getVehicleObj().setVelocity(25.0);
     tempEgo->setAccComfortMin(-1.0);
     tempEgo->setAccComfortMax(4.0);
 
@@ -560,14 +553,14 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     // We need to calculate the constantVelocityPrediction for the ego vehicle to verify a trajectory
     // (otherwise there would be no ego trajectory)
     timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
-    //tempEgo->constantVelocityPrediction(TimeInterval);// todo check later
+    tempEgo->constantVelocityPrediction(TimeInterval);
 
     // only first obstacle is checked against EgoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
-    // The ego vehicle is behind anoter car. Due to larger velocity the ego
+    // The ego vehicle is behind another car. Due to larger velocity the ego
     // vehicle will crash with the preceding car.
-    //REQUIRE(!safe); // todo check again
+    REQUIRE(!safe);
 }
 
 TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain") {

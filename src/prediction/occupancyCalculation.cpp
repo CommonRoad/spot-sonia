@@ -1598,7 +1598,7 @@ bool verifyTrajectory(std::vector<obstacle *> *obstacles, EgoVehicle *egoCar) {
         for (size_t i = 0; i < occupancyMatrix.size(); i++) {
             for (size_t k = 0; k < occupancyMatrix[i].size(); k++) {
                 for (size_t l = 0; l < occupancyMatrix[i][k].vertices.size(); l++) {
-                    if (!egoOccupancyMatrix.empty()) {
+                    if (!egoOccupancyMatrix[i].empty()) {
                         for (size_t m = 0; m < egoOccupancyMatrix[i].size(); m++) {
                             if (!egoOccupancyMatrix[i][m].vertices.empty()) {
                                 if (boost::geometry::intersects(occupancyMatrix[i][k].vertices[l],

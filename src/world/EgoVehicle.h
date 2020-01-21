@@ -13,14 +13,12 @@ class EgoVehicle {
     /*
      * setter functions
      */
-    void addTrajectory(const trajLane calcualtedTraj);
     void setAccComfortMin(const double val);
     void setAccComfortMax(const double val);
     void setAllTrajectories(std::vector<trajLane> &&trajectory);
     void setInLanelet(vehicularLanelet *l);
     void setDistRearAxisRear(const double dist);
     void setFollowLaneId(const size_t lane_id);
-    void setCurvatureVehicleMove(const double val);
     void setVehicleObj(vehicle vehicleObj);
 
     /*
@@ -31,7 +29,6 @@ class EgoVehicle {
     vehicularLanelet *getInLanelet();
     double getDistRearAxisRear() const;
     size_t getFollowLaneId() const;
-    double getCurvatureVehicleMove() const;
     void calcTrajectory(timeStruct timeInterval);
     vehicle &getVehicleObj();
 
@@ -61,12 +58,11 @@ class EgoVehicle {
     double a_comfort_max{4}; // used for trajectory prediction
     double a_comfort_min{-1};
     double dist_rearAxis_rear{0};         // needed for BMW ROS
-    double curvature_vehicle_move{0.0};   // Curvature of the vehicle motion
     std::vector<trajLane> trajectory;     // predicted trajectory of the ego vehicle
     vehicularLanelet *inLanelet{nullptr}; // current lanelet
-    size_t followed_laneId{0}; // id of the lane chosen for the constant velocity/acceleration motion in the last
-                               // measurement
-    vehicle vehicleObj;        // Vehicle object
+    size_t followed_laneId{0};     // id of the lane chosen for the constant velocity/acceleration motion in the last
+                                   // measurement
+    vehicle vehicleObj{vehicle()}; // Vehicle object
 };
 
 #endif

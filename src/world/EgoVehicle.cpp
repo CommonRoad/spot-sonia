@@ -15,8 +15,6 @@ double EgoVehicle::getDistRearAxisRear() const { return dist_rearAxis_rear; }
 
 size_t EgoVehicle::getFollowLaneId() const { return followed_laneId; }
 
-void EgoVehicle::addTrajectory(const trajLane calculatedTraj) { trajectory.push_back(calculatedTraj); }
-
 void EgoVehicle::setAccComfortMin(const double val) { a_comfort_min = val; }
 
 void EgoVehicle::setAccComfortMax(const double val) { a_comfort_max = val; }
@@ -24,10 +22,6 @@ void EgoVehicle::setAccComfortMax(const double val) { a_comfort_max = val; }
 void EgoVehicle::setAllTrajectories(std::vector<trajLane> &&trajectoryObj) { trajectory = trajectoryObj; }
 
 void EgoVehicle::setInLanelet(vehicularLanelet *l) { inLanelet = l; }
-
-void EgoVehicle::setCurvatureVehicleMove(const double val) { curvature_vehicle_move = val; }
-
-double EgoVehicle::getCurvatureVehicleMove() const { return curvature_vehicle_move; }
 
 void EgoVehicle::setDistRearAxisRear(const double dist) { dist_rearAxis_rear = dist; }
 
@@ -62,9 +56,6 @@ uint8_t EgoVehicle::updateProperty(const std::string &name, const std::variant<b
         vehicleObj.getGeoShape().setLength(lengthNew);
         vehicleObj.getGeoShape().setWidth(widthOld);
 
-        //        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
-        //        std::cout << "EgoVehicle shape now has length = " << rectNew->getLength()
-        //                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
     } else if (name == "width") {
         auto widthNew = std::get<float>(value);
         auto lengthOld = vehicleObj.getGeoShape().getLength();
@@ -368,7 +359,6 @@ void EgoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
             travelledDistance_min = travelledDistance_min2;
         }
 
-        // for (j = 0; j < lanes_of_pos.size(); j++) {
         for (j = 0; j < lanes_of_pos.size(); j++) {
             size_t iPath = findVerticeOfPosition(vertice{vehicleObj.getXpos(), vehicleObj.getYpos()},
                                                  lanes_of_pos[j]->getCenterVertices());

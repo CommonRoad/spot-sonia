@@ -1509,36 +1509,6 @@ bool vehicle::overtakingPossible(bool multiLanes, EgoVehicle *egoVehicle, size_t
     return true;
 }
 
-bool vehicle::performedLaneChange(EgoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
-                                  double shape_area, size_t k) {
-
-    trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
-
-    if (shape_area < boost::geometry::area(poly)) {
-
-        // get access to shape values of ego vehicle
-        double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
-
-        double front = 9999999; // infinity
-
-        double back =
-            egoVehicleTrajectory.trajectory[k].distances[1] + egoVehicleTrajectory.projectedDist + diagonal / 2.0;
-
-        polygon_type poly_temp = followCenterLine(curLane, egoVehicleTrajectory.iPath, back, front);
-
-        mpolygon_t output;
-        boost::geometry::intersection(poly, poly_temp, output);
-
-        if (!output.empty()) {
-            if (shape_area < boost::geometry::area(output[0])) {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 // determines whether the vehicle can already be legally in front of the ego vehicle
 // (based on performedLaneChange)
 bool vehicle::isInFrontOfEgo_Markus(EgoVehicle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,

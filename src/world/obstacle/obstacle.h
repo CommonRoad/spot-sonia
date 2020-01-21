@@ -39,12 +39,10 @@ class obstacle {
     void setOrientation(const double &value);
     void setOrientationError(const double &value);
     void addInLane(lane *l);
-    void addInLanelet(vehicularLanelet *l);
     void setOccType(const size_t type);
     void setTimeStamp(const double stamp);
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occMatrix);
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &&occMatrix);
-    void setClassProb(const double prob);
     void setNewObst(const bool val);
     void useShapeAsRef(const bool val);
     void setVelocity(const double velo);
@@ -87,7 +85,6 @@ class obstacle {
     const std::vector<std::vector<occTypes>> *getOccupancyMatrixPtr();
     size_t getOccType() const;
     double getTimeStamp() const;
-    double getClassProb() const;
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
     const bool getUseShape() const;
@@ -142,7 +139,6 @@ class obstacle {
     double orientation_error{0.0}; // measurment uncertainty regarding orientation
 
     double timeStamp{0};
-    double classProb;             // Probability that the object is of the respective class
     double velocity{0};           // scalar velocity of the obstacle in m/s
     double velocity_error{0.0};   // measurement uncertainty regarding velocity
     double acceleration{0};       // absoulte acceleration of the obstacle in m/s^2

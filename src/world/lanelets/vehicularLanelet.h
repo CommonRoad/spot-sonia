@@ -16,19 +16,16 @@ class vehicularLanelet : public lanelet {
         std::string dir;
     };
 
-    /*
-     * constructor
-     */
     vehicularLanelet() : lanelet() {
         speedLimit = 99999;
         adjacentLeft.dir = "";
         adjacentRight.dir = "";
     }
-
-    /*
-     * destructor
-     */
-    ~vehicularLanelet() {}
+    vehicularLanelet(const vehicularLanelet &) = default;            // copy constructor
+    vehicularLanelet &operator=(const vehicularLanelet &) = default; // copy assignment
+    vehicularLanelet(vehicularLanelet &&) = default;                 // move constructor
+    vehicularLanelet &operator=(vehicularLanelet &&) = default;      // move assignment
+    ~vehicularLanelet() override = default;                          // virtual destructor
 
     /*
      * setter functions

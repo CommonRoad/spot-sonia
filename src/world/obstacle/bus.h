@@ -47,6 +47,12 @@ class bus : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_bus;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bus;
     }
+
+    bus(const bus &) = default;            // copy constructor
+    bus &operator=(const bus &) = default; // copy assignment
+    bus(bus &&) = default;                 // move constructor
+    bus &operator=(bus &&) = default;      // move assignment
+    ~bus() override = default;             // virtual destructor
 };
 
 #endif

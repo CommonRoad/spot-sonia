@@ -47,6 +47,11 @@ class train : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_train;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_train;
     }
+    train(const train &) = default;            // copy constructor
+    train &operator=(const train &) = default; // copy assignment
+    train(train &&) = default;                 // move constructor
+    train &operator=(train &&) = default;      // move assignment
+    ~train() override = default;               // virtual destructor
 };
 
 #endif

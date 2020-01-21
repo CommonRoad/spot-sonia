@@ -50,6 +50,12 @@ class bicycle : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_bicycle;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bicycle;
     }
+
+    bicycle(const bicycle &) = default;            // copy constructor
+    bicycle &operator=(const bicycle &) = default; // copy assignment
+    bicycle(bicycle &&) = default;                 // move constructor
+    bicycle &operator=(bicycle &&) = default;      // move assignment
+    ~bicycle() override = default;                 // virtual destructor
 };
 
 #endif

@@ -49,6 +49,11 @@ class motorcycle : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_motorcycle;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_motorcycle;
     }
+    motorcycle(const motorcycle &) = default;            // copy constructor
+    motorcycle &operator=(const motorcycle &) = default; // copy assignment
+    motorcycle(motorcycle &&) = default;                 // move constructor
+    motorcycle &operator=(motorcycle &&) = default;      // move assignment
+    ~motorcycle() override = default;                    // virtual destructor
 };
 
 #endif

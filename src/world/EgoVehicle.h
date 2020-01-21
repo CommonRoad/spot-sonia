@@ -10,10 +10,6 @@
 
 class EgoVehicle {
   public:
-    EgoVehicle() {}
-
-    ~EgoVehicle() = default;
-
     /*
      * setter functions
      */

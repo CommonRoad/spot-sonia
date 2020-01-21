@@ -338,6 +338,7 @@ void obstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, s
 }
 
 bool obstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
+    bool interaction;
     std::vector<vertice> p;
     std::vector<vertice> q;
 
@@ -370,9 +371,12 @@ bool obstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &time
 
     // omit obstacle if there is no possible interection
     if (boost::geometry::intersects(polygon, *egoM1Polygon)) {
-        return true;
+        interaction = true;
+    } else {
+        interaction = false;
     }
-    return false;
+
+    return interaction;
 }
 
 shape &obstacle::getGeoShape() { return geoShape; }

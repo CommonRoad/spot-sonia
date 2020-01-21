@@ -34,8 +34,11 @@ class pedestrian : public obstacle {
         v_max = vmax;
         O_perp = polygon_type{};
     }
-
-    ~pedestrian() {}
+    pedestrian(const pedestrian &) = default;            // copy constructor
+    pedestrian &operator=(const pedestrian &) = default; // copy assignment
+    pedestrian(pedestrian &&) = default;                 // move constructor
+    pedestrian &operator=(pedestrian &&) = default;      // move assignment
+    ~pedestrian() override = default;                    // virtual destructor
 
     /*
      * setter functions

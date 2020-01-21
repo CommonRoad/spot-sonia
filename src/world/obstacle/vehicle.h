@@ -12,9 +12,7 @@
 
 class vehicle : public obstacle {
   public:
-    /*
-     * constructor
-     */
+    // constructor
     vehicle() : obstacle() {
 
         a_max = default_obstacle_parameters::vehicle_a_max;
@@ -36,8 +34,11 @@ class vehicle : public obstacle {
         compute_occ_m3 = occM3;
         speedingFactor = factor;
     }
-
-    virtual ~vehicle() = default;
+    vehicle(const vehicle &) = default;            // copy constructor
+    vehicle &operator=(const vehicle &) = default; // copy assignment
+    vehicle(vehicle &&) = default;                 // move constructor
+    vehicle &operator=(vehicle &&) = default;      // move assignment
+    ~vehicle() override = default;                 // virtual destructor
 
     /*
      * setter functions

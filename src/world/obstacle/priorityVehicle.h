@@ -48,6 +48,11 @@ class priorityVehicle : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_priorityVehicle;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_priorityVehicle;
     }
+    priorityVehicle(const priorityVehicle &) = default;            // copy constructor
+    priorityVehicle &operator=(const priorityVehicle &) = default; // copy assignment
+    priorityVehicle(priorityVehicle &&) = default;                 // move constructor
+    priorityVehicle &operator=(priorityVehicle &&) = default;      // move assignment
+    ~priorityVehicle() override = default;                         // virtual destructor
 };
 
 #endif

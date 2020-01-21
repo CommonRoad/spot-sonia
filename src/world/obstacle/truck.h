@@ -47,6 +47,11 @@ class truck : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_truck;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_truck;
     }
+    truck(const truck &) = default;            // copy constructor
+    truck &operator=(const truck &) = default; // copy assignment
+    truck(truck &&) = default;                 // move constructor
+    truck &operator=(truck &&) = default;      // move assignment
+    ~truck() override = default;               // virtual destructor
 };
 
 #endif

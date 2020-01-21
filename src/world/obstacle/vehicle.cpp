@@ -1454,6 +1454,8 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 }
 
 bool vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
+    bool interaction;
+
     if (getIsStatic()) {
         obstacle::possibleIntersection(egoM1Polygon, timeInterval);
     } else {
@@ -1471,10 +1473,13 @@ bool vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeI
 
         // omit obstacle if there is no possible interection
         if (boost::geometry::intersects(polygonM1[0], *egoM1Polygon)) {
-            return true;
+            interaction = true;
+        } else {
+            interaction = false;
         }
-        return false;
     }
+
+    return interaction;
 }
 
 // folowing vehicles can not overtake ego vehicle

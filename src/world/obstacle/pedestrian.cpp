@@ -993,6 +993,8 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 }
 
 bool pedestrian::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
+    bool intersection;
+
     if (getIsStatic()) {
         obstacle::possibleIntersection(egoM1Polygon, timeInterval);
     } else {
@@ -1031,10 +1033,13 @@ bool pedestrian::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &ti
 
         // omit obstacle if there is no possible interection
         if (boost::geometry::intersects(polygonM1, *egoM1Polygon)) {
-            return true;
+            intersection = true;
+        } else {
+            intersection = false;
         }
-        return false;
     }
+
+    return intersection;
 }
 
 void pedestrian::manageConstraints() {}

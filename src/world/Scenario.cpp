@@ -57,11 +57,6 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-Scenario::~Scenario() {
-    // Smart pointers handle the destruction
-}
-
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Uses the information from the lanelets (member variable) to construct the lanes (also member)
 ///
 ///  Private member function, that is called by constructor and possibly also later after an update of the lanelets

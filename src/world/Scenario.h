@@ -44,7 +44,12 @@ class Scenario {
     Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
              std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
-    ~Scenario();
+    Scenario(const Scenario &) = default;            // copy constructor
+    Scenario &operator=(const Scenario &) = default; // copy assignment
+    Scenario(Scenario &&) = default;                 // move constructor
+    Scenario &operator=(Scenario &&) = default;      // move assignment
+    ~Scenario() = default;                           // virtual destructor
+
     std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
     // TODO: Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do
     // changes in lane)

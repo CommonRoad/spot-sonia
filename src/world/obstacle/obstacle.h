@@ -18,13 +18,18 @@ struct occTypes {
 
 class obstacle {
   public:
+    // constructor
     obstacle(const bool isStatic = false) {
         occupancyMatrix = std::vector<std::vector<occTypes>>{};
         inLane = std::vector<lane *>{};
         reachableLanes = std::vector<size_t>{};
         this->isStatic = isStatic;
     }
-    virtual ~obstacle() = default;
+    obstacle(const obstacle &) = default;            // copy constructor
+    obstacle &operator=(const obstacle &) = default; // copy assignment
+    obstacle(obstacle &&) = default;                 // move constructor
+    obstacle &operator=(obstacle &&) = default;      // move assignment
+    virtual ~obstacle() = default;                   // virtual destructor
 
     /*
      * setter functions

@@ -48,6 +48,11 @@ class passengerCar : public vehicle {
         wheelbase = default_obstacle_parameters::wheelbase_passengerCar;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_passengerCar;
     }
+    passengerCar(const passengerCar &) = default;            // copy constructor
+    passengerCar &operator=(const passengerCar &) = default; // copy assignment
+    passengerCar(passengerCar &&) = default;                 // move constructor
+    passengerCar &operator=(passengerCar &&) = default;      // move assignment
+    ~passengerCar() override = default;                      // virtual destructor
 };
 
 #endif

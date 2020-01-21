@@ -8,10 +8,10 @@
 #define TESTOCCUPANCY 1
 #include "../../inputs/XMLReader.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
 #include "../../world/lane/lane_operations.h"
 #include "../../world/lanelets/lanelet_operations.h"
-#include "../../world/obstacle/egoVehicle.h"
 #include "../../world/obstacle/obstacle_operations.h"
 #include "../../world/obstacle/pedestrian.h"
 #include "../catch.hpp"
@@ -139,7 +139,7 @@ TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]") {
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     // std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
-    // std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    // std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     // Scenario TestScenario(std::move(lanelets),std::move(EmptyObstacle),std::move(EmpytEgo));
     // std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
@@ -188,14 +188,14 @@ TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]") {
 
 TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]") {
     std::cout << "occupancy unittests executed" << std::endl;
-    parameters param;
+    obstacleParameters param;
     param.a_max_vehicles = 0.6;
 
     // Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     // std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
-    // std::shared_ptr<egoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
+    // std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
     // Scenario TestScenario(std::move(lanelets),std::move(EmptyObstacle),std::move(EmpytEgo));
     // std::vector<std::shared_ptr<const lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
@@ -261,7 +261,7 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> EmpytEgo(nullptr); // only test lanes and lanelets here
+    std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); // only test lanes and lanelets here
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
 
     // The lanes are only created during construction of a scenario: Normally the memory from both lanelets and
@@ -350,7 +350,7 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
     tempEgoVehicleObj.getGeoShape().setLength(5);
@@ -368,8 +368,7 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> occAll =
         TestScenario.getOccupcancyMatrices();
 
-    // todo compare more than just the results of the static obstacle (e.g. dynamicObstacle or Ids off occupied
-    // lanes...)
+    // todo compare more than just the results of the static obstacle (e.g. Ids off occupied lanes...)
 
     // get prediction of static obstacle
     const std::vector<std::vector<occTypes>> occMatrix = *(std::get<1>(occAll[0]));
@@ -427,7 +426,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
     tempEgoVehicleObj.getGeoShape().setLength(5);
@@ -439,7 +438,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     tempEgo->setAccComfortMax(4.0);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 1);
-    std::shared_ptr<egoVehicle> CopyEgo = tempEgo;
+    std::shared_ptr<EgoVehicle> CopyEgo = tempEgo;
     std::vector<obstacle *> TempObstacleList = {obstacles[0].get()}; // Store only first obstacle
     Scenario TestScenario(std::move(lanelets), std::move(obstacles),
                           std::move(CopyEgo)); // dont use the three variables later
@@ -460,7 +459,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
     //tempEgo->constantVelocityPrediction(TimeInterval);
 
-    // only the first obstacle is checked against egoVehicle
+    // only the first obstacle is checked against EgoVehicle
     //bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
     //REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
                     // vehicle// todo check again
@@ -482,7 +481,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
     tempEgoVehicleObj.getGeoShape().setLength(5);
@@ -494,7 +493,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     tempEgo->setAccComfortMax(4.0);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 15);
-    std::shared_ptr<egoVehicle> CopyEgo = tempEgo;                   // Need tempEgo for later
+    std::shared_ptr<EgoVehicle> CopyEgo = tempEgo;                   // Need tempEgo for later
     std::vector<obstacle *> TempObstacleList = {obstacles[0].get()}; // Store only first obstacle
     Scenario TestScenario(std::move(lanelets), std::move(obstacles),
                           std::move(CopyEgo)); // dont use the three variables later
@@ -514,7 +513,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
     //tempEgo->constantVelocityPrediction(TimeInterval); // todo check later
 
-    // Only first obstacle is checked against egoVehicle
+    // Only first obstacle is checked against EgoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
     // The ego vehicle is behind anoter car. Due to same velocity following ego
@@ -532,7 +531,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
     tempEgoVehicleObj.getGeoShape().setLength(5);
@@ -544,7 +543,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     tempEgo->setAccComfortMax(4.0);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 15);
-    std::shared_ptr<egoVehicle> CopyEgo = tempEgo;                   // Need tempEgo for later
+    std::shared_ptr<EgoVehicle> CopyEgo = tempEgo;                   // Need tempEgo for later
     std::vector<obstacle *> TempObstacleList = {obstacles[0].get()}; // Store only first obstacle
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(CopyEgo));
 
@@ -563,7 +562,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     timeStruct TimeInterval = {GiveStartTime, GiveTimeStep, GiveEndTime};
     //tempEgo->constantVelocityPrediction(TimeInterval);// todo check later
 
-    // only first obstacle is checked against egoVehicle
+    // only first obstacle is checked against EgoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
 
     // The ego vehicle is behind anoter car. Due to larger velocity the ego

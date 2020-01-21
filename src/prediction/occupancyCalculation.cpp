@@ -2,7 +2,7 @@
 
 #include "../world/lanelets/vehicularLanelet.h"
 
-#include "../world/obstacle/egoVehicle.h"
+#include "../world/EgoVehicle.h"
 #include <boost/math/tools/precision.hpp>
 #include <chrono>
 #include <tgmath.h>
@@ -1587,7 +1587,7 @@ polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack
     return polygon_type({});
 }
 
-bool verifyTrajectory(std::vector<obstacle *> *obstacles, egoVehicle *egoCar) {
+bool verifyTrajectory(std::vector<obstacle *> *obstacles, EgoVehicle *egoCar) {
     bool safe = true;
 
     std::vector<std::vector<occTypes>> egoOccupancyMatrix = egoCar->getVehicleObj().getOccupancyMatrix();

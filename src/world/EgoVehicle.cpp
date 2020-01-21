@@ -1,41 +1,41 @@
-#include "egoVehicle.h"
-#include "../../geometry/geometricOperations.h"
-#include "../../prediction/occupancyCalculation.h"
-#include "../lanelets/lanelet_operations.h"
+#include "EgoVehicle.h"
+#include "../geometry/geometricOperations.h"
+#include "../prediction/occupancyCalculation.h"
+#include "lanelets/lanelet_operations.h"
 
-double egoVehicle::getAcomfortMax() const { return a_comfort_max; }
+double EgoVehicle::getAcomfortMax() const { return a_comfort_max; }
 
-double egoVehicle::getAcomfortMin() const { return a_comfort_min; }
+double EgoVehicle::getAcomfortMin() const { return a_comfort_min; }
 
-vehicularLanelet *egoVehicle::getInLanelet() { return inLanelet; }
+vehicularLanelet *EgoVehicle::getInLanelet() { return inLanelet; }
 
-std::vector<trajLane> egoVehicle::getTrajectory() const { return trajectory; }
+std::vector<trajLane> EgoVehicle::getTrajectory() const { return trajectory; }
 
-double egoVehicle::getDistRearAxisRear() const { return dist_rearAxis_rear; }
+double EgoVehicle::getDistRearAxisRear() const { return dist_rearAxis_rear; }
 
-size_t egoVehicle::getFollowLaneId() const { return followed_laneId; }
+size_t EgoVehicle::getFollowLaneId() const { return followed_laneId; }
 
-void egoVehicle::addTrajectory(const trajLane calculatedTraj) { trajectory.push_back(calculatedTraj); }
+void EgoVehicle::addTrajectory(const trajLane calculatedTraj) { trajectory.push_back(calculatedTraj); }
 
-void egoVehicle::setAccComfortMin(const double val) { a_comfort_min = val; }
+void EgoVehicle::setAccComfortMin(const double val) { a_comfort_min = val; }
 
-void egoVehicle::setAccComfortMax(const double val) { a_comfort_max = val; }
+void EgoVehicle::setAccComfortMax(const double val) { a_comfort_max = val; }
 
-void egoVehicle::setAllTrajectories(std::vector<trajLane> &&trajectoryObj) { trajectory = trajectoryObj; }
+void EgoVehicle::setAllTrajectories(std::vector<trajLane> &&trajectoryObj) { trajectory = trajectoryObj; }
 
-void egoVehicle::setInLanelet(vehicularLanelet *l) { inLanelet = l; }
+void EgoVehicle::setInLanelet(vehicularLanelet *l) { inLanelet = l; }
 
-void egoVehicle::setCurvatureVehicleMove(const double val) { curvature_vehicle_move = val; }
+void EgoVehicle::setCurvatureVehicleMove(const double val) { curvature_vehicle_move = val; }
 
-double egoVehicle::getCurvatureVehicleMove() const { return curvature_vehicle_move; }
+double EgoVehicle::getCurvatureVehicleMove() const { return curvature_vehicle_move; }
 
-void egoVehicle::setDistRearAxisRear(const double dist) { dist_rearAxis_rear = dist; }
+void EgoVehicle::setDistRearAxisRear(const double dist) { dist_rearAxis_rear = dist; }
 
-void egoVehicle::setFollowLaneId(const size_t lane_id) { followed_laneId = lane_id; }
+void EgoVehicle::setFollowLaneId(const size_t lane_id) { followed_laneId = lane_id; }
 
-void egoVehicle::setVehicleObj(vehicle vehicleObj) { this->vehicleObj = vehicleObj; }
+void EgoVehicle::setVehicleObj(vehicle vehicleObj) { this->vehicleObj = vehicleObj; }
 
-vehicle &egoVehicle::getVehicleObj() { return vehicleObj; }
+vehicle &EgoVehicle::getVehicleObj() { return vehicleObj; }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Update a specific property of ego vehicle.
@@ -53,7 +53,7 @@ vehicle &egoVehicle::getVehicleObj() { return vehicleObj; }
 /// \returns Number that indicates if run was successful
 ///          0 = success
 ///          2 = property not found
-uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<bool, float> &value) {
+uint8_t EgoVehicle::updateProperty(const std::string &name, const std::variant<bool, float> &value) {
 
     if (name == "length") {
         auto lengthNew = std::get<float>(value);
@@ -63,7 +63,7 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
         vehicleObj.getGeoShape().setWidth(widthOld);
 
         //        auto *rectNew = dynamic_cast<rectangle *>(this->getShape());
-        //        std::cout << "egoVehicle shape now has length = " << rectNew->getLength()
+        //        std::cout << "EgoVehicle shape now has length = " << rectNew->getLength()
         //                  << " and width = " << rectNew->getWidth() << std::endl; // only for debugging
     } else if (name == "width") {
         auto widthNew = std::get<float>(value);
@@ -85,7 +85,7 @@ uint8_t egoVehicle::updateProperty(const std::string &name, const std::variant<b
     return 0;
 }
 
-void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets) {
+void EgoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets) {
     vehicleObj.getInLane().clear();
     std::vector<vehicularLanelet *> laneletsAtObjPosition;
     laneletsAtObjPosition = findTracksByPosition(lanelets, vehicleObj.getXpos(), vehicleObj.getYpos());
@@ -125,7 +125,7 @@ void egoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehic
     }
 }
 
-void egoVehicle::calcTrajectory(timeStruct timeInterval) {
+void EgoVehicle::calcTrajectory(timeStruct timeInterval) {
 
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
 
@@ -185,7 +185,7 @@ void egoVehicle::calcTrajectory(timeStruct timeInterval) {
     }
 }
 
-void egoVehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1) {
+void EgoVehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1) {
     std::vector<vertice> p;
     std::vector<vertice> q;
 
@@ -282,7 +282,7 @@ void egoVehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygo
     }
 }
 
-void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
+void EgoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
 
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
     size_t i, j;
@@ -416,7 +416,7 @@ void egoVehicle::constantVelocityPrediction(timeStruct &timeInterval) {
 
     vehicleObj.setOccupancyMatrix(std::move(occMatrix));
 }
-void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
+void EgoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
 
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
     size_t i, j;
@@ -553,7 +553,7 @@ void egoVehicle::constantAccelerationPrediction(timeStruct &timeInterval) {
     setVehicleObj(vehicleObj);
 }
 
-void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
+void EgoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
     // ToDo: remove/revise in accordance to vehicle::M1_fast
     std::vector<vertice> p;
     std::vector<vertice> q;
@@ -648,13 +648,13 @@ void egoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
             if (!result.empty()) {
                 boost::geometry::convex_hull(result[0], (*occM1)[t]);
             } else {
-                std::runtime_error("error in M1_fast egoVehicle");
+                std::runtime_error("error in M1_fast EgoVehicle");
             }
         }
     }
 }
 
-void egoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct timeInterval) {
+void EgoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct timeInterval) {
     size_t i, j;
     std::vector<trajLane> egoCar_traj = vehicleObj.getTrajectory();
 
@@ -689,7 +689,7 @@ void egoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct time
                         }
 
                         tempCar->setCompute_Occ_M3(false);
-                        std::cout << "in egoVehicle.calcM3Bound: setCompute_Occ_M3 is set to false for vehicle "
+                        std::cout << "in EgoVehicle.calcM3Bound: setCompute_Occ_M3 is set to false for vehicle "
                                   << tempCar->getId() << ", since it is in front of the ego vehicle." << std::endl;
 
                         if (closestVert_id < closestObstacle_id || !initialized) {

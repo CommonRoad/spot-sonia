@@ -80,7 +80,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
                                     const border &rightBorder, size_t *iLeftBorder_Bound, size_t *iRightBorder_Bound);
 
 // returns true if the intended trajectory of the ego vehicle does not intersect with any reachable set of an obstacle
-bool verifyTrajectory(std::vector<obstacle *> *obstacles, egoVehicle *egoCar);
+bool verifyTrajectory(std::vector<obstacle *> *obstacles, EgoVehicle *egoCar);
 
 /*
  * construct the complement of the safe-distance M3

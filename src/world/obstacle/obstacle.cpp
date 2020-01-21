@@ -31,7 +31,7 @@
 ///     with the corresponding update map value by calling updateProperty().
 ///
 ///     Each obstacle subclass supports different properties:
-///         - egoVehicle::updateProperty()
+///         - EgoVehicle::updateProperty()
 ///         - vehicle::updateProperty()
 ///         - pedestrian::updateProperty()
 ///         - obstacle::updateProperty()
@@ -283,100 +283,96 @@ void obstacle::setIsStatic(const bool isStatic) { this->isStatic = isStatic; }
 const bool obstacle::getIsStatic() const { return isStatic; }
 
 void obstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                    timeStruct &timeInterval, egoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
-    if (isStatic) {
-        size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
-        std::vector<std::vector<vertice>> verticesM1;
+                                    timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
+    size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
+    std::vector<std::vector<vertice>> verticesM1;
 
-        std::vector<vertice> p;
-        std::vector<vertice> q;
-        std::vector<std::vector<vertice>> occM1;
-        // compute the occupancy for static and dynamic objects
-        // std::cout << this->getShape() << std::endl;
-        polygon_type polygon;
-        if (this->getGeoShape().getType() == "Rectangle") {
-            vertice q1;
+    std::vector<vertice> p;
+    std::vector<vertice> q;
+    std::vector<std::vector<vertice>> occM1;
+    // compute the occupancy for static and dynamic objects
+    // std::cout << this->getShape() << std::endl;
+    polygon_type polygon;
+    if (this->getGeoShape().getType() == "Rectangle") {
+        vertice q1;
 
-            q1.x = 0;
-            q1.y = 0;
-            q.push_back(q1);
-            // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-            p = addObjectDimensions(std::vector<vertice>{q}, this->getGeoShape().getLength(),
-                                    this->getGeoShape().getWidth());
-            /*
-             * rotate and translate the vertices of the occupancy set in local
-             * coordinates to the object's reference position and rotation
-             */
-            vertice position;
-            position.x = this->getXpos();
-            position.y = this->getYpos();
-            verticesM1.push_back(rotateAndTranslateVertices(p, position, this->getOrientation()));
-            for (size_t i = 0; i < verticesM1.front().size(); i++) {
-                boost::geometry::append(polygon, point_type{verticesM1.front()[i].x, verticesM1.front()[i].y});
-            }
-            if (verticesM1.front().size() > 0) {
-                boost::geometry::append(polygon, point_type{verticesM1.front()[0].x, verticesM1.front()[0].y});
-            }
+        q1.x = 0;
+        q1.y = 0;
+        q.push_back(q1);
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        p = addObjectDimensions(std::vector<vertice>{q}, this->getGeoShape().getLength(),
+                                this->getGeoShape().getWidth());
+        /*
+         * rotate and translate the vertices of the occupancy set in local
+         * coordinates to the object's reference position and rotation
+         */
+        vertice position;
+        position.x = this->getXpos();
+        position.y = this->getYpos();
+        verticesM1.push_back(rotateAndTranslateVertices(p, position, this->getOrientation()));
+        for (size_t i = 0; i < verticesM1.front().size(); i++) {
+            boost::geometry::append(polygon, point_type{verticesM1.front()[i].x, verticesM1.front()[i].y});
         }
-
-        // initialize occupancy matrix
-        std::vector<std::vector<occTypes>> occMatrix(timeLength);
-
-        for (size_t k = 0; k < timeLength; k++) {
-            occMatrix[k].resize(1);
-            for (size_t j = 0; j < this->getInLane().size(); j++) {
-                occMatrix[k][0].forLane.push_back(this->getInLane()[j]);
-            }
-            occMatrix[k][0].timeInterval.startingTime = timeInterval.startingTime + k * timeInterval.timeStep;
-            occMatrix[k][0].timeInterval.timeStep = timeInterval.timeStep;
-            occMatrix[k][0].timeInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
-            occMatrix[k][0].vertices.push_back(polygon);
-            occMatrix[k][0].minVelo = 0.0;
-            occMatrix[k][0].maxVelo = 0.0;
+        if (verticesM1.front().size() > 0) {
+            boost::geometry::append(polygon, point_type{verticesM1.front()[0].x, verticesM1.front()[0].y});
         }
-
-        this->setOccupancyMatrix(occMatrix);
     }
+
+    // initialize occupancy matrix
+    std::vector<std::vector<occTypes>> occMatrix(timeLength);
+
+    for (size_t k = 0; k < timeLength; k++) {
+        occMatrix[k].resize(1);
+        for (size_t j = 0; j < this->getInLane().size(); j++) {
+            occMatrix[k][0].forLane.push_back(this->getInLane()[j]);
+        }
+        occMatrix[k][0].timeInterval.startingTime = timeInterval.startingTime + k * timeInterval.timeStep;
+        occMatrix[k][0].timeInterval.timeStep = timeInterval.timeStep;
+        occMatrix[k][0].timeInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
+        occMatrix[k][0].vertices.push_back(polygon);
+        occMatrix[k][0].minVelo = 0.0;
+        occMatrix[k][0].maxVelo = 0.0;
+    }
+
+    this->setOccupancyMatrix(occMatrix);
 }
 
 bool obstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
-    if (isStatic) {
-        std::vector<vertice> p;
-        std::vector<vertice> q;
+    std::vector<vertice> p;
+    std::vector<vertice> q;
 
-        polygon_type polygon;
-        if (this->getGeoShape().getType() == "Rectangle") {
-            vertice q1;
+    polygon_type polygon;
+    if (this->getGeoShape().getType() == "Rectangle") {
+        vertice q1;
 
-            vertice position;
-            position.x = this->getXpos();
-            position.y = this->getYpos();
+        vertice position;
+        position.x = this->getXpos();
+        position.y = this->getYpos();
 
-            q1.x = 0;
-            q1.y = 0;
-            q.push_back(q1);
-            // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
-            p = addObjectDimensions(std::vector<vertice>{q}, this->getGeoShape().getLength(),
-                                    this->getGeoShape().getWidth());
+        q1.x = 0;
+        q1.y = 0;
+        q.push_back(q1);
+        // vertices p represent the occupancy with vehicle dimensions (Theorem 1)
+        p = addObjectDimensions(std::vector<vertice>{q}, this->getGeoShape().getLength(),
+                                this->getGeoShape().getWidth());
 
-            q = rotateAndTranslateVertices(p, position, this->getOrientation());
+        q = rotateAndTranslateVertices(p, position, this->getOrientation());
 
-            for (size_t i = 0; i < q.size(); i++) {
-                boost::geometry::append(polygon, point_type{q[i].x, q[i].y});
-            }
-            if (!q.empty()) {
-                boost::geometry::append(polygon, point_type{q[0].x, q[0].y});
-            }
+        for (size_t i = 0; i < q.size(); i++) {
+            boost::geometry::append(polygon, point_type{q[i].x, q[i].y});
         }
-
-        boost::geometry::correct(polygon);
-
-        // omit obstacle if there is no possible interection
-        if (boost::geometry::intersects(polygon, *egoM1Polygon)) {
-            return true;
+        if (!q.empty()) {
+            boost::geometry::append(polygon, point_type{q[0].x, q[0].y});
         }
-        return false;
     }
+
+    boost::geometry::correct(polygon);
+
+    // omit obstacle if there is no possible interection
+    if (boost::geometry::intersects(polygon, *egoM1Polygon)) {
+        return true;
+    }
+    return false;
 }
 
 shape &obstacle::getGeoShape() { return geoShape; }

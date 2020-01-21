@@ -5,21 +5,14 @@
 #ifndef HEADER_EGOVEHICLE
 #define HEADER_EGOVEHICLE
 
-#include "vehicle.h"
+#include "obstacle/vehicle.h"
 #include <limits>
 
-class egoVehicle {
+class EgoVehicle {
   public:
-    egoVehicle() {
-        a_comfort_max = 4;
-        a_comfort_min = -1;
-        inLanelet = nullptr;
-        dist_rearAxis_rear = 0;
-        followed_laneId = 0;
-        curvature_vehicle_move = 0.0;
-    }
+    EgoVehicle() {}
 
-    ~egoVehicle() = default;
+    ~EgoVehicle() = default;
 
     /*
      * setter functions
@@ -69,14 +62,15 @@ class egoVehicle {
     std::vector<trajLane> getTrajectory() const;
 
   private:
-    double a_comfort_max, a_comfort_min; // used for trajectory prediction
-    double dist_rearAxis_rear;           // needed for BMW ROS
-    double curvature_vehicle_move;       // Curvature of the vehicle motion
-    std::vector<trajLane> trajectory;    // predicted trajectory of the ego vehicle
-    vehicularLanelet *inLanelet;         // current lanelet
-    size_t followed_laneId; // id of the lane chosen for the constant velocity/acceleration motion in the last
-                            // measurement
-    vehicle vehicleObj;     // Vehicle object
+    double a_comfort_max{4}; // used for trajectory prediction
+    double a_comfort_min{-1};
+    double dist_rearAxis_rear{0};         // needed for BMW ROS
+    double curvature_vehicle_move{0.0};   // Curvature of the vehicle motion
+    std::vector<trajLane> trajectory;     // predicted trajectory of the ego vehicle
+    vehicularLanelet *inLanelet{nullptr}; // current lanelet
+    size_t followed_laneId{0}; // id of the lane chosen for the constant velocity/acceleration motion in the last
+                               // measurement
+    vehicle vehicleObj;        // Vehicle object
 };
 
 #endif

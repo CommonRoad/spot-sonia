@@ -49,32 +49,31 @@ typedef struct {
  * configurable parameters by rqt_reconfigure
  * start rosrun rqt_reconfigure rqt_reconfigure to adjust them
  */
-struct parameters {
-    double scale = 0.1;
+struct obstacleParameters {
     double a_max_vehicles;
     double a_long_max_vehicles;
-    double a_long_max_bicycle = 8;
+    double a_long_max_bicycle;
     double a_long_min_vehicles;
-    double a_long_min_bicycle = -8;
-    double a_max_bicycle = 0.8;
-    double a_max_pedestrians = 0.6;
-    double a_stop_pedestrians = 0.6;
+    double a_long_min_bicycle;
+    double a_max_bicycle;
+    double a_max_pedestrians;
+    double a_stop_pedestrians;
     double v_max_vehicles;
     double v_s_vehicles;
-    double v_s_bicycle = 5;
-    double v_max_pedestrians = 2;
-    double v_max_bicycle = 12;
-    double dSlack = 1.0;
+    double v_s_bicycle;
+    double v_max_pedestrians;
+    double v_max_bicycle;
+    double dSlack;
     double speedingFactor;
-    size_t num_vertices = 24;
-    bool occRuleBased_pedestrians = true;
-    bool occDynamicBased_pedestrians = true;
+    size_t num_vertices;
+    bool occRuleBased_pedestrians;
+    bool occDynamicBased_pedestrians;
     bool occM1_vehicles;
     bool occM2_vehicles;
     bool occM3_vehicles;
-    bool bstop = true;
-    bool bslack = true;
-    bool bperp = true;
+    bool bstop;
+    bool bslack;
+    bool bperp;
     bool phantomObstacles = true;
     timeStruct timeHorizon{0.0, 0.1, 1.0};
     bool constVelPred_ego = true;

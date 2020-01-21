@@ -22,11 +22,11 @@
 ///  Additionally, the lanes are created during construction.
 ///
 /// \param[in] tempLanelet rvalue-Reference to container with vehicularLanelets (gets plundered)
-/// \param[in] tempDynObstacle rvalue-Reference to container with dynamicObstacles (gets plundered)
-/// \param[in] tempEgoCar rvalue-Reference to egoVehicle pointer (gets plundered)
+/// \param[in] tempObstacle rvalue-Reference to container with obstacles (gets plundered)
+/// \param[in] tempEgoCar rvalue-Reference to EgoVehicle pointer (gets plundered)
 /// \param[in] tmpFieldOfView <b>[optional argument]</b> rvalue-Reference to FieldOfView pointer (gets plundered)
 Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-                   std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar,
+                   std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
                    std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView)
     : VehLaneletList(std::move(tempLanelet)), ObstacleList(std::move(tempObstacle)), EgoCar(std::move(tempEgoCar)),
       FieldOfView(std::move(tmpFieldOfView)) {
@@ -214,7 +214,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                                                          const vertice pos, const double orientation,
                                                          polygon_type *egoM1) {
     std::vector<obstacle *> phantomObstacles; // return object
-    parameters param;
+    obstacleParameters param;
 
     /*
     // create FieldOfView as a polygon around the current state of the ego vehicle
@@ -308,8 +308,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                 phantomObstacles.emplace_back(car);
             }
         } else {
-            obstacle *staticObj = new obstacle();
-            staticObj->setIsStatic(true);
+            obstacle *staticObj = new obstacle(true);
 
             double length = 0.01;
             double width =
@@ -494,7 +493,7 @@ uint8_t Scenario::updateProperties(
     const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateMap) {
     for (auto const &[ObstacleType, UpdateMapById] : UpdateMap) {
         for (auto const &[ObstacleId, UpdatePair] : UpdateMapById) {
-            if (ObstacleType == "egoVehicle") {
+            if (ObstacleType == "EgoVehicle") {
                 uint8_t EgoVehicleUpdateResult = Scenario::EgoCar->getVehicleObj().updateProperties(UpdatePair);
                 if (EgoVehicleUpdateResult > 0) {
                     return EgoVehicleUpdateResult;

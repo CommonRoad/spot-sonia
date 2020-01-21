@@ -18,10 +18,11 @@ struct occTypes {
 
 class obstacle {
   public:
-    obstacle() {
+    obstacle(const bool isStatic = false) {
         occupancyMatrix = std::vector<std::vector<occTypes>>{};
         inLane = std::vector<lane *>{};
         reachableLanes = std::vector<size_t>{};
+        this->isStatic = isStatic;
     }
     virtual ~obstacle() = default;
 
@@ -98,7 +99,7 @@ class obstacle {
      */
     // predicts the occupancy of the obstacle on the given map for the given time interval
     virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, class egoVehicle *egoVehicle,
+                                      timeStruct &timeInterval, class EgoVehicle *egoVehicle,
                                       mpolygon_t &unionLanelets);
 
     // determine if obstacle is relevant for the occupancy calculation
@@ -120,10 +121,10 @@ class obstacle {
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
     /* defined in subclass */
-    double v_max; // maximum velocity of the obstacle in m/s
-    double a_max;       // maximum absolute acceleration of the obstacle in m/s^2
-    double a_max_long;     // maximal longitudinal acceleration
-    double a_min_long;     // minimal longitudinal acceleration
+    double v_max;      // maximum velocity of the obstacle in m/s
+    double a_max;      // maximum absolute acceleration of the obstacle in m/s^2
+    double a_max_long; // maximal longitudinal acceleration
+    double a_min_long; // minimal longitudinal acceleration
 
     // counting number of violations
     bool violated_cvmax{false};

@@ -14,7 +14,7 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 std::vector<std::shared_ptr<obstacle>>
-XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *param, const double &timeStamp) {
+XMLReader::createObstacleFromXML(const std::string &xmlFile, const obstacleParameters *param, const double &timeStamp) {
 
     std::vector<std::shared_ptr<obstacle>> obstacleList{};
     pugi::xml_document doc;
@@ -89,8 +89,7 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
             else if (!(strcmp(roadElements.first_child().text().as_string(), "static"))) {
                 std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
                 // depending on obstacle type)
-                tempObstacle = std::make_shared<obstacle>();
-                tempObstacle->setIsStatic(true);
+                tempObstacle = std::make_shared<obstacle>(true);
                 tempObstacle->setId(roadElements.first_attribute().as_int());
                 for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
                     if (!(strcmp(child.name(), "shape"))) {
@@ -120,8 +119,8 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const parameters *p
     return obstacleList;
 }
 
-std::vector<std::shared_ptr<obstacle>>
-XMLReader::createObstacleFromXML(const std::string &xmlFile, const double &timeStamp) {
+std::vector<std::shared_ptr<obstacle>> XMLReader::createObstacleFromXML(const std::string &xmlFile,
+                                                                        const double &timeStamp) {
 
     std::vector<std::shared_ptr<obstacle>> obstacleList{};
     pugi::xml_document doc;
@@ -190,12 +189,11 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const double &timeS
                     obstacleList.emplace_back(tempObstacle);
                 }
             }
-                // Todo Add other obstacles than cars
+            // Todo Add other obstacles than cars
             else if (!(strcmp(roadElements.first_child().text().as_string(), "static"))) {
                 std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
                 // depending on obstacle type)
-                tempObstacle = std::make_shared<obstacle>();
-                tempObstacle->setIsStatic(true);
+                tempObstacle = std::make_shared<obstacle>(true);
                 tempObstacle->setId(roadElements.first_attribute().as_int());
                 for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
                     if (!(strcmp(child.name(), "shape"))) {
@@ -224,7 +222,6 @@ XMLReader::createObstacleFromXML(const std::string &xmlFile, const double &timeS
 
     return obstacleList;
 }
-
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 std::vector<std::shared_ptr<vehicularLanelet>> XMLReader::createLaneletFromXML(const std::string &xmlFile) {

@@ -8,10 +8,10 @@
 #define TESTREACHABLELANES 1
 #include "../../inputs/XMLReader.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
 #include "../../world/lane/lane_operations.h"
 #include "../../world/lanelets/lanelet_operations.h"
-#include "../../world/obstacle/egoVehicle.h"
 #include "../../world/obstacle/obstacle_operations.h"
 #include "../catch.hpp"
 
@@ -28,7 +28,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
     tempEgoVehicleObj.getGeoShape().setLength(5);
@@ -69,7 +69,7 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
     tempEgoVehicleObj.getGeoShape().setLength(5);

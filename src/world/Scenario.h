@@ -5,7 +5,7 @@
 ///
 ///        The Spot-class contains different scenario instances. Each scenario instance
 ///        contains a distinctive parameter set for the occupancy predicition and holds
-///        its own set of lanelets, lanes, obstacles and the egoVehicle
+///        its own set of lanelets, lanes, obstacles and the EgoVehicle
 ///
 /// \author Markus Koschi
 /// \author Florian Schmucker
@@ -19,11 +19,11 @@
 #include "../auxiliaryDefs/structs.h"
 #include "../geometry/circle.h"
 #include "../geometry/rectangle.h"
+#include "EgoVehicle.h"
 #include "lane/lane.h"
 #include "lanelets/vehicularLanelet.h"
 #include "obstacle/bicycle.h"
 #include "obstacle/bus.h"
-#include "obstacle/egoVehicle.h"
 #include "obstacle/motorcycle.h"
 #include "obstacle/passengerCar.h"
 #include "obstacle/pedestrian.h"
@@ -42,7 +42,7 @@ class Scenario {
     //-------------- Functions -------------------------------
   public:
     Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar,
+             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     ~Scenario();
     std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
@@ -75,7 +75,7 @@ class Scenario {
     std::vector<std::shared_ptr<vehicularLanelet>> VehLaneletList;
     std::vector<std::shared_ptr<lane>> LaneList;
     std::vector<std::shared_ptr<obstacle>> ObstacleList;
-    std::shared_ptr<egoVehicle> EgoCar;
+    std::shared_ptr<EgoVehicle> EgoCar;
     std::shared_ptr<std::vector<vertice>> FieldOfView;
 
     bool PredictionDone;

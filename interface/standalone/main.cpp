@@ -47,8 +47,8 @@ int main(int argc, char **argv) {
     int timeStamp = 0;
     obstacleVector = XMLReader::createObstacleFromXML(xmlFilePath, timeStamp);
 
-    std::shared_ptr<egoVehicle> tempEgo =
-        std::make_shared<egoVehicle>(); // empty ego vehicle with default values from constructor
+    std::shared_ptr<EgoVehicle> tempEgo =
+        std::make_shared<EgoVehicle>(); // empty ego vehicle with default values from constructor
 
     Spot *SpotInterface = Spot::getInstance();
     int ScenarioID = 1;

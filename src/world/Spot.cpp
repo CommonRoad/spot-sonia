@@ -44,8 +44,8 @@ Spot *Spot::getInstance() {
 /// \brief Adds a new Scenario, if Id is unused
 /// \param[in] Id Unique scenario-ID (shouldn't be already used by other scenario)
 /// \param[in] tempLanelet rvalue-Reference to container with vehicularLanelets (gets plundered)
-/// \param[in] tempDynObstacle rvalue-Reference to container with dynamicObstacles (gets plundered)
-/// \param[in] tempEgoCar rvalue-Reference to egoVehicle pointer (gets plundered)
+/// \param[in] tempObstacle rvalue-Reference to container with obstacle (gets plundered)
+/// \param[in] tempEgoCar rvalue-Reference to EgoVehicle pointer (gets plundered)
 /// \param[in] tmpFieldOfView <b>[optional argument]</b> rvalue-Reference to FieldOfView pointer (gets plundered)
 /// \returns 0 = success
 ///          1 = ID already in use
@@ -53,7 +53,7 @@ Spot *Spot::getInstance() {
 /// Thus, the caller shouldn't use the std::vectors anymore
 uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
                                std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
-                               std::shared_ptr<egoVehicle> &&tempEgoCar,
+                               std::shared_ptr<EgoVehicle> &&tempEgoCar,
                                std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView) {
     for (int i = 0; i < Spot::ScenarioList.size(); i++) {
         std::cout << "Registered IDs: " << std::get<0>(Spot::ScenarioList.at(i)) << std::endl;

@@ -14,9 +14,9 @@
 
 // Copied information from old main.cpp
 #if ROS == 1
-parameters param;
+obstacleParameters param;
 std::vector<std::shared_ptr<obstacle>> obstacleList;
-egoVehicle egoCar;
+EgoVehicle egoCar;
 
 // dynamic reconfigure
 void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level) {
@@ -114,7 +114,7 @@ int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp
 
     // This part is a little hacky - we need to supply an ego vehicle to SpotInterface::registerScenario,
     // which is why we initialize a default one here and mvoe it out of the relevant frame.
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     tempEgo->getVehicleObj().setPosition(-100000, -100000);
 
     // See reasoning for copying obstacles above

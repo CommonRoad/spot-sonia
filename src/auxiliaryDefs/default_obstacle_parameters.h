@@ -25,6 +25,11 @@ class default_obstacle_parameters {
     constexpr static double const maxSteeringAngle_priorityVehicle = 32.0;
     constexpr static double const maxSteeringAngle_motorcycle = 45.0;
 
+    // Default values for Bicycle
+    constexpr static double const bicycle_v_s = 5;
+    constexpr static double const bicycle_v_max = 12;
+    constexpr static double const bicycle_a_max = 0.8;
+
     // Default values for Vehicle
     constexpr static double const vehicle_a_max_long = 8;
     constexpr static double const vehicle_a_min_long = -8;
@@ -34,6 +39,8 @@ class default_obstacle_parameters {
     // Default values for Pedestrian
     constexpr static double const pedestrian_a_max = 0.6;
     constexpr static double const pedestrian_v_max = 2;
+
+
 };
 
 #endif // SPOT_DEFAULT_OBSTACLE_PARAMETERS_H

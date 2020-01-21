@@ -16,6 +16,9 @@ class bicycle : public vehicle {
     bicycle() : vehicle() {
         wheelbase = default_obstacle_parameters::wheelbase_bicycle;
         maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bicycle;
+        v_max = default_obstacle_parameters::bicycle_v_max;
+        v_s = default_obstacle_parameters::bicycle_v_s;
+        a_max = default_obstacle_parameters::bicycle_a_max;
     }
 
     bicycle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {

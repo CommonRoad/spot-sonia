@@ -92,7 +92,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
 
     //------------------------------- Set ego vehicle -------------------------------
     // Define the egoVehicle (this is currently defined as special kind of obstacle)
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     TranslatePythonTypes::convertEgoVehicle(py_planningProblem, tempEgo); // outsourced function
 
     //------------------------------- Field of view -------------------------------

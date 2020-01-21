@@ -470,7 +470,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 /// \param[in] py_planningProblem = Commonroad version of a planningProblem
 /// \param[in] tempEgo = create the egoVehicle and store it in this pointer
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<egoVehicle> tempEgo) {
+void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<EgoVehicle> tempEgo) {
     // The planning problem contains information about position, velocity and orientation of the egoVehicle
     // Note, that the information about the size of the rectangular shape is curently by default: width = 1,8 and length
     // = 4,5 To change these values: Use update function Also information about comfortable accelerations min/max should

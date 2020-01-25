@@ -15,8 +15,8 @@ class motorcycle : public vehicle {
      * constructor
      */
     motorcycle() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_motorcycle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_motorcycle;
+        wheelbase = wheelbase_motorcycle;
+        maxSteeringAngle = maxSteeringAngle_motorcycle;
     }
 
     motorcycle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3)
@@ -30,8 +30,8 @@ class motorcycle : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_motorcycle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_motorcycle;
+        wheelbase = wheelbase_motorcycle;
+        maxSteeringAngle = maxSteeringAngle_motorcycle;
     }
 
     motorcycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
@@ -46,14 +46,18 @@ class motorcycle : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_motorcycle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_motorcycle;
+        wheelbase = wheelbase_motorcycle;
+        maxSteeringAngle = maxSteeringAngle_motorcycle;
     }
     motorcycle(const motorcycle &) = default;            // copy constructor
     motorcycle &operator=(const motorcycle &) = default; // copy assignment
     motorcycle(motorcycle &&) = default;                 // move constructor
     motorcycle &operator=(motorcycle &&) = default;      // move assignment
     ~motorcycle() override = default;                    // virtual destructor
+
+  private:
+    double wheelbase_motorcycle{1.5};
+    double maxSteeringAngle_motorcycle{45.0};
 };
 
 #endif

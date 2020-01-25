@@ -14,8 +14,8 @@ class truck : public vehicle {
      * constructor
      */
     truck() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_truck;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_truck;
+        wheelbase = wheelbase_truck;
+        maxSteeringAngle = maxSteeringAngle_truck;
     }
 
     truck(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
@@ -28,8 +28,8 @@ class truck : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_truck;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_truck;
+        wheelbase = wheelbase_truck;
+        maxSteeringAngle = maxSteeringAngle_truck;
     }
 
     truck(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -44,14 +44,18 @@ class truck : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_truck;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_truck;
+        wheelbase = wheelbase_truck;
+        maxSteeringAngle = maxSteeringAngle_truck;
     }
     truck(const truck &) = default;            // copy constructor
     truck &operator=(const truck &) = default; // copy assignment
     truck(truck &&) = default;                 // move constructor
     truck &operator=(truck &&) = default;      // move assignment
     ~truck() override = default;               // virtual destructor
+
+  private:
+    double wheelbase_truck{6.10};
+    double maxSteeringAngle_truck{29.0};
 };
 
 #endif

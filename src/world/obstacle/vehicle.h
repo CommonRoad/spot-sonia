@@ -4,7 +4,6 @@
 
 #ifndef HEADER_VEHICLE
 #define HEADER_VEHICLE
-#include "../../auxiliaryDefs/default_obstacle_parameters.h"
 #include "../../geometry/rectangle.h"
 #include "../../geometry/shape.h"
 #include "../lane/lane_operations.h"
@@ -15,10 +14,10 @@ class vehicle : public obstacle {
     // constructor
     vehicle() : obstacle() {
 
-        a_max = default_obstacle_parameters::vehicle_a_max;
-        v_max = default_obstacle_parameters::vehicle_v_max;
-        a_max_long = default_obstacle_parameters::vehicle_a_max_long;
-        a_min_long = default_obstacle_parameters::vehicle_a_min_long;
+        a_max = a_max_vehicle;
+        v_max = v_max_vehicle;
+        a_max_long = a_max_long_vehicle;
+        a_min_long = a_min_long_vehicle;
     }
 
     vehicle(const double &amax, const double &vmax, const double &vs, const double &factor, const bool &occM1,
@@ -158,6 +157,11 @@ class vehicle : public obstacle {
     bool no_initial_lanelet{false};
     bool in_road_network{false};
     bool onlyInLane{false}; // occupancy calculation only for lanes of position
+
+    double a_max_vehicle{8};
+    double v_max_vehicle{83.3333};
+    double a_max_long_vehicle{8};
+    double a_min_long_vehicle{-8};
 };
 
 #endif

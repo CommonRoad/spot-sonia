@@ -14,8 +14,8 @@ class train : public vehicle {
      * constructor
      */
     train() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_train;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_train;
+        wheelbase = wheelbase_train;
+        maxSteeringAngle = maxSteeringAngle_train;
     }
 
     train(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
@@ -28,8 +28,8 @@ class train : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_train;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_train;
+        wheelbase = wheelbase_train;
+        maxSteeringAngle = maxSteeringAngle_train;
     }
 
     train(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -44,14 +44,18 @@ class train : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_train;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_train;
+        wheelbase = wheelbase_train;
+        maxSteeringAngle = maxSteeringAngle_train;
     }
     train(const train &) = default;            // copy constructor
     train &operator=(const train &) = default; // copy assignment
     train(train &&) = default;                 // move constructor
     train &operator=(train &&) = default;      // move assignment
     ~train() override = default;               // virtual destructor
+
+  private:
+    double wheelbase_train{0};
+    double maxSteeringAngle_train{20.0};
 };
 
 #endif

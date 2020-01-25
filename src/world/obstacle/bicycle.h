@@ -14,11 +14,10 @@ class bicycle : public vehicle {
      * constructor
      */
     bicycle() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_bicycle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bicycle;
-        v_max = default_obstacle_parameters::bicycle_v_max;
-        v_s = default_obstacle_parameters::bicycle_v_s;
-        a_max = default_obstacle_parameters::bicycle_a_max;
+        wheelbase = wheelbase_bicycle;
+        maxSteeringAngle = maxSteeringAngle_bicycle;
+        v_max = v_max_bicycle;
+        a_max = a_max_bicycle;
     }
 
     bicycle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
@@ -31,8 +30,8 @@ class bicycle : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_bicycle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bicycle;
+        wheelbase = wheelbase_bicycle;
+        maxSteeringAngle = maxSteeringAngle_bicycle;
     }
 
     bicycle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -47,8 +46,8 @@ class bicycle : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_bicycle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bicycle;
+        wheelbase = wheelbase_bicycle;
+        maxSteeringAngle = maxSteeringAngle_bicycle;
     }
 
     bicycle(const bicycle &) = default;            // copy constructor
@@ -56,6 +55,12 @@ class bicycle : public vehicle {
     bicycle(bicycle &&) = default;                 // move constructor
     bicycle &operator=(bicycle &&) = default;      // move assignment
     ~bicycle() override = default;                 // virtual destructor
+
+  private:
+    double wheelbase_bicycle{0.8};
+    double maxSteeringAngle_bicycle{75};
+    double v_max_bicycle{12};
+    double a_max_bicycle{0.8};
 };
 
 #endif

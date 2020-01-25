@@ -209,7 +209,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                                                          const vertice pos, const double orientation,
                                                          polygon_type *egoM1) {
     std::vector<obstacle *> phantomObstacles; // return object
-    obstacleParameters param;
+    timeStruct timeHorizon = {0.0, 0.1, 1.0};
 
     /*
     // create FieldOfView as a polygon around the current state of the ego vehicle
@@ -299,7 +299,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setOrientation(laneletOrientation);
             car->setOrientationError(0.10473); // 6 degrees
             car->setId(i + 1);                 // TODO: not unique to existing obstacles
-            if (car->possibleIntersection(egoM1, param.timeHorizon)) {
+            if (car->possibleIntersection(egoM1, timeHorizon)) {
                 phantomObstacles.emplace_back(car);
             }
         } else {
@@ -326,7 +326,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             staticObj->setOrientation(orientation + M_PI / 2.0);
             staticObj->setId(i + 1);
 
-            if (staticObj->possibleIntersection(egoM1, param.timeHorizon)) {
+            if (staticObj->possibleIntersection(egoM1, timeHorizon)) {
                 phantomObstacles.emplace_back(staticObj);
             }
         }

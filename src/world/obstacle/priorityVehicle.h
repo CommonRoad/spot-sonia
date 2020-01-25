@@ -14,8 +14,8 @@ class priorityVehicle : public vehicle {
      * constructor
      */
     priorityVehicle() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_priorityVehicle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_priorityVehicle;
+        wheelbase = wheelbase_priorityVehicle;
+        maxSteeringAngle = maxSteeringAngle_priorityVehicle;
     }
 
     priorityVehicle(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3)
@@ -29,8 +29,8 @@ class priorityVehicle : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_priorityVehicle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_priorityVehicle;
+        wheelbase = wheelbase_priorityVehicle;
+        maxSteeringAngle = maxSteeringAngle_priorityVehicle;
     }
 
     priorityVehicle(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
@@ -45,14 +45,19 @@ class priorityVehicle : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_priorityVehicle;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_priorityVehicle;
+        wheelbase = wheelbase_priorityVehicle;
+        maxSteeringAngle = maxSteeringAngle_priorityVehicle;
     }
+
     priorityVehicle(const priorityVehicle &) = default;            // copy constructor
     priorityVehicle &operator=(const priorityVehicle &) = default; // copy assignment
     priorityVehicle(priorityVehicle &&) = default;                 // move constructor
     priorityVehicle &operator=(priorityVehicle &&) = default;      // move assignment
     ~priorityVehicle() override = default;                         // virtual destructor
+
+  private:
+    double wheelbase_priorityVehicle{1.8};
+    double maxSteeringAngle_priorityVehicle{32.0};
 };
 
 #endif

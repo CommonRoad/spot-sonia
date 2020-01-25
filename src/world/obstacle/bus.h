@@ -14,8 +14,8 @@ class bus : public vehicle {
      * constructor
      */
     bus() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_bus;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bus;
+        wheelbase = wheelbase_bus;
+        maxSteeringAngle = maxSteeringAngle_bus;
     }
 
     bus(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3) : vehicle() {
@@ -28,8 +28,8 @@ class bus : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_bus;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bus;
+        wheelbase = wheelbase_bus;
+        maxSteeringAngle = maxSteeringAngle_bus;
     }
 
     bus(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor, bool &occM1,
@@ -44,8 +44,8 @@ class bus : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_bus;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_bus;
+        wheelbase = wheelbase_bus;
+        maxSteeringAngle = maxSteeringAngle_bus;
     }
 
     bus(const bus &) = default;            // copy constructor
@@ -53,6 +53,10 @@ class bus : public vehicle {
     bus(bus &&) = default;                 // move constructor
     bus &operator=(bus &&) = default;      // move assignment
     ~bus() override = default;             // virtual destructor
+
+  private:
+    double wheelbase_bus{1.8};
+    double maxSteeringAngle_bus{30.0};
 };
 
 #endif

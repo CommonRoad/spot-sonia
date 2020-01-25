@@ -14,8 +14,8 @@ class passengerCar : public vehicle {
      * constructor
      */
     passengerCar() : vehicle() {
-        wheelbase = default_obstacle_parameters::wheelbase_passengerCar;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_passengerCar;
+        wheelbase = wheelbase_passengerCar;
+        maxSteeringAngle = maxSteeringAngle_passengerCar;
     }
 
     passengerCar(double &amax, double &vmax, double &vs, double &factor, bool &occM1, bool &occM2, bool &occM3)
@@ -29,8 +29,8 @@ class passengerCar : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_passengerCar;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_passengerCar;
+        wheelbase = wheelbase_passengerCar;
+        maxSteeringAngle = maxSteeringAngle_passengerCar;
     }
 
     passengerCar(double &amax, double &amax_long, double &amin_long, double &vmax, double &vs, double &factor,
@@ -45,14 +45,19 @@ class passengerCar : public vehicle {
         compute_occ_m2 = occM2;
         compute_occ_m3 = occM3;
         speedingFactor = factor;
-        wheelbase = default_obstacle_parameters::wheelbase_passengerCar;
-        maxSteeringAngle = default_obstacle_parameters::maxSteeringAngle_passengerCar;
+        wheelbase = wheelbase_passengerCar;
+        maxSteeringAngle = maxSteeringAngle_passengerCar;
     }
+
     passengerCar(const passengerCar &) = default;            // copy constructor
     passengerCar &operator=(const passengerCar &) = default; // copy assignment
     passengerCar(passengerCar &&) = default;                 // move constructor
     passengerCar &operator=(passengerCar &&) = default;      // move assignment
     ~passengerCar() override = default;                      // virtual destructor
+
+  private:
+    double wheelbase_passengerCar{1.8};
+    double maxSteeringAngle_passengerCar{32.0};
 };
 
 #endif

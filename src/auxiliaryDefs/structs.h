@@ -50,6 +50,7 @@ typedef struct {
  * start rosrun rqt_reconfigure rqt_reconfigure to adjust them
  */
 struct obstacleParameters {
+    double scale;
     double a_max_vehicles;
     double a_long_max_vehicles;
     double a_long_max_bicycle;
@@ -74,11 +75,7 @@ struct obstacleParameters {
     bool bstop;
     bool bslack;
     bool bperp;
-    bool phantomObstacles = true;
-    timeStruct timeHorizon{0.0, 0.1, 1.0};
-    bool constVelPred_ego = true;
-    int sensorRange_lateral = 20;
-    int sensorRange_longitudinal = 50;
+    timeStruct timeHorizon;
 };
 
 /*

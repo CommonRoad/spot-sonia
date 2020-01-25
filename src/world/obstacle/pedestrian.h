@@ -4,7 +4,6 @@
 
 #ifndef HEADER_PEDESTRIAN_NEW
 #define HEADER_PEDESTRIAN_NEW
-#include "../../auxiliaryDefs/default_obstacle_parameters.h"
 #include "../../geometry/circle.h"
 #include "obstacle.h"
 
@@ -14,8 +13,8 @@ class pedestrian : public obstacle {
      * constructor
      */
     pedestrian() : obstacle() {
-        a_max = default_obstacle_parameters::pedestrian_a_max;
-        v_max = default_obstacle_parameters::pedestrian_v_max;
+        a_max = a_max_pedestrian;
+        v_max = v_max_pedestrian;
         O_perp = polygon_type{};
     }
 
@@ -127,6 +126,8 @@ class pedestrian : public obstacle {
     double dslack{1};
     double a_stop{0.6};
     double prev_maxVelo{0}; // maximum initial velocity of previous measurement v_0 + \Delta_v
+    double a_max_pedestrian{0.6};
+    double v_max_pedestrian{2.0};
 
     bool bstop{true}; // true: does not enter vehicular lanelets
                       // false: brakes with a_stop when stepping on vehicular lanelet boundary

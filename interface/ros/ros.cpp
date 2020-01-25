@@ -48,14 +48,13 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
     param.bstop = config.bstop;
     param.bslack = config.bslack;
     param.bperp = config.bperp;
-    param.constVelPred_ego = config.constVelPred_ego;
-    param.phantomObstacles = config.phantomObstacles;
-    param.sensorRange_lateral = config.sensorRange_lateral;
-    param.sensorRange_longitudinal = config.sensorRange_longitudinal;
     egoCar.setAccComfortMin(-999); // config.a_comfort_min_ego);
     egoCar.setAccComfortMax(config.a_comfort_max_ego);
+
     if (((int)(10 * config.time_end) - (int)(10 * config.time_start)) % (int)(10 * config.time_step) == 0) {
         param.timeHorizon = timeStruct{(float)config.time_start, (float)config.time_step, (float)config.time_end};
+    } else {
+        param.timeHorizon = timeStruct{0.0, 0.1, 1.0};
     }
 }
 

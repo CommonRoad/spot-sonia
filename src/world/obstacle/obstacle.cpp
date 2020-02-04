@@ -187,21 +187,21 @@ void obstacle::setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occM
 
 void obstacle::setOccupancyMatrix(const std::vector<std::vector<occTypes>> &&occMatrix) { occupancyMatrix = occMatrix; }
 
-void obstacle::setVelocity(const double velo) { velocity = velo; }
+void obstacle::setVelocity(const double velo) { velocity = isStatic ? 0.0 : velo; }
 
-void obstacle::setVelocityError(const double v_error) { velocity_error = v_error; }
+void obstacle::setVelocityError(const double v_error) { velocity_error = isStatic ? 0.0 : v_error; }
 
-void obstacle::setAcceleration(const double acc) { acceleration = acc; }
+void obstacle::setAcceleration(const double acc) { acceleration = isStatic ? 0.0 : acc; }
 
-void obstacle::setAccelerationError(const double acc_error) { acceleration_error = acc_error; }
+void obstacle::setAccelerationError(const double acc_error) { acceleration_error = isStatic ? 0.0 : acc_error; }
 
-void obstacle::setVmax(const double vmax) { v_max = vmax; }
+void obstacle::setVmax(const double vmax) { v_max = isStatic ? 0.0 : vmax; }
 
-void obstacle::setAmax(const double amax) { a_max = amax; }
+void obstacle::setAmax(const double amax) { a_max = isStatic ? 0.0 : amax; }
 
-void obstacle::setAmaxLong(const double amax_long) { a_max_long = amax_long; }
+void obstacle::setAmaxLong(const double amax_long) { a_max_long = isStatic ? 0.0 : amax_long; }
 
-void obstacle::setAminLong(const double amin_long) { a_min_long = amin_long; }
+void obstacle::setAminLong(const double amin_long) { a_min_long = isStatic ? 0.0 : amin_long; }
 
 void obstacle::setReachableLanes(std::vector<lane *> lanes) {
     reachableLanes.clear();

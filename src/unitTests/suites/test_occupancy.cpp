@@ -420,17 +420,14 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(2);
-    tempEgoVehicleObj.setPosition(-11.4238, 58.9059);
-    tempEgoVehicleObj.setOrientation(wrapToPi(-1.8411));
-    tempEgoVehicleObj.setVelocity(0);
+    tempEgo->getVehicleObj().getGeoShape().setLength(5);
+    tempEgo->getVehicleObj().getGeoShape().setWidth(2);
+    tempEgo->getVehicleObj().setPosition(-11.4238, 58.9059);
+    tempEgo->getVehicleObj().setOrientation(wrapToPi(-1.8411));
+    tempEgo->getVehicleObj().setVelocity(0);
     tempEgo->setAccComfortMin(-1.0);
     tempEgo->setAccComfortMax(4.0);
-
-    tempEgo->setVehicleObj(tempEgoVehicleObj);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 1);
     std::shared_ptr<EgoVehicle> CopyEgo = tempEgo;
@@ -456,7 +453,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
 
     // only the first obstacle is checked against EgoVehicle
     bool safe = verifyTrajectory(&TempObstacleList, tempEgo.get());
-    // REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego // todo will be opened
+    REQUIRE(!safe); // without M3_calc the car rearward could endanger the ego
                     // vehicle
 
     car->setCompute_Occ_M3(true);
@@ -560,7 +557,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
 
     // The ego vehicle is behind another car. Due to larger velocity the ego
     // vehicle will crash with the preceding car.
-    //REQUIRE(!safe); // todo will be opened
+    REQUIRE(!safe);
 }
 
 TEST_CASE("pedestrian_acc_uncertain", "pedestrian_acc_uncertain") {

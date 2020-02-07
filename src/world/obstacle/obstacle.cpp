@@ -277,7 +277,19 @@ const polygon_type obstacle::getOccupancyPolygonShape() {
     return polygonShape;
 }
 
-void obstacle::setIsStatic(const bool isStatic) { this->isStatic = isStatic; }
+void obstacle::setIsStatic(const bool isStatic) {
+    this->isStatic = isStatic;
+    if (isStatic) {
+        velocity = 0.0;
+        acceleration = 0.0;
+        v_max = 0.0;
+        a_max = 0.0;
+        a_min_long = 0.0;
+        a_max_long = 0.0;
+        velocity_error = 0.0;
+        acceleration_error = 0.0;
+    }
+}
 
 const bool obstacle::getIsStatic() const { return isStatic; }
 

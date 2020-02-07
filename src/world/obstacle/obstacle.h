@@ -23,7 +23,7 @@ class obstacle {
         occupancyMatrix = std::vector<std::vector<occTypes>>{};
         inLane = std::vector<lane *>{};
         reachableLanes = std::vector<size_t>{};
-        this->isStatic = isStatic;
+        setIsStatic(isStatic);
     }
     obstacle(const obstacle &) = default;            // copy constructor
     obstacle &operator=(const obstacle &) = default; // copy assignment

@@ -5,7 +5,7 @@
 ///
 ///        The Spot-class contains different scenario instances. Each scenario instance
 ///        contains a distinctive parameter set for the occupancy predicition and holds
-///        its own set of lanelets, lanes, obstacles and the egoVehicle
+///        its own set of lanelets, lanes, obstacles and the EgoVehicle
 ///
 /// \author Markus Koschi
 /// \author Florian Schmucker
@@ -19,16 +19,15 @@
 #include "../auxiliaryDefs/structs.h"
 #include "../geometry/circle.h"
 #include "../geometry/rectangle.h"
+#include "EgoVehicle.h"
 #include "lane/lane.h"
 #include "lanelets/vehicularLanelet.h"
 #include "obstacle/bicycle.h"
 #include "obstacle/bus.h"
-#include "obstacle/egoVehicle.h"
 #include "obstacle/motorcycle.h"
 #include "obstacle/passengerCar.h"
 #include "obstacle/pedestrian.h"
 #include "obstacle/priorityVehicle.h"
-#include "obstacle/staticObstacle.h"
 #include "obstacle/train.h"
 #include "obstacle/truck.h"
 
@@ -43,9 +42,14 @@ class Scenario {
     //-------------- Functions -------------------------------
   public:
     Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<egoVehicle> &&tempEgoCar,
+             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
-    ~Scenario();
+    Scenario(const Scenario &) = default;            // copy constructor
+    Scenario &operator=(const Scenario &) = default; // copy assignment
+    Scenario(Scenario &&) = default;                 // move constructor
+    Scenario &operator=(Scenario &&) = default;      // move assignment
+    ~Scenario() = default;                           // virtual destructor
+
     std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
     // TODO: Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do
     // changes in lane)
@@ -66,7 +70,7 @@ class Scenario {
     std::shared_ptr<obstacle> findObstacleById(const int &Id);
     std::vector<vehicularLanelet *> findLaneStarts() const; // Called solely during laneCreation
     std::vector<obstacle *> createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets, vertice pos,
-                                                   double orientation, parameters *param, polygon_type *egoM1);
+                                                   double orientation, polygon_type *egoM1);
 
     //-------------- Variables -------------------------------
   private:
@@ -76,7 +80,7 @@ class Scenario {
     std::vector<std::shared_ptr<vehicularLanelet>> VehLaneletList;
     std::vector<std::shared_ptr<lane>> LaneList;
     std::vector<std::shared_ptr<obstacle>> ObstacleList;
-    std::shared_ptr<egoVehicle> EgoCar;
+    std::shared_ptr<EgoVehicle> EgoCar;
     std::shared_ptr<std::vector<vertice>> FieldOfView;
 
     bool PredictionDone;

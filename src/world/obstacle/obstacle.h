@@ -2,12 +2,11 @@
 #define HEADER_OBSTACLE
 
 #include "../../auxiliaryDefs/structs.h"
+#include "../../geometry/rectangle.h"
 #include "../../geometry/shape.h"
 #include "../lane/lane.h"
 #include "../lanelets/vehicularLanelet.h"
 #include <variant>
-
-enum class classType { Truck = 1, Car, Motorcycle, Bicycle, Pedestrian, Static }; // ToDo: required?
 
 struct occTypes {
     std::vector<lane *> forLane;
@@ -19,18 +18,18 @@ struct occTypes {
 
 class obstacle {
   public:
-    /*
-     * constructor
-     */
-    obstacle();
-
-    /*
-     *
-     */
-    virtual ~obstacle();
-
-    uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
-    virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
+    // constructor
+    obstacle(const bool isStatic = false) {
+        occupancyMatrix = std::vector<std::vector<occTypes>>{};
+        inLane = std::vector<lane *>{};
+        reachableLanes = std::vector<size_t>{};
+        setIsStatic(isStatic);
+    }
+    obstacle(const obstacle &) = default;            // copy constructor
+    obstacle &operator=(const obstacle &) = default; // copy assignment
+    obstacle(obstacle &&) = default;                 // move constructor
+    obstacle &operator=(obstacle &&) = default;      // move assignment
+    virtual ~obstacle() = default;                   // virtual destructor
 
     /*
      * setter functions
@@ -40,19 +39,41 @@ class obstacle {
     void setOrientation(const double &value);
     void setOrientationError(const double &value);
     void addInLane(lane *l);
-    void addInLanelet(vehicularLanelet *l);
     void setOccType(const size_t type);
     void setTimeStamp(const double stamp);
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &occMatrix);
     void setOccupancyMatrix(const std::vector<std::vector<occTypes>> &&occMatrix);
-    void setClassProb(const double prob);
-    void setClassType(const classType t);
     void setNewObst(const bool val);
     void useShapeAsRef(const bool val);
+    void setVelocity(const double velo);
+    void setAcceleration(const double acc);
+    void setAccelerationError(const double acc_error);
+    void setVmax(const double vmax);
+    void setAmax(const double amax);
+    void setAmaxLong(const double amax_long);
+    void setAminLong(const double amin_long);
+    void setVelocityError(const double v_error);
+    void setOffset(const double val);
+    void setReachableLanes(std::vector<lane *> lanes);
+    void setViolatedCvmax(const bool val);
+    void setViolatedCamax(const bool val);
+    void setIsStatic(const bool isStatic);
 
     /*
      * getter functions
      */
+    double getVelocity() const;
+    double getAcceleration() const;
+    double getAccelerationError() const;
+    double getVmax() const;
+    double getAmax() const;
+    double getAmaxLong() const;
+    double getAminLong() const;
+    double getVelocityError() const;
+    double getOffset() const;
+    std::vector<size_t> getReachableLanes();
+    bool getViolatedCvmax() const;
+    bool getViolatedCamax() const;
     size_t getId() const;
     double getXpos() const;
     double getYpos() const;
@@ -64,27 +85,36 @@ class obstacle {
     const std::vector<std::vector<occTypes>> *getOccupancyMatrixPtr();
     size_t getOccType() const;
     double getTimeStamp() const;
-    double getClassProb() const;
-    classType getClassType() const;
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
     const bool getUseShape() const;
     const polygon_type getOccupancyPolygonShape();
-    virtual shape &getGeoShape() = 0;
+    const bool getIsStatic() const;
 
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
 
-    // Pure virtual interface functions:
+    uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
+
+    /*
+     * Virtual methods
+     */
     // predicts the occupancy of the obstacle on the given map for the given time interval
     virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                      timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) = 0;
+                                      timeStruct &timeInterval, class EgoVehicle *egoVehicle,
+                                      mpolygon_t &unionLanelets);
 
     // determine if obstacle is relevant for the occupancy calculation
-    virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) = 0;
+    virtual bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval);
 
     // checks if assumptions for constraints are still valid for the obstacle
-    virtual void manageConstraints() = 0;
+    virtual void manageConstraints();
+
+    // return specific shape type for sub obstacle types
+    virtual shape &getGeoShape();
+
+    // Update the obstacle's properties according to an update map.
+    virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
 
   protected:
     std::vector<std::vector<occTypes>> occupancyMatrix; // occupancy
@@ -92,18 +122,34 @@ class obstacle {
     std::vector<vehicularLanelet *> inLanelets;         // lanelets, in which the obstacle is located in
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
-  private:
-    size_t id;                // unique id
-    double xPosition;         // x-coordinate of the obstacle
-    double yPosition;         // y-coordinate of the obstacle
-    double orientation;       // orientation of the obstacle
-    double orientation_error; // measurment uncertainty regarding orientation
+    /* defined in subclass */
+    double v_max;      // maximum velocity of the obstacle in m/s
+    double a_max;      // maximum absolute acceleration of the obstacle in m/s^2
+    double a_max_long; // maximal longitudinal acceleration
+    double a_min_long; // minimal longitudinal acceleration
 
-    size_t occType;
-    double timeStamp;
-    double classProb; // Probability that the object is of the respective class
-    classType type;
-    bool newObst; // true, if the obstacle appears for the first time
+    // counting number of violations
+    bool violated_cvmax{false};
+    bool violated_camax{false};
+
+  private:
+    double xPosition{0.0};         // x-coordinate of the obstacle
+    double yPosition{0.0};         // y-coordinate of the obstacle
+    double orientation;            // orientation of the obstacle
+    double orientation_error{0.0}; // measurment uncertainty regarding orientation
+
+    double timeStamp{0};
+    double velocity{0};           // scalar velocity of the obstacle in m/s
+    double velocity_error{0.0};   // measurement uncertainty regarding velocity
+    double acceleration{0};       // absoulte acceleration of the obstacle in m/s^2
+    double acceleration_error{0}; // measurement uncertainty regarding absoulute acceleration
+    double offset{0};     // delta_t; used if state of last measurement is preferred instead of the current state
+    bool newObst{false};  // true, if the obstacle appears for the first time
+    bool isStatic{false}; // true if obstacle is static
+    rectangle geoShape;
+    std::vector<size_t> reachableLanes; // ids of the reachable lanes
+    size_t occType{0};
+    size_t id; // unique id
 
     //
     /**

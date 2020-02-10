@@ -9,17 +9,31 @@
 
 class rectangle : public shape {
   public:
-    /*
-     * constructor
-     */
-    rectangle();
-    rectangle(const double &l, const double &w);
-    rectangle(const double &l, const double &w, const double &raw_l, const double &raw_w);
+    rectangle() {
+        length = 4.5;
+        width = 1.8;
+        raw_length = 0;
+        raw_width = 0;
+    }
 
-    /*
-     * destructor
-     */
-    ~rectangle() {}
+    rectangle(const double &l, const double &w) {
+        length = l;
+        width = w;
+        raw_length = 0;
+        raw_width = 0;
+    }
+
+    rectangle(const double &l, const double &w, const double &raw_l, const double &raw_w) : shape() {
+        length = l;
+        width = w;
+        raw_length = raw_l;
+        raw_width = raw_w;
+    }
+    rectangle(const rectangle &) = default;            // copy constructor
+    rectangle &operator=(const rectangle &) = default; // copy assignment
+    rectangle(rectangle &&) = default;                 // move constructor
+    rectangle &operator=(rectangle &&) = default;      // move assignment
+    ~rectangle() = default;                            // virtual destructor
 
     /*
      * setter functions
@@ -36,7 +50,6 @@ class rectangle : public shape {
     double getWidth() const;
     double getRawLength() const;
     double getRawWidth() const;
-
 
     void scaleShape(double factor);
     void printParameters();

@@ -2,6 +2,7 @@
 
 #include "../world/lanelets/vehicularLanelet.h"
 
+#include "../world/EgoVehicle.h"
 #include <boost/math/tools/precision.hpp>
 #include <chrono>
 #include <tgmath.h>
@@ -1586,8 +1587,10 @@ polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack
     return polygon_type({});
 }
 
-bool verifyTrajectory(std::vector<obstacle *> *obstacles, obstacle *egoCar) {
+bool verifyTrajectory(std::vector<obstacle *> *obstacles, EgoVehicle *egoCar) {
     bool safe = true;
+
+    std::vector<std::vector<occTypes>> egoOccupancyMatrix = egoCar->getVehicleObj().getOccupancyMatrix();
 
 #pragma omp parallel for schedule(guided) reduction(min : safe) // if a thread recognizes a collision --> safe = false
     for (size_t idx = 0; idx < obstacles->size(); idx++) {
@@ -1595,11 +1598,11 @@ bool verifyTrajectory(std::vector<obstacle *> *obstacles, obstacle *egoCar) {
         for (size_t i = 0; i < occupancyMatrix.size(); i++) {
             for (size_t k = 0; k < occupancyMatrix[i].size(); k++) {
                 for (size_t l = 0; l < occupancyMatrix[i][k].vertices.size(); l++) {
-                    if (egoCar->getOccupancyMatrix()[i].size() > 0) {
-                        for (size_t m = 0; m < egoCar->getOccupancyMatrix()[i].size(); m++) {
-                            if (!egoCar->getOccupancyMatrix()[i][m].vertices.empty()) {
+                    if (!egoOccupancyMatrix[i].empty()) {
+                        for (size_t m = 0; m < egoOccupancyMatrix[i].size(); m++) {
+                            if (!egoOccupancyMatrix[i][m].vertices.empty()) {
                                 if (boost::geometry::intersects(occupancyMatrix[i][k].vertices[l],
-                                                                egoCar->getOccupancyMatrix()[i][m].vertices[0])) {
+                                                                egoOccupancyMatrix[i][m].vertices[0])) {
                                     // std::cout << "not ok beacause of obstacle " << (*obstacles)[idx]->getId() << " at
                                     // timestep " << 0.1*i  << " - " << 0.1*(i+1) << std::endl;
                                     safe = false;

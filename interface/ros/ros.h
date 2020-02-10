@@ -9,7 +9,7 @@
 ///        doesn't have to know about specific implemenations on the C++ side
 ///
 ///         Expected program flow in ROS:
-///         1. Add one or more scenario with unique IDs (scenario with lanelets and obstacles + egoVehicle)
+///         1. Add one or more scenario with unique IDs (scenario with lanelets and obstacles + EgoVehicle)
 ///         2. Calculate Occupancies for specific scenario (for the given road network)
 ///         3. Update scenarios as often as desired (add lanelets, obstacles,...)
 ///         4. Delete scenarios from SPOT
@@ -24,8 +24,8 @@
 #define BMW 0
 
 #include "../../src/inputs/XMLReader.h"
+#include "../../src/world/EgoVehicle.h"
 #include "../../src/world/lanelets/lanelet_operations.h"
-#include "../../src/world/obstacle/egoVehicle.h"
 #include "../../src/world/obstacle/obstacle_operations.h"
 
 // Doxygen documentation of interface

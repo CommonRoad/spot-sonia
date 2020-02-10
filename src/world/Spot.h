@@ -28,7 +28,7 @@ class Spot {
     static Spot *getInstance(); // Instantiates Singleton/gives back reference
     uint8_t registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanlet,
                              std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
-                             std::shared_ptr<egoVehicle> &&tempEgoCar,
+                             std::shared_ptr<EgoVehicle> &&tempEgoCar,
                              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     uint8_t updateProperties(
         const int &ScenarioID,
@@ -42,8 +42,8 @@ class Spot {
 
   private:
     // Private constructors and destructors force user to use interfaces
-    Spot();                          // Private constructor so that it cannot be called
-    ~Spot();                         // private destructor
+    Spot();                        // Private constructor so that it cannot be called
+    ~Spot();                       // private destructor
     Spot(const Spot &);            // copy constructor is private
     Spot &operator=(const Spot &); // assignment operator is private
 

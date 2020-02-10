@@ -11,18 +11,15 @@ enum pedestrianLanelet_type { SideWalk, Crossing };
 
 class pedestrianLanelet : public lanelet {
   public:
-    /*
-     * constructor
-     */
     pedestrianLanelet() : lanelet() {
         prio = 1;
         side = "";
     }
-
-    /*
-     * destructor
-     */
-    ~pedestrianLanelet() {}
+    pedestrianLanelet(const pedestrianLanelet &) = default;            // copy constructor
+    pedestrianLanelet &operator=(const pedestrianLanelet &) = default; // copy assignment
+    pedestrianLanelet(pedestrianLanelet &&) = default;                 // move constructor
+    pedestrianLanelet &operator=(pedestrianLanelet &&) = default;      // move assignment
+    ~pedestrianLanelet() override = default;                           // virtual destructor
 
     /*
      * setter functions

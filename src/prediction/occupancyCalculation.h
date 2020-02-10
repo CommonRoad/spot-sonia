@@ -9,7 +9,6 @@
 #include "../geometry/rectangle.h"
 #include "../world/lane/lane_operations.h"
 #include "../world/obstacle/obstacle.h"
-#include "../world/obstacle/staticObstacle.h"
 #include "../world/obstacle/vehicle.h"
 
 // finds all reachable lanelets based on the initial lanelets, adjacencies and if it is in the set of lanelts which
@@ -81,7 +80,7 @@ std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::
                                     const border &rightBorder, size_t *iLeftBorder_Bound, size_t *iRightBorder_Bound);
 
 // returns true if the intended trajectory of the ego vehicle does not intersect with any reachable set of an obstacle
-bool verifyTrajectory(std::vector<obstacle *> *obstacles, obstacle *egoCar);
+bool verifyTrajectory(std::vector<obstacle *> *obstacles, EgoVehicle *egoCar);
 
 /*
  * construct the complement of the safe-distance M3

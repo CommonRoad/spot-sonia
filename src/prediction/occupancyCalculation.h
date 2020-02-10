@@ -9,6 +9,7 @@
 #include "../geometry/rectangle.h"
 #include "../world/lane/lane_operations.h"
 #include "../world/obstacle/obstacle.h"
+#include "../world/obstacle/pedestrian.h"
 #include "../world/obstacle/vehicle.h"
 
 // finds all reachable lanelets based on the initial lanelets, adjacencies and if it is in the set of lanelts which
@@ -99,4 +100,29 @@ mpolygon_t bSlack_of_union(mpolygon_t &unionLanelets, double d_slack);
 bool illegalOccupancy(std::vector<vehicularLanelet *> assLanelets, std::vector<size_t> *reachableLanelets_ids,
                       polygon_type occ, polygon_type obstShape);
 
+void manageSpeedingFactor(vehicle *vehicleObj);
+
+bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanelet,
+                    std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t verticesM1);
+
+std::vector<size_t> manageLaneChange(vehicle *vehicleObj, bool flip, std::vector<lane *> &reachableLanes,
+                                     std::vector<vehicularLanelet *> &inLanelet, std::vector<lane *> &flippedLanes,
+                                     std::vector<lane *> &lanes);
+
+std::vector<size_t> findLaneletsFromCurrent(std::vector<vehicularLanelet *> currentLanelets);
+
+void manageIntersectionEgo(vehicle *vehicleObj, std::deque<polygon_type> intersection, size_t col, size_t row,
+                           std::vector<std::vector<occTypes>> &occMatrix, mpolygon_t verticesM3, lane *reachableLane,
+                           mpolygon_t polygonShape);
+void checkPolygons(lane *reachableLane, polygon_type verticeM1, polygon_type verticeM2);
+
+std::vector<std::vector<vertice>> getIntersectedOccupancyPedestrian(pedestrian *pedestrianObj, timeStruct &timeInterval,
+                                                                    double t_vmax, mpolygon_t accOcc,
+                                                                    mpolygon_t velOcc);
+vehicularLanelet *getClosestLaneletPedestrian(std::vector<vehicularLanelet *> &lanelets,
+                                              std::vector<vehicularLanelet *> &inLanelet, vertice pos);
+
+vehicularLanelet *getAdjacentPointer(vehicularLanelet *closestLanelet, std::string direction);
+
+vertice getClosestVertice(vehicularLanelet *adjPointer, std::string direction, vertice pos);
 #endif

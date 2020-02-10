@@ -233,15 +233,15 @@ TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
 
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(6);
-    tempEgoVehicleObj.useShapeAsRef(true);
-    tempEgoVehicleObj.setPosition(-9, 56);
-    tempEgoVehicleObj.setOrientation(-1.841);
-    tempEgoVehicleObj.updateInLanelets(tempLaneletList);
-    REQUIRE(tempEgoVehicleObj.getInLanelets().size() == 3);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(6);
+    tempEgoVehicleObj->useShapeAsRef(true);
+    tempEgoVehicleObj->setPosition(-9, 56);
+    tempEgoVehicleObj->setOrientation(-1.841);
+    tempEgoVehicleObj->updateInLanelets(tempLaneletList);
+    REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 3);
 }
 
 TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
@@ -257,13 +257,13 @@ TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") 
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(4);
-    tempEgoVehicleObj.useShapeAsRef(true);
-    tempEgoVehicleObj.setPosition(0, 50);
-    tempEgoVehicleObj.setOrientation(-1.841); // EgoVehicle is on lanelets with opposite directions
-    tempEgoVehicleObj.updateInLanelets(tempLaneletList);
-    REQUIRE(tempEgoVehicleObj.getInLanelets().size() == 2);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(4);
+    tempEgoVehicleObj->useShapeAsRef(true);
+    tempEgoVehicleObj->setPosition(0, 50);
+    tempEgoVehicleObj->setOrientation(-1.841); // EgoVehicle is on lanelets with opposite directions
+    tempEgoVehicleObj->updateInLanelets(tempLaneletList);
+    REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 2);
 }

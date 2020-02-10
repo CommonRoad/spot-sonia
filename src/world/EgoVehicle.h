@@ -30,6 +30,7 @@ class EgoVehicle {
     double getDistRearAxisRear() const;
     size_t getFollowLaneId() const;
     void calcTrajectory(timeStruct timeInterval);
+    std::vector<trajLane> getTrajectory() const;
     vehicle &getVehicleObj();
 
     // motion of the ego vehicle with constant acceleration/velocity: lane from member is used (previously also unused
@@ -51,8 +52,6 @@ class EgoVehicle {
 
     void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
     void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
-
-    std::vector<trajLane> getTrajectory() const;
 
   private:
     double a_comfort_max{4}; // used for trajectory prediction

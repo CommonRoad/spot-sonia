@@ -344,10 +344,10 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(2);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(tempEgo));
@@ -420,12 +420,13 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgo->getVehicleObj().getGeoShape().setLength(5);
-    tempEgo->getVehicleObj().getGeoShape().setWidth(2);
-    tempEgo->getVehicleObj().setPosition(-11.4238, 58.9059);
-    tempEgo->getVehicleObj().setOrientation(wrapToPi(-1.8411));
-    tempEgo->getVehicleObj().setVelocity(0);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
+    tempEgoVehicleObj->setPosition(-11.4238, 58.9059);
+    tempEgoVehicleObj->setOrientation(wrapToPi(-1.8411));
+    tempEgoVehicleObj->setVelocity(0);
     tempEgo->setAccComfortMin(-1.0);
     tempEgo->setAccComfortMax(4.0);
 
@@ -473,13 +474,13 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(2);
-    tempEgoVehicleObj.setPosition(-11.4238, 58.9059);
-    tempEgoVehicleObj.setOrientation(wrapToPi(-1.8411));
-    tempEgoVehicleObj.setVelocity(11.1111);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
+    tempEgoVehicleObj->setPosition(-11.4238, 58.9059);
+    tempEgoVehicleObj->setOrientation(wrapToPi(-1.8411));
+    tempEgoVehicleObj->setVelocity(11.1111);
     tempEgo->setAccComfortMin(-1.0);
     tempEgo->setAccComfortMax(4.0);
 
@@ -523,12 +524,13 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgo->getVehicleObj().getGeoShape().setLength(5);
-    tempEgo->getVehicleObj().getGeoShape().setWidth(2);
-    tempEgo->getVehicleObj().setPosition(-11.4238, 58.9059);
-    tempEgo->getVehicleObj().setOrientation(wrapToPi(-1.8411));
-    tempEgo->getVehicleObj().setVelocity(25.0);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
+    tempEgoVehicleObj->setPosition(-11.4238, 58.9059);
+    tempEgoVehicleObj->setOrientation(wrapToPi(-1.8411));
+    tempEgoVehicleObj->setVelocity(25.0);
     tempEgo->setAccComfortMin(-1.0);
     tempEgo->setAccComfortMax(4.0);
 

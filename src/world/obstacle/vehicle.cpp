@@ -203,7 +203,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
     if (getIsStatic()) {
         obstacle::computeOccupancyCore(lanelets, lanes, timeInterval, egoVehicle, unionLanelets);
     } else {
-        vehicle egoVehicleObj = egoVehicle->getVehicleObj();
+        vehicle *egoVehicleObj = &(egoVehicle->getVehicleObj());
 
         /*
          * if the uncertainties of an obstacle for the current obstacle is too high we use
@@ -472,9 +472,9 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         }
 
         // get lane ids of ego vehicles for M3 calc
-        std::vector<size_t> laneIds_egoVehicle(egoVehicleObj.getInLane().size());
-        for (i = 0; i < egoVehicleObj.getInLane().size(); i++) {
-            laneIds_egoVehicle[i] = egoVehicleObj.getInLane()[i]->getId();
+        std::vector<size_t> laneIds_egoVehicle(egoVehicleObj->getInLane().size());
+        for (i = 0; i < egoVehicleObj->getInLane().size(); i++) {
+            laneIds_egoVehicle[i] = egoVehicleObj->getInLane()[i]->getId();
         }
 
         double minimalSize = geoShape.getLength() * geoShape.getWidth();
@@ -521,7 +521,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             std::vector<size_t> egoVehicle_lanelets_ids;
             if (!inEgo_Lane) {
                 // get current lanelets of ego vehicle
-                egoVehicle_currentLanelets = egoVehicleObj.getInLanelets();
+                egoVehicle_currentLanelets = egoVehicleObj->getInLanelets();
                 Journal::getJournal()->addLog("egoVehicle_currentLanelets contains " +
                                               std::to_string(egoVehicle_currentLanelets.size()) +
                                               " lanelets from obstacle::getInLanelets().");
@@ -649,7 +649,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() &&
                         boost::geometry::is_valid(output[0], failure) && this->getCompute_Occ_M3()) {
                         mpolygon_t verticesM3;
-                        this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                        egoVehicle, egoLane_idx, &verticesM3,
                                                        (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                        &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
@@ -718,7 +718,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     // difference function (boost)
                     if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && this->getCompute_Occ_M3()) {
                         mpolygon_t verticesM3;
-                        this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                        egoVehicle, egoLane_idx, &verticesM3,
                                                        (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                        &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
@@ -752,7 +752,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     if ((inEgo_Lane || inEgo_Lanelet) && this->getCompute_Occ_M3()) {
                         mpolygon_t verticesM3;
                         this->M3_safeDistanceOccupancy(
-                            egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k, egoVehicle, egoLane_idx,
+                            egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k, egoVehicle, egoLane_idx,
                             &verticesM3, (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                             &vehicleBrakeDistance, verticesM2[k], shape_area, reachableLanes[i]);
 
@@ -800,7 +800,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
                     // displaying complement of M3
                     mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicleObj.getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                    this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k,
                                                    egoVehicle, egoLane_idx, &verticesM3,
                                                    (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                    &vehicleBrakeDistance, output, shape_area, reachableLanes[i]);
@@ -1403,8 +1403,9 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 
     // construct M3 for the current time interval along the lane
     // (note that other followCenterLine function does not compute the complement)
-    vertice temp = vertice{egoVehicle->getVehicleObj().getXpos(),
-                           egoVehicle->getVehicleObj().getYpos()}; // dummy to call followCenterLine
+    vehicle *egoVehicleObj = &(egoVehicle->getVehicleObj());
+    vertice temp = vertice{egoVehicleObj->getXpos(),
+                           egoVehicleObj->getYpos()}; // dummy to call followCenterLine
     bool frontInfinity = false;
     if (*time_inFrontOfEgo < 0) {
         frontInfinity = true;

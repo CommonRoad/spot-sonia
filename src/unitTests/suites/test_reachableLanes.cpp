@@ -29,10 +29,10 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(2);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<obstacle *> TempObstacleList;
@@ -70,10 +70,10 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj.getGeoShape().setLength(5);
-    tempEgoVehicleObj.getGeoShape().setWidth(2);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
 
     std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<obstacle *> TempObstacleList;

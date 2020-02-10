@@ -646,7 +646,7 @@ void EgoVehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
 
 void EgoVehicle::calcM3Bound(std::vector<obstacle *> &obstacles, timeStruct timeInterval) {
     size_t i, j;
-    std::vector<trajLane> egoCar_traj = vehicleObj.getTrajectory();
+    std::vector<trajLane> egoCar_traj = this->getTrajectory();
 
     if (!vehicleObj.getInLane().empty()) {
 

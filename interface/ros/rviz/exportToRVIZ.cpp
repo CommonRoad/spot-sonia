@@ -102,7 +102,7 @@ void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_init
 
         marker_array->markers.push_back(marker);
 
-        shape *obstacleShape = obstacle->getGeoShape();
+        shape *obstacleShape = &(obstacle->getGeoShape());
         if (obstacleShape->getType() == "Rectangle") {
             jsk_recognition_msgs::BoundingBox poly_initialPos;
             geometry_msgs::Pose obj_pose;

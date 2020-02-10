@@ -102,14 +102,14 @@ void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_init
 
         marker_array->markers.push_back(marker);
 
-        if (dynamic_cast<rectangle *>(obstacle->getShape())) {
+        shape *obstacleShape = &(obstacle->getGeoShape());
+        if (obstacleShape->getType() == "Rectangle") {
             jsk_recognition_msgs::BoundingBox poly_initialPos;
             geometry_msgs::Pose obj_pose;
 
             poly_initialPos.header.frame_id = "/my_frame";
             poly_initialPos.header.stamp = ros::Time::now();
             std::vector<vertice> p, q;
-            rectangle *rect = dynamic_cast<rectangle *>(obstacle->getShape());
             vertice q1;
             q1.x = obstacle->getXpos();
             q1.y = obstacle->getYpos();
@@ -121,12 +121,12 @@ void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_init
             obj_pose.position.z = 0.65;
 
             poly_initialPos.pose = obj_pose;
-            poly_initialPos.dimensions.x = rect->getLength();
-            poly_initialPos.dimensions.y = rect->getWidth();
+            poly_initialPos.dimensions.x = obstacleShape->getLength();
+            poly_initialPos.dimensions.y = obstacleShape->getWidth();
             poly_initialPos.dimensions.z = 1.3;
 
             obstacles_initial->boxes.push_back(poly_initialPos);
-            rect = 0;
+            obstacleShape = 0;
         }
 
         std::vector<std::vector<occTypes>> occMatrix = *std::get<1>(occ);

@@ -9,6 +9,7 @@
 #include "obstacle/obstacle_operations.h"
 #include "obstacle/passengerCar.h"
 #include <ctime>
+#include <memory>
 
 // required for createPhantomObstacles
 // ToDo: move
@@ -402,7 +403,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-    vehicle egoVehicleObj = EgoCar->getVehicleObj();
+	vehicle *egoVehicleObj  = &(EgoCar->getVehicleObj());
 
     // add phantom obstacles to scenario
     if (Scenario::FieldOfView) {
@@ -410,8 +411,8 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
         std::vector<obstacle *> phantomObstacles;
         phantomObstacles =
-            Scenario::createPhantomObstacles(TempLaneletlist, vertice{egoVehicleObj.getXpos(), egoVehicleObj.getYpos()},
-                                             egoVehicleObj.getOrientation(), &egoPolygonM1[0]);
+            Scenario::createPhantomObstacles(TempLaneletlist, vertice{egoVehicleObj->getXpos(), egoVehicleObj->getYpos()},
+                                             egoVehicleObj->getOrientation(), &egoPolygonM1[0]);
         std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
         for (auto &phantomObstacle : phantomObstacles) {
             ObstacleList.emplace_back(phantomObstacle);  // TODO: is this a shared_ptr?
@@ -420,9 +421,9 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     }
 
     // Update ego vehicle properties
-    egoVehicleObj.manageConstraints();
-    egoVehicleObj.updateInLane(TempLanelist);
-    egoVehicleObj.updateInLanelets(TempLaneletlist);
+    egoVehicleObj->manageConstraints();
+    egoVehicleObj->updateInLane(TempLanelist);
+    egoVehicleObj->updateInLanelets(TempLaneletlist);
     EgoCar->calcTrajectory(timeInterval);
     EgoCar->calcM3Bound(TempObstacleList, timeInterval);
     // EgoCar->constantVelocityPrediction(timeInterval); //Todo is included in some test cases --> should do here too?

@@ -661,7 +661,7 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
                 {
                     xi += std::abs(shPath.xi[index] - shPath.xi[index + 1]) - s_diff +
                           (std::pow((2.0 * a_max * v_s * (tf - t)) + std::pow(v, 2), 1.5) - std::pow(v, 3)) /
-                          (3.0 * a_max * v_s);
+                              (3.0 * a_max * v_s);
                     break;
                 }
                 xi += std::abs(shPath.xi[index] - shPath.xi[index + 1]);

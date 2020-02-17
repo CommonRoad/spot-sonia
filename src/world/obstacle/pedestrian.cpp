@@ -423,11 +423,11 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                 alphaMin = std::min(
                     M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
                     M_PI -
-                    std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
+                        std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
                 alphaMax = std::max(
                     M_PI - std::abs(std::abs(this->getOrientation() - this->getOrientationError() - theta_perp) - M_PI),
                     M_PI -
-                    std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
+                        std::abs(std::abs(this->getOrientation() + this->getOrientationError() - theta_perp) - M_PI));
                 Journal::getJournal()->addLog(
                     std::string("updated angles, since !inLanelet.empty() && alphaMin > M_PI/2.0; thus ") +
                     "theta_perp = " + std::to_string(theta_perp) + ", alphaMin = " + std::to_string(alphaMin));
@@ -533,9 +533,9 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 
                     if (right) {
                         vertices_stop.outer()[1] = point_type{widthVector.x * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              other_vert.x + lengthVector.x * d_stop,
+                                                                  other_vert.x + lengthVector.x * d_stop,
                                                               widthVector.y * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              other_vert.y + lengthVector.y * d_stop};
+                                                                  other_vert.y + lengthVector.y * d_stop};
 
                         vertices_stop.outer()[2] = point_type{
                             -widthVector.x * this->getdPerp() / 2.0 + lengthVector.x * d_stop + other_vert.x,
@@ -545,9 +545,9 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                                                               vertices_stop.outer()[0].y() + lengthVector.y * d_stop};
 
                         vertices_stop.outer()[2] = point_type{-widthVector.x * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              lengthVector.x * d_stop + other_vert.x,
+                                                                  lengthVector.x * d_stop + other_vert.x,
                                                               -widthVector.y * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              lengthVector.y * d_stop + other_vert.y};
+                                                                  lengthVector.y * d_stop + other_vert.y};
                     }
 
                     vertices_stop.outer()[3] = point_type{-widthVector.x * this->getdPerp() / 2.0 + other_vert.x,
@@ -623,9 +623,9 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 
                     if (right) {
                         vertices_perp.outer()[1] = point_type{widthVector.x * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              other_vert.x + lengthVector.x * lengthCrossing,
+                                                                  other_vert.x + lengthVector.x * lengthCrossing,
                                                               widthVector.y * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              other_vert.y + lengthVector.y * lengthCrossing};
+                                                                  other_vert.y + lengthVector.y * lengthCrossing};
                         // std::cout << "vertices_perp[1]_right = [" << vertices_perp.outer()[1].x() << ", " <<
                         // vertices_perp.outer()[1].y() << "]" << std::endl;
 
@@ -642,9 +642,9 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                         // vertices_perp.outer()[1].y() << "]" << std::endl;
 
                         vertices_perp.outer()[2] = point_type{-widthVector.x * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              lengthVector.x * lengthCrossing + other_vert.x,
+                                                                  lengthVector.x * lengthCrossing + other_vert.x,
                                                               -widthVector.y * ((this->getdPerp() / 2.0) + alphaWidth) +
-                                                              lengthVector.y * lengthCrossing + other_vert.y};
+                                                                  lengthVector.y * lengthCrossing + other_vert.y};
                         // std::cout << "vertices_perp[2]_left = [" << vertices_perp.outer()[2].x() << ", " <<
                         // vertices_perp.outer()[2].y() << "]" << std::endl;
                     }
@@ -731,7 +731,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
 
                     if (intersection_was_nonempty && !dynamicOccLanelets.empty() &&
                         boost::geometry::area(dynamicOccLanelets[0]) >
-                        0.01) { // check area due to numerical imprecision
+                            0.01) { // check area due to numerical imprecision
                         this->setComputeOccRuleBased(false);
                         std::cout << "disabled rule-based occ at t = " << (ts + dt * i)
                                   << " (because intersection with dyn-based occ became empty during prediction "

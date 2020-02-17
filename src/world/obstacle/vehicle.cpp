@@ -232,7 +232,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         if (this->getCompute_Occ_M1()) {
 
             if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently
-                // disabled
+                   // disabled
             {
                 this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
             } else {
@@ -507,8 +507,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                         boost::geometry::is_valid(output[0], failure) && this->getCompute_Occ_M3()) {
 
                         mpolygon_t verticesM3;
-                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-                                                       egoVehicle, egoLane_idx, &verticesM3,
+                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval,
+                                                       k, egoVehicle, egoLane_idx, &verticesM3,
                                                        (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                        &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
                         manageIntersectionEgo(this, output, k, i, occMatrix, verticesM3, reachableLanes[i],
@@ -547,8 +547,8 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
                     // difference function (boost)
                     if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && this->getCompute_Occ_M3()) {
                         mpolygon_t verticesM3;
-                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-                                                       egoVehicle, egoLane_idx, &verticesM3,
+                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval,
+                                                       k, egoVehicle, egoLane_idx, &verticesM3,
                                                        (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
                                                        &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
 
@@ -728,7 +728,7 @@ void vehicle::manageConstraints() {
     if (this->getVelocity() + this->getVelocityError() < this->getVmax() &&
         this->getVelocity() + this->getVelocityError() > this->getVs() &&
         this->getAcceleration() >
-        (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
+            (this->getAmaxLong() * (this->getVs() / (this->getVelocity() + this->getVelocityError())))) {
         Journal::getJournal()->addLog(
             "The acceleration of obstacle " + std::to_string(this->getId()) +
             "(a= " + std::to_string(this->getAcceleration()) +
@@ -1162,9 +1162,9 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     double xiSafe_front = max(
         (1.0 /
          (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), EgoVehicle->getAMinLong())?
-        *
-        (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
-        egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                *
+                (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
+            egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
         0.0);
     // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), EgoVehicle->getAMinLong())?
     Journal::getJournal()->addLog(
@@ -1192,10 +1192,10 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
                                     this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
                     v_max_comb);
             xiSafe_front = max((1.0 / (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(),
-                               // EgoVehicle->getAMinLong())?
-                               * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
-                                  std::pow(vehicleVelocity_max, 2.0)) +
-                               egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
+                                                               // EgoVehicle->getAMinLong())?
+                                       * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
+                                          std::pow(vehicleVelocity_max, 2.0)) +
+                                   egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
                                0.0);
         }
     }
@@ -1233,8 +1233,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     // construct M3 for the current time interval along the lane
     // (note that other followCenterLine function does not compute the complement)
     vehicle *vehicleObj = &(egoVehicle->getVehicleObj());
-    vertice temp = vertice{vehicleObj->getXpos(),
-                           vehicleObj->getYpos()}; // dummy to call followCenterLine
+    vertice temp = vertice{vehicleObj->getXpos(), vehicleObj->getYpos()}; // dummy to call followCenterLine
     bool frontInfinity = false;
     if (*time_inFrontOfEgo < 0) {
         frontInfinity = true;

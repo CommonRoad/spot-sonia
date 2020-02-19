@@ -50,6 +50,12 @@ class vehicularLanelet : public lanelet {
     // Overloaded << operator to directly print whole lanelet
     friend std::ostream &operator<<(std::ostream &os, const vehicularLanelet &vehicle);
 
+    // Get left and right adjacent pointers
+    vehicularLanelet *getAdjacentPointer(std::string direction);
+
+    // Get closest vertex on road boundary
+    vertice getClosestVertice(std::string direction, vertice pos);
+
   private:
     double speedLimit;                                   // official speed limit of the lanelet
     std::vector<vehicularLanelet *> predecessorLanelets; // previous lanelets

@@ -343,9 +343,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         // Compute rule-based occupancy for consecutive time intervals
         if (this->getComputeOccRuleBased() && !lanelets.empty()) {
 
-            vertice pLambda;
-            double shortest_dist = 99999;
-            double cur_dist;
             vehicularLanelet *closestLanelet = 0;
             vertice pos = vertice{this->getXpos(), this->getYpos()};
 
@@ -379,12 +376,12 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             closestLanelet = getClosestLaneletPedestrian(lanelets, inLanelet, pos);
 
             // get left and right adjacent pointers
-            vehicularLanelet *adjLeftPointer = getAdjacentPointer(closestLanelet, "left");
-            vehicularLanelet *adjRightPointer = getAdjacentPointer(closestLanelet, "right");
+            vehicularLanelet *adjLeftPointer = closestLanelet->getAdjacentPointer("left");
+            vehicularLanelet *adjRightPointer = closestLanelet->getAdjacentPointer("right");
 
             // closest vertex on road boundary
-            vertice closer_vert = getClosestVertice(adjLeftPointer, "left", pos);
-            vertice outer_vert = getClosestVertice(adjRightPointer, "right", pos);
+            vertice closer_vert = adjLeftPointer->getClosestVertice("left", pos);
+            vertice outer_vert = adjLeftPointer->getClosestVertice("right", pos);
 
             if (std::sqrt(std::pow(this->getXpos() - closer_vert.x, 2.0) +
                           std::pow(this->getYpos() - closer_vert.y, 2.0)) >
@@ -432,8 +429,6 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
                     std::string("updated angles, since !inLanelet.empty() && alphaMin > M_PI/2.0; thus ") +
                     "theta_perp = " + std::to_string(theta_perp) + ", alphaMin = " + std::to_string(alphaMin));
             }
-
-            double d_stop = (std::pow(this->getVelocity() + this->getVelocityError(), 2.0)) / (this->getAstop() * 2.0);
 
             // constraint management for rules
             if (alphaMin >= this->getAlpha_perp()) {

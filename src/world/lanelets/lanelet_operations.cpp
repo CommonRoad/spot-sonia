@@ -72,7 +72,7 @@ std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicu
 bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *intersectionLanelets,
                                          std::vector<vehicularLanelet *> *inLanelet, obstacle *obj) {
 
-    size_t i, j;
+    size_t i;
     std::vector<vehicularLanelet *> oppositeLanelets;
 
     double orientation; // orientation of lanelet at obstacle position

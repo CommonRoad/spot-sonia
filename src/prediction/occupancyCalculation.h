@@ -132,10 +132,4 @@ std::vector<std::vector<vertice>> getIntersectedOccupancyPedestrian(pedestrian *
 // Find the closest point on lanelet boundary
 vehicularLanelet *getClosestLaneletPedestrian(std::vector<vehicularLanelet *> &lanelets,
                                               std::vector<vehicularLanelet *> &inLanelet, vertice pos);
-
-// Get left and right adjacent pointers
-vehicularLanelet *getAdjacentPointer(vehicularLanelet *closestLanelet, std::string direction);
-
-// Get closest vertex on road boundary
-vertice getClosestVertice(vehicularLanelet *adjPointer, std::string direction, vertice pos);
 #endif

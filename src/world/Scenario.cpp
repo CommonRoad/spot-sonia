@@ -252,13 +252,29 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             boost::geometry::intersection(lanelets[i]->getOuterPolygon(), sensorLine, intersection);
 
             for (size_t j = 0; j < intersection.size(); j++) {
-                for (size_t k = 0; k < intersection[j].size() - 1; k++) {
-                    p_segment temp;
-                    temp.segment = segment_t{point_type(intersection[j][k]), point_type(intersection[j][k + 1])};
-                    temp.laneletPtr = lanelets[i];
-
-                    phantomSegments.emplace_back(temp);
+                // intersection[j] are only split due to intersection with sensorLine, but are physically connected.
+                // if they (roughly) lie on a line, we combine them in one phantomSegment
+                size_t begin = 0;
+                size_t end = 2;
+                while (end < intersection[j].size()) {
+                    if (boost::geometry::distance(
+                            point_type(intersection[j][end - 1]),
+                            linestring_t{point_type(intersection[j][begin]), point_type(intersection[j][end])}) < 0.1) {
+                        ++end;
+                    } else {
+                        p_segment temp;
+                        temp.segment =
+                            segment_t{point_type(intersection[j][begin]), point_type(intersection[j][end - 1])};
+                        temp.laneletPtr = lanelets[i];
+                        phantomSegments.emplace_back(temp);
+                        begin = end - 1;
+                        ++end;
+                    }
                 }
+                p_segment temp;
+                temp.segment = segment_t{point_type(intersection[j][begin]), point_type(intersection[j][end - 1])};
+                temp.laneletPtr = lanelets[i];
+                phantomSegments.emplace_back(temp);
             }
         }
     }
@@ -276,24 +292,17 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                     (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
 
         if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
-            passengerCar *car =
-                new passengerCar(param->a_max_vehicles, param->a_long_max_vehicles, param->a_long_min_vehicles,
-                                 param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
-                                 param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
+            auto *car = new passengerCar(param->a_max_vehicles, param->a_long_max_vehicles, param->a_long_min_vehicles,
+                                         param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
+                                         param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
 
-            vertice areaSegment;
-            areaSegment.x = phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x();
-            areaSegment.y = phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y();
-
-            double length = std::cos(laneletOrientation) * areaSegment.x - std::sin(laneletOrientation) * areaSegment.y;
-            double width = std::sin(laneletOrientation) * areaSegment.x + std::cos(laneletOrientation) * areaSegment.y;
-
-            if (length < 3) {
-                length = 3;
-            }
-            if (width < 1) {
-                width = 1;
-            }
+            vertice areaSegment{phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(),
+                                phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y()};
+            // TODO: check dimensions
+            double length = std::min(
+                std::cos(laneletOrientation) * areaSegment.x - std::sin(laneletOrientation) * areaSegment.y, 0.1);
+            double width = std::min(
+                std::sin(laneletOrientation) * areaSegment.x + std::cos(laneletOrientation) * areaSegment.y, 0.1);
             std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
 
             car->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
@@ -304,25 +313,20 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setVelocity(speedLimit / 2.0);
             car->setVelocityError(speedLimit / 2.0);
             car->setOrientation(laneletOrientation);
-            car->setOrientationError(0.10473); // 6 degrees
-            car->setId(i + 1);                 // TODO: not unique to existing obstacles
-            if (car->possibleIntersection(egoM1, param->timeHorizon)) {
-                phantomObstacles.emplace_back(car);
-            }
+            car->setOrientationError(0);
+            car->setId(i + 1); // TODO: not unique to existing obstacles
+
+            phantomObstacles.emplace_back(car);
         } else {
-            staticObstacle *staticObj = new staticObstacle();
+            // optionally, else if (std::abs(M_PI - std::abs(std::abs(orientation - laneletOrientation) - M_PI) - M_PI
+            // / 2.0) < M_PI / 8.0)
+            auto *staticObj = new staticObstacle();
 
             double length = 0.01;
-            double width =
+            double width = std::min(
                 sqrt(std::pow(phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(), 2.0) +
-                     std::pow(phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y(), 2.0));
-
-            if (length < 0.5) {
-                length = 0.5;
-            }
-            if (width < 0.5) {
-                width = 0.5;
-            }
+                     std::pow(phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y(), 2.0)),
+                0.5);
             std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
 
             staticObj->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
@@ -331,11 +335,9 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
 
             staticObj->setShape(std::move(rect));
             staticObj->setOrientation(orientation + M_PI / 2.0);
-            staticObj->setId(i + 1);
+            staticObj->setId(i + 1); // TODO: not unique to existing obstacles
 
-            if (staticObj->possibleIntersection(egoM1, param->timeHorizon)) {
-                phantomObstacles.emplace_back(staticObj);
-            }
+            phantomObstacles.emplace_back(staticObj);
         }
     }
     phantomObstacles.shrink_to_fit();

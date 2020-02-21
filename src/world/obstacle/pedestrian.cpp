@@ -400,7 +400,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
         std::vector<vehicularLanelet *> inLaneletOfCenterPos = findTracksByPosition(lanelets, pos.x, pos.y);
         Journal::getJournal()->addLog("inLaneletOfCenterPos contains the lanelets with id ");
 
-        std::cout << "inLaneletOfCenterPos contains the lanelets with id ";
+        Journal::getJournal()->addLog("inLaneletOfCenterPos contains the lanelets with id ");
         for (i = 0; i < inLaneletOfCenterPos.size(); i++) {
             Journal::getJournal()->addLog(std::to_string(inLaneletOfCenterPos[i]->getId()) + ", ");
         }
@@ -753,9 +753,8 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             }
         }
 
-        std::cout << "pedestrian " << this->getId() << ": this->getbSlack() = " << this->getbSlack()
-                  << ", this->getbPerp() = " << this->getbPerp() << ", this->getbStop() = " << this->getbStop()
-                  << std::endl;
+        std::cout << "pedestrian " << this->getId() << ": bSlack = " << this->getbSlack()
+                  << ", bPerp = " << this->getbPerp() << ", bStop = " << this->getbStop() << std::endl;
 
         // bSlack
         mpolygon_t bSlack_polygon;

@@ -131,7 +131,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
                             py::list &py_planningProblem) {
     // create dummy and call overlaoded py_registerScenario (default argument did not work with bindings)
     auto dummy_py_fieldOfView = py::array_t<double>();
-    py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
+    return py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

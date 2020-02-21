@@ -217,20 +217,6 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                                                          polygon_type *egoM1) {
     std::vector<obstacle *> phantomObstacles; // return object
 
-    /*
-    // create FieldOfView as a polygon around the current state of the ego vehicle
-    std::vector<vertice> field_of_view = {
-        vertice{(double)-param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
-        vertice{(double)-param->sensorRange_longitudinal / 2, (double)param->sensorRange_lateral / 2},
-        vertice{(double)param->sensorRange_longitudinal / 2, (double)param->sensorRange_lateral / 2},
-        vertice{(double)param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
-        vertice{(double)param->sensorRange_longitudinal, (double)-param->sensorRange_lateral},
-        vertice{(double)param->sensorRange_longitudinal / 2, (double)-param->sensorRange_lateral / 2},
-        vertice{(double)-param->sensorRange_longitudinal / 2, (double)-param->sensorRange_lateral / 2},
-        vertice{(double)-param->sensorRange_longitudinal, (double)-param->sensorRange_lateral}};
-    field_of_view = rotateAndTranslateVertices(field_of_view, pos, orientation); // transform into ego coordinates
-    */
-
     assert(Scenario::FieldOfView && "field_of_view is empty");
     // todo: it seems that Scenario::FieldOfView must be ordered clock-wise; test this condition here
 

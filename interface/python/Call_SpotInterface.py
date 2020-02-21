@@ -13,6 +13,25 @@ consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
 
+# Play around a bit with these params and see what happens.. (see Scenario::updateProperties() for details)
+update_dict = {  # note that you must set update_obstacle_parameters = True (see above) to apply these changes
+    "vehicle": {
+        0: {  # 0 means that all vehicles will be changed
+            "a_max": 6.0,
+            "compute_occ_m1": True,
+            "compute_occ_m2": True,
+            "compute_occ_m3": True
+        }
+    },
+    "egoVehicle": {
+        0: {  # ID is ignored for ego vehicle (which is created based on cr_planning problem)
+            "a_max": 1.0,
+            "length": 5.0,
+            "width": 2.0
+        }
+    }
+}
+
 # ------------------------------- Import statements ----------------------------------- #
 from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
@@ -37,46 +56,31 @@ import matplotlib.pyplot as plt
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
 cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
 
-# --------------------------- (Optionally) create field-of-view of the ego vehicle ----------------------------------- #
-field_of_view = np.empty([0, 2], float)
-if consider_occlusion:
-    # sensor_area is (currently) circle with radius of sensor_range and discretization with num_measurement_points
-    field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem_set, sensor_range=75,
-                                          num_measurement_points=360)
-
-# --------------------------- Call SPOT-Interface ----------------------------------- #
+# --------------------------- Call SPOT-Interface (and optionally create field-of-view) ------------------------------ #
 if log_and_print_debbuging_information:
     spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
 
 spot_scenario_id = 1
-test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
+
+if consider_occlusion:
+    # sensor_area is (currently) circle with radius of sensor_range and discretization with num_measurement_points
+    field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem_set, sensor_range=75,
+                                          num_measurement_points=360)
+    test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
                              [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
+else:
+    test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
+                                 [cr_planning_problem_set])  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
     quit()
 
-# --------------------------- Update obstacle params ----------------------------------- #
+# --------------------------- (Optionally) update obstacle params ----------------------------------- #
 if update_obstacle_parameters:
-    # Play around a bit with these params and see what happens.. (see Scenario::updateProperties() for details)
-    update_dict = {
-        "vehicle": {
-            0: {  # 0 means that all vehicles will be changed
-                "a_max": 6.0,
-                "compute_occ_m1": True,
-                "compute_occ_m2": True,
-                "compute_occ_m3": True
-            }
-        },
-        "egoVehicle": {
-            0: {  # ID is ignored for ego vehicle (which is created based on cr_planning problem)
-                "a_max": 1.0,
-                "length": 5.0,
-                "width": 2.0
-            }
-        }
-    }
     test = spot.updateProperties(spot_scenario_id, update_dict)
     print('Update Properties finished with status:', test)
+else:
+    print('No properties updated')
 
 # --------------------------- Occupancy calculation ----------------------------------- #
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,

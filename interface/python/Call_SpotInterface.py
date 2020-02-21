@@ -140,17 +140,21 @@ for cpp_obstacle in test:
 
     # for phantom object from spot, create new cr_obstacle
     if k >= len(cr_scenario.dynamic_obstacles):
-        if np.all(occupancy_list[0].shape.shapes[0].vertices == occupancy_list[1].shape.shapes[0].vertices):
-            cr_scenario.add_objects(StaticObstacle(l + 2 * phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
-                                                   occupancy_list[0].shape.shapes[0],
-                                                   State(position=np.array([0, 0]), orientation=0, time_step=0)))
-            l += 1
-            continue  # static obstacles have no prediction (its already contained in shape)
-        else:
-            cr_scenario.add_objects(DynamicObstacle(k + phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
-                                                    Rectangle(0, 0),
-                                                    State(position=occupancy_list[0].shape.shapes[0].vertices[0],
-                                                          orientation=0, time_step=0)))
+        try:
+            if np.all(occupancy_list[0].shape.shapes[0].vertices == occupancy_list[1].shape.shapes[0].vertices):
+                cr_scenario.add_objects(StaticObstacle(l + 2 * phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
+                                                       occupancy_list[0].shape.shapes[0],
+                                                       State(position=np.array([0, 0]), orientation=0, time_step=0)))
+                l += 1
+                continue  # static obstacles have no prediction (its already contained in shape)
+            else:
+                cr_scenario.add_objects(DynamicObstacle(k + phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
+                                                        Rectangle(0, 0),
+                                                        State(position=occupancy_list[0].shape.shapes[0].vertices[0],
+                                                              orientation=0, time_step=0)))
+        except:
+            print("phantom obstacle (with id =", cpp_obstacle[0], ") has been skipped.")
+            continue
 
     # set occupancy as prediction of cr_obstacle
     cr_scenario.dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, occupancy_list[0:])

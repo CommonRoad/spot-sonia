@@ -34,7 +34,7 @@ update_dict = {  # note that you must set update_obstacle_parameters = True (see
 
 # ------------------------------- Import statements ----------------------------------- #
 from commonroad.common.file_reader import CommonRoadFileReader
-from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
+from commonroad.scenario.obstacle import DynamicObstacle, StaticObstacle, ObstacleType
 from commonroad.scenario.trajectory import State
 from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
@@ -92,6 +92,7 @@ test = spot.doOccupancyPrediction(spot_scenario_id, float(start_time), float(tim
 # copy prediction into dynamic obstacles of commonroad scenario
 print('Number of predicted obstacles:', len(test))
 k = 0  # iterator over cr_dynamic_obstacles
+l = 0  # iterator over cr_static_obstacles
 phantom_obstacles_id_begin = 50000000  # to avoid non-unique ids in cr_scenario
 for cpp_obstacle in test:
     # print('Copying output for obstacle with ID ', cpp_obstacle[0], 'to CommonRoad scenario')
@@ -139,9 +140,17 @@ for cpp_obstacle in test:
 
     # for phantom object from spot, create new cr_obstacle
     if k >= len(cr_scenario.dynamic_obstacles):
-        cr_scenario.add_objects(DynamicObstacle(k + 1 + phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
-                                                Rectangle(0, 0), State(position=np.array([0, 0]), orientation=0,
-                                                                       time_step=0)))
+        if np.all(occupancy_list[0].shape.shapes[0].vertices == occupancy_list[1].shape.shapes[0].vertices):
+            cr_scenario.add_objects(StaticObstacle(l + 2 * phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
+                                                   occupancy_list[0].shape.shapes[0],
+                                                   State(position=np.array([0, 0]), orientation=0, time_step=0)))
+            l += 1
+            continue  # static obstacles have no prediction (its already contained in shape)
+        else:
+            cr_scenario.add_objects(DynamicObstacle(k + phantom_obstacles_id_begin, ObstacleType.UNKNOWN,
+                                                    Rectangle(0, 0),
+                                                    State(position=occupancy_list[0].shape.shapes[0].vertices[0],
+                                                          orientation=0, time_step=0)))
 
     # set occupancy as prediction of cr_obstacle
     cr_scenario.dynamic_obstacles[k].prediction = SetBasedPrediction(spot_scenario_id, occupancy_list[0:])

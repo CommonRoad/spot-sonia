@@ -25,8 +25,8 @@ def compute_field_of_view(cr_scenario: Scenario, cr_planning_problem_set: Planni
 
     # create collision_checker from obstacles in cr_scenario
     collision_checker = create_collision_checker(cr_scenario)
-    draw_object_cc(collision_checker.time_slice(0))
-    draw_object(cr_planning_problem_set)
+    # draw_object_cc(collision_checker.time_slice(0))  # only for plotting
+    # draw_object(cr_planning_problem_set)
 
     # compute area that can be observed from the ego vehicle, i.e. where the sensor points are not blocked by obstacles
     field_of_view = np.empty([sensor_area.shape[0], 2], float)

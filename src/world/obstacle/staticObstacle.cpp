@@ -2,6 +2,7 @@
 #include "../../geometry/geometricOperations.h"
 #include "../../geometry/rectangle.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../Journal.h"
 #include <math.h>
 
 void staticObstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
@@ -98,4 +99,4 @@ bool staticObstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct
 }
 
 // Todo check how to implement this function for staticObstacles --> Just empty function?
-void staticObstacle::manageConstraints() { std::cout << "Empty object has no constraints" << std::endl; }
+void staticObstacle::manageConstraints() { Journal::getJournal()->addLog("Empty object has no constraints"); }

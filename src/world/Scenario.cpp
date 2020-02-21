@@ -10,6 +10,7 @@
 #include "obstacle/obstacle_operations.h"
 #include "obstacle/passengerCar.h"
 #include "obstacle/staticObstacle.h"
+#include "Journal.h"
 #include <ctime>
 
 // required for createPhantomObstacles
@@ -210,8 +211,7 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 ///     Phantom obstacles are created at all edges of the polygon Scenario::FieldOfView that intersect with the lanelet
 ///     network.
 ///
-///  \note This function has been copied from obstacle_operations.cpp and requires review! This function is still in
-///  development.
+///  \note This function is still in development.
 std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
                                                          const vertice pos, const double orientation, parameters *param,
                                                          polygon_type *egoM1) {
@@ -242,7 +242,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
     }
     sensorLine.back() = point_type((*Scenario::FieldOfView)[0].x, (*Scenario::FieldOfView)[0].y);
 
-    // intersect sensor range with lanelet network
+    // intersect sensor range with lanelet network to obtain relevant line segments
     std::vector<p_segment> phantomSegments;
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_segments : phantomSegments)
     for (i = 0; i < lanelets.size(); i++) {
@@ -279,34 +279,44 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
         }
     }
 
+    // create phantom obstacles at line segments
     phantomObstacles.reserve(phantomSegments.size());
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_obstacles : phantomObstacles)
     for (i = 0; i < phantomSegments.size(); i++) {
-        // calculate direction perpendicular to the line segment
-        double orientation = std::atan2(phantomSegments[i].segment.second.y() - phantomSegments[i].segment.first.y(),
-                                        phantomSegments[i].segment.second.x() - phantomSegments[i].segment.first.x());
+        auto segmentCenter =
+            vertice{(phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
+                    (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) / 2.0};
+        double segmentLength =
+            sqrt(std::pow(phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(), 2.0) +
+                 std::pow(phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y(), 2.0));
+        double segmentOrientation =
+            std::atan2(phantomSegments[i].segment.second.y() - phantomSegments[i].segment.first.y(),
+                       phantomSegments[i].segment.second.x() - phantomSegments[i].segment.first.x());
+        double laneletOrientation =
+            calcAngleOfVerticesAtPosition(phantomSegments[i].laneletPtr->getCenterVertices(), segmentCenter);
+        double diffOrientation = M_PI - std::abs(std::abs(segmentOrientation - laneletOrientation) - M_PI);
 
-        double laneletOrientation = calcAngleOfVerticesAtPosition(
-            phantomSegments[i].laneletPtr->getCenterVertices(),
-            vertice{(phantomSegments[i].segment.second.x() + phantomSegments[i].segment.first.x()) / 2.0,
-                    (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
+        Journal::getJournal()->addLog(
+            "phantom " + std::to_string(i) + ": " + ", segmentLength = " + std::to_string(segmentLength) + ", pos: (" +
+            std::to_string(segmentCenter.x) + ", " + std::to_string(segmentCenter.y) + ")" + ", segmentOrientation = " +
+            std::to_string(segmentOrientation) + ", laneletOrientation = " + std::to_string(laneletOrientation) +
+            ", diffOrientation = " + std::to_string(diffOrientation) + ", diff for dynamic/static = " +
+            std::to_string(M_PI - std::abs(std::abs((segmentOrientation - M_PI / 2.0) - laneletOrientation) - M_PI)));
 
-        if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
+        // TODO: determine relationship between reachable lanes of ego and phantom
+
+        // check difference in orientation (perpendicular to the line segment) to decide whether the phantom obstacle
+        // drives towards or away from the ego vehicle
+        if (M_PI - std::abs(std::abs((segmentOrientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
             auto *car = new passengerCar(param->a_max_vehicles, param->a_long_max_vehicles, param->a_long_min_vehicles,
                                          param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
                                          param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
 
-            vertice areaSegment{phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(),
-                                phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y()};
-            // TODO: check dimensions
-            double length = std::min(
-                std::cos(laneletOrientation) * areaSegment.x - std::sin(laneletOrientation) * areaSegment.y, 0.1);
-            double width = std::min(
-                std::sin(laneletOrientation) * areaSegment.x + std::cos(laneletOrientation) * areaSegment.y, 0.1);
+            double length = std::max(std::cos(diffOrientation) * segmentLength, 0.25); // in laneletOrientation
+            double width =
+                std::max(std::sin(diffOrientation) * segmentLength, 0.25); // perpendicular to laneletOrientation
             std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
-
-            car->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
-                             (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) / 2.0);
+            car->setPosition(segmentCenter.x, segmentCenter.y);
             car->setShape(std::move(rect));
             double laneletSpeedLimit = phantomSegments[i].laneletPtr->getSpeedLimit();
             double speedLimit = std::min(laneletSpeedLimit * (1 + car->getSpeedingFactor()), car->getVmax());
@@ -318,23 +328,14 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
 
             phantomObstacles.emplace_back(car);
         } else {
-            // optionally, else if (std::abs(M_PI - std::abs(std::abs(orientation - laneletOrientation) - M_PI) - M_PI
-            // / 2.0) < M_PI / 8.0)
             auto *staticObj = new staticObstacle();
 
-            double length = 0.01;
-            double width = std::min(
-                sqrt(std::pow(phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x(), 2.0) +
-                     std::pow(phantomSegments[i].segment.first.y() - phantomSegments[i].segment.second.y(), 2.0)),
-                0.5);
+            double length = 0.25;                         // in laneletOrientation
+            double width = std::max(segmentLength, 0.25); // perpendicular to laneletOrientation
             std::unique_ptr<shape> rect = std::make_unique<rectangle>(length, width);
-
-            staticObj->setPosition((phantomSegments[i].segment.first.x() + phantomSegments[i].segment.second.x()) / 2.0,
-                                   (phantomSegments[i].segment.first.y() + phantomSegments[i].segment.second.y()) /
-                                       2.0);
-
+            staticObj->setPosition(segmentCenter.x, segmentCenter.y);
             staticObj->setShape(std::move(rect));
-            staticObj->setOrientation(orientation + M_PI / 2.0);
+            staticObj->setOrientation(segmentOrientation + M_PI / 2.0);
             staticObj->setId(i + 1); // TODO: not unique to existing obstacles
 
             phantomObstacles.emplace_back(staticObj);

@@ -1,14 +1,10 @@
 #include "vehicle.h"
-
 #include "../../geometry/geometricOperations.h"
-#include "../../geometry/rectangle.h"
-#include "../../geometry/shape.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../EgoVehicle.h"
 #include "../Journal.h"
 #include "../lanelets/lanelet_operations.h"
-
 #include <boost/math/tools/precision.hpp>
-
 #include <chrono>
 
 #ifndef M_PI
@@ -78,7 +74,7 @@ uint8_t vehicle::updateProperty(const std::string &name, const std::variant<bool
     } else if (name == "maxSteeringAngle") {
         maxSteeringAngle = std::get<float>(value);
     } else {
-        uint8_t result = dynamicObstacle::updateProperty(name, value);
+        uint8_t result = obstacle::updateProperty(name, value);
         if (result) {
             return result;
         }
@@ -203,674 +199,478 @@ void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &f
 }
 
 void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
-                                   timeStruct &timeInterval, obstacle *egoVehicle, mpolygon_t &unionLanelets) {
-
-    /*
-     * if the uncertainties of an obstacle for the current obstacle is too high we use
-     * a state froma previous time stamp for calculations.
-     * Therefore we have to add an offset to the time horizon
-     */
-    timeStruct obstacle_timeInterval = timeInterval;
-    double offset = this->getOffset();
-    if (offset > 0.0) {
-        obstacle_timeInterval.startingTime += offset;
-        obstacle_timeInterval.ending += offset;
-    }
-
-    mpolygon_t verticesM1;
-    mpolygon_t verticesM2;
-    mpolygon_t polygonShape;
-    this->M1_fast(timeStruct{0.0, 0.0, 0.0}, &polygonShape); // hack to get shape of obstacle
-
-    double shape_area = 0;
-    if (!polygonShape.empty()) {
-        shape_area = boost::geometry::area(polygonShape[0]);
-    }
-
-    size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
-
-    if (this->getCompute_Occ_M1()) {
-
-        if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently
-               // disabled
-        {
-            this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
-        } else {
-            this->M1_accelerationBasedOccupancy(obstacle_timeInterval, &verticesM1);
-        }
-        this->setOccType(1);
-    }
-
-    size_t i, j, k, m; // iterators
-
-    std::vector<size_t> reachableLanelets_ids;
-    std::vector<vehicularLanelet *> inLanelet;
-    std::vector<lane *> reachableLanes;
-    std::vector<lane *> flippedLanes;
-
-    bool v_adjacentLanelets = false; // are there adjacent lanelets
-    Journal::getJournal()->addLog("in vehicle::computeOccupancyCore: getCompute_Occ_M3 is " +
-                                  std::to_string(this->getCompute_Occ_M3()) + " of obstacle " +
-                                  std::to_string(this->getId()));
-
-    /*
-     * find all Lane objects of the map which can be reached by the
-     * obstacle according to the adjacency graph and contraint5
-     * (only if ~constr_no_lane_change: the occupancy will be computed for all lanes)
-     */
-    if (this->getCompute_Occ_M1() || this->getCompute_Occ_M2() || this->getCompute_Occ_M3()) {
-
-        // calculate big M1 for the whole time interval.
-        mpolygon_t polygonM1;
-        this->M1_fast(timeStruct{0.0, obstacle_timeInterval.ending, obstacle_timeInterval.ending}, &polygonM1);
-
-        std::vector<vehicularLanelet *> intersectionLanelets;
-        intersectionLanelets.reserve(lanelets.size());
-
-        // get relevant lanelets by intersecting with M1 for the whole time horizon
-        for (i = 0; i < lanelets.size(); i++) {
-            if (boost::geometry::intersects(lanelets[i]->getOuterPolygon(), polygonM1[0])) {
-                intersectionLanelets.emplace_back(lanelets[i]);
-            }
-        }
-
-        intersectionLanelets.shrink_to_fit();
-        reachableLanes.reserve(intersectionLanelets.size());
-
-        // get lanelets of position. The boolean variable flip indicates if the vehicle is performing an overtaking
-        // maneuvre
-        polygon_type vehicleCenter;
-        boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
-
-        std::vector<vehicularLanelet *> obstacleIntersectionLanelets =
-            findInLaneletByShapeAndDelete(&intersectionLanelets, &polygonShape[0]);
-
-        bool flip =
-            findLaneletsCorrespondingToObstacle(&obstacleIntersectionLanelets, &inLanelet, this); // &vehicleCenter);
-
-        if (!obstacleIntersectionLanelets.empty()) {
-            this->setInRoadNetwork(true);
-        }
-
-        // only considering lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with
-        // opposite driving direction
-        if (flip || !this->getConstrNoLaneChange()) {
-            // flip lane functionality
-            for (i = 0; i < inLanelet.size(); i++) {
-
-                double laneletOrientation = calcAngleOfVerticesAtPosition(inLanelet[i]->getCenterVertices(),
-                                                                          vertice{this->getXpos(), this->getYpos()});
-
-                // flip lane if difference of orientation is larger than pi/2
-                if (M_PI - std::abs(std::abs(this->getOrientation() - laneletOrientation) - M_PI) > M_PI / 2) {
-
-                    if (inLanelet[i]->getAdjacentLeft().size() > 0 &&
-                        inLanelet[i]->getAdjacentLeftDir() == "opposite") {
-                        std::vector<lane *> laneletLanes = findLaneByLanelet(lanes, inLanelet[i]->getId());
-                        inLanelet.emplace_back(inLanelet[i]->getAdjacentLeft()[0]);
-                        for (k = 0; k < laneletLanes.size(); k++) {
-                            lane *tempPointer = laneletLanes[k];
-                            for (j = 0; j < tempPointer->getAssLanelets().size(); j++) {
-                                reachableLanelets_ids.emplace_back(tempPointer->getAssLanelets()[j]->getId());
-                            }
-
-                            lane *temp = flipLane(tempPointer);
-                            flippedLanes.emplace_back(temp);
-                            reachableLanes.emplace_back(flippedLanes.back());
-                            Journal::getJournal()->addLog("lane " + std::to_string(tempPointer->getId()) +
-                                                          " flipped for obstacle " + std::to_string(this->getId()) +
-                                                          " in lanelet " + std::to_string(inLanelet[i]->getId()));
-                        }
-                    }
-                    inLanelet.erase(inLanelet.begin() + i);
-                } else if (!this->getConstrNoLaneChange()) {
-                    // if constr_no_lane_change is false the vehicle can change to a adjacent lane with opposite
-                    // direction
-                    if (inLanelet[i]->getAdjacentLeft().size() > 0 &&
-                        inLanelet[i]->getAdjacentLeftDir() == "opposite") {
-                        std::vector<lane *> laneletLanes =
-                            findLaneByLanelet(lanes, inLanelet[i]->getAdjacentLeft()[0]->getId());
-                        for (k = 0; k < laneletLanes.size(); k++) {
-                            lane *tempPointer = laneletLanes[k];
-                            for (j = 0; j < tempPointer->getAssLanelets().size(); j++) {
-                                reachableLanelets_ids.emplace_back(tempPointer->getAssLanelets()[j]->getId());
-                            }
-
-                            lane *temp = flipLane(tempPointer);
-                            flippedLanes.emplace_back(temp);
-
-                            reachableLanes.emplace_back(flippedLanes.back());
-                            Journal::getJournal()->addLog("lane " + std::to_string(tempPointer->getId()) +
-                                                          " flipped for obstacle " + std::to_string(this->getId()) +
-                                                          " in lanelet " + std::to_string(inLanelet[i]->getId()));
-                        }
-                    }
-                }
-            }
-        }
-
-        // if constriant three is valid, then reserve memory for vector. Otherwise, the size can not be estimated.
-        if (this->getConstrNoBackward()) {
-            reachableLanelets_ids.reserve(intersectionLanelets.size());
-        }
-
-        // get reachable lanes from current positon
-        for (i = 0; i < inLanelet.size(); i++) {
-            reachableLanelets_ids.emplace_back(inLanelet[i]->getId());
-
-            // also add prdeccesors if constr_no_backward is violated (backwards driving not allowed)
-            if (!this->getConstrNoBackward()) {
-                for (j = 0; j < inLanelet[i]->getPredecessors().size(); j++) {
-                    reachableLanelets_ids.emplace_back(inLanelet[i]->getPredecessors()[j]->getId());
-                }
-            }
-            insertLaneFromLanelet(inLanelet[i], lanes, reachableLanes);
-        }
-
-        // get lane(s) of position
-        for (i = 0; i < reachableLanes.size(); i++) {
-            this->addInLane(reachableLanes[i]);
-        }
-
-        // get reachable lanes
-        if (!this->getOnlyInLane()) {
-            for (i = 0; i < inLanelet.size(); i++) {
-                findAllReachableLaneletsAndLanes(inLanelet[i], &reachableLanelets_ids, intersectionLanelets,
-                                                 reachableLanes, lanes, &v_adjacentLanelets);
-            }
-        } else {
-            for (i = 0; i < intersectionLanelets.size(); i++) {
-                reachableLanelets_ids.emplace_back(intersectionLanelets[i]->getId());
-            }
-            for (i = 0; i < this->getInLane().size(); i++) {
-                for (j = 0; j < this->getInLane()[i]->getAssLanelets().size(); j++) {
-                    if (!this->getInLane()[i]->getAssLanelets()[j]->getAdjacentLeft().empty()) {
-                        if (this->getInLane()[i]->getAssLanelets()[j]->getAdjacentLeftDir() == "same") {
-                            v_adjacentLanelets = true;
-                            break;
-                        }
-                    }
-                    if (!this->getInLane()[i]->getAssLanelets()[j]->getAdjacentRight().empty()) {
-                        if (this->getInLane()[i]->getAssLanelets()[j]->getAdjacentRightDir() == "same") {
-                            v_adjacentLanelets = true;
-                            break;
-                        }
-                    }
-                }
-                if (v_adjacentLanelets) {
-                    break;
-                }
-            }
-        }
+                                   timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
+    if (getIsStatic()) {
+        obstacle::computeOccupancyCore(lanelets, lanes, timeInterval, egoVehicle, unionLanelets);
+    } else {
+        vehicle *egoVehicleObj = &(egoVehicle->getVehicleObj());
 
         /*
-         * manage constr_max_speed (maximum speed of obstacle):
-         * if speed of obstacle is higher than the speed limit * speeding
-         * factor, increase speeding factor
+         * if the uncertainties of an obstacle for the current obstacle is too high we use
+         * a state froma previous time stamp for calculations.
+         * Therefore we have to add an offset to the time horizon
          */
-        if (!(this->getInLane().empty())) {
-            if ((this->getVelocity() + this->getVelocityError()) >
-                (this->getInLane().front()->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()))) {
-
-                std::cout << "id: " << this->getId()
-                          << "this->getVelocity() + this->getVelocityError(): " << this->getVelocity()
-                          << " v: " << this->getVelocityError()
-                          << " lvamx: " << this->getInLane().front()->getMaxSpeedLimit() << std::endl;
-                double speedingFactor_currently =
-                    ((this->getVelocity() + this->getVelocityError()) / this->getInLane().front()->getMaxSpeedLimit()) -
-                    1;
-                this->setSpeedingFactor(speedingFactor_currently);
-
-                this->setViolatedCvmaxLane(true); // set flag for violation of speedlimit constraint
-            }
-        }
-        reachableLanes.shrink_to_fit();
-        reachableLanelets_ids.shrink_to_fit();
-    }
-
-    // no M2 nor M3 calc if obstacle is not in a lanelet
-    if (inLanelet.empty()) {
-        // return M1 occupancies if obstacle is in road network (but not in a lanelet with approx. same orientation)
-        if (lanelets.empty() || this->getInRoadNetwork()) {
-            if (this->getInRoadNetwork()) {
-                this->setNoInitialLanelet(true);
-            }
-            std::vector<std::vector<occTypes>> occMatrix = this->getOccupancyMatrix();
-            occMatrix.resize(timeLength);
-
-            timeStruct tInterval;
-            for (size_t k = 0; k < timeLength; k++) {
-                occMatrix[k].resize(1);
-                tInterval.startingTime = timeInterval.startingTime + timeInterval.timeStep * k;
-                tInterval.timeStep = timeInterval.timeStep;
-                tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
-                occMatrix[k][0].timeInterval = tInterval;
-                if (this->getCompute_Occ_M1()) {
-                    occMatrix[k][0].vertices.emplace_back(verticesM1[k]);
-                } else {
-                    occMatrix[k][0].vertices.emplace_back(polygon_type{});
-                }
-            }
-            this->setOccupancyMatrix(std::move(occMatrix));
-            Journal::getJournal()->addLog("Obstacle " + std::to_string(this->getId()) +
-                                          " is not in Lane. Only considering M1.");
-
-        } else {
-            Journal::getJournal()->addLog("Obstacle " + std::to_string(this->getId()) +
-                                          " is not in a Lane. This object is not considered.");
-        }
-        return;
-    }
-
-    this->setReachableLanes(reachableLanes);
-
-    // initialise the new occupancy matrix
-    std::vector<std::vector<occTypes>> occMatrix;
-    occMatrix.resize(timeLength);
-    for (i = 0; i < timeLength; i++) {
-        occMatrix[i].resize(reachableLanes.size());
-    }
-
-    // get lane ids of ego vehicles for M3 calc
-    std::vector<size_t> laneIds_egoVehicle(egoVehicle->getInLane().size());
-    for (i = 0; i < egoVehicle->getInLane().size(); i++) {
-        laneIds_egoVehicle[i] = egoVehicle->getInLane()[i]->getId();
-    }
-
-    double minimalSize = geoShape.getLength() * geoShape.getWidth();
-    Journal::getJournal()->addLog(
-        "vehicle " + std::to_string(this->getId()) + " has shape_area = " + std::to_string(shape_area) +
-        " and minimalSize = " + std::to_string(minimalSize) + " with length = " + std::to_string(geoShape.getLength()) +
-        " and width = " + std::to_string(geoShape.getWidth()));
-
-    // compute occupancy for all reachable lanes
-    for (i = 0; i < reachableLanes.size(); i++) {
-        Journal::getJournal()->addLog("starting for loop for reachableLanes " +
-                                      std::to_string(reachableLanes[i]->getId()) + " containing the lanelets ");
-
-        for (j = 0; j < reachableLanes[i]->getAssLanelets().size(); j++) {
-            Journal::getJournal()->addLog(std::to_string(reachableLanes[i]->getAssLanelets()[j]->getId()) + ", ");
+        timeStruct obstacle_timeInterval = timeInterval;
+        double offset = this->getOffset();
+        if (offset > 0.0) {
+            obstacle_timeInterval.startingTime += offset;
+            obstacle_timeInterval.ending += offset;
         }
 
-        /*
-         * M_2: compute the lane-following occupancy in the current lane
-         * for each time interval (already cut with lane borders)
-         * (maximum possible occupancy with maximum longitudinally
-         * acceleration and deceleration along the shortest path through the lane)
-         */
+        mpolygon_t verticesM1;
         mpolygon_t verticesM2;
-        if (this->getCompute_Occ_M2()) {
-            this->M2_laneFollowingOccupancy(reachableLanes[i], obstacle_timeInterval, &reachableLanelets_ids,
-                                            &verticesM2);
-            this->setOccType(2);
+        mpolygon_t polygonShape;
+        this->M1_fast(timeStruct{0.0, 0.0, 0.0}, &polygonShape); // hack to get shape of obstacle
+
+        double shape_area = 0;
+        if (!polygonShape.empty()) {
+            shape_area = boost::geometry::area(polygonShape[0]);
         }
 
-        // M3 calc if current lane is in ego vehicle lane
-        bool inEgo_Lane = false;
-        size_t egoLane_idx = 0;
-        for (egoLane_idx = 0; egoLane_idx < laneIds_egoVehicle.size(); egoLane_idx++) {
-            if (laneIds_egoVehicle[egoLane_idx] == reachableLanes[i]->getId()) {
-                inEgo_Lane = true;
-                break;
+        size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
+
+        if (this->getCompute_Occ_M1()) {
+
+            if (0) //(this->getVelocity() + this->getVelocityError() < 5 && this->getConstrNoBackward()) // currently
+                   // disabled
+            {
+                this->M1_accelerationBasedOccupancy_tRadius(obstacle_timeInterval, &verticesM1);
+            } else {
+                this->M1_accelerationBasedOccupancy(obstacle_timeInterval, &verticesM1);
             }
+            this->setOccType(1);
         }
 
-        // M3: if current lane contains lanelets the egoVehicle can drive in (e.g. for road merges at intersections)
-        bool inEgo_Lanelet = false;
-        std::vector<vehicularLanelet *> egoVehicle_currentLanelets;
-        std::vector<size_t> egoVehicle_lanelets_ids;
-        if (!inEgo_Lane) {
-            // get current lanelets of ego vehicle
-            egoVehicle_currentLanelets = egoVehicle->getInLanelets();
-            Journal::getJournal()->addLog("egoVehicle_currentLanelets contains " +
-                                          std::to_string(egoVehicle_currentLanelets.size()) +
-                                          " lanelets from obstacle::getInLanelets().");
+        size_t i, j, k, m; // iterators
 
-            // find all lanelets reachable from ego's current lanelets (via successors, not lateral)
-            // ToDo: place this paragraph in separate function
-            for (j = 0; j < egoVehicle_currentLanelets.size(); j++) {
-                egoVehicle_lanelets_ids.emplace_back(egoVehicle_currentLanelets[j]->getId());
-                // find successors based on occupancyCalculation::findAllReachableLaneletsAndLanes
-                std::vector<vehicularLanelet *> stack;
-                stack.emplace_back(egoVehicle_currentLanelets[j]);
-                vehicularLanelet *laneletPointer;
-                while (!stack.empty()) {
-                    laneletPointer = stack.back();
-                    stack.pop_back();
-                    if (!laneletPointer->getSuccessors().empty()) {
-                        for (k = 0; k < laneletPointer->getSuccessors().size(); k++) {
-                            egoVehicle_lanelets_ids.emplace_back(laneletPointer->getSuccessors()[k]->getId());
-                            stack.emplace_back(laneletPointer->getSuccessors()[k]);
-                            Journal::getJournal()->addLog(
-                                "lanelet " + std::to_string(laneletPointer->getSuccessors()[k]->getId()) +
-                                " is added to egoVehicle_lanelets_ids which has now size of " +
-                                std::to_string(egoVehicle_lanelets_ids.size()));
-                        }
+        std::vector<size_t> reachableLanelets_ids;
+        std::vector<vehicularLanelet *> inLanelet;
+        std::vector<lane *> reachableLanes;
+        std::vector<lane *> flippedLanes;
+
+        bool v_adjacentLanelets = false; // are there adjacent lanelets
+        Journal::getJournal()->addLog("in vehicle::computeOccupancyCore: getCompute_Occ_M3 is " +
+                                      std::to_string(this->getCompute_Occ_M3()) + " of obstacle " +
+                                      std::to_string(this->getId()));
+
+        /*
+         * find all Lane objects of the map which can be reached by the
+         * obstacle according to the adjacency graph and contraint5
+         * (only if ~constr_no_lane_change: the occupancy will be computed for all lanes)
+         */
+        if (this->getCompute_Occ_M1() || this->getCompute_Occ_M2() || this->getCompute_Occ_M3()) {
+
+            // calculate big M1 for the whole time interval.
+            mpolygon_t polygonM1;
+            this->M1_fast(timeStruct{0.0, obstacle_timeInterval.ending, obstacle_timeInterval.ending}, &polygonM1);
+
+            std::vector<vehicularLanelet *> intersectionLanelets;
+            intersectionLanelets.reserve(lanelets.size());
+
+            // get relevant lanelets by intersecting with M1 for the whole time horizon
+            for (i = 0; i < lanelets.size(); i++) {
+                if (boost::geometry::intersects(lanelets[i]->getOuterPolygon(), polygonM1[0])) {
+                    intersectionLanelets.emplace_back(lanelets[i]);
+                }
+            }
+
+            intersectionLanelets.shrink_to_fit();
+            reachableLanes.reserve(intersectionLanelets.size());
+
+            // get lanelets of position. The boolean variable flip indicates if the vehicle is performing an overtaking
+            // maneuvre
+            polygon_type vehicleCenter;
+            boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
+
+            std::vector<vehicularLanelet *> obstacleIntersectionLanelets =
+                findInLaneletByShapeAndDelete(&intersectionLanelets, &polygonShape[0]);
+
+            bool flip = findLaneletsCorrespondingToObstacle(&obstacleIntersectionLanelets, &inLanelet,
+                                                            this); // &vehicleCenter);
+
+            if (!obstacleIntersectionLanelets.empty()) {
+                this->setInRoadNetwork(true);
+            }
+
+            // only considering lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets
+            // with opposite driving direction
+            reachableLanelets_ids = manageLaneChange(this, flip, reachableLanes, inLanelet, flippedLanes, lanes);
+
+            // if constriant three is valid, then reserve memory for vector. Otherwise, the size can not be
+            // estimated.
+            if (this->getConstrNoBackward()) {
+                reachableLanelets_ids.reserve(intersectionLanelets.size());
+            }
+
+            // get reachable lanes from current positon
+            for (i = 0; i < inLanelet.size(); i++) {
+                reachableLanelets_ids.emplace_back(inLanelet[i]->getId());
+
+                // also add prdeccesors if constr_no_backward is violated (backwards driving not allowed)
+                if (!this->getConstrNoBackward()) {
+                    for (j = 0; j < inLanelet[i]->getPredecessors().size(); j++) {
+                        reachableLanelets_ids.emplace_back(inLanelet[i]->getPredecessors()[j]->getId());
                     }
                 }
+                insertLaneFromLanelet(inLanelet[i], lanes, reachableLanes);
             }
 
-            // check whether egoVehicle_lanelets_ids is contained in reachableLanes[i] (of current loop)
-            for (j = 0; j < egoVehicle_lanelets_ids.size(); j++) {
-                if (inEgo_Lanelet) {
-                    break;
+            // get lane(s) of position
+            for (i = 0; i < reachableLanes.size(); i++) {
+                this->addInLane(reachableLanes[i]);
+            }
+
+            // get reachable lanes
+            if (!this->getOnlyInLane()) {
+                for (i = 0; i < inLanelet.size(); i++) {
+                    findAllReachableLaneletsAndLanes(inLanelet[i], &reachableLanelets_ids, intersectionLanelets,
+                                                     reachableLanes, lanes, &v_adjacentLanelets);
                 }
-                for (k = 0; k < reachableLanes[i]->getAssLanelets().size(); k++) {
-                    if (egoVehicle_lanelets_ids[j] == reachableLanes[i]->getAssLanelets()[k]->getId()) {
-                        Journal::getJournal()->addLog("lanelet " + std::to_string(egoVehicle_lanelets_ids[j]) +
-                                                      " is reachable by ego and vehicle.");
-
-                        // set egoLane_idx (for M3 computation)
-                        std::vector<lane *> lanes_temp = findLaneByLanelet(lanes, egoVehicle_lanelets_ids[j]);
-                        for (size_t l = 0; l < laneIds_egoVehicle.size(); l++) {
-                            for (m = 0; m < lanes_temp.size(); m++) {
-                                if (laneIds_egoVehicle[l] == lanes_temp[m]->getId()) {
-                                    Journal::getJournal()->addLog("egoLane_idx is set to " + std::to_string(l));
-
-                                    egoLane_idx = l;
-                                    inEgo_Lanelet = true;
-                                    break;
-                                }
+            } else {
+                for (i = 0; i < intersectionLanelets.size(); i++) {
+                    reachableLanelets_ids.emplace_back(intersectionLanelets[i]->getId());
+                }
+                for (i = 0; i < this->getInLane().size(); i++) {
+                    for (j = 0; j < this->getInLane()[i]->getAssLanelets().size(); j++) {
+                        if (!this->getInLane()[i]->getAssLanelets()[j]->getAdjacentLeft().empty()) {
+                            if (this->getInLane()[i]->getAssLanelets()[j]->getAdjacentLeftDir() == "same") {
+                                v_adjacentLanelets = true;
+                                break;
                             }
                         }
-                        if (!inEgo_Lanelet) {
-                            std::cout << "lanelet " << egoVehicle_lanelets_ids[j]
-                                      << " is reachable by ego vehicle and vehicle " << this->getId()
-                                      << ", but not contained in laneIds_egoVehicle for M3" << std::endl;
+                        if (!this->getInLane()[i]->getAssLanelets()[j]->getAdjacentRight().empty()) {
+                            if (this->getInLane()[i]->getAssLanelets()[j]->getAdjacentRightDir() == "same") {
+                                v_adjacentLanelets = true;
+                                break;
+                            }
                         }
+                    }
+                    if (v_adjacentLanelets) {
                         break;
                     }
                 }
             }
 
-            // old implementations which did not work:
-            /*			// find all current lanelets of ego vehicle (via its InLane) // did not work with
-               pybind, since pointer of pointer? for (j = 0; j < egoVehicle->getInLane().size(); j++) { std::vector
-               <vehicularLanelet*> temp = findLaneletByPosition(egoVehicle->getInLane()[j]->getAssLanelets()[k],
-                                                                    egoVehicle->getXpos(), egoVehicle->getYpos());
-                                    }
-                                    std::vector <vehicularLanelet*> egoVehicle_currentLanelets =
-               findLaneletByPosition(&temp, egoVehicle->getXpos(), egoVehicle->getYpos()); */
+            /*
+             * manage constr_max_speed (maximum speed of obstacle):
+             * if speed of obstacle is higher than the speed limit * speeding
+             * factor, increase speeding factor
+             */
+            manageSpeedingFactor(this);
 
-            /*			// find all reachable ego lanelets (via its InLane) // does not work, since predecessors
-               are also included std::vector <size_t> laneletIds_egoVehicle; int count = 0; for (j = 0; j <
-               egoVehicle->getInLane().size(); j++) { for (k = 0; k <
-               egoVehicle->getInLane()[j]->getAssLanelets().size(); k++) {
-                                                    laneletIds_egoVehicle.emplace_back(egoVehicle->getInLane()[j]->getAssLanelets()[k]->getId());
-
-                                                    for (m = 0; m < reachableLanes[i]->getAssLanelets().size(); m++) {
-                                                            if(laneletIds_egoVehicle[count] ==
-               reachableLanes[i]->getAssLanelets()[m]->getId())
-                                                            {
-                                                                    inEgo_Lanelet = true;
-                                                                    egoLane_idx = j;
-                                                                    std::cout << "lanelet " <<
-               laneletIds_egoVehicle[count] << " is reachable." << std::endl; break;
-                                                            }
-                                                    }
-                                                    count++;
-                                            }
-                                    }
-                                    laneletIds_egoVehicle.shrink_to_fit();*/
-        }
-        Journal::getJournal()->addLog("inEgo_Lane is " + std::to_string(inEgo_Lane) +
-                                      " and the laneIds_egoVehicle are ");
-
-        for (j = 0; j < laneIds_egoVehicle.size(); j++) {
-            Journal::getJournal()->addLog(std::to_string(laneIds_egoVehicle[j]) + ", ");
-        }
-        Journal::getJournal()->addLog("(and egoLane_idx is " + std::to_string(egoLane_idx) + ")");
-        Journal::getJournal()->addLog("inEgo_Lanelet is " + std::to_string(inEgo_Lanelet) +
-                                      " and the reachableLanelets_ids are ");
-        for (j = 0; j < reachableLanelets_ids.size(); j++) {
-            Journal::getJournal()->addLog(std::to_string(reachableLanelets_ids[j]) + ", ");
+            reachableLanes.shrink_to_fit();
+            reachableLanelets_ids.shrink_to_fit();
         }
 
-        bool skip = false;              // skip subsequent time steps
-        ssize_t time_inFrontOfEgo = -1; // for M3: time when the vehicle can be legally in front of the ego vehicle
-        double vehicleBrakeDistance =
-            0; // for M3: distance the other vehicle has traveled after it was allowed to brake
+        // no M2 nor M3 calc if obstacle is not in a lanelet
+        if (checkInLanelet(this, inLanelet, lanelets, timeInterval, verticesM1)) {
+            return;
+        }
 
-        // intersect the occupancy M1 and M2 for each time interval
-        for (k = 0; k < timeLength; k++) {
-            std::vector<vertice> verticesOcc;
+        this->setReachableLanes(reachableLanes);
 
-            if (skip) {
-                occMatrix[k][i].vertices.emplace_back(polygon_type{});
-            } else if (this->getCompute_Occ_M1() && this->getCompute_Occ_M2() && k < verticesM1.size() &&
-                       k < verticesM2.size() && verticesM1[k].outer().size() != 0 &&
-                       verticesM2[k].outer().size() != 0) {
+        // initialise the new occupancy matrix
+        std::vector<std::vector<occTypes>> occMatrix;
+        occMatrix.resize(timeLength);
+        for (i = 0; i < timeLength; i++) {
+            occMatrix[i].resize(reachableLanes.size());
+        }
 
-                boost::geometry::correct(verticesM1[k]);
-                boost::geometry::correct(verticesM2[k]);
+        // get lane ids of ego vehicles for M3 calc
+        std::vector<size_t> laneIds_egoVehicle(egoVehicleObj->getInLane().size());
+        for (i = 0; i < egoVehicleObj->getInLane().size(); i++) {
+            laneIds_egoVehicle[i] = egoVehicleObj->getInLane()[i]->getId();
+        }
 
-                std::deque<polygon_type> output;
+        double minimalSize = geoShape.getLength() * geoShape.getWidth();
+        Journal::getJournal()->addLog("vehicle " + std::to_string(this->getId()) + " has shape_area = " +
+                                      std::to_string(shape_area) + " and minimalSize = " + std::to_string(minimalSize) +
+                                      " with length = " + std::to_string(geoShape.getLength()) +
+                                      " and width = " + std::to_string(geoShape.getWidth()));
 
-                boost::geometry::validity_failure_type failure;
+        // compute occupancy for all reachable lanes
+        for (i = 0; i < reachableLanes.size(); i++) {
+            Journal::getJournal()->addLog("starting for loop for reachableLanes " +
+                                          std::to_string(reachableLanes[i]->getId()) + " containing the lanelets ");
 
-                // check polygons
-                if (!boost::geometry::is_valid(verticesM2[k], failure)) {
-                    Journal::getJournal()->addLog("failure: " + std::to_string(failure));
-                    Journal::getJournal()->addLog("Not valid M2");
+            for (j = 0; j < reachableLanes[i]->getAssLanelets().size(); j++) {
+                Journal::getJournal()->addLog(std::to_string(reachableLanes[i]->getAssLanelets()[j]->getId()) + ", ");
+            }
 
-                    if (!boost::geometry::is_valid(reachableLanes[i]->getOuterPolygon(), failure)) {
-                        Journal::getJournal()->addLog("lane not ok");
-                    }
-
-                    for (size_t f = 0; f < verticesM2[k].outer().size(); f++) {
-                        Journal::getJournal()->addLog(std::to_string(verticesM2[k].outer()[f].x()) + " " +
-                                                      std::to_string(verticesM2[k].outer()[f].y()));
-                    }
-                }
-
-                if (!boost::geometry::is_valid(verticesM1[k], failure)) {
-                    Journal::getJournal()->addLog("failure: " + std::to_string(failure));
-                    Journal::getJournal()->addLog("Not valid M1");
-
-                    for (size_t f = 0; f < verticesM1[k].outer().size(); f++) {
-                        Journal::getJournal()->addLog(std::to_string(verticesM1[k].outer()[f].x()) + " " +
-                                                      std::to_string(verticesM1[k].outer()[f].y()));
-                    }
-                }
-
-                // intersect the occupancy M_1 and M_2
-                boost::geometry::intersection(verticesM2[k], verticesM1[k], output);
-
-                if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && boost::geometry::is_valid(output[0], failure) &&
-                    this->getCompute_Occ_M3()) {
-                    mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-                                                   egoVehicle, egoLane_idx, &verticesM3,
-                                                   (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
-                                                   &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
-                    this->setOccType(3);
-
-                    // intersect with M3. Currently done by intersection with the complement of M3 due to buggy
-                    // difference function (boost)
-                    for (m = 0; m < verticesM3.size(); m++) {
-
-                        std::deque<polygon_type> output1;
-
-                        boost::geometry::intersection(output[0], verticesM3[m], output1);
-                        Journal::getJournal()->addLog("After intersecting M1, M2, and M3: Is output1 empty? " +
-                                                      boost::lexical_cast<std::string>(output1.empty()) +
-                                                      " (at m = " + std::to_string(m) + ")");
-
-                        if (!output1.empty()) {
-                            bool illegal = false;
-                            if (boost::geometry::area(output1[0]) < minimalSize) {
-                                illegal = illegalOccupancy(reachableLanes[i]->getAssLanelets(), &reachableLanelets_ids,
-                                                           output1[0], polygonShape[0]);
-                            }
-                            if (!illegal) {
-                                occMatrix[k][i].vertices.emplace_back(output1[0]);
-                                Journal::getJournal()->addLog("output1 is saved as occupancy with area of " +
-                                                              std::to_string(boost::geometry::area(output1[0])));
-
-                            } else {
-                                occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                            }
-                        } else {
-                            occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                        }
-                    }
-                } else {
-                    if (output.size() != 0) {
-
-                        bool illegal = false;
-                        if (boost::geometry::area(output[0]) < minimalSize) {
-                            illegal = illegalOccupancy(reachableLanes[i]->getAssLanelets(), &reachableLanelets_ids,
-                                                       output[0], polygonShape[0]);
-                        }
-                        if (!illegal) {
-                            occMatrix[k][i].vertices.emplace_back(output[0]);
-                        } else {
-                            skip = true;
-                            Journal::getJournal()->addLog("skip is set to True");
-
-                            occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                        }
-                    } else if (output.size() == 0) {
-                        occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                        Journal::getJournal()->addLog("output empty for lane: " +
-                                                      std::to_string(reachableLanes[i]->getId()));
-                    }
-                }
-            } else if (this->getCompute_Occ_M1() && k < verticesM1.size() && verticesM1[k].outer().size() != 0 &&
-                       !(this->getCompute_Occ_M2())) {
-                // intersect the occupancy M_1 with the lane border
-                // intersect with M3. Currently done by intersection with the complement of M3 due to buggy difference
-                // function (boost)
-                std::deque<polygon_type> output;
-                boost::geometry::intersection(reachableLanes[i]->getOuterPolygon(), verticesM1[k], output);
-
-                // intersect with M3. Currently done by intersection with the complement of M3 due to buggy difference
-                // function (boost)
-                if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && this->getCompute_Occ_M3()) {
-                    mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-                                                   egoVehicle, egoLane_idx, &verticesM3,
-                                                   (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
-                                                   &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
-
-                    for (m = 0; m < verticesM3.size(); m++) {
-                        std::deque<polygon_type> output1;
-
-                        // boost::geometry::difference(output[0], verticesM3[k][m], output1);
-                        boost::geometry::intersection(output[0], verticesM3[m], output1);
-
-                        if (!output1.empty()) {
-                            occMatrix[k][i].vertices.emplace_back(output1[0]);
-                        } else {
-                            occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                        }
-                    }
-                } else {
-                    if (output.size() != 0) {
-                        occMatrix[k][i].vertices.emplace_back(output[0]);
-                    } else if (output.size() == 0) {
-                        occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                        Journal::getJournal()->addLog("!M2 -> output empty for lane: " +
-                                                      std::to_string(reachableLanes[i]->getId()));
-                    }
-                }
-            } else if (this->getCompute_Occ_M2() && k < verticesM2.size() && verticesM2[k].outer().size() > 0 &&
-                       !(this->getCompute_Occ_M1())) {
-                // occupancy M_2 is the complete occupancy
-                Journal::getJournal()->addLog("M2 is complete occupancy.");
-
-                if ((inEgo_Lane || inEgo_Lanelet) && this->getCompute_Occ_M3()) {
-                    mpolygon_t verticesM3;
-                    this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-                                                   egoVehicle, egoLane_idx, &verticesM3,
-                                                   (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
-                                                   &vehicleBrakeDistance, verticesM2[k], shape_area, reachableLanes[i]);
-
-                    for (m = 0; m < verticesM3.size(); m++) {
-                        std::deque<polygon_type> output1;
-
-                        // boost::geometry::difference(output[0], verticesM3[k][m], output1);
-                        boost::geometry::intersection(verticesM2[k], verticesM3[m], output1);
-
-                        if (!output1.empty()) {
-                            occMatrix[k][i].vertices.emplace_back(output1[0]);
-                        } else {
-                            occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                        }
-                    }
-                } else {
-                    occMatrix[k][i].vertices.emplace_back(verticesM2[k]);
-                }
-            } else if (this->getCompute_Occ_M3() && (inEgo_Lane || inEgo_Lanelet) && !this->getCompute_Occ_M2() &&
-                       !(this->getCompute_Occ_M1())) {
-
-                // Markus begin (copied from other parts above to obtain output[0] for M3)
-                this->M1_accelerationBasedOccupancy(obstacle_timeInterval, &verticesM1);
-                this->setOccType(1);
+            /*
+             * M_2: compute the lane-following occupancy in the current lane
+             * for each time interval (already cut with lane borders)
+             * (maximum possible occupancy with maximum longitudinally
+             * acceleration and deceleration along the shortest path through the lane)
+             */
+            mpolygon_t verticesM2;
+            if (this->getCompute_Occ_M2()) {
                 this->M2_laneFollowingOccupancy(reachableLanes[i], obstacle_timeInterval, &reachableLanelets_ids,
                                                 &verticesM2);
                 this->setOccType(2);
-                std::deque<polygon_type> output_temp;
-                boost::geometry::validity_failure_type failure;
-                if (k < verticesM1.size() && k < verticesM2.size() && verticesM1[k].outer().size() != 0 &&
-                    verticesM2[k].outer().size() != 0) {
-                    boost::geometry::correct(verticesM1[k]);
-                    boost::geometry::correct(verticesM2[k]);
-                    boost::geometry::intersection(verticesM2[k], verticesM1[k], output_temp);
-                } else {
-                    std::cout << "For complement of M3, occM1M2 could not be computed" << std::endl;
-                }
-                polygon_type output;
-                if (output_temp.empty() || !boost::geometry::is_valid(output_temp[0], failure)) {
-                    std::cout << "For complement of M3, occM1M2 is not valid" << std::endl;
-                    std::cout << "Is output_temp empty? " << output_temp.empty() << std::endl;
-                } else {
-                    output = output_temp[0];
-                } // Markus end
-
-                // displaying complement of M3
-                mpolygon_t verticesM3;
-                this->M3_safeDistanceOccupancy(egoVehicle->getInLane()[egoLane_idx], obstacle_timeInterval, k,
-                                               egoVehicle, egoLane_idx, &verticesM3,
-                                               (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
-                                               &vehicleBrakeDistance, output, shape_area, reachableLanes[i]);
-                occMatrix[k][i].vertices = verticesM3;
-                this->setOccType(3); // ToDo: question by Markus: required?
-                Journal::getJournal()->addLog("Complement of M3");
-
-            } else {
-                // the occupancy is empty
-                occMatrix[k][i].vertices.emplace_back(polygon_type{});
-                Journal::getJournal()->addLog("Complement of M3 is empty for obstacle " +
-                                              std::to_string(this->getId()) + " at lane " +
-                                              std::to_string(reachableLanes[i]->getId()));
             }
 
-            occMatrix[k][i].forLane.emplace_back(reachableLanes[i]);
-            timeStruct tInterval;
-            tInterval.startingTime = timeInterval.startingTime + timeInterval.timeStep * k;
-            tInterval.timeStep = timeInterval.timeStep;
-            tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
-            occMatrix[k][i].timeInterval = tInterval;
-            double v_max_comb =
-                min(this->getVmax(), reachableLanes[i]->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
-            occMatrix[k][i].minVelo = minimalVelocity(k * timeInterval.timeStep,
-                                                      this->getVelocity() - this->getVelocityError(), this->getAmax());
-            occMatrix[k][i].maxVelo =
-                min(maximalVelocity((k + 1) * timeInterval.timeStep, this->getAmax(),
-                                    this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
-                    v_max_comb);
-        }
-    }
-    this->setOccupancyMatrix(std::move(occMatrix));
+            // M3 calc if current lane is in ego vehicle lane
+            bool inEgo_Lane = false;
+            size_t egoLane_idx = 0;
+            for (egoLane_idx = 0; egoLane_idx < laneIds_egoVehicle.size(); egoLane_idx++) {
+                if (laneIds_egoVehicle[egoLane_idx] == reachableLanes[i]->getId()) {
+                    inEgo_Lane = true;
+                    break;
+                }
+            }
 
-    //  delete allocated memory for flipped lanes
-    while (!(flippedLanes.empty())) {
-        lane *lanePt = flippedLanes.back();
-        flippedLanes.pop_back();
-        if (lanePt != 0) {
-            delete lanePt;
-            lanePt = 0;
+            // M3: if current lane contains lanelets the EgoVehicle can drive in (e.g. for road merges at intersections)
+            bool inEgo_Lanelet = false;
+            std::vector<vehicularLanelet *> egoVehicle_currentLanelets;
+            std::vector<size_t> egoVehicle_lanelets_ids;
+            if (!inEgo_Lane) {
+                // get current lanelets of ego vehicle
+                egoVehicle_currentLanelets = egoVehicleObj->getInLanelets();
+                Journal::getJournal()->addLog("egoVehicle_currentLanelets contains " +
+                                              std::to_string(egoVehicle_currentLanelets.size()) +
+                                              " lanelets from obstacle::getInLanelets().");
+
+                // find all lanelets reachable from ego's current lanelets (via successors, not lateral)
+                egoVehicle_lanelets_ids = findLaneletsFromCurrent(egoVehicle_currentLanelets);
+
+                // check whether egoVehicle_lanelets_ids is contained in reachableLanes[i] (of current loop)
+                for (j = 0; j < egoVehicle_lanelets_ids.size(); j++) {
+                    if (inEgo_Lanelet) {
+                        break;
+                    }
+                    for (k = 0; k < reachableLanes[i]->getAssLanelets().size(); k++) {
+                        if (egoVehicle_lanelets_ids[j] == reachableLanes[i]->getAssLanelets()[k]->getId()) {
+                            Journal::getJournal()->addLog("lanelet " + std::to_string(egoVehicle_lanelets_ids[j]) +
+                                                          " is reachable by ego and vehicle.");
+
+                            // set egoLane_idx (for M3 computation)
+                            std::vector<lane *> lanes_temp = findLaneByLanelet(lanes, egoVehicle_lanelets_ids[j]);
+                            for (size_t l = 0; l < laneIds_egoVehicle.size(); l++) {
+                                for (m = 0; m < lanes_temp.size(); m++) {
+                                    if (laneIds_egoVehicle[l] == lanes_temp[m]->getId()) {
+                                        Journal::getJournal()->addLog("egoLane_idx is set to " + std::to_string(l));
+
+                                        egoLane_idx = l;
+                                        inEgo_Lanelet = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!inEgo_Lanelet) {
+                                std::cout << "lanelet " << egoVehicle_lanelets_ids[j]
+                                          << " is reachable by ego vehicle and vehicle " << this->getId()
+                                          << ", but not contained in laneIds_egoVehicle for M3" << std::endl;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            Journal::getJournal()->addLog("inEgo_Lane is " + std::to_string(inEgo_Lane) +
+                                          " and the laneIds_egoVehicle are ");
+
+            for (j = 0; j < laneIds_egoVehicle.size(); j++) {
+                Journal::getJournal()->addLog(std::to_string(laneIds_egoVehicle[j]) + ", ");
+            }
+            Journal::getJournal()->addLog("(and egoLane_idx is " + std::to_string(egoLane_idx) + ")");
+            Journal::getJournal()->addLog("inEgo_Lanelet is " + std::to_string(inEgo_Lanelet) +
+                                          " and the reachableLanelets_ids are ");
+            for (j = 0; j < reachableLanelets_ids.size(); j++) {
+                Journal::getJournal()->addLog(std::to_string(reachableLanelets_ids[j]) + ", ");
+            }
+
+            bool skip = false;              // skip subsequent time steps
+            ssize_t time_inFrontOfEgo = -1; // for M3: time when the vehicle can be legally in front of the ego vehicle
+            double vehicleBrakeDistance =
+                0; // for M3: distance the other vehicle has traveled after it was allowed to brake
+
+            // intersect the occupancy M1 and M2 for each time interval
+            for (k = 0; k < timeLength; k++) {
+                std::vector<vertice> verticesOcc;
+
+                if (skip) {
+                    occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                } else if (this->getCompute_Occ_M1() && this->getCompute_Occ_M2() && k < verticesM1.size() &&
+                           k < verticesM2.size() && verticesM1[k].outer().size() != 0 &&
+                           verticesM2[k].outer().size() != 0) {
+
+                    std::deque<polygon_type> output;
+                    boost::geometry::validity_failure_type failure;
+
+                    checkPolygons(reachableLanes[i], verticesM1[k], verticesM2[k]);
+
+                    // intersect the occupancy M_1 and M_2
+                    boost::geometry::intersection(verticesM2[k], verticesM1[k], output);
+
+                    if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() &&
+                        boost::geometry::is_valid(output[0], failure) && this->getCompute_Occ_M3()) {
+
+                        mpolygon_t verticesM3;
+                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval,
+                                                       k, egoVehicle, egoLane_idx, &verticesM3,
+                                                       (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
+                                                       &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
+                        manageIntersectionEgo(this, output, k, i, occMatrix, verticesM3, reachableLanes[i],
+                                              polygonShape);
+                    } else {
+                        if (output.size() != 0) {
+
+                            bool illegal = false;
+                            if (boost::geometry::area(output[0]) < minimalSize) {
+                                illegal = illegalOccupancy(reachableLanes[i]->getAssLanelets(), &reachableLanelets_ids,
+                                                           output[0], polygonShape[0]);
+                            }
+                            if (!illegal) {
+                                occMatrix[k][i].vertices.emplace_back(output[0]);
+                            } else {
+                                skip = true;
+                                Journal::getJournal()->addLog("skip is set to True");
+
+                                occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                            }
+                        } else if (output.size() == 0) {
+                            occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                            Journal::getJournal()->addLog("output empty for lane: " +
+                                                          std::to_string(reachableLanes[i]->getId()));
+                        }
+                    }
+                } else if (this->getCompute_Occ_M1() && k < verticesM1.size() && verticesM1[k].outer().size() != 0 &&
+                           !(this->getCompute_Occ_M2())) {
+                    // intersect the occupancy M_1 with the lane border
+                    // intersect with M3. Currently done by intersection with the complement of M3 due to buggy
+                    // difference function (boost)
+                    std::deque<polygon_type> output;
+                    boost::geometry::intersection(reachableLanes[i]->getOuterPolygon(), verticesM1[k], output);
+
+                    // intersect with M3. Currently done by intersection with the complement of M3 due to buggy
+                    // difference function (boost)
+                    if ((inEgo_Lane || inEgo_Lanelet) && !output.empty() && this->getCompute_Occ_M3()) {
+                        mpolygon_t verticesM3;
+                        this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval,
+                                                       k, egoVehicle, egoLane_idx, &verticesM3,
+                                                       (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
+                                                       &vehicleBrakeDistance, output[0], shape_area, reachableLanes[i]);
+
+                        for (m = 0; m < verticesM3.size(); m++) {
+                            std::deque<polygon_type> output1;
+
+                            // boost::geometry::difference(output[0], verticesM3[k][m], output1);
+                            boost::geometry::intersection(output[0], verticesM3[m], output1);
+
+                            if (!output1.empty()) {
+                                occMatrix[k][i].vertices.emplace_back(output1[0]);
+                            } else {
+                                occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                            }
+                        }
+                    } else {
+                        if (output.size() != 0) {
+                            occMatrix[k][i].vertices.emplace_back(output[0]);
+                        } else if (output.size() == 0) {
+                            occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                            Journal::getJournal()->addLog("!M2 -> output empty for lane: " +
+                                                          std::to_string(reachableLanes[i]->getId()));
+                        }
+                    }
+                } else if (this->getCompute_Occ_M2() && k < verticesM2.size() && verticesM2[k].outer().size() > 0 &&
+                           !(this->getCompute_Occ_M1())) {
+                    // occupancy M_2 is the complete occupancy
+                    Journal::getJournal()->addLog("M2 is complete occupancy.");
+
+                    if ((inEgo_Lane || inEgo_Lanelet) && this->getCompute_Occ_M3()) {
+                        mpolygon_t verticesM3;
+                        this->M3_safeDistanceOccupancy(
+                            egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k, egoVehicle, egoLane_idx,
+                            &verticesM3, (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
+                            &vehicleBrakeDistance, verticesM2[k], shape_area, reachableLanes[i]);
+
+                        for (m = 0; m < verticesM3.size(); m++) {
+                            std::deque<polygon_type> output1;
+
+                            // boost::geometry::difference(output[0], verticesM3[k][m], output1);
+                            boost::geometry::intersection(verticesM2[k], verticesM3[m], output1);
+
+                            if (!output1.empty()) {
+                                occMatrix[k][i].vertices.emplace_back(output1[0]);
+                            } else {
+                                occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                            }
+                        }
+                    } else {
+                        occMatrix[k][i].vertices.emplace_back(verticesM2[k]);
+                    }
+                } else if (this->getCompute_Occ_M3() && (inEgo_Lane || inEgo_Lanelet) && !this->getCompute_Occ_M2() &&
+                           !(this->getCompute_Occ_M1())) {
+
+                    // Markus begin (copied from other parts above to obtain output[0] for M3)
+                    this->M1_accelerationBasedOccupancy(obstacle_timeInterval, &verticesM1);
+                    this->setOccType(1);
+                    this->M2_laneFollowingOccupancy(reachableLanes[i], obstacle_timeInterval, &reachableLanelets_ids,
+                                                    &verticesM2);
+                    this->setOccType(2);
+                    std::deque<polygon_type> output_temp;
+                    boost::geometry::validity_failure_type failure;
+                    if (k < verticesM1.size() && k < verticesM2.size() && verticesM1[k].outer().size() != 0 &&
+                        verticesM2[k].outer().size() != 0) {
+                        boost::geometry::correct(verticesM1[k]);
+                        boost::geometry::correct(verticesM2[k]);
+                        boost::geometry::intersection(verticesM2[k], verticesM1[k], output_temp);
+                    } else {
+                        std::cout << "For complement of M3, occM1M2 could not be computed" << std::endl;
+                    }
+                    polygon_type output;
+                    if (output_temp.empty() || !boost::geometry::is_valid(output_temp[0], failure)) {
+                        std::cout << "For complement of M3, occM1M2 is not valid" << std::endl;
+                        std::cout << "Is output_temp empty? " << output_temp.empty() << std::endl;
+                    } else {
+                        output = output_temp[0];
+                    } // Markus end
+
+                    // displaying complement of M3
+                    mpolygon_t verticesM3;
+                    this->M3_safeDistanceOccupancy(egoVehicleObj->getInLane()[egoLane_idx], obstacle_timeInterval, k,
+                                                   egoVehicle, egoLane_idx, &verticesM3,
+                                                   (v_adjacentLanelets || inEgo_Lanelet), &time_inFrontOfEgo,
+                                                   &vehicleBrakeDistance, output, shape_area, reachableLanes[i]);
+                    occMatrix[k][i].vertices = verticesM3;
+                    this->setOccType(3); // ToDo: question by Markus: required?
+                    Journal::getJournal()->addLog("Complement of M3");
+
+                } else {
+                    // the occupancy is empty
+                    occMatrix[k][i].vertices.emplace_back(polygon_type{});
+                    Journal::getJournal()->addLog("Complement of M3 is empty for obstacle " +
+                                                  std::to_string(this->getId()) + " at lane " +
+                                                  std::to_string(reachableLanes[i]->getId()));
+                }
+
+                occMatrix[k][i].forLane.emplace_back(reachableLanes[i]);
+                timeStruct tInterval;
+                tInterval.startingTime = timeInterval.startingTime + timeInterval.timeStep * k;
+                tInterval.timeStep = timeInterval.timeStep;
+                tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
+                occMatrix[k][i].timeInterval = tInterval;
+                double v_max_comb =
+                    min(this->getVmax(), reachableLanes[i]->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()));
+                occMatrix[k][i].minVelo = minimalVelocity(
+                    k * timeInterval.timeStep, this->getVelocity() - this->getVelocityError(), this->getAmax());
+                occMatrix[k][i].maxVelo =
+                    min(maximalVelocity((k + 1) * timeInterval.timeStep, this->getAmax(),
+                                        this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
+                        v_max_comb);
+            }
+        }
+        this->setOccupancyMatrix(std::move(occMatrix));
+
+        //  delete allocated memory for flipped lanes
+        while (!(flippedLanes.empty())) {
+            lane *lanePt = flippedLanes.back();
+            flippedLanes.pop_back();
+            if (lanePt != 0) {
+                delete lanePt;
+                lanePt = 0;
+            }
         }
     }
 }
@@ -878,7 +678,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 void vehicle::manageConstraints() {
 
     // Todo check if this can be done differently (e.g. rename parent)
-    dynamicObstacle::manageConstraints();
+    obstacle::manageConstraints();
 
     /*
      * manage constr_no_backward (not allowing backward driving):
@@ -1023,8 +823,8 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
 
             if (directionChange < 0.785399) // the box is a square if change is greater than 45 degrees
             {
-                width = std::sin(directionChange) * geoShape.getLength() +
-                        std::cos(directionChange) * geoShape.getWidth();
+                width =
+                    std::sin(directionChange) * geoShape.getLength() + std::cos(directionChange) * geoShape.getWidth();
 
                 if (directionChange < 0.3926991) // length is maximal for 22,5 degrees
                 {
@@ -1332,7 +1132,7 @@ void vehicle::M2_laneFollowingOccupancy(lane *curLane, timeStruct timeInterval,
     }
 }
 
-void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, size_t k, obstacle *egoVehicle,
+void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, size_t k, EgoVehicle *egoVehicle,
                                        size_t egoLane_idx, mpolygon_t *occM3_complement, bool overtakingPossible,
                                        ssize_t *time_inFrontOfEgo, double *vehicleBrakeDistance, polygon_type occM1M2,
                                        double vehicleShape_area, lane *reachableLanes_i) {
@@ -1361,15 +1161,15 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
     double xiSafe_front = max(
         (1.0 /
-         (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), egoVehicle->getAMinLong())?
+         (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(), EgoVehicle->getAMinLong())?
                 *
                 (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) - std::pow(vehicleVelocity_max, 2.0)) +
             egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
         0.0);
-    // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), egoVehicle->getAMinLong())?
+    // ToDo: question by Markus: instead of a_max use min(this->getAminLong(), EgoVehicle->getAMinLong())?
     Journal::getJournal()->addLog(
         "xiSafe_front = " + std::to_string(xiSafe_front) + " with a_max = " + std::to_string(this->getAmax()) +
-        ", egoVehicle v_max(t) = " + std::to_string(egoVehicleTrajectory.trajectory[t].velocities[1]) +
+        ", EgoVehicle v_max(t) = " + std::to_string(egoVehicleTrajectory.trajectory[t].velocities[1]) +
         ", vehicleVelocity_max(t) = " + std::to_string(vehicleVelocity_max));
 
     // check whether the vehicle can legally be in front of the ego vehicle
@@ -1392,7 +1192,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
                                     this->getVelocity() + this->getVelocityError(), this->getVs(), this->getVmax()),
                     v_max_comb);
             xiSafe_front = max((1.0 / (2.0 * this->getAmax())) // ToDo: question by Markus: use min(this->getAminLong(),
-                                                               // egoVehicle->getAMinLong())?
+                                                               // EgoVehicle->getAMinLong())?
                                        * (std::pow(egoVehicleTrajectory.trajectory[t].velocities[1], 2.0) -
                                           std::pow(vehicleVelocity_max, 2.0)) +
                                    egoVehicleTrajectory.trajectory[t].velocities[1] * delta,
@@ -1432,7 +1232,8 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 
     // construct M3 for the current time interval along the lane
     // (note that other followCenterLine function does not compute the complement)
-    vertice temp = vertice{egoVehicle->getXpos(), egoVehicle->getYpos()}; // dummy to call followCenterLine
+    vehicle *vehicleObj = &(egoVehicle->getVehicleObj());
+    vertice temp = vertice{vehicleObj->getXpos(), vehicleObj->getYpos()}; // dummy to call followCenterLine
     bool frontInfinity = false;
     if (*time_inFrontOfEgo < 0) {
         frontInfinity = true;
@@ -1482,27 +1283,36 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
 }
 
 bool vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
-    // adjust time horizon if obstacle data is from a previous time stamp
-    timeStruct obstacle_timeInterval = timeInterval;
-    double offset = this->getOffset();
-    if (offset > 0.0) {
-        obstacle_timeInterval.startingTime += offset;
-        obstacle_timeInterval.ending += offset;
+    bool interaction;
+
+    if (getIsStatic()) {
+        obstacle::possibleIntersection(egoM1Polygon, timeInterval);
+    } else {
+        // adjust time horizon if obstacle data is from a previous time stamp
+        timeStruct obstacle_timeInterval = timeInterval;
+        double offset = this->getOffset();
+        if (offset > 0.0) {
+            obstacle_timeInterval.startingTime += offset;
+            obstacle_timeInterval.ending += offset;
+        }
+
+        mpolygon_t polygonM1;
+        // calculate big M1 for the whole time horizon
+        this->M1_fast(timeStruct{0.0, obstacle_timeInterval.ending, obstacle_timeInterval.ending}, &polygonM1);
+
+        // omit obstacle if there is no possible interection
+        if (boost::geometry::intersects(polygonM1[0], *egoM1Polygon)) {
+            interaction = true;
+        } else {
+            interaction = false;
+        }
     }
 
-    mpolygon_t polygonM1;
-    // calculate big M1 for the whole time horizon
-    this->M1_fast(timeStruct{0.0, obstacle_timeInterval.ending, obstacle_timeInterval.ending}, &polygonM1);
-
-    // omit obstacle if there is no possible interection
-    if (boost::geometry::intersects(polygonM1[0], *egoM1Polygon)) {
-        return true;
-    }
-    return false;
+    return interaction;
 }
 
 // folowing vehicles can not overtake ego vehicle
-bool vehicle::overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t egoLane_idx, lane *curLane) {
+bool vehicle::overtakingPossible(bool multiLanes, EgoVehicle *egoVehicle, size_t egoLane_idx, lane *curLane) {
     trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
 
     if (!multiLanes) {
@@ -1528,46 +1338,14 @@ bool vehicle::overtakingPossible(bool multiLanes, obstacle *egoVehicle, size_t e
     return true;
 }
 
-bool vehicle::performedLaneChange(obstacle *egoVehicle, size_t egoLane_idx, lane *curLane, polygon_type poly,
-                                  double shape_area, size_t k) {
-
-    trajLane egoVehicleTrajectory = egoVehicle->getTrajectory()[egoLane_idx];
-
-    if (shape_area < boost::geometry::area(poly)) {
-
-        // get access to shape values of ego vehicle
-        double diagonal =
-            sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
-
-        double front = 9999999; // infinity
-
-        double back =
-            egoVehicleTrajectory.trajectory[k].distances[1] + egoVehicleTrajectory.projectedDist + diagonal / 2.0;
-
-        polygon_type poly_temp = followCenterLine(curLane, egoVehicleTrajectory.iPath, back, front);
-
-        mpolygon_t output;
-        boost::geometry::intersection(poly, poly_temp, output);
-
-        if (!output.empty()) {
-            if (shape_area < boost::geometry::area(output[0])) {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 // determines whether the vehicle can already be legally in front of the ego vehicle
 // (based on performedLaneChange)
-bool vehicle::isInFrontOfEgo_Markus(obstacle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
+bool vehicle::isInFrontOfEgo_Markus(EgoVehicle *egoVehicle, size_t egoLane_idx, lane *egoLane, polygon_type occM1M2,
                                     double vehicleShape_area, double xiSafe_front, size_t k) {
 
     if (vehicleShape_area < boost::geometry::area(occM1M2)) {
         // get access to shape values of ego vehicle
-        double diagonal =
-            sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
+        double diagonal = sqrt(geoShape.getLength() * geoShape.getLength() + geoShape.getWidth() * geoShape.getWidth());
 
         // create polygon of the lane area in front of the ego vehicle
         double front = 9999999; // infinity

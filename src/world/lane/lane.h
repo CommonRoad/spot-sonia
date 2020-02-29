@@ -21,15 +21,23 @@ struct shortestPath {
 
 class lane : public track {
   public:
-    /*
-     * constructor
-     */
-    lane();
-
-    /*
-     * destructor
-     */
-    ~lane();
+    lane() {
+        // if static variable is not initialized yet
+        if (!lane::initialized) {
+            lane::laneIdCount = 0;
+            lane::initialized = true;
+        }
+        lane::laneIdCount++;
+        id = laneIdCount;
+        adjacentLeftDir = "";
+        adjacentRightDir = "";
+        maxSpeedLimit = 9999;
+    }
+    lane(const lane &) = default;            // copy constructor
+    lane &operator=(const lane &) = default; // copy assignment
+    lane(lane &&) = default;                 // move constructor
+    lane &operator=(lane &&) = default;      // move assignment
+    ~lane() = default;                       // virtual destructor
 
     /*
      * setter functions

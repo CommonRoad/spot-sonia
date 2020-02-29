@@ -31,7 +31,7 @@ uint8_t convertObstacles(const py::list &py_dynamicObstacles,
                          std::vector<std::shared_ptr<obstacle>> &ObstacleContainer);
 
 // Create an egoVehicle from python information
-void convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<egoVehicle> tempEgo);
+void convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<EgoVehicle> tempEgo);
 
 }; // namespace TranslatePythonTypes
 

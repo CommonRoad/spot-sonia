@@ -8,10 +8,10 @@
 #define TESTREACHABLELANES 1
 #include "../../inputs/XMLReader.h"
 #include "../../prediction/occupancyCalculation.h"
+#include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
 #include "../../world/lane/lane_operations.h"
 #include "../../world/lanelets/lanelet_operations.h"
-#include "../../world/obstacle/egoVehicle.h"
 #include "../../world/obstacle/obstacle_operations.h"
 #include "../catch.hpp"
 
@@ -19,7 +19,6 @@
 
 TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
-    parameters param;
 
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
@@ -29,12 +28,13 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgo->getGeoShape().setLength(5);
-    tempEgo->getGeoShape().setWidth(2);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
 
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<obstacle *> TempObstacleList;
 
     REQUIRE(obstacles.size() == 1);
@@ -60,7 +60,6 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
 
 TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
-    parameters param;
 
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
@@ -70,12 +69,13 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
         lanelets[i]->constructOuterPolygon();
     }
 
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgo->getGeoShape().setLength(5);
-    tempEgo->getGeoShape().setWidth(2);
+    tempEgoVehicleObj->getGeoShape().setLength(5);
+    tempEgoVehicleObj->getGeoShape().setWidth(2);
 
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<obstacle *> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(

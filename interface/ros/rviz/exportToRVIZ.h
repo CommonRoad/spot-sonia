@@ -1,8 +1,6 @@
 #include "../../../src/geometry/geometricOperations.h"
 #include "../../../src/geometry/rectangle.h"
 #include "../../../src/world/lanelets/vehicularLanelet.h"
-#include "../../../src/world/obstacle/dynamicObstacle.h"
-#include "../../../src/world/obstacle/staticObstacle.h"
 #include "../ros.h"
 #include <geometry_msgs/PolygonStamped.h>
 #include <visualization_msgs/Marker.h>

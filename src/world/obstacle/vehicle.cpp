@@ -267,10 +267,11 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             std::vector<vehicularLanelet *> intersectionLanelets;
             intersectionLanelets.reserve(lanelets.size());
 
-        // get relevant lanelets by intersecting with M1 for the whole time horizon
-        for (i = 0; i < lanelets.size(); i++) {
-			if (lanelets[i]->checkIntersection(polygonM1[0], PARTIALLY_CONTAINED)){
-                intersectionLanelets.emplace_back(lanelets[i]);
+            // get relevant lanelets by intersecting with M1 for the whole time horizon
+            for (i = 0; i < lanelets.size(); i++) {
+                if (lanelets[i]->checkIntersection(polygonM1[0], PARTIALLY_CONTAINED)) {
+                    intersectionLanelets.emplace_back(lanelets[i]);
+                }
             }
 
             intersectionLanelets.shrink_to_fit();

@@ -14,21 +14,6 @@
 bool lane::initialized;
 size_t lane::laneIdCount;
 
-lane::lane() {
-    // if static variable is not initialized yet
-    if (!lane::initialized) {
-        lane::laneIdCount = 0;
-        lane::initialized = true;
-    }
-    lane::laneIdCount++;
-    id = laneIdCount;
-    adjacentLeftDir = "";
-    adjacentRightDir = "";
-    maxSpeedLimit = 9999;
-}
-
-lane::~lane() {}
-
 void lane::setLeftBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
                          const std::vector<double> &curvature) {
     border newBorder;

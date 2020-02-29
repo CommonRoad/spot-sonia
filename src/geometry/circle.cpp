@@ -7,11 +7,6 @@
 
 #include "circle.h"
 
-circle::circle() : shape() {
-    radius = 0;
-    center = vertice{.x = 0, .y = 0};
-}
-
 /* setter functions */
 
 void circle::setRadius(const double rad) { radius = rad; }

@@ -1,14 +1,13 @@
 #include "obstacle_operations.h"
 
 #include "../../inputs/pugi_xml/pugixml.hpp"
+#include "../Journal.h"
 #include "bicycle.h"
 #include "bus.h"
-#include "egoVehicle.h"
 #include "motorcycle.h"
 #include "passengerCar.h"
 #include "pedestrian.h"
 #include "priorityVehicle.h"
-#include "staticObstacle.h"
 #include "train.h"
 #include "truck.h"
 
@@ -58,15 +57,11 @@ bool obstacleInPreviousObstacles(std::vector<obstacle *> *obstacleList, size_t i
 bool isObstacleTypeOfClass(const std::shared_ptr<obstacle> &Obstacle, const std::string &ClassName) {
     if (ClassName == "obstacle" && dynamic_cast<obstacle *>(Obstacle.get())) {
         return true;
-    } else if (ClassName == "dynamicObstacle" && dynamic_cast<dynamicObstacle *>(Obstacle.get())) {
-        return true;
     } else if (ClassName == "vehicle" && dynamic_cast<vehicle *>(Obstacle.get())) {
         return true;
     } else if (ClassName == "bicycle" && dynamic_cast<bicycle *>(Obstacle.get())) {
         return true;
     } else if (ClassName == "bus" && dynamic_cast<bus *>(Obstacle.get())) {
-        return true;
-    } else if (ClassName == "egoVehicle" && dynamic_cast<egoVehicle *>(Obstacle.get())) {
         return true;
     } else if (ClassName == "motorcycle" && dynamic_cast<motorcycle *>(Obstacle.get())) {
         return true;
@@ -76,11 +71,13 @@ bool isObstacleTypeOfClass(const std::shared_ptr<obstacle> &Obstacle, const std:
         return true;
     } else if (ClassName == "priorityVehicle" && dynamic_cast<priorityVehicle *>(Obstacle.get())) {
         return true;
-    } else if (ClassName == "staticObstacle" && dynamic_cast<staticObstacle *>(Obstacle.get())) {
+    } else if (ClassName == "train" && dynamic_cast<train *>(Obstacle.get())) {
+        return true;
+    } else if (ClassName == "truck" && dynamic_cast<truck *>(Obstacle.get())) {
         return true;
     } else {
-        // std::cout << "obstacle " << std::to_string(Obstacle->getId()) << " of type "
-        //           << typeid(*Obstacle).name() << " is not part of Class " << ClassName << '\n'; // only for debugging
+        Journal::getJournal()->addLog("obstacle " + std::to_string(Obstacle->getId()) + " of type " +
+                                      typeid(*Obstacle).name() + " is not part of Class " + ClassName + '\n');
         return false;
     }
 }

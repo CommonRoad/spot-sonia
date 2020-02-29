@@ -7,10 +7,6 @@
                 std::string dir;
         }; */
 
-lanelet::lanelet() { id = 0; }
-
-lanelet::~lanelet() {}
-
 void lanelet::setLeftBorderVertices(const std::vector<vertice> &leftBorderVertices) { leftBorder = leftBorderVertices; }
 
 void lanelet::setRightBorderVertices(const std::vector<vertice> &rightBorderVertices) {

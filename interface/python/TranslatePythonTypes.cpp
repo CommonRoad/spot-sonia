@@ -228,7 +228,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         //-----------------------------------------------------------
         // ToDo: Additionally revise how the default parameters of each class are set
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
-        std::shared_ptr<dynamicObstacle> tempObstacle(
+        std::shared_ptr<obstacle> tempObstacle(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle type)
 
         // Vehicles get the shape rectangular and pedestrian a circle in SPOT
@@ -470,16 +470,17 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 /// \param[in] py_planningProblem = Commonroad version of a planningProblem
 /// \param[in] tempEgo = create the egoVehicle and store it in this pointer
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<egoVehicle> tempEgo) {
+void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<EgoVehicle> tempEgo) {
     // The planning problem contains information about position, velocity and orientation of the egoVehicle
     // Note, that the information about the size of the rectangular shape is curently by default: width = 1,8 and length
     // = 4,5 To change these values: Use update function Also information about comfortable accelerations min/max should
     // be updated with updateScenario
     for (py::handle pyEgo : py_planningProblem) {
         // List should contain only one element (loop only one time)
-        tempEgo->setId(pyEgo.attr("planning_problem_id").cast<size_t>());
-        tempEgo->setVelocity(pyEgo.attr("initial_state").attr("velocity").cast<double>());
-        tempEgo->setOrientation(pyEgo.attr("initial_state").attr("orientation").cast<double>());
+        vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+        tempEgoVehicleObj.setId(pyEgo.attr("planning_problem_id").cast<size_t>());
+        tempEgoVehicleObj.setVelocity(pyEgo.attr("initial_state").attr("velocity").cast<double>());
+        tempEgoVehicleObj.setOrientation(pyEgo.attr("initial_state").attr("orientation").cast<double>());
         // py_planningProblem
 
         double xPos = 0, yPos = 0;
@@ -492,10 +493,10 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
             }
             i++;
         }
-        tempEgo->setPosition(xPos, yPos);
+        tempEgoVehicleObj.setPosition(xPos, yPos);
 
-        tempEgo->getGeoShape().setLength(4.5);
-        tempEgo->getGeoShape().setWidth(1.8);
+        tempEgoVehicleObj.getGeoShape().setLength(4.5);
+        tempEgoVehicleObj.getGeoShape().setWidth(1.8);
 
         // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
     }

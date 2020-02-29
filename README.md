@@ -1,3 +1,6 @@
+**WARNING: current master is corrupted. Please use last known stable version at [837f0591](837f05917c36e10d5f44987109661754ae1b225d).**
+
+
 # Readme for SPOT-C++
 
 A tool for the set-based prediction of traffic participants. **This code is only for internal use in the Professorship Cyber-Physical Systems at the Technical University of Munich!** (A public version with license file will be released later.)
@@ -211,13 +214,13 @@ Having run this successfully, you can view your coverage report by opening the *
 
 ## Running the Python interface tests
 
-The Python interface tests are designed to verify that the interface does not make any errors during copying and casting Python input over the PyBind interface. To run these, we recommend you have the *nosetest* Python module installed. To install the module, run
+The Python interface tests are designed to verify that the interface does not make any errors during copying and casting Python input over the PyBind interface. To run these, we recommend you have the *pytest* Python module installed. To install the module, run
 
-    $ pip install nose
+    $ pip install pytest
 
-With nose installed, your Conda environment activated, and the Python extension for SPOT compiled, you can run the interface tests:
+With pytest installed, your Conda environment activated, and the Python extension for SPOT compiled, you can run the interface tests:
 
-    $ nosetests src/unitTests/python_interface_test.py
+    $ pytest src/unitTests/python_interface_test.py
 
 
 ## Changing the doxygen documentation (automatic documentation from source code)

@@ -16,19 +16,16 @@ class vehicularLanelet : public lanelet {
         std::string dir;
     };
 
-    /*
-     * constructor
-     */
     vehicularLanelet() : lanelet() {
         speedLimit = 99999;
         adjacentLeft.dir = "";
         adjacentRight.dir = "";
     }
-
-    /*
-     * destructor
-     */
-    ~vehicularLanelet() {}
+    vehicularLanelet(const vehicularLanelet &) = default;            // copy constructor
+    vehicularLanelet &operator=(const vehicularLanelet &) = default; // copy assignment
+    vehicularLanelet(vehicularLanelet &&) = default;                 // move constructor
+    vehicularLanelet &operator=(vehicularLanelet &&) = default;      // move assignment
+    ~vehicularLanelet() override = default;                          // virtual destructor
 
     /*
      * setter functions
@@ -52,6 +49,12 @@ class vehicularLanelet : public lanelet {
 
     // Overloaded << operator to directly print whole lanelet
     friend std::ostream &operator<<(std::ostream &os, const vehicularLanelet &vehicle);
+
+    // Get left and right adjacent pointers
+    vehicularLanelet *getAdjacentPointer(std::string direction);
+
+    // Get closest vertex on road boundary
+    vertice getClosestVertice(std::string direction, vertice pos);
 
   private:
     double speedLimit;                                   // official speed limit of the lanelet

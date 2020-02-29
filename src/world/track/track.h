@@ -41,7 +41,7 @@ class track {
     void constructOuterPolygon(); // construct outer shape from borders
 
     const bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
-    const bool checkIntersection(const point_type &point, size_t intersection_flag) const;
+    const bool checkIntersection(const point_type &point) const;
 
   protected:
     size_t id;

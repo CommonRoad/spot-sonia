@@ -58,6 +58,4 @@ const bool track::checkIntersection(const polygon_type &intersecting, size_t int
     }
 }
 
-const bool track::checkIntersection(const point_type &point, size_t intersection_flag) const {
-    return this->applyIntersectionTesting(point);
-}
+const bool track::checkIntersection(const point_type &point) const { return this->applyIntersectionTesting(point); }

@@ -1,9 +1,9 @@
-#include "egoVehicle.h"
-#include "../../auxiliaryDefs/config.h"
-#include "../../geometry/geometricOperations.h"
-#include "../../prediction/occupancyCalculation.h"
-#include "../lanelets/lanelet_operations.h"
-#include "../track/track.h"
+#include "EgoVehicle.h"
+#include "../auxiliaryDefs/config.h"
+#include "../geometry/geometricOperations.h"
+#include "../prediction/occupancyCalculation.h"
+#include "lanelets/lanelet_operations.h"
+#include "track/track.h"
 
 double EgoVehicle::getAcomfortMax() const { return a_comfort_max; }
 
@@ -98,8 +98,8 @@ void EgoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehic
 
     for (i = 0; i < laneletsAtObjPosition.size(); i++) {
         double laneletOrientation = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenterVertices(), temp);
-        auto orientationToLanelet = orientationToTrack(this->getOrientation(), laneletOrientation,
-                                                       this->getOrientationError(), validTrackOrientation);
+        auto orientationToLanelet = orientationToTrack(vehicleObj.getOrientation(), laneletOrientation,
+                                                       vehicleObj.getOrientationError(), validTrackOrientation);
 
         if (orientationToLanelet) {
             std::vector<lane *> lanes_of_pos = findLaneByLanelet(lanes, laneletsAtObjPosition[i]->getId());

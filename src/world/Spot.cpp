@@ -55,10 +55,10 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicu
                                std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
                                std::shared_ptr<EgoVehicle> &&tempEgoCar,
                                std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView) {
-    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
-        std::cout << "Registered IDs: " << std::get<0>(Spot::ScenarioList.at(i)) << std::endl;
+    for (auto const &it : Spot::ScenarioList) {
+        std::cout << "Registered IDs: " << std::get<0>(it) << std::endl;
 
-        if (std::get<0>(Spot::ScenarioList.at(i)) == Id) {
+        if (std::get<0>(it) == Id) {
             std::cout << "Scenario ID already in use" << std::endl; // only for debugging
             return 1;                                               // Id already given
         }
@@ -83,9 +83,9 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicu
 uint8_t Spot::updateProperties(
     const int &ScenarioID,
     const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateParams) {
-    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
-        if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID) {
-            return std::get<1>(Spot::ScenarioList.at(i))->updateProperties(UpdateParams);
+    for (auto &it : Spot::ScenarioList) {
+        if (std::get<0>(it) == ScenarioID) {
+            return std::get<1>(it)->updateProperties(UpdateParams);
         }
     }
     std::cout << "In updateProperties: Scenario with ID " << ScenarioID << " not found"
@@ -104,14 +104,14 @@ uint8_t Spot::updateProperties(
 ///          0 = success
 ///          1 = ScenarioID not found
 uint8_t Spot::removeScenario(const int &Id) {
-    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
-        if (std::get<0>(Spot::ScenarioList.at(i)) == Id) {
-            Spot::ScenarioList.erase(Spot::ScenarioList.begin() + i);
-            return 0;
-        }
+    auto old_size = Spot::ScenarioList.size();
+    Spot::ScenarioList.erase(std::remove_if(Spot::ScenarioList.begin(), Spot::ScenarioList.end(),
+                                            [Id](const auto &i) { return std::get<0>(i) == Id; }));
+    if (Spot::ScenarioList.size() == old_size) {
+        std::cout << "In removeScenario: Scenario with ID " << Id << " not found" << std::endl; // only for debugging
+        return 1;
     }
-    std::cout << "In removeScenario: Scenario with ID " << Id << " not found" << std::endl; // only for debugging
-    return 1;
+    return 0;
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -132,11 +132,10 @@ uint8_t Spot::removeScenario(const int &Id) {
 /// \note The unit of the time is in TimeSteps (according to Commonroad_Definition)
 uint8_t Spot::triggerOccupancyPrediction(const int &ScenarioID, const float &StartTime, const float &TimeStep,
                                          const float &EndTime, const int &NumThreads) {
-    for (int i = 0; i < Spot::ScenarioList.size(); i++) {
-        if (std::get<0>(Spot::ScenarioList.at(i)) == ScenarioID) {
+    for (auto &it : Spot::ScenarioList) {
+        if (std::get<0>(it) == ScenarioID) {
             std::cout << "Do predicition for scenario " << ScenarioID << std::endl; // only for debugging
-            uint8_t returnvalue =
-                std::get<1>(Spot::ScenarioList.at(i))->doOccupancyPrediction(StartTime, TimeStep, EndTime, NumThreads);
+            uint8_t returnvalue = std::get<1>(it)->doOccupancyPrediction(StartTime, TimeStep, EndTime, NumThreads);
             return returnvalue;
         }
     }
@@ -155,15 +154,6 @@ uint8_t Spot::writeScenarioToXML(const int &ScenarioID, const std::string &FileN
     std::cout << "writeScenarioToXML called for Scenario with ID " << ScenarioID << std::endl;
     for (auto &i : Spot::ScenarioList) {
         if (std::get<0>(i) == ScenarioID) {
-
-            /*      std::vector<std::shared_ptr<vehicularLanelet>> LaneletPtrs =
-                      std::get<1>(i)->getVehicularLaneletList();
-
-                  std::vector<vehicularLanelet> Lanelets{};
-                  for (auto &Lanelet : LaneletPtrs) {
-                    Lanelets.push_back(*Lanelet);
-                  }
-                  */
             std::get<1>(i)->writeToXML(FileName);
             return 0;
         }

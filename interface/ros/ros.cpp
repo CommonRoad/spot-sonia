@@ -14,9 +14,9 @@
 
 // Copied information from old main.cpp
 #if ROS == 1
-parameters param;
+obstacleParameters param;
 std::vector<std::shared_ptr<obstacle>> obstacleList;
-egoVehicle egoCar;
+EgoVehicle egoCar;
 
 // dynamic reconfigure
 void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level) {
@@ -48,14 +48,13 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
     param.bstop = config.bstop;
     param.bslack = config.bslack;
     param.bperp = config.bperp;
-    param.constVelPred_ego = config.constVelPred_ego;
-    param.phantomObstacles = config.phantomObstacles;
-    param.sensorRange_lateral = config.sensorRange_lateral;
-    param.sensorRange_longitudinal = config.sensorRange_longitudinal;
     egoCar.setAccComfortMin(-999); // config.a_comfort_min_ego);
     egoCar.setAccComfortMax(config.a_comfort_max_ego);
+
     if (((int)(10 * config.time_end) - (int)(10 * config.time_start)) % (int)(10 * config.time_step) == 0) {
         param.timeHorizon = timeStruct{(float)config.time_start, (float)config.time_step, (float)config.time_end};
+    } else {
+        param.timeHorizon = timeStruct{0.0, 0.1, 1.0};
     }
 }
 
@@ -114,8 +113,9 @@ int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp
 
     // This part is a little hacky - we need to supply an ego vehicle to SpotInterface::registerScenario,
     // which is why we initialize a default one here and mvoe it out of the relevant frame.
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
-    tempEgo->setPosition(-100000, -100000);
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+    vehicle *vehicleObj = &(tempEgo->getVehicleObj());
+    vehicleObj->setPosition(-100000, -100000);
 
     // See reasoning for copying obstacles above
     std::vector<std::shared_ptr<vehicularLanelet>> laneletsCpy(lanelets);

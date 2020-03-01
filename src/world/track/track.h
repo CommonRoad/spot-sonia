@@ -14,34 +14,32 @@ namespace bg = boost::geometry;
 class track {
 
   public:
-	virtual ~track() {}
+    /*
+     * setter functions
+     */
+    void setId(const size_t num);
 
-	/*
-	 * setter functions
-	 */
-	void setId(const size_t num);
+    virtual void setCenterVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setLeftBorderVertices(const std::vector<vertice> &vertices) = 0;
+    virtual void setRightBorderVertices(const std::vector<vertice> &vertices) = 0;
 
-	virtual void setCenterVertices(const std::vector<vertice> &vertices) = 0;
-	virtual void setLeftBorderVertices(const std::vector<vertice> &vertices) = 0;
-	virtual void setRightBorderVertices(const std::vector<vertice> &vertices) = 0;
+    /*
+     * getter functions
+     */
+    size_t getId() const;
+    box getBoundingBox() const;
+    virtual const polygon_type &getOuterPolygon() const;
+    virtual const std::vector<vertice> &getCenterVertices() const = 0;
+    virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
+    virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
 
-	/*
-	 * getter functions
-	 */
-	size_t getId() const;
-	box getBoundingBox() const;
-	virtual const polygon_type &getOuterPolygon() const;
-	virtual const std::vector<vertice> &getCenterVertices() const = 0;
-	virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
-	virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
-
-	void constructOuterPolygon(); // construct outer shape from borders
+    void constructOuterPolygon(); // construct outer shape from borders
 
   protected:
-	size_t id;
-	polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
-	box boundingBox;           // Boost bounding box of the lanelet
-	std::vector<vertice> centerVertices;
+    size_t id;
+    polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
+    box boundingBox;           // Boost bounding box of the lanelet
+    std::vector<vertice> centerVertices;
 };
 
 /**

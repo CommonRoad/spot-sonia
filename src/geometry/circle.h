@@ -10,10 +10,10 @@
 
 class circle : public shape {
   public:
-    /*
-     * constructor
-     */
-    circle();
+    circle() {
+        radius = 0;
+        center = vertice{.x = 0, .y = 0};
+    }
     circle(double &rad) {
         radius = rad;
         center = {0.0, 0.0};
@@ -22,11 +22,11 @@ class circle : public shape {
         radius = rad;
         center = vert;
     }
-
-    /*
-     * destructor
-     */
-    ~circle() {}
+    circle(const circle &) = default;            // copy constructor
+    circle &operator=(const circle &) = default; // copy assignment
+    circle(circle &&) = default;                 // move constructor
+    circle &operator=(circle &&) = default;      // move assignment
+    ~circle() = default;                         // virtual destructor
 
     /*
      * setter functions

@@ -33,7 +33,7 @@ TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]") {
     REQUIRE((*noPredLanelets[6]).getId() == 1178);
     REQUIRE((*noPredLanelets[7]).getId() == 3286);
 
-    std::shared_ptr<egoVehicle> EmpytEgo(nullptr);          // only test lanes and lanelets here
+    std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);          // only test lanes and lanelets here
     std::vector<std::shared_ptr<obstacle>> EmptyObstacle{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(EmptyObstacle), std::move(EmpytEgo));
     std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); // not allowed to change lanes
@@ -144,7 +144,7 @@ TEST_CASE("Ger_Muc_1a_creatingLanes", "[creatingLanes]") {
     REQUIRE((*noPredLanelets[16]).getId() == 41233);
     REQUIRE((*noPredLanelets[17]).getId() == 41237);
 
-    std::shared_ptr<egoVehicle> EmpytEgo(nullptr);          // only test lanes and lanelets here
+    std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);          // only test lanes and lanelets here
     std::vector<std::shared_ptr<obstacle>> EmptyObstacle{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(EmptyObstacle), std::move(EmpytEgo));
     std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); // not allowed to change lanes

@@ -11,16 +11,6 @@
 class shape {
   public:
     /*
-     * constructor
-     */
-    shape() {}
-
-    /*
-     * destructor
-     */
-    virtual ~shape() {}
-
-    /*
      * setter functions
      */
     virtual void setLength(const double &l){};
@@ -46,8 +36,6 @@ class shape {
     virtual void scaleShape(double factor) {}
     virtual void printParameters(){};
     virtual std::string getType() = 0;
-
-  private:
 };
 
 #endif

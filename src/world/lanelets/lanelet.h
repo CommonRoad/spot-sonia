@@ -10,15 +10,12 @@
 
 class lanelet : public track {
   public:
-    /*
-     * constructor
-     */
-    lanelet();
-
-    /*
-     * destructor
-     */
-    ~lanelet();
+    lanelet() { id = 0; }
+    lanelet(const lanelet &) = default;            // copy constructor
+    lanelet &operator=(const lanelet &) = default; // copy assignment
+    lanelet(lanelet &&) = default;                 // move constructor
+    lanelet &operator=(lanelet &&) = default;      // move assignment
+    virtual ~lanelet() = default;                  // virtual destructor
 
     /*
      * setter functions

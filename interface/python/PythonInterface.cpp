@@ -92,7 +92,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
 
     //------------------------------- Set ego vehicle -------------------------------
     // Define the egoVehicle (this is currently defined as special kind of obstacle)
-    std::shared_ptr<egoVehicle> tempEgo = std::make_shared<egoVehicle>();
+    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
     TranslatePythonTypes::convertEgoVehicle(py_planningProblem, tempEgo); // outsourced function
 
     //------------------------------- Field of view -------------------------------
@@ -108,7 +108,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
         }
         std::vector<vertice> VectorFieldOfView;
         double *py_verticeList = (double *)py_buffer.ptr;
-        for (size_t idx = 0; idx < py_buffer.shape[0]; idx++) {
+        for (ssize_t idx = 0; idx < py_buffer.shape[0]; idx++) {
             VectorFieldOfView.emplace_back(vertice{py_verticeList[idx * 2], py_verticeList[idx * 2 + 1]});
         }
         tmpFieldOfView = std::make_shared<std::vector<vertice>>(VectorFieldOfView);
@@ -131,7 +131,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
                             py::list &py_planningProblem) {
     // create dummy and call overlaoded py_registerScenario (default argument did not work with bindings)
     auto dummy_py_fieldOfView = py::array_t<double>();
-    py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
+    return py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -273,9 +273,9 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
 ///
 /// All occupied memory space is freed upon scenario deletion
 ///
-/// \note In a later version it will be possible to copy scenarios: the containers of the scenarios only remove their
-/// shared pointers (reducing index by one). Thus other scenarios will be able to hold the same information, which is
-/// only deleted by the last holder
+/// \note In a later version it will be possible to copy scenarios: the containers of the scenarios only remove
+/// their shared pointers (reducing index by one). Thus other scenarios will be able to hold the same information,
+/// which is only deleted by the last holder
 ///
 /// \param ScenarioID Has to be an existing ID
 /// \return Indicator if removal was successful

@@ -6,6 +6,7 @@
  */
 
 #include "vehicularLanelet.h"
+#include "../../geometry/geometricOperations.h"
 #include "../lane/lane.h"
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -123,4 +124,85 @@ std::ostream &operator<<(std::ostream &os, const vehicularLanelet &vehicle) {
     os << std::endl << std::endl;
 
     return os;
+}
+
+vehicularLanelet *vehicularLanelet::getAdjacentPointer(std::string direction) {
+    std::vector<vehicularLanelet *> adjPointer;
+    std::string dir;
+    int right;
+
+    if (direction == "right") {
+        adjPointer = getAdjacentRight();
+        dir = getAdjacentRightDir();
+        right = 1;
+    } else {
+        adjPointer = getAdjacentLeft();
+        dir = getAdjacentLeftDir();
+        right = 0;
+    }
+
+    if (dir != "same") {
+        right = (direction == "right") ? 0 : 1;
+    }
+
+    vehicularLanelet *adjacentPointer = this;
+
+    while (adjPointer.size() > 0) {
+
+        if (right == 1) {
+            dir = adjPointer[0]->getAdjacentRightDir();
+            adjacentPointer = adjPointer[0];
+            adjPointer = adjPointer[0]->getAdjacentRight();
+        } else {
+            dir = adjPointer[0]->getAdjacentLeftDir();
+            adjacentPointer = adjPointer[0];
+            adjPointer = adjPointer[0]->getAdjacentLeft();
+        }
+    }
+
+    return adjacentPointer;
+}
+
+vertice vehicularLanelet::getClosestVertice(std::string direction, vertice pos) {
+    std::vector<vehicularLanelet *> adj1;
+    std::vector<vertice> adj1_border;
+    std::vector<vertice> adj2_border;
+    double shortest_dist = 99999;
+    double cur_dist;
+    vertice pLambda;
+    vertice closest_vert = vertice{0, 0};
+
+    if (direction == "right") {
+        adj1 = getAdjacentRight();
+        adj1_border = getRightBorder();
+        adj2_border = getLeftBorder();
+    } else {
+        adj1 = getAdjacentLeft();
+        adj1_border = getLeftBorder();
+        adj2_border = getRightBorder();
+    }
+
+    if (adj1.size() == 0) {
+        // compute closest point on lanelet boundary
+        for (size_t idx = 0; idx < adj1_border.size() - 1; idx++) {
+            pLambda = closestPointOnLine(adj1_border[idx], adj1_border[idx + 1], pos);
+            cur_dist = std::sqrt(std::pow((pLambda.x - pos.x), 2.0) + std::pow((pLambda.y - pos.y), 2.0));
+            if (cur_dist < shortest_dist) {
+                shortest_dist = cur_dist;
+                closest_vert = pLambda;
+            }
+        }
+    } else {
+        // compute closest point on lanelet boundary
+        for (size_t idx = 0; idx < adj2_border.size() - 1; idx++) {
+            pLambda = closestPointOnLine(adj2_border[idx], adj2_border[idx + 1], pos);
+            cur_dist = std::sqrt(std::pow((pLambda.x - pos.x), 2.0) + std::pow((pLambda.y - pos.y), 2.0));
+            if (cur_dist < shortest_dist) {
+                shortest_dist = cur_dist;
+                closest_vert = pLambda;
+            }
+        }
+    }
+
+    return closest_vert;
 }

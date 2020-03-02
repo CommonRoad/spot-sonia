@@ -12,6 +12,7 @@
 #ifndef SPOT_JOURNAL_H
 #define SPOT_JOURNAL_H
 
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,7 @@ class Journal {
     static Journal *journal;
     std::vector<std::string> logsList;
     bool loggingMode{false};
+    std::mutex journalMutex;
 };
 
 #endif // SPOT_JOURNAL_H

@@ -38,6 +38,7 @@ std::string Journal::getLog(int index) {
 /// \param[in] Log to be added
 /// \param[in] Show is set to be true if log wants to be printed. ('True' by default.)
 void Journal::addLog(const std::string &new_log, bool show) {
+    journalMutex.lock();
     if (loggingMode) {
         logsList.push_back(new_log);
 
@@ -46,6 +47,7 @@ void Journal::addLog(const std::string &new_log, bool show) {
             std::cout << new_log << std::endl;
         }
     }
+    journalMutex.unlock();
 }
 
 /// \brief Getting the log vector
@@ -54,7 +56,7 @@ std::vector<std::string> Journal::getLogsList() { return logsList; }
 
 /// \brief Displaying all the logs in the vector
 void Journal::displayLogs() {
-    for (const auto & i : logsList) {
+    for (const auto &i : logsList) {
         std::cout << i << std::endl;
     }
 }

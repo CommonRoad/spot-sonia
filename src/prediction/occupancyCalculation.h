@@ -104,7 +104,8 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> assLanelets, std::vector<s
 void manageSpeedingFactor(vehicle *vehicleObj);
 
 // Check if the obstacle in in lanelet
-bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanelet,
+// TODO: rename this method, does more than only checking
+void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanelet,
                     std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t verticesM1);
 
 // Manages lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with opposite driving

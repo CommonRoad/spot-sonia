@@ -363,9 +363,10 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
         }
 
         // no M2 nor M3 calc if obstacle is not in a lanelet
-        if (checkInLanelet(this, inLanelet, lanelets, timeInterval, verticesM1)) {
-            return;
-        }
+        checkInLanelet(this, inLanelet, lanelets, timeInterval, verticesM1);
+        // if (checkInLanelet(this, inLanelet, lanelets, timeInterval, verticesM1)) {
+        //     return;
+        // }
 
         this->setReachableLanes(reachableLanes);
 

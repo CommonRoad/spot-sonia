@@ -1347,7 +1347,7 @@ mpolygon_t followCenterLine(lane *lanePtr, size_t &idx, double &minDist, double 
 
         index = 0;
         if (!final.empty()) {
-            for (i = (int)final.size() - 1; i >= 0; i--) {
+            for (i = (int) final.size() - 1; i >= 0; i--) {
                 finalBound.outer()[index] = point_type{final[i].x, final[i].y};
                 index++;
             }
@@ -1523,7 +1523,7 @@ polygon_type followCenterLine(lane *lanePtr, size_t &idx, double &minDist, doubl
         polygon.outer()[index] = point_type{leftBorderVertices[i].x, leftBorderVertices[i].y};
         index++;
     }
-    for (i = 0; i < (int)final.size(); i++) {
+    for (i = 0; i < (int) final.size(); i++) {
         polygon.outer()[index] = point_type{final[i].x, final[i].y};
         index++;
     }
@@ -1756,7 +1756,7 @@ void manageSpeedingFactor(vehicle *vehicleObj) {
     }
 }
 
-bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanelet,
+void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanelet,
                     std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t verticesM1) {
     // no M2 nor M3 calc if obstacle is not in a lanelet
     if (inLanelet.empty()) {
@@ -1792,7 +1792,7 @@ bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanel
             Journal::getJournal()->addLog("Obstacle " + std::to_string(vehicleObj->getId()) +
                                           " is not in a Lane. This object is not considered.");
         }
-        return true;
+        // return true;
     }
 }
 

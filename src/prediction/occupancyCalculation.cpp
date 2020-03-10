@@ -1756,8 +1756,8 @@ void manageSpeedingFactor(vehicle *vehicleObj) {
     }
 }
 
-void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> inLanelet,
-                    std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t verticesM1) {
+void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inLanelet,
+                    std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t &verticesM1) {
     // no M2 nor M3 calc if obstacle is not in a lanelet
     if (inLanelet.empty()) {
         // return M1 occupancies if obstacle is in road network (but not in a lanelet with approx. same orientation)
@@ -1859,7 +1859,7 @@ std::vector<size_t> manageLaneChange(vehicle *vehicleObj, bool flip, std::vector
     return reachableLanelets_ids;
 }
 
-std::vector<size_t> findLaneletsFromCurrent(std::vector<vehicularLanelet *> currentLanelets) {
+std::vector<size_t> findLaneletsFromCurrent(std::vector<vehicularLanelet *> &currentLanelets) {
     std::vector<size_t> new_reachable_lanelets_ids;
 
     for (size_t j = 0; j < currentLanelets.size(); j++) {
@@ -1887,9 +1887,9 @@ std::vector<size_t> findLaneletsFromCurrent(std::vector<vehicularLanelet *> curr
     return new_reachable_lanelets_ids;
 }
 
-void manageIntersectionEgo(vehicle *vehicleObj, std::deque<polygon_type> intersection, size_t col, size_t row,
-                           std::vector<std::vector<occTypes>> &occMatrix, mpolygon_t verticesM3, lane *reachableLane,
-                           mpolygon_t polygonShape) {
+void manageIntersectionEgo(vehicle *vehicleObj, std::deque<polygon_type> &intersection, size_t col, size_t row,
+                           std::vector<std::vector<occTypes>> &occMatrix, mpolygon_t &verticesM3, lane *reachableLane,
+                           mpolygon_t &polygonShape) {
 
     std::deque<polygon_type> intersectionWithM3;
     std::vector<size_t> reachableLanelets_ids = vehicleObj->getReachableLanes();
@@ -1926,7 +1926,7 @@ void manageIntersectionEgo(vehicle *vehicleObj, std::deque<polygon_type> interse
     }
 }
 
-void checkPolygons(lane *reachableLane, polygon_type verticeM1, polygon_type verticeM2) {
+void checkPolygons(lane *reachableLane, polygon_type &verticeM1, polygon_type &verticeM2) {
     boost::geometry::validity_failure_type failure;
 
     boost::geometry::correct(verticeM1);
@@ -1958,8 +1958,8 @@ void checkPolygons(lane *reachableLane, polygon_type verticeM1, polygon_type ver
 }
 
 std::vector<std::vector<vertice>> getIntersectedOccupancyPedestrian(pedestrian *pedestrianObj, timeStruct &timeInterval,
-                                                                    double t_vmax, mpolygon_t accOcc,
-                                                                    mpolygon_t velOcc) {
+                                                                    double t_vmax, mpolygon_t &accOcc,
+                                                                    mpolygon_t &velOcc) {
     // get time interval properties
     float ts = timeInterval.startingTime;
     float dt = timeInterval.timeStep;

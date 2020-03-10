@@ -1,4 +1,5 @@
 #include "track.h"
+#include <iterator>
 
 namespace bg = boost::geometry;
 
@@ -17,17 +18,16 @@ void track::constructOuterPolygon() {
 
 	if (!leftBorderTemp.empty()) {
 
-		ssize_t i, idx = 0;
-		// int idx = 0;
+		size_t idx = 0;
 		polygon_type polygon;
 		polygon.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
 
-		for (i = 0; i < leftBorderTemp.size(); i++) {
-			polygon.outer()[idx] = point_type{leftBorderTemp[i].x, leftBorderTemp[i].y};
+		for (auto &it : leftBorderTemp) {
+			polygon.outer()[idx] = point_type{it.x, it.y};
 			idx++;
 		}
-		for (i = rightBorderTemp.size() - 1; i >= 0; i--) {
-			polygon.outer()[idx] = point_type{rightBorderTemp[i].x, rightBorderTemp[i].y};
+		for (auto it = rightBorderTemp.rbegin(); it != rightBorderTemp.rend(); ++it) {
+			polygon.outer()[idx] = point_type{(*it).x, (*it).y};
 			idx++;
 		}
 		polygon.outer().back() = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};
@@ -35,7 +35,6 @@ void track::constructOuterPolygon() {
 		bg::simplify(polygon, outerPolygon, 0.01);
 		bg::unique(outerPolygon);
 		bg::correct(outerPolygon);
-		// outerPolygon = polygon;
 
 		bg::envelope(outerPolygon, boundingBox); // set bounding box
 	}

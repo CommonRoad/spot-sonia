@@ -403,16 +403,16 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-	vehicle *egoVehicleObj  = &(EgoCar->getVehicleObj());
+    vehicle *egoVehicleObj = &(EgoCar->getVehicleObj());
 
     // add phantom obstacles to scenario
     if (Scenario::FieldOfView) {
         mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
         EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
         std::vector<obstacle *> phantomObstacles;
-        phantomObstacles =
-            Scenario::createPhantomObstacles(TempLaneletlist, vertice{egoVehicleObj->getXpos(), egoVehicleObj->getYpos()},
-                                             egoVehicleObj->getOrientation(), &egoPolygonM1[0]);
+        phantomObstacles = Scenario::createPhantomObstacles(TempLaneletlist,
+                                                            vertice{egoVehicleObj->getXpos(), egoVehicleObj->getYpos()},
+                                                            egoVehicleObj->getOrientation(), &egoPolygonM1[0]);
         std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
         for (auto &phantomObstacle : phantomObstacles) {
             ObstacleList.emplace_back(phantomObstacle);  // TODO: is this a shared_ptr?

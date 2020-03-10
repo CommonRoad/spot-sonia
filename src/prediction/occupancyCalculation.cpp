@@ -1631,16 +1631,13 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
         polygon_type polygon_temp;
         if (!lanelet_temp->getLeftBorder().empty()) {
             polygon_temp.outer().resize(lanelet_temp->getLeftBorder().size() * 2 + 1);
-            int v_iter;
             int idx_poly = 0;
-            for (v_iter = 0; v_iter < lanelet_temp->getLeftBorder().size(); v_iter++) {
-                polygon_temp.outer()[idx_poly] =
-                    point_type{lanelet_temp->getLeftBorder()[v_iter].x, lanelet_temp->getLeftBorder()[v_iter].y};
+            for (auto &it : lanelet_temp->getLeftBorder()) {
+                polygon_temp.outer()[idx_poly] = point_type{it.x, it.y};
                 idx_poly++;
             }
-            for (v_iter = lanelet_temp->getRightBorder().size() - 1; v_iter >= 0; v_iter--) {
-                polygon_temp.outer()[idx_poly] =
-                    point_type{lanelet_temp->getRightBorder()[v_iter].x, lanelet_temp->getRightBorder()[v_iter].y};
+            for (auto it = lanelet_temp->getRightBorder().rbegin(); it != lanelet_temp->getRightBorder().rend(); ++it) {
+                polygon_temp.outer()[idx_poly] = point_type{(*it).x, (*it).y};
                 idx_poly++;
             }
             polygon_temp.outer()[idx_poly] =

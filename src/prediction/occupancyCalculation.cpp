@@ -1892,16 +1892,17 @@ void manageIntersectionEgo(vehicle *vehicleObj, std::deque<polygon_type> &inters
                            std::vector<std::vector<occTypes>> &occMatrix, mpolygon_t &verticesM3, lane *reachableLane,
                            mpolygon_t &polygonShape) {
 
-    std::deque<polygon_type> intersectionWithM3;
     std::vector<size_t> reachableLanelets_ids = vehicleObj->getReachableLanes();
     double minimalSize = vehicleObj->getGeoShape().getLength() * vehicleObj->getGeoShape().getWidth();
 
     vehicleObj->setOccType(3);
 
+    std::deque<polygon_type> intersectionWithM3;
     // intersect with M3. Currently done by intersection with the complement of M3 due to buggy
     // difference function (boost)
     for (size_t m = 0; m < verticesM3.size(); m++) {
 
+        intersectionWithM3.clear();
         boost::geometry::intersection(intersection[0], verticesM3[m], intersectionWithM3);
         Journal::getJournal()->addLog("After intersecting M1, M2, and M3: Is output1 empty? " +
                                       boost::lexical_cast<std::string>(intersectionWithM3.empty()) +

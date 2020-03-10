@@ -1247,36 +1247,34 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     mpolygon_t output;
     for (size_t j = 0; j < reachableLanes_i->getAssLanelets().size(); j++) {
         vehicularLanelet *lanelet_temp = reachableLanes_i->getAssLanelets()[j];
-        polygon_type polygon_temp; // fix to avoid pointer of pointer (does not work with pybind)
+        polygon_type polygon; // fix to avoid pointer of pointer (does not work with pybind)
         if (!lanelet_temp->getLeftBorder().empty()) {
-            polygon_temp.outer().resize(lanelet_temp->getLeftBorder().size() * 2 + 1);
-            int v_iter;
+            polygon.outer().resize(lanelet_temp->getLeftBorder().size() * 2 + 1);
             int idx_poly = 0;
-            for (v_iter = 0; v_iter < lanelet_temp->getLeftBorder().size(); v_iter++) {
-                polygon_temp.outer()[idx_poly] =
-                    point_type{lanelet_temp->getLeftBorder()[v_iter].x, lanelet_temp->getLeftBorder()[v_iter].y};
+            for (auto &it : lanelet_temp->getLeftBorder()) {
+                polygon.outer()[idx_poly] = point_type{it.x, it.y};
                 idx_poly++;
             }
-            for (v_iter = lanelet_temp->getRightBorder().size() - 1; v_iter >= 0; v_iter--) {
-                polygon_temp.outer()[idx_poly] =
-                    point_type{lanelet_temp->getRightBorder()[v_iter].x, lanelet_temp->getRightBorder()[v_iter].y};
+            for (auto it = lanelet_temp->getRightBorder().rbegin(); it != lanelet_temp->getRightBorder().rend(); ++it) {
+                polygon.outer()[idx_poly] = point_type{(*it).x, (*it).y};
                 idx_poly++;
             }
-            polygon_temp.outer()[idx_poly] =
+
+            polygon.outer()[idx_poly] =
                 point_type{lanelet_temp->getLeftBorder()[0].x, lanelet_temp->getLeftBorder()[0].y};
         }
-        boost::geometry::intersection(polygon_temp, occM3, output);
+        boost::geometry::intersection(polygon, occM3, output);
         if (output.empty()) {
             Journal::getJournal()->addLog("added lanelet " + std::to_string(lanelet_temp->getId()) + " with size of " +
-                                          std::to_string(boost::geometry::area(polygon_temp)) + " to occM3_complement");
+                                          std::to_string(boost::geometry::area(polygon)) + " to occM3_complement");
 
-            (*occM3_complement).emplace_back(polygon_temp);
+            (*occM3_complement).emplace_back(polygon);
         }
     }
     Journal::getJournal()->addLog("finished M3_safeDistanceOccupancy_Markus with occM3_complement->size() " +
                                   std::to_string(occM3_complement->size()));
 
-    for (int m = 0; m < occM3_complement->size(); m++) {
+    for (size_t m = 0; m < occM3_complement->size(); m++) {
         Journal::getJournal()->addLog("with occM3_complement[" + std::to_string(m) + "] which has an area of " +
                                       std::to_string(boost::geometry::area((*occM3_complement)[m])));
     }

@@ -105,7 +105,7 @@ void manageSpeedingFactor(vehicle *vehicleObj);
 
 // Check if the obstacle in in lanelet
 // TODO: rename this method, does more than only checking
-void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inlanelet,
+bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inlanelet,
                     std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t &verticesM1);
 
 // Manages lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with opposite driving

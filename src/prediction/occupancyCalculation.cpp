@@ -1756,7 +1756,7 @@ void manageSpeedingFactor(vehicle *vehicleObj) {
     }
 }
 
-void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inLanelet,
+bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inLanelet,
                     std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t &verticesM1) {
     // no M2 nor M3 calc if obstacle is not in a lanelet
     if (inLanelet.empty()) {
@@ -1792,8 +1792,9 @@ void checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inLane
             Journal::getJournal()->addLog("Obstacle " + std::to_string(vehicleObj->getId()) +
                                           " is not in a Lane. This object is not considered.");
         }
-        // return true;
+        return true;
     }
+    return false;
 }
 
 std::vector<size_t> manageLaneChange(vehicle *vehicleObj, bool flip, std::vector<lane *> &reachableLanes,

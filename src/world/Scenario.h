@@ -67,7 +67,7 @@ class Scenario {
 
   private:
     void createLanesFromLanelets(); // Called during construction of class or after lanelet update
-    std::shared_ptr<obstacle> findObstacleById(const int &Id);
+    std::shared_ptr<obstacle> findObstacleById(const size_t &Id);
     std::vector<vehicularLanelet *> findLaneStarts() const; // Called solely during laneCreation
     std::vector<obstacle *> createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets, vertice pos,
                                                    double orientation, polygon_type *egoM1);

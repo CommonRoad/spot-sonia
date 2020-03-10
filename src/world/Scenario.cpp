@@ -153,7 +153,7 @@ void Scenario::createLanesFromLanelets() {
     }
 }
 
-std::shared_ptr<obstacle> Scenario::findObstacleById(const int &Id) {
+std::shared_ptr<obstacle> Scenario::findObstacleById(const size_t &Id) {
     for (auto obstacle : Scenario::ObstacleList) {
         if (obstacle->getId() == Id) {
             return obstacle;

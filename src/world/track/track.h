@@ -14,6 +14,8 @@ namespace bg = boost::geometry;
 class track {
 
   public:
+    virtual ~track() = default;
+
     /*
      * setter functions
      */

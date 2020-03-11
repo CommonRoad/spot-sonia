@@ -355,7 +355,7 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
     float GiveStartTime = 0.0;
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
-    int NumThreads = 1;
+    int NumThreads = 4;
     // This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> occAll =

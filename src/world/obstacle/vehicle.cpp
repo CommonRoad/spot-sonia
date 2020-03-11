@@ -1250,16 +1250,21 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
         polygon_type polygon; // fix to avoid pointer of pointer (does not work with pybind)
         if (!lanelet_temp->getLeftBorder().empty()) {
             polygon.outer().resize(lanelet_temp->getLeftBorder().size() * 2 + 1);
-            int idx_poly = 0;
+            std::size_t idx_poly = 0;
+
             for (auto &it : lanelet_temp->getLeftBorder()) {
                 polygon.outer()[idx_poly] = point_type{it.x, it.y};
                 idx_poly++;
             }
-            for (auto it = lanelet_temp->getRightBorder().rbegin(); it != lanelet_temp->getRightBorder().rend(); ++it) {
-                polygon.outer()[idx_poly] = point_type{(*it).x, (*it).y};
-                idx_poly++;
+
+            // tried to use boost::adaptors::reversed but the last element of the reverse cycle was wrong
+            idx_poly = polygon.outer().size() - 2;
+            for (auto &it : lanelet_temp->getRightBorder()) {
+                polygon.outer()[idx_poly] = point_type{it.x, it.y};
+                idx_poly--;
             }
 
+            idx_poly = polygon.outer().size() - 1;
             polygon.outer()[idx_poly] =
                 point_type{lanelet_temp->getLeftBorder()[0].x, lanelet_temp->getLeftBorder()[0].y};
         }

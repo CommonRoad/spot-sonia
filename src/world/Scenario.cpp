@@ -310,7 +310,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             car->setVelocityError(speedLimit / 2.0);
             car->setOrientation(laneletOrientation);
             car->setOrientationError(0);
-            car->setId(i + 1); // TODO: not unique to existing obstacles
+            car->setId(i + 1 + 50000000); // TODO: not unique to existing obstacles
 
             phantomObstacles.emplace_back(car);
         } else {
@@ -322,7 +322,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
             staticObj->setPosition(segmentCenter.x, segmentCenter.y);
             staticObj->setShape(std::move(rect));
             staticObj->setOrientation(segmentOrientation + M_PI / 2.0);
-            staticObj->setId(i + 1); // TODO: not unique to existing obstacles
+            staticObj->setId(i + 1 + 50000000); // TODO: not unique to existing obstacles
 
             phantomObstacles.emplace_back(staticObj);
         }
@@ -564,8 +564,14 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     // construct string from given int data
     std::string date = std::to_string(now->tm_year + 1900);
     date += "-";
+    if (now->tm_mon + 1 < 10) {
+        date += "0";
+    }
     date += std::to_string(now->tm_mon + 1);
     date += "-";
+    if (now->tm_mday < 10) {
+        date += "0";
+    }
     date += std::to_string(now->tm_mday);
 
     // create new xml document
@@ -657,10 +663,8 @@ void Scenario::writeToXML(const std::string &xmlFile) {
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("static");
             pugi::xml_node type = curObstacle.append_child("type");
-            type.append_child(pugi::node_pcdata).set_value("parkedVehicle");
-            pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
-            pugi::xml_node occupancy = occupancySet.append_child("occupancy");
-            pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
+            type.append_child(pugi::node_pcdata).set_value("unknown");
+            pugi::xml_node shapeOfObstacle = curObstacle.append_child("shape");
             pugi::xml_node poly = shapeOfObstacle.append_child("polygon");
             std::vector<std::vector<occTypes>> occupancyMatrix = ObstacleList[i]->getOccupancyMatrix();
 
@@ -675,10 +679,22 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                     pugi::xml_node y = point.append_child("y");
                     y.append_child(pugi::node_pcdata).set_value(ToString(tempVertice.y()).c_str());
                 }
-                pugi::xml_node time = occupancy.append_child("time");
-                pugi::xml_node exact = time.append_child("exact");
-                exact.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
             }
+            // empty initial state (since shape polygon already contains this information)
+            pugi::xml_node initial_st = curObstacle.append_child("initialState");
+            pugi::xml_node pos = initial_st.append_child("position");
+            pugi::xml_node point = pos.append_child("point");
+            pugi::xml_node x = point.append_child("x");
+            x.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+            pugi::xml_node y = point.append_child("y");
+            y.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+            pugi::xml_node orientation = initial_st.append_child("orientation");
+            pugi::xml_node exact1 = orientation.append_child("exact");
+            exact1.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+            pugi::xml_node time = initial_st.append_child("time");
+            pugi::xml_node exact3 = time.append_child("exact");
+            exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+
         } else if (dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())) {
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("dynamic");
@@ -701,12 +717,38 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node y = point.append_child("y");
                 y.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getYpos()).c_str());
                 pugi::xml_node orientation = initial_st.append_child("orientation");
-                pugi::xml_node exact1 = orientation.append_child("exact");
-                exact1.append_child(pugi::node_pcdata).set_value(ToString(ObstacleList[i]->getOrientation()).c_str());
+                if (ObstacleList[i]->getOrientationError() < 10e-6) { // TODO: intervals for other states + pedestrians
+                    pugi::xml_node exact1 = orientation.append_child("exact");
+                    exact1.append_child(pugi::node_pcdata)
+                        .set_value(ToString(ObstacleList[i]->getOrientation()).c_str());
+                } else {
+                    pugi::xml_node intervalStart1 = orientation.append_child("intervalStart");
+                    intervalStart1.append_child(pugi::node_pcdata)
+                        .set_value(ToString(ObstacleList[i]->getOrientation() - ObstacleList[i]->getOrientationError())
+                                       .c_str());
+                    pugi::xml_node intervalEnd1 = orientation.append_child("intervalEnd");
+                    intervalEnd1.append_child(pugi::node_pcdata)
+                        .set_value(ToString(ObstacleList[i]->getOrientation() + ObstacleList[i]->getOrientationError())
+                                       .c_str());
+                }
                 pugi::xml_node velocity = initial_st.append_child("velocity");
-                pugi::xml_node exact2 = velocity.append_child("exact");
-                exact2.append_child(pugi::node_pcdata)
-                    .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                if (dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocityError() < 10e-6) {
+                    pugi::xml_node exact2 = velocity.append_child("exact");
+                    exact2.append_child(pugi::node_pcdata)
+                        .set_value(
+                            ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                } else {
+                    pugi::xml_node intervalStart2 = velocity.append_child("intervalStart");
+                    intervalStart2.append_child(pugi::node_pcdata)
+                        .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity() -
+                                            dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocityError())
+                                       .c_str());
+                    pugi::xml_node intervalEnd2 = velocity.append_child("intervalEnd");
+                    intervalEnd2.append_child(pugi::node_pcdata)
+                        .set_value(ToString(dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocity() +
+                                            dynamic_cast<dynamicObstacle *>(ObstacleList[i].get())->getVelocityError())
+                                       .c_str());
+                }
                 pugi::xml_node time = initial_st.append_child("time");
                 pugi::xml_node exact3 = time.append_child("exact");
                 exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
@@ -765,12 +807,48 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                     }
 
                     pugi::xml_node time = occupancy.append_child("time");
-                    pugi::xml_node exact = time.append_child("exact");
-                    exact.append_child(pugi::node_pcdata).set_value(ToString(k + 1).c_str());
+                    pugi::xml_node intervalStart = time.append_child("intervalStart");
+                    intervalStart.append_child(pugi::node_pcdata).set_value(ToString(k).c_str());
+                    pugi::xml_node intervalEnd = time.append_child("intervalEnd");
+                    intervalEnd.append_child(pugi::node_pcdata).set_value(ToString(k + 1).c_str());
                 }
             }
         }
     }
+
+    // write planning problem
+    pugi::xml_node planningProblem = commonRoad.append_child("planningProblem");
+    planningProblem.append_attribute("id") = EgoCar->getId();
+    pugi::xml_node initial_st = planningProblem.append_child("initialState");
+    pugi::xml_node pos = initial_st.append_child("position");
+    pugi::xml_node point = pos.append_child("point");
+    pugi::xml_node x = point.append_child("x");
+    x.append_child(pugi::node_pcdata).set_value(ToString(EgoCar->getXpos()).c_str());
+    pugi::xml_node y = point.append_child("y");
+    y.append_child(pugi::node_pcdata).set_value(ToString(EgoCar->getYpos()).c_str());
+    pugi::xml_node orientation = initial_st.append_child("orientation");
+    pugi::xml_node exact1 = orientation.append_child("exact");
+    exact1.append_child(pugi::node_pcdata).set_value(ToString(EgoCar->getOrientation()).c_str());
+    pugi::xml_node velocity = initial_st.append_child("velocity");
+    pugi::xml_node exact2 = velocity.append_child("exact");
+    exact2.append_child(pugi::node_pcdata).set_value(ToString(EgoCar->getVelocity()).c_str());
+    pugi::xml_node time1 = initial_st.append_child("time");
+    pugi::xml_node exact3 = time1.append_child("exact");
+    exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+    pugi::xml_node yawRate = initial_st.append_child("yawRate");
+    pugi::xml_node exact4 = yawRate.append_child("exact");
+    exact4.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+    pugi::xml_node slipAngle = initial_st.append_child("slipAngle");
+    pugi::xml_node exact5 = slipAngle.append_child("exact");
+    exact5.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
+    pugi::xml_node goalState = planningProblem.append_child("goalState");
+    pugi::xml_node time2 = goalState.append_child("time");
+    pugi::xml_node intervalStart = time2.append_child("intervalStart");
+    intervalStart.append_child(pugi::node_pcdata)
+        .set_value(ToString(int((timeInterval.ending - timeInterval.timeStep) / timeInterval.timeStep)).c_str());
+    pugi::xml_node intervalEnd = time2.append_child("intervalEnd");
+    intervalEnd.append_child(pugi::node_pcdata)
+        .set_value(ToString(int(timeInterval.ending / timeInterval.timeStep)).c_str());
 
     std::string output_name = "results/Output_";
     std::string temp = xmlFile;

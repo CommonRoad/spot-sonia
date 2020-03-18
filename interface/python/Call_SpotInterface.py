@@ -168,13 +168,12 @@ if write_output_to_xml:
 plt.clf()
 plt.cla()
 plt.close()
-fig, ax = plt.subplots(1)
 draw_object(cr_scenario)
 draw_object(cr_planning_problem_set)
 if consider_occlusion:
     x, y = field_of_view.T
     plt.plot(x, y, 'r')
-ax.autoscale_view()
+plt.axes().autoscale()
 # plt.axis('off')
 plt.gca().set_aspect('equal')
 plt.show()

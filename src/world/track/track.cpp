@@ -1,4 +1,6 @@
 #include "track.h"
+#include "../../auxiliaryDefs/config.h"
+#include <optional>
 
 namespace bg = boost::geometry;
 
@@ -18,7 +20,6 @@ void track::constructOuterPolygon() {
 	if (!leftBorderTemp.empty()) {
 
 		ssize_t i, idx = 0;
-		// int idx = 0;
 		polygon_type polygon;
 		polygon.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
 
@@ -35,8 +36,20 @@ void track::constructOuterPolygon() {
 		bg::simplify(polygon, outerPolygon, 0.01);
 		bg::unique(outerPolygon);
 		bg::correct(outerPolygon);
-		// outerPolygon = polygon;
 
 		bg::envelope(outerPolygon, boundingBox); // set bounding box
 	}
+}
+std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
+										 std::pair<double, double> &validTrackOrientations) {
+	double sameTrackOrientation = validTrackOrientations.first;
+	double oppositeTrackOrientation = validTrackOrientations.second;
+	double orientationDiff = M_PI - std::abs(std::abs(obstacleOrientation - trackOrientation) - M_PI);
+	if (orientationDiff < sameTrackOrientation + orientationError) {
+		return orientationDiff;
+	} else if (orientationDiff > oppositeTrackOrientation + orientationError) {
+		// TODO: create test for this else branch
+		return orientationDiff * (-1);
+	}
+	return {};
 }

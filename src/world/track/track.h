@@ -41,6 +41,24 @@ class track {
     box boundingBox;           // Boost bounding box of the lanelet
     std::vector<vertice> centerVertices;
 };
+/**
+ * @brief      Determine whether an obstacle is in a lanelet using its orientation.
+ *
+ * @param[in]  obstacleOrientation Orientation in rad of obstacle.
+ *
+ * @param[in]  trackOrientation Orientation in rad of track.
+ *
+ * @param[in]  orientationError Orientation error that is added on possible orientation difference.
+ *
+ * @param[in]  validTrackOrientations A pair of (sameTrackOrientation, oppositeTrackOrientation), that defines the
+ * intervals [0, sameTrackOrientation] and [oppositeTrackOrientation, M_PI] that define which orientation difference is
+ * valid.
+ *
+ * @return     Either not in lanelet (nothing), in lanelet but opposite direction (negative orientation difference
+ * value) or in lanelet with same direction (positive orientation difference value).
+ */
+std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
+										 std::pair<double, double> &validTrackOrientations);
 
 /**
  * @brief      Find all tracks that intersect with a polygon.

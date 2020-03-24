@@ -49,7 +49,7 @@ build-python:
   image: spotcpp/spotcmake
   script:
     - python3 -m pip install commonroad-io
-    - python3 setup.py build_ext -i
+    - python3 setup.py build_ext -i --debug
   artifacts:
     paths:
       - spot.cpython*

@@ -66,7 +66,6 @@ class CMakeBuild(build_ext):
             '-DVARIANT:STRING=PYTHON',
         ]
 
-        self.debug = True
         cfg = 'Debug' if self.debug else 'Release'
         build_args = ['--config', cfg]
 

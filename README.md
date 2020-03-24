@@ -89,6 +89,8 @@ This guide demonstrates how to compile spot as standalone executable. For a give
 3. Run spot with a specific CommonRoad xml-file (where filename includes the relative path to the file):
 
         $ ./spot_exec filename.xml
+		
+	If you run `spot_exec --help`, you get a list of possible options.
 
 
 ## Installation for ROS

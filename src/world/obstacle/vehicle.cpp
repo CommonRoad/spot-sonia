@@ -269,7 +269,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
             // get relevant lanelets by intersecting with M1 for the whole time horizon
             for (i = 0; i < lanelets.size(); i++) {
-                if (boost::geometry::intersects(lanelets[i]->getOuterPolygon(), polygonM1[0])) {
+                if (lanelets[i]->checkIntersection(polygonM1[0], PARTIALLY_CONTAINED)) {
                     intersectionLanelets.emplace_back(lanelets[i]);
                 }
             }
@@ -1282,6 +1282,7 @@ void vehicle::M3_safeDistanceOccupancy(lane *egoLane, timeStruct timeInterval, s
     }
 }
 
+// TODO: write test for this method (and overtakingPossible as well)
 bool vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) {
     bool interaction;
 

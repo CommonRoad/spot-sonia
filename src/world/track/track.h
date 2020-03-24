@@ -9,11 +9,16 @@
 #include "../../auxiliaryDefs/structs.h"
 #include <algorithm>
 
+const size_t PARTIALLY_CONTAINED = 1;
+const size_t COMPLETELY_CONTAINED = 2;
+
 namespace bg = boost::geometry;
 
 class track {
 
   public:
+    virtual ~track() {}
+
     /*
      * setter functions
      */
@@ -35,11 +40,16 @@ class track {
 
     void constructOuterPolygon(); // construct outer shape from borders
 
+    const bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
+    const bool checkIntersection(const point_type &point) const;
+
   protected:
     size_t id;
     polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
     box boundingBox;           // Boost bounding box of the lanelet
     std::vector<vertice> centerVertices;
+
+    template <typename T> const inline bool applyIntersectionTesting(const T &intersecting) const;
 };
 /**
  * @brief      Determine whether an obstacle is in a lanelet using its orientation.
@@ -73,7 +83,7 @@ std::optional<double> orientationToTrack(double obstacleOrientation, double trac
  * @return     The tracks which intersect with the polygon.
  */
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, polygon_type *polygonShape);
+std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon_type &polygonShape);
 
 /**
  * @brief      Find all tracks that are at a certain position.

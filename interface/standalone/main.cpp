@@ -5,6 +5,7 @@
  *      Author: Sebastian
  */
 #include <boost/filesystem.hpp>
+#include <boost/program_options.hpp>
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/inputs/XMLReader.h"
@@ -14,6 +15,7 @@
 #include "../../src/world/obstacle/obstacle_operations.h"
 #include "main.h"
 
+namespace po = boost::program_options;
 namespace fs = boost::filesystem;
 
 int main(int argc, char **argv) {
@@ -22,24 +24,43 @@ int main(int argc, char **argv) {
     /*
     Journal::getJournal()->setLoggingMode(true);
      */
+    float timeStep;
 
     std::string xmlFileName, xmlFilePath;
-    if (argc == 2) {
-        xmlFilePath = argv[1];
+    try {
+
+        po::options_description desc("Allowed options");
+        desc.add_options()("help", "produce help message")(
+            "timestep,s", po::value<float>(&timeStep)->default_value(0.1), "set time step for prediction")(
+            "input-file",
+            po::value<std::string>(&xmlFilePath)->default_value("unittest_data/DEU_Muc-3_1_T-1.xml")->required(),
+            "Input file to run SPOT on");
+        po::positional_options_description p;
+        p.add("input-file", -1);
+
+        po::variables_map vm;
+        po::store(po::command_line_parser(argc, argv).options(desc).positional(p).run(), vm);
+        po::notify(vm);
+
+        if (vm.count("help")) {
+            std::cout << desc << "\n";
+            return 0;
+        }
+
         xmlFileName = fs::path(xmlFilePath).stem().string();
-    } else if (argc == 1) {
-        xmlFileName = "DEU_Muc-3_1_T-1";
-        xmlFilePath = "unittest_data/";
-        xmlFilePath += xmlFileName;
-        xmlFilePath += ".xml";
-    } else {
-        std::cout << "Usage: " << argv[0] << " [file]" << std::endl;
-        exit(1);
+
+    } catch (std::exception &e) {
+        std::cerr << "error: " << e.what() << "\n";
+        return 1;
+    } catch (...) {
+        std::cerr << "Exception of unknown type!\n";
+        return 1;
     }
 
-    std::cout << "Using file " << xmlFilePath << std::endl;
+    std::cout << "[*] Using file " << xmlFilePath << std::endl;
+    std::cout << "[*] Using timestep: " << timeStep << std::endl;
 
-    timeStruct timeHorizon{0.0, 0.1, 1.0};
+    timeStruct timeHorizon{0.0, timeStep, 1.0};
 
     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
 

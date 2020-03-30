@@ -1,6 +1,6 @@
 #include "track.h"
 #include "../../auxiliaryDefs/config.h"
-#include <boost/geometry/algorithms/detail/intersects/interface.hpp>
+#include <boost/geometry/algorithms/intersects.hpp>
 #include <iterator>
 #include <optional>
 
@@ -33,6 +33,10 @@ void track::constructOuterPolygon() {
             idx++;
         }
         polygon.outer().back() = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};
+
+        bg::simplify(polygon, outerPolygon, 0.01);
+        bg::unique(outerPolygon);
+        bg::correct(outerPolygon);
 
         bg::envelope(outerPolygon, boundingBox); // set bounding box
     }

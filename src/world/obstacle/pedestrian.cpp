@@ -366,7 +366,7 @@ void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets,
             if (vertices_circ.size() > 0) {
                 polygonShape.outer().back() = point_type{vertices_circ[0].x, vertices_circ[0].y};
             }
-            std::vector<vehicularLanelet *> inLanelet = findTracksByShape(lanelets, &polygonShape);
+            std::vector<vehicularLanelet *> inLanelet = findTracksByShape(lanelets, polygonShape);
             Journal::getJournal()->addLog("inLanelet contains the lanelets with id ");
             for (i = 0; i < inLanelet.size(); i++) {
                 Journal::getJournal()->addLog(std::to_string(inLanelet[i]->getId()) + ", ");

@@ -86,6 +86,8 @@ This guide demonstrates how to compile spot as standalone executable. For a give
 3. Run spot with a specific CommonRoad xml-file (where filename includes the relative path to the file):
 
         $ ./spot_exec filename.xml
+		
+	If you run `spot_exec --help`, you get a list of possible options.
 
 
 ## Installation for ROS
@@ -135,21 +137,29 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 6. Build spot: 
 
-        $ catkin_make -DVARIANT=ROS
+    - for the release configuration:
+    
+        $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Release
 
-7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.
+    - or alternatively for the debug configuration:
 
-8. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
+        $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Debug
+
+7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.  
+   If an error occurs that says setup.sh cannot be found, try to source setup.sh instead of setup.bash.
+
+8. Start ROS:
+
+        $ roscore
+
+9. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
 
         $ rosrun spot spot
 
-9. Start a talker node: 
+10. Start a talker node: 
 
         $ rosrun spot talker.py
 
-10. Start ROS:
-
-        $ roscore
 
 11. Start RVIZ and change the fixed_frame to my_frame. We need to configure rviz and can do this using the configuration file *interface/ros/rviz_config* by starting rviz with 
 

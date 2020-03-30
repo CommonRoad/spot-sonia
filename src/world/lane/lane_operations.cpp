@@ -670,12 +670,13 @@ shortestPath followBound(size_t iStart, shortestPath shortestPath, border innerB
     return shortestPath;
 }
 
+// TODO: write test for this method
 void determineRelevantLanes(std::vector<lane> *lanes, polygon_type *egoM1, std::vector<lane> *relevantLanes) {
     std::vector<lane> temp;
 
     //#pragma omp parallel for schedule(guided) reduction(merge_lanes : temp)
     for (size_t i = 0; i < lanes->size(); i++) {
-        if (boost::geometry::intersects((*lanes)[i].getOuterPolygon(), *egoM1)) {
+		if ((*lanes)[i].checkIntersection(*egoM1, PARTIALLY_CONTAINED)){
             temp.emplace_back((*lanes)[i]);
         }
     }

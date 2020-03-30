@@ -39,7 +39,7 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, &Out);
+    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
     REQUIRE(LanesAtObjPosition.size() == 2);
 
     // We need to account for the parallel processing here
@@ -85,7 +85,7 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, &Out);
+    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
     REQUIRE(LanesAtObjPosition.size() == 1);
 
     std::vector<vehicularLanelet *> ResLanelets = LanesAtObjPosition[0]->getAssLanelets();
@@ -266,4 +266,26 @@ TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") 
     tempEgoVehicleObj->setOrientation(-1.841); // EgoVehicle is on lanelets with opposite directions
     tempEgoVehicleObj->updateInLanelets(tempLaneletList);
     REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 2);
+}
+
+// compute the intersection function whether it properly detects partial and total intersections
+TEST_CASE("checkIntersectionOfTrackAndPolygon", "[checkIntersectionFunctions]") {
+    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    for (size_t i = 0; i < lanelets.size(); i++) {
+        lanelets[i]->constructOuterPolygon();
+    }
+    auto laneletLowerRight = findTrackById(lanelets, 11);
+    auto laneletLowerLeft = findTrackById(lanelets, 10);
+
+    polygon_type containedPoly{{{1.0, 1.0}, {6.0, 1.0}, {3.0, -1.0}}, {}};
+    polygon_type intersectedPoly{{{1.0, 1.0}, {6.0, 4.0}, {3.0, -1.0}}, {}};
+    point_type point{-10.0, 0.0};
+    REQUIRE((*laneletLowerRight).checkIntersection(containedPoly, COMPLETELY_CONTAINED) == true);
+    REQUIRE((*laneletLowerRight).checkIntersection(intersectedPoly, COMPLETELY_CONTAINED) == false);
+
+    REQUIRE((*laneletLowerLeft).checkIntersection(containedPoly, PARTIALLY_CONTAINED) == false);
+    REQUIRE((*laneletLowerRight).checkIntersection(intersectedPoly, PARTIALLY_CONTAINED) == true);
+
+    REQUIRE((*laneletLowerLeft).checkIntersection(point) == true);
 }

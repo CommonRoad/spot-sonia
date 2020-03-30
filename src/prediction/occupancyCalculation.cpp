@@ -1756,42 +1756,41 @@ void manageSpeedingFactor(vehicle *vehicleObj) {
 bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inLanelet,
                     std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t &verticesM1) {
     // no M2 nor M3 calc if obstacle is not in a lanelet
-    if (inLanelet.empty()) {
-        // return M1 occupancies if obstacle is in road network (but not in a lanelet with approx. same orientation)
-        if (lanelets.empty() || vehicleObj->getInRoadNetwork()) {
-            if (vehicleObj->getInRoadNetwork()) {
-                vehicleObj->setNoInitialLanelet(true);
-            }
-
-            size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
-
-            std::vector<std::vector<occTypes>> occMatrix = vehicleObj->getOccupancyMatrix();
-            occMatrix.resize(timeLength);
-
-            timeStruct tInterval;
-            for (size_t k = 0; k < timeLength; k++) {
-                occMatrix[k].resize(1);
-                tInterval.startingTime = timeInterval.startingTime + timeInterval.timeStep * k;
-                tInterval.timeStep = timeInterval.timeStep;
-                tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
-                occMatrix[k][0].timeInterval = tInterval;
-                if (vehicleObj->getCompute_Occ_M1()) {
-                    occMatrix[k][0].vertices.emplace_back(verticesM1[k]);
-                } else {
-                    occMatrix[k][0].vertices.emplace_back(polygon_type{});
-                }
-            }
-            vehicleObj->setOccupancyMatrix(std::move(occMatrix));
-            Journal::getJournal()->addLog("Obstacle " + std::to_string(vehicleObj->getId()) +
-                                          " is not in Lane. Only considering M1.");
-
-        } else {
-            Journal::getJournal()->addLog("Obstacle " + std::to_string(vehicleObj->getId()) +
-                                          " is not in a Lane. This object is not considered.");
-        }
-        return true;
+    if (!inLanelet.empty()) {
+        return false;
     }
-    return false;
+    // return M1 occupancies if obstacle is in road network (but not in a lanelet with approx. same orientation)
+    if (lanelets.empty() || vehicleObj->getInRoadNetwork()) {
+        if (vehicleObj->getInRoadNetwork()) {
+            vehicleObj->setNoInitialLanelet(true);
+        }
+        size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
+
+        std::vector<std::vector<occTypes>> occMatrix = vehicleObj->getOccupancyMatrix();
+        occMatrix.resize(timeLength);
+
+        timeStruct tInterval;
+        for (size_t k = 0; k < timeLength; k++) {
+            occMatrix[k].resize(1);
+            tInterval.startingTime = timeInterval.startingTime + timeInterval.timeStep * k;
+            tInterval.timeStep = timeInterval.timeStep;
+            tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
+            occMatrix[k][0].timeInterval = tInterval;
+            if (vehicleObj->getCompute_Occ_M1()) {
+                occMatrix[k][0].vertices.emplace_back(verticesM1[k]);
+            } else {
+                occMatrix[k][0].vertices.emplace_back(polygon_type{});
+            }
+        }
+        vehicleObj->setOccupancyMatrix(std::move(occMatrix));
+        Journal::getJournal()->addLog("Obstacle " + std::to_string(vehicleObj->getId()) +
+                                      " is not in Lane. Only considering M1.");
+
+    } else {
+        Journal::getJournal()->addLog("Obstacle " + std::to_string(vehicleObj->getId()) +
+                                      " is not in a Lane. This object is not considered.");
+    }
+    return true;
 }
 
 std::vector<size_t> manageLaneChange(vehicle *vehicleObj, bool flip, std::vector<lane *> &reachableLanes,

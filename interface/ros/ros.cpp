@@ -134,7 +134,7 @@ int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp
     }
 
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> occupancies =
-        SpotInterface->getOccupcancyList(ScenarioID);
+        SpotInterface->getOccupancyList(ScenarioID);
 
     visualization_msgs::MarkerArray marker_array, lanelets_array, occupancy_array;
     jsk_recognition_msgs::BoundingBoxArray obstacles_initial;

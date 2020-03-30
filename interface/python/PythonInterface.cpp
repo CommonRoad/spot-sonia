@@ -199,9 +199,9 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
     }
 
     // Get occupancy prediction results
-    // getOccupcancyList gathers the different predictions from the single obstacles in one container
+    // getOccupancyList gathers the different predictions from the single obstacles in one container
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> OccupancyList(
-        SpotInterface->getOccupcancyList(ScenarioID));
+        SpotInterface->getOccupancyList(ScenarioID));
     if (OccupancyList.empty()) {
         // ID was not found
         return pyPredictionList; // Return empty list

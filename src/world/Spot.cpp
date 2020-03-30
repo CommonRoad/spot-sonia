@@ -170,7 +170,7 @@ uint8_t Spot::writeScenarioToXML(const int &ScenarioID, const std::string &FileN
 /// \returns std::vector, that contains tuples of ObstacleIds and their occupancies as occTypes
 ///          (sorted by lanes and timesteps)
 std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>>
-Spot::getOccupcancyList(const int &ScenarioID) const {
+Spot::getOccupancyList(const int &ScenarioID) const {
     for (auto &i : Spot::ScenarioList) {
         if (std::get<0>(i) == ScenarioID) {
             return std::get<1>(i)->getOccupcancyMatrices();

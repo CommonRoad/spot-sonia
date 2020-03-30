@@ -1,6 +1,3 @@
-**WARNING: current master is corrupted. Please use last known stable version at [837f0591](837f05917c36e10d5f44987109661754ae1b225d).**
-
-
 # Readme for SPOT-C++
 
 A tool for the set-based prediction of traffic participants. **This code is only for internal use in the Professorship Cyber-Physical Systems at the Technical University of Munich!** (A public version with license file will be released later.)

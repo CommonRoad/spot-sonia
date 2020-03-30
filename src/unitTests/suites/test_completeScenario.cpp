@@ -62,23 +62,42 @@ TEST_CASE("DEU_Muc-3_1_T-1.xml", "[completeScenarioTest]") {
 	auto vecOfOccTypes = std::get<1>(occupancyList[0]);
 	occTypes testOccType = (*vecOfOccTypes)[1][0];
 	auto testPoly = testOccType.vertices[1].outer();
-	REQUIRE(testPoly.size() == 7);
 	REQUIRE(abs(testPoly[0].x() - (-9.5086268987842697)) < epsilon);
 
-	// test velocity in occupancy from vehicle 1
+        // test some polygon sizes which should be 0 (#116 where they weren't)
+        testOccType = (*vecOfOccTypes)[0][0];
+        testPoly = testOccType.vertices[2].outer();
+        REQUIRE(testPoly.size() == 0);
+
+
+	// test occupancy from vehicle 1
+
+	// first test sizes of different polygons (change this when the prediction changes
 	vecOfOccTypes = std::get<1>(occupancyList[1]);
 	REQUIRE((*vecOfOccTypes).size() == 10);
-	testOccType = (*vecOfOccTypes)[6][1];
+
+        testOccType = (*vecOfOccTypes)[2][0];
+        testPoly = testOccType.vertices[0].outer();
+        REQUIRE(testPoly.size()==5);
+
+        testOccType = (*vecOfOccTypes)[2][1];
+        testPoly = testOccType.vertices[0].outer();
+        REQUIRE(testPoly.size()==0);
+
+        testOccType = (*vecOfOccTypes)[2][2];
+        testPoly = testOccType.vertices[0].outer();
+        REQUIRE(testPoly.size()==0);
+
+        // sample velocity (change when movement prediction algos are changed)
+        testOccType = (*vecOfOccTypes)[6][1];
 	REQUIRE(abs(testOccType.minVelo - 9.0888998092651363) < epsilon);
 	REQUIRE(abs(testOccType.maxVelo - 15.776613776610166) < epsilon);
 
+
 	// test position at the end in occupancy from vehicle 2
 	vecOfOccTypes = std::get<1>(occupancyList[2]);
-	REQUIRE((*vecOfOccTypes).size() == 10);
-	REQUIRE((*vecOfOccTypes)[9].size() == 1);
 	testOccType = (*vecOfOccTypes)[9][0];
 	testPoly = testOccType.vertices[0].outer();
-	REQUIRE(testPoly.size() == 6);
 	// test one x and one y value
 	REQUIRE(abs(testPoly[0].x() - (-59.302355904073956)) < epsilon);
 	REQUIRE(abs(testPoly[5].y() - 11.66029444938567) < epsilon);

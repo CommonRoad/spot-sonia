@@ -18,7 +18,7 @@ endif()
 add_compile_options("-std=c++17" "-march=native" "-fomit-frame-pointer")
 add_compile_options(
     "$<$<CONFIG:RELEASE>:-O3>"
-    "$<$<CONFIG:DEBUG>:-DDEBUG;-Wall;-ggdb;-O0;-g3>"
+    "$<$<CONFIG:DEBUG>:-DDEBUG;-Wall;-ggdb;-Werror;-O0;-g3>"
 )
 if (CMAKE_BUILD_TYPE MATCHES "Release")
     message("Build configuration = RELEASE")

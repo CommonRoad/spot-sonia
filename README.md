@@ -2,15 +2,18 @@
 
 A tool for the set-based prediction of traffic participants. **This code is only for internal use in the Professorship Cyber-Physical Systems at the Technical University of Munich!** (A public version with license file will be released later.)
 
-The software is written in C++ and tested on Linux. An interface to Python 3 (via commonroad-io) and ROS is supported, where the latter also facilitates a visualization by RVIZ.
-The usage of [CLion](https://www.jetbrains.com/clion/) as IDE is strongly recommended. Project settings for CLion are included in this repository.
-
 This readme provides information on [how to get started](#1-geting-started) and for [development](#2-development). For further information, see the [Wiki](https://gitlab.lrz.de/cps/spot-cpp/wikis/home) (and especially the [FAQ](https://gitlab.lrz.de/cps/spot-cpp/wikis/FAQ)).
 You can build the doxygen documentation as described below.
 
 The tool SPOT is introduced in the paper *[M. Koschi and M. Althoff, SPOT: A tool for set-based prediction of traffic participants, in Proc. of the IEEE Intelligent Vehicles Symposium, 2017](http://mediatum.ub.tum.de/doc/1379612/918437.pdf)*. Further relevant publications can be accessed [here](https://www6.in.tum.de/people/markus-koschi-msc/).
 
+Note that this code has been mainly written by students. We are in the progress of improving its quality and updating it to modern C++.
+The MATLAB development of SPOT has been deprecated ([here is the archived repository](https://gitlab.lrz.de/cps/spot-matlab-bitbucket-archive)). The first C++ implementation based on the MATLAB version is [archived here](https://gitlab.lrz.de/cps/spot-cpp-bitbucket-archive).
+
 # 1. Getting Started
+
+The software is written in C++ and tested on Linux. An interface to Python 3 (via commonroad-io) and ROS is supported, where the latter also facilitates a visualization by RVIZ.
+The usage of [CLion](https://www.jetbrains.com/clion/) as IDE is strongly recommended. Project settings for CLion are included in this repository.
 
 ## Requirements
 
@@ -190,14 +193,13 @@ The branch `master` is always deployable. New features or fixes are developed in
 
 We want to improve the quality of this code by consistently using a good style, namely the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html).
 Clang-format is defined accordingly for this project and included in the repository.
+We also want to adhere to the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines).
 
 ### Using Assertions
 
-Assertions should only be used for the assumptions which the developer is sure about. 
-During development, developer can utilize assertions to provide himself/herself feedbacks and check the flows that should not be executed.
-Pre-conditions, post-conditions, and invariants can be checked with assert statements.
+Assertions should be used extensively to verify nontrivial properties that could be wrong if we made an error in our logic/implementation.
 
-Assertions are only for debug purposes. They are omitted in release build configuration. For runtime errors which the developer might expect, exceptions can be used.
+Use exceptions to handle invalid user input.
 
 ## Running the tests
 

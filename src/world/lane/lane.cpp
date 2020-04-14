@@ -328,7 +328,7 @@ void lane::calculateOptimalVelocityProfile() {
 /// \param os
 /// \param LaneToPrint
 /// \return
-/// Note: This function is not a member of the class vehicularLanlet, but only a friend
+/// Note: This function is not a member of the class vehicularLanelet, but only a friend
 std::ostream &operator<<(std::ostream &os, const lane &LaneToPrint) {
     os << "Print elements of Lane with ID: " << LaneToPrint.id << std::endl;
 

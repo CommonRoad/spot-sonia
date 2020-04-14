@@ -67,7 +67,7 @@ std::string vehicularLanelet::getAdjacentRightDir() const { return adjacentRight
 /// \param os
 /// \param vehicle
 /// \return
-/// Note: This function is not a member of the class vehicularLanlet, but only a friend
+/// Note: This function is not a member of the class vehicularLanelet, but only a friend
 std::ostream &operator<<(std::ostream &os, const vehicularLanelet &vehicle) {
     os << "Print elements of VehicularLanelet with ID: " << vehicle.getId() << std::endl;
     os << "Speed limit: " << vehicle.speedLimit << std::endl;

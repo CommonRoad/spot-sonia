@@ -53,9 +53,9 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
         $ source activate commonroad-py36
 
-4. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip:
+4. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip (use a version before 2020.1):
 
-        $ pip install commonroad-io
+        $ pip install 'commonroad-io<=2019.2'
 
 5. Compile the extension of spot:
 

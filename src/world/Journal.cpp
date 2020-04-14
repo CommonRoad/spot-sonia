@@ -6,6 +6,8 @@
 #include <iostream>
 #include <string>
 
+using std::lock_guard;
+
 Journal *Journal::journal = nullptr;
 
 /// \brief Getting static Journal instance
@@ -25,6 +27,7 @@ void Journal::clearLogsList() { logsList.clear(); }
 /// \param[in] Array index
 /// \returns String message
 std::string Journal::getLog(int index) {
+    lock_guard<std::mutex> lk(journalMutex);
     std::string log;
     try {
         log = logsList[index];
@@ -38,7 +41,7 @@ std::string Journal::getLog(int index) {
 /// \param[in] Log to be added
 /// \param[in] Show is set to be true if log wants to be printed. ('True' by default.)
 void Journal::addLog(const std::string &new_log, bool show) {
-    journalMutex.lock();
+    lock_guard<std::mutex> lk(journalMutex);
     if (loggingMode) {
         logsList.push_back(new_log);
 
@@ -47,7 +50,6 @@ void Journal::addLog(const std::string &new_log, bool show) {
             std::cout << new_log << std::endl;
         }
     }
-    journalMutex.unlock();
 }
 
 /// \brief Getting the log vector

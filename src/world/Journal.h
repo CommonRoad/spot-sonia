@@ -33,6 +33,9 @@ class Journal {
     bool checkLoggingMode();
 
   private:
+    // mutex for access to Journal
+    std::mutex journalMutex;
+
     // Constructor
     Journal() {
 #ifdef DEBUG_CONFIG
@@ -48,7 +51,6 @@ class Journal {
     static Journal *journal;
     std::vector<std::string> logsList;
     bool loggingMode{false};
-    std::mutex journalMutex;
 };
 
 #endif // SPOT_JOURNAL_H

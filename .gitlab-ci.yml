@@ -70,7 +70,7 @@ test-python:
   stage: test
   image: spotcpp/spotcmake
   script:
-    - python3 -m pip install commonroad-io pytest
+    - python3 -m pip install 'commonroad-io==2019.2' pytest
     - pytest src/unitTests/python_interface_test.py
   dependencies:
     - build-python

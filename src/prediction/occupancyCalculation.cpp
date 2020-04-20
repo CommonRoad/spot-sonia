@@ -5,6 +5,7 @@
 #include "../world/lanelets/lanelet_operations.h"
 #include "../world/lanelets/vehicularLanelet.h"
 #include <boost/math/tools/precision.hpp>
+#include <boost/range/adaptor/reversed.hpp>
 #include <chrono>
 #include <tgmath.h>
 
@@ -1636,8 +1637,8 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
                 polygon_temp.outer()[idx_poly] = point_type{it.x, it.y};
                 idx_poly++;
             }
-            for (auto it = lanelet_temp->getRightBorder().rbegin(); it != lanelet_temp->getRightBorder().rend(); ++it) {
-                polygon_temp.outer()[idx_poly] = point_type{(*it).x, (*it).y};
+            for (auto &it : boost::adaptors::reverse(lanelet_temp->getRightBorderVertices())) {
+                polygon_temp.outer()[idx_poly] = point_type{it.x, it.y};
                 idx_poly++;
             }
             polygon_temp.outer()[idx_poly] =

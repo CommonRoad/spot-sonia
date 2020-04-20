@@ -42,12 +42,12 @@ void track::constructOuterPolygon() {
     }
 }
 
-template <typename T> const inline bool track::applyIntersectionTesting(const T &intersecting) const {
+template <typename T> inline bool track::applyIntersectionTesting(const T &intersecting) const {
     return bg::intersects(intersecting, this->getBoundingBox()) &&
            bg::intersects(intersecting, this->getOuterPolygon());
 }
 
-const bool track::checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const {
+bool track::checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const {
     switch (intersection_flag) {
     case PARTIALLY_CONTAINED: {
         return this->applyIntersectionTesting(intersecting);
@@ -60,7 +60,7 @@ const bool track::checkIntersection(const polygon_type &intersecting, size_t int
     }
 }
 
-const bool track::checkIntersection(const point_type &point) const { return this->applyIntersectionTesting(point); }
+bool track::checkIntersection(const point_type &point) const { return this->applyIntersectionTesting(point); }
 std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
                                          std::pair<double, double> &validTrackOrientations) {
     double sameTrackOrientation = validTrackOrientations.first;

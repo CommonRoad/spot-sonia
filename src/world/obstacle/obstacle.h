@@ -87,9 +87,9 @@ class obstacle {
     double getTimeStamp() const;
     virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
-    const bool getUseShape() const;
+    bool getUseShape() const;
     const polygon_type getOccupancyPolygonShape();
-    const bool getIsStatic() const;
+    bool getIsStatic() const;
 
     virtual void updateInLane(std::vector<lane *> &lanes);
     virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);

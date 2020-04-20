@@ -12,8 +12,6 @@
 const size_t PARTIALLY_CONTAINED = 1;
 const size_t COMPLETELY_CONTAINED = 2;
 
-namespace bg = boost::geometry;
-
 class track {
 
   public:
@@ -40,8 +38,8 @@ class track {
 
     void constructOuterPolygon(); // construct outer shape from borders
 
-    const bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
-    const bool checkIntersection(const point_type &point) const;
+    bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
+    bool checkIntersection(const point_type &point) const;
 
   protected:
     size_t id;
@@ -49,7 +47,7 @@ class track {
     box boundingBox;           // Boost bounding box of the lanelet
     std::vector<vertice> centerVertices;
 
-    template <typename T> const inline bool applyIntersectionTesting(const T &intersecting) const;
+    template <typename T> inline bool applyIntersectionTesting(const T &intersecting) const;
 };
 /**
  * @brief      Determine whether an obstacle is in a lanelet using its orientation.

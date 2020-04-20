@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 2.8.12)
 project(spot)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/")
+set(CMAKE_CXX_STANDARD 17)
 
 # Set a default build type if none was specified
 set(default_build_type "Release")
@@ -18,7 +19,7 @@ endif()
 add_compile_options("-std=c++17" "-march=native" "-fomit-frame-pointer")
 add_compile_options(
     "$<$<CONFIG:RELEASE>:-O3>"
-    "$<$<CONFIG:DEBUG>:-DDEBUG;-Wall;-ggdb;-Werror;-O0;-g3>"
+    "$<$<CONFIG:DEBUG>:-DDEBUG;-Wall;-ggdb;-Werror;-Wignored-qualifiers;-O0;-g3>"
 )
 if (CMAKE_BUILD_TYPE MATCHES "Release")
     message("Build configuration = RELEASE")

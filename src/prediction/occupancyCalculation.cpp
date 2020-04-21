@@ -1,5 +1,4 @@
 #include "occupancyCalculation.h"
-
 #include "../world/EgoVehicle.h"
 #include "../world/Journal.h"
 #include "../world/lanelets/lanelet_operations.h"
@@ -792,10 +791,10 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
      */
     size_t limit = min(iLeftBorder_frontBound, iRightBorder_frontBound);
     size_t lanelet_idx = 0;
-    int vert_index = assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
+    int vert_index = assLanelets[lanelet_idx]->getLeftBorderVertices().size() - 1;
     while (vert_index < (int)limit && lanelet_idx < assLanelets.size() - 1) {
         lanelet_idx++;
-        vert_index += assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
+        vert_index += assLanelets[lanelet_idx]->getLeftBorderVertices().size() - 1;
     }
     if (std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
                   assLanelets[lanelet_idx]->getId()) == (*reachableLanelets_ids).end()) {
@@ -828,11 +827,11 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
     if (!closestReachable) {
 
         lanelet_idx = 0;
-        vert_index = assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
+        vert_index = assLanelets[lanelet_idx]->getLeftBorderVertices().size() - 1;
         size_t limit = std::max(iLeftBorder_finalBound, iRightBorder_finalBound);
         while (vert_index < (int)limit + 1 && lanelet_idx < assLanelets.size() - 1) {
             lanelet_idx++;
-            vert_index += assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
+            vert_index += assLanelets[lanelet_idx]->getLeftBorderVertices().size() - 1;
         }
 
         if (std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
@@ -846,8 +845,8 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
             iRightBorder_frontBound = vert_index;
 
             while (lanelet_idx >= 0) {
-                iLeftBorder_frontBound -= assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
-                iRightBorder_frontBound -= assLanelets[lanelet_idx]->getLeftBorder().size() - 1;
+                iLeftBorder_frontBound -= assLanelets[lanelet_idx]->getLeftBorderVertices().size() - 1;
+                iRightBorder_frontBound -= assLanelets[lanelet_idx]->getLeftBorderVertices().size() - 1;
                 if (std::find((*reachableLanelets_ids).begin(), (*reachableLanelets_ids).end(),
                               assLanelets[lanelet_idx - 1]->getId()) == (*reachableLanelets_ids).end()) {
                     break;
@@ -1544,9 +1543,9 @@ polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack
     std::vector<vertice> laneletBorder;
 
     if (left) {
-        laneletBorder = lanelet->getLeftBorder();
+        laneletBorder = lanelet->getLeftBorderVertices();
     } else {
-        laneletBorder = lanelet->getRightBorder();
+        laneletBorder = lanelet->getRightBorderVertices();
     }
 
     border_lineString.resize(laneletBorder.size());
@@ -1630,10 +1629,10 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
         // fix to avoid pointer of pointer (does not work with pybind)
         vehicularLanelet *lanelet_temp = lanelets[i];
         polygon_type polygon_temp;
-        if (!lanelet_temp->getLeftBorder().empty()) {
-            polygon_temp.outer().resize(lanelet_temp->getLeftBorder().size() * 2 + 1);
+        if (!lanelet_temp->getLeftBorderVertices().empty()) {
+            polygon_temp.outer().resize(lanelet_temp->getLeftBorderVertices().size() * 2 + 1);
             int idx_poly = 0;
-            for (auto &it : lanelet_temp->getLeftBorder()) {
+            for (auto &it : lanelet_temp->getLeftBorderVertices()) {
                 polygon_temp.outer()[idx_poly] = point_type{it.x, it.y};
                 idx_poly++;
             }
@@ -1642,7 +1641,7 @@ bool illegalOccupancy(std::vector<vehicularLanelet *> lanelets, std::vector<size
                 idx_poly++;
             }
             polygon_temp.outer()[idx_poly] =
-                point_type{lanelet_temp->getLeftBorder()[0].x, lanelet_temp->getLeftBorder()[0].y};
+                point_type{lanelet_temp->getLeftBorderVertices()[0].x, lanelet_temp->getLeftBorderVertices()[0].y};
         }
 
         if (boost::geometry::intersects(occ, polygon_temp)) {
@@ -2017,16 +2016,16 @@ vehicularLanelet *getClosestLaneletPedestrian(std::vector<vehicularLanelet *> &l
 
     if (inLanelet.empty()) {
         for (size_t j = 0; j < lanelets.size(); j++) {
-            for (size_t idx = 0; idx < lanelets[j]->getLeftBorder().size() - 1; idx++) {
-                pLambda =
-                    closestPointOnLine(lanelets[j]->getLeftBorder()[idx], lanelets[j]->getLeftBorder()[idx + 1], pos);
+            for (size_t idx = 0; idx < lanelets[j]->getLeftBorderVertices().size() - 1; idx++) {
+                pLambda = closestPointOnLine(lanelets[j]->getLeftBorderVertices()[idx],
+                                             lanelets[j]->getLeftBorderVertices()[idx + 1], pos);
                 cur_dist = std::sqrt(std::pow((pLambda.x - pos.x), 2.0) + std::pow((pLambda.y - pos.y), 2.0));
                 if (cur_dist < shortest_dist) {
                     shortest_dist = cur_dist;
                     closestLanelet = lanelets[j];
                 }
-                pLambda =
-                    closestPointOnLine(lanelets[j]->getRightBorder()[idx], lanelets[j]->getRightBorder()[idx + 1], pos);
+                pLambda = closestPointOnLine(lanelets[j]->getRightBorderVertices()[idx],
+                                             lanelets[j]->getRightBorderVertices()[idx + 1], pos);
                 cur_dist = std::sqrt(std::pow((pLambda.x - pos.x), 2.0) + std::pow((pLambda.y - pos.y), 2.0));
                 if (cur_dist < shortest_dist) {
                     shortest_dist = cur_dist;
@@ -2041,12 +2040,12 @@ vehicularLanelet *getClosestLaneletPedestrian(std::vector<vehicularLanelet *> &l
             bool init = true;
 
             for (size_t lanelet_iter = 0; lanelet_iter < inLanelet.size(); lanelet_iter++) {
-                if (inLanelet[lanelet_iter]->getRightBorder().size() > 2) {
+                if (inLanelet[lanelet_iter]->getRightBorderVertices().size() > 2) {
                     double curvature = curvatureOfPoints(
-                        inLanelet[lanelet_iter]->getRightBorder().front(),
+                        inLanelet[lanelet_iter]->getRightBorderVertices().front(),
                         inLanelet[lanelet_iter]
-                            ->getRightBorder()[inLanelet[lanelet_iter]->getRightBorder().size() / 2.0],
-                        inLanelet[lanelet_iter]->getRightBorder().back());
+                            ->getRightBorderVertices()[inLanelet[lanelet_iter]->getRightBorderVertices().size() / 2.0],
+                        inLanelet[lanelet_iter]->getRightBorderVertices().back());
                     if (curvature < min_curvature || init) {
                         min_curvature = curvature;
                         init = false;
@@ -2061,15 +2060,15 @@ vehicularLanelet *getClosestLaneletPedestrian(std::vector<vehicularLanelet *> &l
         } else {
             closestLanelet = inLanelet.front();
 
-            for (size_t idx = 0; idx < closestLanelet->getLeftBorder().size() - 1; idx++) {
-                pLambda = closestPointOnLine(closestLanelet->getLeftBorder()[idx],
-                                             closestLanelet->getLeftBorder()[idx + 1], pos);
+            for (size_t idx = 0; idx < closestLanelet->getLeftBorderVertices().size() - 1; idx++) {
+                pLambda = closestPointOnLine(closestLanelet->getLeftBorderVertices()[idx],
+                                             closestLanelet->getLeftBorderVertices()[idx + 1], pos);
                 cur_dist = std::sqrt(std::pow((pLambda.x - pos.x), 2.0) + std::pow((pLambda.y - pos.y), 2.0));
                 if (cur_dist < shortest_dist) {
                     shortest_dist = cur_dist;
                 }
-                pLambda = closestPointOnLine(closestLanelet->getRightBorder()[idx],
-                                             closestLanelet->getRightBorder()[idx + 1], pos);
+                pLambda = closestPointOnLine(closestLanelet->getRightBorderVertices()[idx],
+                                             closestLanelet->getRightBorderVertices()[idx + 1], pos);
                 cur_dist = std::sqrt(std::pow((pLambda.x - pos.x), 2.0) + std::pow((pLambda.y - pos.y), 2.0));
                 if (cur_dist < shortest_dist) {
                     shortest_dist = cur_dist;

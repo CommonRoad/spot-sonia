@@ -103,21 +103,21 @@ std::ostream &operator<<(std::ostream &os, const vehicularLanelet &vehicle) {
     //-----------------------------------------------------------
     os << std::endl;
     os << "Left Border vertices [x  -  y]:" << std::endl;
-    std::vector<vertice> tempLeftBorder = vehicle.getLeftBorder();
+    const std::vector<vertice> &tempLeftBorder = vehicle.getLeftBorderVertices();
     for (std::size_t i = 0; i < tempLeftBorder.size(); ++i) {
         os << i + 1 << "-th vertice: " << tempLeftBorder.at(i).x << "  -  " << tempLeftBorder.at(i).y << std::endl;
     }
     os << std::endl;
 
     os << "Right Border vertices [x  -  y]:" << std::endl;
-    std::vector<vertice> tempRightBorder = vehicle.getRightBorder();
+    const std::vector<vertice> &tempRightBorder = vehicle.getRightBorderVertices();
     for (std::size_t i = 0; i < tempRightBorder.size(); ++i) {
         os << i + 1 << "-th vertice: " << tempRightBorder.at(i).x << "  -  " << tempRightBorder.at(i).y << std::endl;
     }
     os << std::endl;
 
     os << "Center vertices [x  -  y]:" << std::endl;
-    std::vector<vertice> tempCenter = vehicle.getCenter();
+    const std::vector<vertice> &tempCenter = vehicle.getCenterVertices();
     for (std::size_t i = 0; i < tempCenter.size(); ++i) {
         os << i + 1 << "-th vertice: " << tempCenter.at(i).x << "  -  " << tempCenter.at(i).y << std::endl;
     }
@@ -174,12 +174,12 @@ vertice vehicularLanelet::getClosestVertice(std::string direction, vertice pos) 
 
     if (direction == "right") {
         adj1 = getAdjacentRight();
-        adj1_border = getRightBorder();
-        adj2_border = getLeftBorder();
+        adj1_border = getRightBorderVertices();
+        adj2_border = getLeftBorderVertices();
     } else {
         adj1 = getAdjacentLeft();
-        adj1_border = getLeftBorder();
-        adj2_border = getRightBorder();
+        adj1_border = getLeftBorderVertices();
+        adj2_border = getRightBorderVertices();
     }
 
     if (adj1.size() == 0) {

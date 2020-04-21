@@ -9,8 +9,6 @@
 #include "../../auxiliaryDefs/structs.h"
 #include <algorithm>
 
-const size_t PARTIALLY_CONTAINED = 1;
-const size_t COMPLETELY_CONTAINED = 2;
 
 class track {
 

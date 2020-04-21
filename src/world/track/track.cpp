@@ -1,6 +1,7 @@
 #include "track.h"
 #include "../../auxiliaryDefs/config.h"
 #include <boost/geometry/algorithms/intersects.hpp>
+#include <boost/range/adaptor/reversed.hpp>
 #include <iterator>
 #include <optional>
 
@@ -28,8 +29,8 @@ void track::constructOuterPolygon() {
             polygon.outer()[idx] = point_type{it.x, it.y};
             idx++;
         }
-        for (auto it = rightBorderTemp.rbegin(); it != rightBorderTemp.rend(); ++it) {
-            polygon.outer()[idx] = point_type{(*it).x, (*it).y};
+        for (auto &it : boost::adaptors::reverse(rightBorderTemp)) {
+            polygon.outer()[idx] = point_type{it.x, it.y};
             idx++;
         }
         polygon.outer().back() = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};

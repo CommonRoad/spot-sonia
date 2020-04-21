@@ -2,9 +2,11 @@
 
 #include "../../auxiliaryDefs/structs.h"
 #include "boost/geometry.hpp"
-#include "track.h"
 
 namespace bg = boost::geometry;
+
+const size_t PARTIALLY_CONTAINED = 1;
+const size_t COMPLETELY_CONTAINED = 2;
 
 template <typename _T_ptr>
 std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon_type &polygonShape) {

@@ -48,11 +48,9 @@ void lanelet::createCenterVertices() {
     }
 }
 
-std::vector<vertice> lanelet::getLeftBorder() const { return leftBorder; }
-
-std::vector<vertice> lanelet::getRightBorder() const { return rightBorder; }
-
-std::vector<vertice> lanelet::getCenter() const { return centerVertices; }
+std::vector<vertice> lanelet::getLeftBorderVerticesDirect() const { return leftBorder; }
+std::vector<vertice> lanelet::getRightBorderVerticesDirect() const { return rightBorder; }
+std::vector<vertice> lanelet::getCenterVerticesDirect() const { return centerVertices; }
 
 const std::vector<vertice> &lanelet::getCenterVertices() const { return centerVertices; }
 const std::vector<vertice> &lanelet::getLeftBorderVertices() const { return leftBorder; }

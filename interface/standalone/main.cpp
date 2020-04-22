@@ -25,6 +25,7 @@ int main(int argc, char **argv) {
     Journal::getJournal()->setLoggingMode(true);
      */
     float timeStep;
+    int num_threads;
 
     std::string xmlFileName, xmlFilePath;
     try {
@@ -34,7 +35,8 @@ int main(int argc, char **argv) {
             "timestep,s", po::value<float>(&timeStep)->default_value(0.1), "set time step for prediction")(
             "input-file",
             po::value<std::string>(&xmlFilePath)->default_value("unittest_data/DEU_Muc-3_1_T-1.xml")->required(),
-            "Input file to run SPOT on");
+            "Input file to run SPOT on")("threads,t", po::value<int>(&num_threads)->default_value(4),
+                                         "set number of threads to run with");
         po::positional_options_description p;
         p.add("input-file", -1);
 
@@ -59,6 +61,7 @@ int main(int argc, char **argv) {
 
     std::cout << "[*] Using file " << xmlFilePath << std::endl;
     std::cout << "[*] Using timestep: " << timeStep << std::endl;
+    std::cout << "[*] Using that many threads: " << num_threads << std::endl;
 
     timeStruct timeHorizon{0.0, timeStep, 1.0};
 
@@ -82,7 +85,7 @@ int main(int argc, char **argv) {
     }
 
     returnValue = SpotInterface->triggerOccupancyPrediction(ScenarioID, timeHorizon.startingTime, timeHorizon.timeStep,
-                                                            timeHorizon.ending, 2);
+                                                            timeHorizon.ending, num_threads);
     if (returnValue) {
         std::cout << "Prediction of Scenario terminated with error: " << returnValue << std::endl;
         return 2;

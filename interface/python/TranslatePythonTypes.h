@@ -21,7 +21,7 @@ namespace py = pybind11;
 namespace TranslatePythonTypes {
 
 // Fill the C++ vector with translated commonroad lanelets
-void convertLanletes(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);
+void convertLanelets(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);
 
 // Set the pointers from lanelets (Commonroad has them only as integer values with IDs)
 void setLaneletPointer(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);

@@ -26,8 +26,8 @@ void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray,
         marker.color.b = 1.0f;
         marker.color.a = 1.0;
 
-        std::vector<vertice> leftBoundary = (*lanelets)[i]->getLeftBorder();
-        std::vector<vertice> rightBoundary = (*lanelets)[i]->getRightBorder();
+        const std::vector<vertice> &leftBoundary = (*lanelets)[i]->getLeftBorderVertices();
+        const std::vector<vertice> &rightBoundary = (*lanelets)[i]->getRightBorderVertices();
 
         for (size_t idx_3 = 0; idx_3 < leftBoundary.size(); idx_3++) {
             geometry_msgs::Point tmp_p;

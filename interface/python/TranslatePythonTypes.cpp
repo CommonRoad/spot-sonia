@@ -11,7 +11,7 @@
 /// \param[in] py_lanelets = Commonroad version of lanelets
 /// \param[in] LaneletContainer = Container for SPOT version of lanelets (is filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-void TranslatePythonTypes::convertLanletes(const py::list &py_lanelets,
+void TranslatePythonTypes::convertLanelets(const py::list &py_lanelets,
                                            std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer) {
     // todo add checks if LaneletContainer is unused
 
@@ -113,7 +113,7 @@ void TranslatePythonTypes::convertLanletes(const py::list &py_lanelets,
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief This function adds the predecessor and sucessor lanelet pointers to the laneletObjects
 ///
-///     This function should only be called by TranslatePythonTypes::convertLanletes() and is only meant to outsource
+///     This function should only be called by TranslatePythonTypes::convertLanelets() and is only meant to outsource
 ///     some of the code.
 ///     It is always assumed, that the LaneletContainer is already initialized (holds all the lanelets).
 ///     Thus this function only assigns the pointer values to predecessor/sucessor

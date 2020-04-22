@@ -24,14 +24,14 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
     }
 
     std::vector<vertice> temp = specificLane->getLeftBorderVertices();
-    for (size_t i = 1; i < curLanelet->getLeftBorder().size(); i++) {
-        temp.push_back(curLanelet->getLeftBorder()[i]);
+    for (size_t i = 1; i < curLanelet->getLeftBorderVertices().size(); i++) {
+        temp.push_back(curLanelet->getLeftBorderVertices()[i]);
     }
     specificLane->setLeftBorderVertices(temp);
 
     temp = specificLane->getRightBorderVertices();
-    for (size_t i = 1; i < curLanelet->getRightBorder().size(); i++) {
-        temp.push_back(curLanelet->getRightBorder()[i]);
+    for (size_t i = 1; i < curLanelet->getRightBorderVertices().size(); i++) {
+        temp.push_back(curLanelet->getRightBorderVertices()[i]);
     }
     // temp.insert(temp.end(), curvehicularLanelet->getRightBorder().begin(),
     // curvehicularLanelet->getRightBorder().end());
@@ -48,7 +48,7 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
         tempSpeed.push_back(curLanelet->getSpeedLimit());
     }
 
-    std::vector<double> curVector(curLanelet->getLeftBorder().size() - 1, curLanelet->getSpeedLimit());
+    std::vector<double> curVector(curLanelet->getLeftBorderVertices().size() - 1, curLanelet->getSpeedLimit());
     tempSpeed.insert(tempSpeed.end(), curVector.begin(), curVector.end());
     specificLane->setSpeedLimit(tempSpeed);
     for (size_t m = 1; m < curLanelet->getCenterVertices().size(); m++) {
@@ -83,9 +83,9 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
             tempAssLanelets.emplace_back(specificLane->getAssLanelets().front());
             aLane.setAssemblingLanelets(tempAssLanelets);
 
-            aLane.setLeftBorderVertices(specificLane->getAssLanelets().front()->getLeftBorder());
-            aLane.setRightBorderVertices(specificLane->getAssLanelets().front()->getRightBorder());
-            std::vector<double> lim(specificLane->getAssLanelets().front()->getLeftBorder().size(),
+            aLane.setLeftBorderVertices(specificLane->getAssLanelets().front()->getLeftBorderVertices());
+            aLane.setRightBorderVertices(specificLane->getAssLanelets().front()->getRightBorderVertices());
+            std::vector<double> lim(specificLane->getAssLanelets().front()->getLeftBorderVertices().size(),
                                     specificLane->getAssLanelets().front()->getSpeedLimit());
             aLane.setSpeedLimit(lim);
             aLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenterVertices());
@@ -95,13 +95,13 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
             while ((*laneList).back().getAssLanelets().back()->getId() != curLanelet->getId()) {
                 (*laneList).back().addAssemblingLanelet((*laneList)[k - 1].getAssLanelets()[p]);
                 std::vector<vertice> temp = (*laneList).back().getLeftBorderVertices();
-                for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getLeftBorder().size(); i++) {
-                    temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorder()[i]);
+                for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices().size(); i++) {
+                    temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices()[i]);
                 }
                 (*laneList).back().setLeftBorderVertices(temp);
                 temp = (*laneList).back().getRightBorderVertices();
-                for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getRightBorder().size(); i++) {
-                    temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getRightBorder()[i]);
+                for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getRightBorderVertices().size(); i++) {
+                    temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getRightBorderVertices()[i]);
                 }
                 (*laneList).back().setRightBorderVertices(temp);
                 std::vector<double> tempSp = (*laneList).back().getSpeedLimit();
@@ -112,7 +112,7 @@ void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *
                 } else {
                     tempSp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
                 }
-                std::vector<double> currVector((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorder().size() - 1,
+                std::vector<double> currVector((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices().size() - 1,
                                                (*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
                 tempSp.insert(tempSp.end(), currVector.begin(), currVector.end());
                 (*laneList).back().setSpeedLimit(tempSp);

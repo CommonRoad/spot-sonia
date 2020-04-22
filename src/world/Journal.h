@@ -12,6 +12,7 @@
 #ifndef SPOT_JOURNAL_H
 #define SPOT_JOURNAL_H
 
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -32,6 +33,9 @@ class Journal {
     bool checkLoggingMode();
 
   private:
+    // mutex for access to Journal
+    std::mutex journalMutex;
+
     // Constructor
     Journal() {
 #ifdef DEBUG_CONFIG

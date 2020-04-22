@@ -69,11 +69,11 @@ void Scenario::createLanesFromLanelets() {
     for (auto itv = firstLanelets.begin(); itv != firstLanelets.end(); itv++) {
         // set the vehicularLanelet properties of the ith first vehicularLanelet into the list
         std::shared_ptr<lane> tempLaneObject = std::make_shared<lane>();
-        tempLaneObject->setLeftBorderVertices((*itv)->getLeftBorder());
-        tempLaneObject->setRightBorderVertices((*itv)->getRightBorder());
+        tempLaneObject->setLeftBorderVertices((*itv)->getLeftBorderVertices());
+        tempLaneObject->setRightBorderVertices((*itv)->getRightBorderVertices());
         tempLaneObject->setAssemblingLanelets(std::vector<vehicularLanelet *>{(*itv)});
         // set speed limit for each lane in m/s at each vertice
-        std::vector<double> speedLim((*itv)->getLeftBorder().size(), (*itv)->getSpeedLimit());
+        std::vector<double> speedLim((*itv)->getLeftBorderVertices().size(), (*itv)->getSpeedLimit());
         tempLaneObject->setSpeedLimit(speedLim);
         tempLaneObject->setCenterVertices((*itv)->getCenterVertices());
 
@@ -112,11 +112,11 @@ void Scenario::createLanesFromLanelets() {
                         LaneList.at(LaneIndex)->addAssemblingLanelet(LastInLane.at(k));
                         // Move the vertice information to lane instance (note, that the first vertice should be and
                         // is ignored (shares it with previous lanelet)
-                        LaneList.at(LaneIndex)->addLeftBorderVertices(std::move(LastInLane.at(k)->getLeftBorder()));
-                        LaneList.at(LaneIndex)->addRightBorderVertices(std::move(LastInLane.at(k)->getRightBorder()));
-                        LaneList.at(LaneIndex)->addCenterVertices(std::move(LastInLane.at(k)->getCenter()));
+                        LaneList.at(LaneIndex)->addLeftBorderVertices(LastInLane.at(k)->getLeftBorderVerticesDirect());
+                        LaneList.at(LaneIndex)->addRightBorderVertices(LastInLane.at(k)->getRightBorderVerticesDirect());
+                        LaneList.at(LaneIndex)->addCenterVertices(LastInLane.at(k)->getCenterVerticesDirect());
 
-                        std::vector<double> speedlim(LastInLane.at(k)->getLeftBorder().size() - 1,
+                        std::vector<double> speedlim(LastInLane.at(k)->getLeftBorderVertices().size() - 1,
                                                      LastInLane.at(k)->getSpeedLimit());
                         LaneList.at(LaneIndex)->addSpeedLimit(std::move(speedlim));
                     }
@@ -130,11 +130,11 @@ void Scenario::createLanesFromLanelets() {
                     tempLaneObject->addAssemblingLanelet(LastInLane.at(k));
                     // Move the vertice information to lane instance (note, that the first vertice should be and
                     // is ignored (shares it with previous lanelet)
-                    tempLaneObject->addLeftBorderVertices(std::move(LastInLane.at(k)->getLeftBorder()));
-                    tempLaneObject->addRightBorderVertices(std::move(LastInLane.at(k)->getRightBorder()));
-                    tempLaneObject->addCenterVertices(std::move(LastInLane.at(k)->getCenter()));
+                    tempLaneObject->addLeftBorderVertices(LastInLane.at(k)->getLeftBorderVerticesDirect());
+                    tempLaneObject->addRightBorderVertices(LastInLane.at(k)->getRightBorderVerticesDirect());
+                    tempLaneObject->addCenterVertices(LastInLane.at(k)->getCenterVerticesDirect());
 
-                    std::vector<double> speedlim(LastInLane.at(k)->getLeftBorder().size() - 1,
+                    std::vector<double> speedlim(LastInLane.at(k)->getLeftBorderVertices().size() - 1,
                                                  LastInLane.at(k)->getSpeedLimit());
                     LaneList.at(LaneIndex)->addSpeedLimit(std::move(speedlim));
 
@@ -153,7 +153,7 @@ void Scenario::createLanesFromLanelets() {
     }
 }
 
-std::shared_ptr<obstacle> Scenario::findObstacleById(const int &Id) {
+std::shared_ptr<obstacle> Scenario::findObstacleById(const size_t &Id) {
     for (auto obstacle : Scenario::ObstacleList) {
         if (obstacle->getId() == Id) {
             return obstacle;
@@ -403,16 +403,16 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-	vehicle *egoVehicleObj  = &(EgoCar->getVehicleObj());
+    vehicle *egoVehicleObj = &(EgoCar->getVehicleObj());
 
     // add phantom obstacles to scenario
     if (Scenario::FieldOfView) {
         mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
         EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
         std::vector<obstacle *> phantomObstacles;
-        phantomObstacles =
-            Scenario::createPhantomObstacles(TempLaneletlist, vertice{egoVehicleObj->getXpos(), egoVehicleObj->getYpos()},
-                                             egoVehicleObj->getOrientation(), &egoPolygonM1[0]);
+        phantomObstacles = Scenario::createPhantomObstacles(TempLaneletlist,
+                                                            vertice{egoVehicleObj->getXpos(), egoVehicleObj->getYpos()},
+                                                            egoVehicleObj->getOrientation(), &egoPolygonM1[0]);
         std::cout << "Created " << phantomObstacles.size() << " phantom obstacles" << std::endl;
         for (auto &phantomObstacle : phantomObstacles) {
             ObstacleList.emplace_back(phantomObstacle);  // TODO: is this a shared_ptr?
@@ -601,9 +601,9 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
         // add left bound vertices
         pugi::xml_node leftBound = curLanelet.append_child("leftBound");
-        for (size_t j = 0; j < VehLaneletList[i]->getLeftBorder().size(); j++) {
+        for (size_t j = 0; j < VehLaneletList[i]->getLeftBorderVertices().size(); j++) {
             pugi::xml_node point = leftBound.append_child("point");
-            vertice curVertice = VehLaneletList[i]->getLeftBorder()[j];
+            vertice curVertice = VehLaneletList[i]->getLeftBorderVertices()[j];
             pugi::xml_node x = point.append_child("x");
             x.append_child(pugi::node_pcdata).set_value(ToString(curVertice.x).c_str());
             pugi::xml_node y = point.append_child("y");
@@ -612,9 +612,9 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
         // add right bound vertices
         pugi::xml_node rightBound = curLanelet.append_child("rightBound");
-        for (size_t j = 0; j < VehLaneletList[i]->getRightBorder().size(); j++) {
+        for (size_t j = 0; j < VehLaneletList[i]->getRightBorderVertices().size(); j++) {
             pugi::xml_node point = rightBound.append_child("point");
-            vertice curVertice = VehLaneletList[i]->getRightBorder()[j];
+            vertice curVertice = VehLaneletList[i]->getRightBorderVertices()[j];
             pugi::xml_node x = point.append_child("x");
             x.append_child(pugi::node_pcdata).set_value(ToString(curVertice.x).c_str());
             pugi::xml_node y = point.append_child("y");

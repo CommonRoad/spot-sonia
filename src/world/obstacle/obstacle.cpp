@@ -177,7 +177,7 @@ std::vector<vehicularLanelet *> obstacle::getInLanelets() const { return inLanel
 
 std::vector<trajLane> obstacle::getTrajectory() const { return std::vector<trajLane>{}; }
 
-const bool obstacle::getUseShape() const { return useShape; }
+bool obstacle::getUseShape() const { return useShape; }
 
 const std::vector<std::vector<occTypes>> &obstacle::getOccupancyMatrix() const { return occupancyMatrix; }
 
@@ -291,7 +291,7 @@ void obstacle::setIsStatic(const bool isStatic) {
     }
 }
 
-const bool obstacle::getIsStatic() const { return isStatic; }
+bool obstacle::getIsStatic() const { return isStatic; }
 
 void obstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                     timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) {

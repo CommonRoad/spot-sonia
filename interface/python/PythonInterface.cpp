@@ -58,7 +58,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
     // todo Possible to give parameters as const? (as c++ shouldn't change the python side)
 
     // todo With addition of pedestrianLanelets later on:
-    // todo Clarify whether this should be a vector regular Lanlet pointers or if both types are seperated
+    // todo Clarify whether this should be a vector regular Lanelet pointers or if both types are seperated
     // todo This has implications on e.g. addPredecessor (currently only available in derived class VehicularLanelet)
     //------------------------------- Creating lanelets  -------------------------------
     // how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
@@ -69,7 +69,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
     tempLaneletContainer.clear();
     tempLaneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
     // tempLaneletContainer will be filled with the converted lanelets from the python list
-    TranslatePythonTypes::convertLanletes(py_lanelets, tempLaneletContainer); // outsourced function
+    TranslatePythonTypes::convertLanelets(py_lanelets, tempLaneletContainer); // outsourced function
 
     //------------------------------- Lane creation  -------------------------------
     // Lanes are now created when constructing the scenario from transfered lanelets (by private member function)
@@ -199,9 +199,9 @@ py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, p
     }
 
     // Get occupancy prediction results
-    // getOccupcancyList gathers the different predictions from the single obstacles in one container
+    // getOccupancyList gathers the different predictions from the single obstacles in one container
     std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> OccupancyList(
-        SpotInterface->getOccupcancyList(ScenarioID));
+        SpotInterface->getOccupancyList(ScenarioID));
     if (OccupancyList.empty()) {
         // ID was not found
         return pyPredictionList; // Return empty list

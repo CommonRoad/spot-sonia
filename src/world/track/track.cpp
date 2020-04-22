@@ -1,6 +1,8 @@
 #include "track.h"
 #include "../../auxiliaryDefs/config.h"
-#include <boost/geometry/algorithms/detail/intersects/interface.hpp>
+#include <boost/geometry/algorithms/intersects.hpp>
+#include <boost/range/adaptor/reversed.hpp>
+#include <iterator>
 #include <optional>
 
 namespace bg = boost::geometry;
@@ -19,16 +21,16 @@ void track::constructOuterPolygon() {
 
     if (!leftBorderTemp.empty()) {
 
-        ssize_t i, idx = 0;
+        size_t idx = 0;
         polygon_type polygon;
         polygon.outer().resize(leftBorderTemp.size() + rightBorderTemp.size() + 1);
 
-        for (i = 0; i < leftBorderTemp.size(); i++) {
-            polygon.outer()[idx] = point_type{leftBorderTemp[i].x, leftBorderTemp[i].y};
+        for (auto &it : leftBorderTemp) {
+            polygon.outer()[idx] = point_type{it.x, it.y};
             idx++;
         }
-        for (i = rightBorderTemp.size() - 1; i >= 0; i--) {
-            polygon.outer()[idx] = point_type{rightBorderTemp[i].x, rightBorderTemp[i].y};
+        for (auto &it : boost::adaptors::reverse(rightBorderTemp)) {
+            polygon.outer()[idx] = point_type{it.x, it.y};
             idx++;
         }
         polygon.outer().back() = point_type{leftBorderTemp[0].x, leftBorderTemp[0].y};
@@ -41,12 +43,12 @@ void track::constructOuterPolygon() {
     }
 }
 
-template <typename T> const inline bool track::applyIntersectionTesting(const T &intersecting) const {
+template <typename T> inline bool track::applyIntersectionTesting(const T &intersecting) const {
     return bg::intersects(intersecting, this->getBoundingBox()) &&
            bg::intersects(intersecting, this->getOuterPolygon());
 }
 
-const bool track::checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const {
+bool track::checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const {
     switch (intersection_flag) {
     case PARTIALLY_CONTAINED: {
         return this->applyIntersectionTesting(intersecting);
@@ -59,7 +61,7 @@ const bool track::checkIntersection(const polygon_type &intersecting, size_t int
     }
 }
 
-const bool track::checkIntersection(const point_type &point) const { return this->applyIntersectionTesting(point); }
+bool track::checkIntersection(const point_type &point) const { return this->applyIntersectionTesting(point); }
 std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
                                          std::pair<double, double> &validTrackOrientations) {
     double sameTrackOrientation = validTrackOrientations.first;

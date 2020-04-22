@@ -24,9 +24,9 @@ class lanelet : public track {
     void addRightVertice(const vertice right);
     void addCenterVertice(const vertice center);
     // Takes lvalue and copies the vectors --> obsolete?
-    virtual void setLeftBorderVertices(const std::vector<vertice> &leftBorderVertices);
-    virtual void setRightBorderVertices(const std::vector<vertice> &rightBorderVertices);
-    virtual void setCenterVertices(const std::vector<vertice> &center);
+    void setLeftBorderVertices(const std::vector<vertice> &leftBorderVertices) override;
+    void setRightBorderVertices(const std::vector<vertice> &rightBorderVertices) override;
+    void setCenterVertices(const std::vector<vertice> &center) override;
 
     // Takes rvalue and moves the data
     void moveLeftBorder(std::vector<vertice> &&leftBorderVertices);
@@ -37,12 +37,13 @@ class lanelet : public track {
     /*
      * getter functions
      */
-    std::vector<vertice> getLeftBorder() const;
-    std::vector<vertice> getRightBorder() const;
-    std::vector<vertice> getCenter() const;
-    const std::vector<vertice> &getCenterVertices() const;
-    virtual const std::vector<vertice> &getLeftBorderVertices() const;
-    virtual const std::vector<vertice> &getRightBorderVertices() const;
+    std::vector<vertice> getLeftBorderVerticesDirect() const;
+    std::vector<vertice> getRightBorderVerticesDirect() const;
+    std::vector<vertice> getCenterVerticesDirect() const;
+
+    const std::vector<vertice> &getCenterVertices() const override;
+    const std::vector<vertice> &getLeftBorderVertices() const override;
+    const std::vector<vertice> &getRightBorderVertices() const override;
 
   private:
     std::vector<vertice> leftBorder;  // vertices of left border

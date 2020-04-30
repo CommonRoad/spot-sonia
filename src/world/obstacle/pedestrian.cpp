@@ -11,6 +11,8 @@ boost::geometry::strategy::buffer::end_round end_strategy;
 boost::geometry::strategy::buffer::point_circle point_strategy;
 boost::geometry::strategy::buffer::side_straight side_strategy;
 
+using boost::geometry::get;
+
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Update a specific property of this pedestrian.
 ///

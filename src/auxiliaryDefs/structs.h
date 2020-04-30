@@ -10,7 +10,6 @@
 
 typedef boost::geometry::model::d2::point_xy<double> point_type;
 typedef boost::geometry::model::polygon<point_type> polygon_type;
-using boost::geometry::get;
 typedef boost::geometry::model::multi_polygon<polygon_type> mpolygon_t;
 typedef boost::geometry::model::linestring<point_type> linestring_t;
 typedef boost::geometry::model::box<point_type> box;

@@ -8,6 +8,8 @@
 #include <chrono>
 #include <tgmath.h>
 
+using boost::geometry::get;
+
 #define min(a, b)                                                                                                      \
     ({                                                                                                                 \
         __typeof__(a) _a = (a);                                                                                        \

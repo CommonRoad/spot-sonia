@@ -11,7 +11,7 @@ double EgoVehicle::getAcomfortMin() const { return a_comfort_min; }
 
 vehicularLanelet *EgoVehicle::getInLanelet() { return inLanelet; }
 
-std::vector<trajLane> EgoVehicle::getTrajectory() const { return trajectory; }
+const std::vector<trajLane> &EgoVehicle::getTrajectory() const { return trajectory; }
 
 double EgoVehicle::getDistRearAxisRear() const { return dist_rearAxis_rear; }
 
@@ -76,49 +76,6 @@ uint8_t EgoVehicle::updateProperty(const std::string &name, const std::variant<b
         }
     }
     return 0;
-}
-
-void EgoVehicle::lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets) {
-    vehicleObj.getInLane().clear();
-    std::vector<vehicularLanelet *> laneletsAtObjPosition;
-    laneletsAtObjPosition = findTracksByPosition(lanelets, vehicleObj.getXpos(), vehicleObj.getYpos());
-    vertice temp;
-    temp.x = vehicleObj.getXpos();
-    temp.y = vehicleObj.getYpos();
-
-    size_t i, j;
-
-    /*
-     * assume that a traffic participant is only in a lane, if its
-     * orientation differs less than +- pi/5 from the lane orientation
-     */
-    vehicularLanelet *lanelet_of_position = NULL;
-    double min_diff = 99999;
-    std::pair<double, double> validTrackOrientation = config::getValidTrackOrientations();
-
-    for (i = 0; i < laneletsAtObjPosition.size(); i++) {
-        double laneletOrientation = calcAngleOfVerticesAtPosition(laneletsAtObjPosition[i]->getCenterVertices(), temp);
-        auto orientationToLanelet = orientationToTrack(vehicleObj.getOrientation(), laneletOrientation,
-                                                       vehicleObj.getOrientationError(), validTrackOrientation);
-
-        if (orientationToLanelet) {
-            std::vector<lane *> lanes_of_pos = findLaneByLanelet(lanes, laneletsAtObjPosition[i]->getId());
-            for (j = 0; j < lanes_of_pos.size(); j++) {
-                vehicleObj.addInLane(lanes_of_pos[j]);
-            }
-            double diff = std::abs(orientationToLanelet.value());
-            if (diff < min_diff) {
-                lanelet_of_position = laneletsAtObjPosition[i];
-                min_diff = diff;
-            }
-        }
-    }
-
-    if (lanelet_of_position != NULL) {
-        this->setInLanelet(lanelet_of_position);
-    } else {
-        this->setInLanelet(NULL);
-    }
 }
 
 void EgoVehicle::calcTrajectory(timeStruct timeInterval) {

@@ -171,11 +171,9 @@ double obstacle::getOrientationError() const { return orientation_error; }
 
 double obstacle::getTimeStamp() const { return timeStamp; }
 
-std::vector<lane *> obstacle::getInLane() const { return inLane; }
+const std::vector<lane *> &obstacle::getInLane() const { return inLane; }
 
-std::vector<vehicularLanelet *> obstacle::getInLanelets() const { return inLanelets; }
-
-std::vector<trajLane> obstacle::getTrajectory() const { return std::vector<trajLane>{}; }
+const std::vector<vehicularLanelet *> &obstacle::getInLanelets() const { return inLanelets; }
 
 bool obstacle::getUseShape() const { return useShape; }
 

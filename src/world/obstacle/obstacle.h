@@ -79,13 +79,12 @@ class obstacle {
     double getYpos() const;
     double getOrientation() const;
     double getOrientationError() const;
-    std::vector<lane *> getInLane() const;
-    std::vector<vehicularLanelet *> getInLanelets() const;
+    const std::vector<lane *> &getInLane() const;
+    const std::vector<vehicularLanelet *> &getInLanelets() const;
     const std::vector<std::vector<occTypes>> &getOccupancyMatrix() const;
     const std::vector<std::vector<occTypes>> *getOccupancyMatrixPtr();
     size_t getOccType() const;
     double getTimeStamp() const;
-    virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
     bool getUseShape() const;
     const polygon_type getOccupancyPolygonShape();

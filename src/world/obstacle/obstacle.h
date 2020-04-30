@@ -159,7 +159,7 @@ class obstacle {
      *
      * @return     All the tracks the obstacle is positioned in (determined by shape or only 2D point).
      */
-    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks);
+    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(const std::vector<_T_ptr> &tracks);
 
     /**
      * @brief      Find all tracks the obstacle is part of.
@@ -172,7 +172,7 @@ class obstacle {
      *
      * @return     All the tracks the obstacle is part of.
      */
-    template <typename _T_ptr> std::vector<_T_ptr> getInTracks(std::vector<_T_ptr> &tracks);
+    template <typename _T_ptr> std::vector<_T_ptr> getInTracks(const std::vector<_T_ptr> &tracks);
 };
 
 #include "obstacle.ipp"

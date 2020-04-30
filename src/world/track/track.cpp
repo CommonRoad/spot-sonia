@@ -13,7 +13,7 @@ size_t track::getId() const { return id; }
 
 const polygon_type &track::getOuterPolygon() const { return outerPolygon; }
 
-box track::getBoundingBox() const { return boundingBox; }
+const box &track::getBoundingBox() const { return boundingBox; }
 
 void track::constructOuterPolygon() {
     const std::vector<vertice> &leftBorderTemp = this->getLeftBorderVertices();
@@ -63,7 +63,7 @@ bool track::checkIntersection(const polygon_type &intersecting, size_t intersect
 
 bool track::checkIntersection(const point_type &point) const { return this->applyIntersectionTesting(point); }
 std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
-                                         std::pair<double, double> &validTrackOrientations) {
+                                         const std::pair<double, double> &validTrackOrientations) {
     double sameTrackOrientation = validTrackOrientations.first;
     double oppositeTrackOrientation = validTrackOrientations.second;
     double orientationDiff = M_PI - std::abs(std::abs(obstacleOrientation - trackOrientation) - M_PI);

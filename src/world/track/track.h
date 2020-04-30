@@ -28,7 +28,7 @@ class track {
      * getter functions
      */
     size_t getId() const;
-    box getBoundingBox() const;
+    const box &getBoundingBox() const;
     virtual const polygon_type &getOuterPolygon() const;
     virtual const std::vector<vertice> &getCenterVertices() const = 0;
     virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
@@ -64,7 +64,7 @@ class track {
  * value) or in lanelet with same direction (positive orientation difference value).
  */
 std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
-                                         std::pair<double, double> &validTrackOrientations);
+                                         const std::pair<double, double> &validTrackOrientations);
 
 /**
  * @brief      Find all tracks that intersect with a polygon.
@@ -79,7 +79,7 @@ std::optional<double> orientationToTrack(double obstacleOrientation, double trac
  * @return     The tracks which intersect with the polygon.
  */
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon_type &polygonShape);
+std::vector<_T_ptr> findTracksByShape(const std::vector<_T_ptr> &tracks, const polygon_type &polygonShape);
 
 /**
  * @brief      Find all tracks that are at a certain position.
@@ -94,7 +94,7 @@ std::vector<_T_ptr> findTracksByShape(std::vector<_T_ptr> &tracks, const polygon
  * @return     The tracks that are at the position.
  */
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByPosition(std::vector<_T_ptr> &tracks, double xPos, double yPos);
+std::vector<_T_ptr> findTracksByPosition(const std::vector<_T_ptr> &tracks, double xPos, double yPos);
 
 /**
  * @brief      Find a track by its id and return it.

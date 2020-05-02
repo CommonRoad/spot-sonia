@@ -68,9 +68,9 @@ class lane : public track {
      */
     const border &getLeftBorder() const;
     virtual const std::vector<vertice> &getLeftBorderVertices() const;
-    const std::vector<double> &getLeftBorderDistances() const;
+    const std::vector<double> &getLeftBorderDistances() const; // TODO unnecessary
     const std::vector<double> &getLeftBorderCurvature() const;
-    const std::vector<double> &getRightBorderDistances() const;
+    const std::vector<double> &getRightBorderDistances() const; // TODO unnecessary
     const std::vector<double> &getRightBorderCurvature() const;
     const border &getRightBorder() const;
     virtual const std::vector<vertice> &getRightBorderVertices() const;

@@ -303,7 +303,7 @@ void obstacle::setIsStatic(const bool isStatic) {
 
 bool obstacle::getIsStatic() const { return isStatic; }
 
-void obstacle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+void obstacle::computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                     timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
     std::vector<std::vector<vertice>> verticesM1;
@@ -398,6 +398,42 @@ bool obstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &time
     }
 
     return interaction;
+}
+
+bool obstacle::findLaneletsCorrespondingToObstacle(const std::vector<vehicularLanelet *> &intersectionLanelets,
+                                                   std::vector<vehicularLanelet *> &inLanelet) {
+
+    size_t i;
+    std::vector<vehicularLanelet *> oppositeLanelets;
+
+    double laneletOrientation; // orientation of lanelet at obstacle position
+    double obstacleOrientation = this->getOrientation();
+    // if obstacle intersects with any lanelet --> obstacle is in road network
+
+    vertice pos = vertice{this->getXpos(), this->getYpos()};
+    std::pair<double, double> validOrientations = config::getValidTrackOrientations();
+    for (i = 0; i < intersectionLanelets.size(); i++) {
+        // calculate orientation of lanelet at obstacle position
+        laneletOrientation = calcAngleOfVerticesAtPosition((intersectionLanelets)[i]->getCenterVertices(), pos);
+
+        auto relationToLanelet =
+            orientationToTrack(obstacleOrientation, laneletOrientation, this->getOrientationError(), validOrientations);
+        // obstacle is only in a lanelet if it has approx. the same orientation
+        if (relationToLanelet) {
+            double orientationToLanelet = relationToLanelet.value();
+            if (orientationToLanelet < 0) {
+                oppositeLanelets.emplace_back(intersectionLanelets[i]);
+            } else {
+                inLanelet.emplace_back(intersectionLanelets[i]);
+            }
+        }
+    }
+
+    if (inLanelet.empty()) {
+        inLanelet = std::move(oppositeLanelets);
+        return true; // lanelets with opposite direction
+    }
+    return false;
 }
 
 shape &obstacle::getGeoShape() { return geoShape; }

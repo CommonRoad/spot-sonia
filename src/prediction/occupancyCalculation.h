@@ -97,16 +97,9 @@ polygon_type calculateBslack(vehicularLanelet *lanelet, bool left, double dSlack
 mpolygon_t bSlack_of_union(mpolygon_t &unionLanelets, double d_slack);
 
 // remove illegal small occupancies
-bool illegalOccupancy(std::vector<vehicularLanelet *> assLanelets, std::vector<size_t> *reachableLanelets_ids,
-                      polygon_type occ, polygon_type obstShape);
-
-// Manage maximum speed of the obstacle whether the speed is higher than the speed limit
-void manageSpeedingFactor(vehicle *vehicleObj);
-
-// Check if the obstacle in in lanelet
-// TODO: rename this method, does more than only checking
-bool checkInLanelet(vehicle *vehicleObj, std::vector<vehicularLanelet *> &inlanelet,
-                    std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval, mpolygon_t &verticesM1);
+bool illegalOccupancy(const std::vector<vehicularLanelet *> &assLanelets,
+                      const std::vector<size_t> &reachableLanelets_ids, const polygon_type &occ,
+                      const polygon_type &obstShape);
 
 // Manages lane flipping if constr_no_lane_change is disabled or obstacle is solely in lanelets with opposite driving
 // direction
@@ -118,9 +111,9 @@ std::vector<size_t> manageLaneChange(vehicle *vehicleObj, bool flip, std::vector
 std::vector<size_t> findLaneletsFromCurrent(std::vector<vehicularLanelet *> &currentLanelets);
 
 // Checks if the obstacle intersects with ego vehicle
-void manageIntersectionEgo(vehicle *vehicleObj, std::deque<polygon_type> &intersection, size_t col, size_t row,
-                           std::vector<std::vector<occTypes>> &occMatrix, mpolygon_t &verticesM3, lane *reachableLane,
-                           mpolygon_t &polygonShape);
+void manageIntersectionEgo(vehicle *vehicleObj, const std::deque<polygon_type> &intersection, size_t col, size_t row,
+                           std::vector<std::vector<occTypes>> &occMatrix, const mpolygon_t &verticesM3,
+                           lane *reachableLane, const mpolygon_t &polygonShape);
 
 // Check polygons of m1 and m2 whether they are valid
 void checkPolygons(lane *reachableLane, polygon_type &verticeM1, polygon_type &verticeM2);
@@ -131,6 +124,6 @@ std::vector<std::vector<vertice>> getIntersectedOccupancyPedestrian(pedestrian *
                                                                     mpolygon_t &velOcc);
 
 // Find the closest point on lanelet boundary
-vehicularLanelet *getClosestLaneletPedestrian(std::vector<vehicularLanelet *> &lanelets,
-                                              std::vector<vehicularLanelet *> &inLanelet, vertice pos);
+vehicularLanelet *getClosestLaneletPedestrian(const std::vector<vehicularLanelet *> &lanelets,
+                                              const std::vector<vehicularLanelet *> &inLanelet, vertice pos);
 #endif

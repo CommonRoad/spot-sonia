@@ -219,54 +219,54 @@ TEST_CASE("roadFork", "[roadFork]") {
     REQUIRE(!roadFork(DisjunctLane1, DisjunctLane2));
 }
 
-TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
-    // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
-    }
-    std::vector<vehicularLanelet *> tempLaneletList;
-    for (auto &laneletPtr : lanelets) {
-        tempLaneletList.push_back(laneletPtr.get());
-    }
+// TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
+//     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+//     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+//     // compute the shortest path for every lane
+//     for (size_t i = 0; i < lanelets.size(); i++) {
+//         lanelets[i]->constructOuterPolygon();
+//     }
+//     std::vector<vehicularLanelet *> tempLaneletList;
+//     for (auto &laneletPtr : lanelets) {
+//         tempLaneletList.push_back(laneletPtr.get());
+//     }
 
-    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+//     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
 
-    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
+//     vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj->getGeoShape().setLength(5);
-    tempEgoVehicleObj->getGeoShape().setWidth(6);
-    tempEgoVehicleObj->useShapeAsRef(true);
-    tempEgoVehicleObj->setPosition(-9, 56);
-    tempEgoVehicleObj->setOrientation(-1.841);
-    tempEgoVehicleObj->updateInLanelets(tempLaneletList);
-    REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 3);
-}
+//     tempEgoVehicleObj->getGeoShape().setLength(5);
+//     tempEgoVehicleObj->getGeoShape().setWidth(6);
+//     tempEgoVehicleObj->useShapeAsRef(true);
+//     tempEgoVehicleObj->setPosition(-9, 56);
+//     tempEgoVehicleObj->setOrientation(-1.841);
+//     tempEgoVehicleObj->updateInLanelets(tempLaneletList);
+//     REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 3);
+// }
 
-TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
-    // compute the shortest path for every lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
-    }
-    std::vector<vehicularLanelet *> tempLaneletList;
-    for (auto &laneletPtr : lanelets) {
-        tempLaneletList.push_back(laneletPtr.get());
-    }
+// TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
+//     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+//     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+//     // compute the shortest path for every lane
+//     for (size_t i = 0; i < lanelets.size(); i++) {
+//         lanelets[i]->constructOuterPolygon();
+//     }
+//     std::vector<vehicularLanelet *> tempLaneletList;
+//     for (auto &laneletPtr : lanelets) {
+//         tempLaneletList.push_back(laneletPtr.get());
+//     }
 
-    std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
+//     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
+//     vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
-    tempEgoVehicleObj->getGeoShape().setLength(5);
-    tempEgoVehicleObj->getGeoShape().setWidth(4);
-    tempEgoVehicleObj->useShapeAsRef(true);
-    tempEgoVehicleObj->setPosition(0, 50);
-    tempEgoVehicleObj->setOrientation(-1.841); // EgoVehicle is on lanelets with opposite directions
-    tempEgoVehicleObj->updateInLanelets(tempLaneletList);
-    REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 2);
-}
+//     tempEgoVehicleObj->getGeoShape().setLength(5);
+//     tempEgoVehicleObj->getGeoShape().setWidth(4);
+//     tempEgoVehicleObj->useShapeAsRef(true);
+//     tempEgoVehicleObj->setPosition(0, 50);
+//     tempEgoVehicleObj->setOrientation(-1.841); // EgoVehicle is on lanelets with opposite directions
+//     tempEgoVehicleObj->updateInLanelets(tempLaneletList);
+//     REQUIRE(tempEgoVehicleObj->getInLanelets().size() == 2);
+// }
 
 // compute the intersection function whether it properly detects partial and total intersections
 TEST_CASE("checkIntersectionOfTrackAndPolygon", "[checkIntersectionFunctions]") {

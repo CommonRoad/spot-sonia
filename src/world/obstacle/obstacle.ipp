@@ -28,7 +28,7 @@ template <typename _T_ptr> std::vector<_T_ptr> obstacle::getInTracks(const std::
      * assume that a traffic participant is only in a track, if its
      * orientation differs less than +- pi/5 from the track orientation
      */
-    auto validOrientations = config::getValidTrackOrientations();
+    const auto validOrientations = config::getValidTrackOrientations();
     double trackOrientation;
 
     for (i = 0; i < tracksAtObjPosition.size(); i++) {

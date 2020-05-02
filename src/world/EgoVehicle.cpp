@@ -9,7 +9,7 @@ double EgoVehicle::getAcomfortMax() const { return a_comfort_max; }
 
 double EgoVehicle::getAcomfortMin() const { return a_comfort_min; }
 
-vehicularLanelet *EgoVehicle::getInLanelet() { return inLanelet; }
+// vehicularLanelet *EgoVehicle::getInLanelet() { return inLanelet; }
 
 const std::vector<trajLane> &EgoVehicle::getTrajectory() const { return trajectory; }
 

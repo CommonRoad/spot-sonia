@@ -276,7 +276,7 @@ polygon_type pedestrian::accOccPedestrian(double t, double dt) {
 }
 
 // predicts the occupancy of the obstacle on the given map for the given time interval
-void pedestrian::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+void pedestrian::computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                       timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
     if (getIsStatic()) {
         obstacle::computeOccupancyCore(lanelets, lanes, timeInterval, egoVehicle, unionLanelets);

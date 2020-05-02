@@ -14,8 +14,6 @@
 #include <boost/geometry/geometries/point_xy.hpp>
 #include <boost/geometry/geometries/polygon.hpp>
 
-namespace bg = boost::geometry;
-
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Search lanelets from a vector that don't have any predecessors
 ///
@@ -47,20 +45,20 @@ std::vector<vehicularLanelet *> findAllSuccessorLanelets(vehicularLanelet *lanel
     return allSuccessorLanelets;
 }
 
-std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> *lanelets,
-                                                              polygon_type *polygonShape) {
+std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicularLanelet *> &lanelets,
+                                                              const polygon_type &polygonShape) {
 
     std::vector<vehicularLanelet *> intersectionLanelets;
 
-    intersectionLanelets.reserve(lanelets->size());
+    intersectionLanelets.reserve(lanelets.size());
 
     // check if obstacle intersects with any lanelet, add this lanelet to intersectionLanelets
     // also delete lanelet from lanelets, it is not considered anymore
 
-    for (auto it = lanelets->begin(); it != lanelets->end();) {
-		if((*it)->checkIntersection(*polygonShape, PARTIALLY_CONTAINED)){
+    for (auto it = lanelets.begin(); it != lanelets.end();) {
+        if ((*it)->checkIntersection(polygonShape, PARTIALLY_CONTAINED)) {
             intersectionLanelets.emplace_back(*it);
-            it = lanelets->erase(it);
+            it = lanelets.erase(it);
         } else {
             ++it;
         }
@@ -69,43 +67,7 @@ std::vector<vehicularLanelet *> findInLaneletByShapeAndDelete(std::vector<vehicu
     return intersectionLanelets;
 }
 
-bool findLaneletsCorrespondingToObstacle(std::vector<vehicularLanelet *> *intersectionLanelets,
-                                         std::vector<vehicularLanelet *> *inLanelet, obstacle *obj) {
-
-    size_t i;
-    std::vector<vehicularLanelet *> oppositeLanelets;
-
-    double laneletOrientation; // orientation of lanelet at obstacle position
-    double obstacleOrientation = obj->getOrientation();
-    // if obstacle intersects with any lanelet --> obstacle is in road network
-
-    vertice pos = vertice{obj->getXpos(), obj->getYpos()};
-    std::pair<double, double> validOrientations = config::getValidTrackOrientations();
-    for (i = 0; i < intersectionLanelets->size(); i++) {
-        // calculate orientation of lanelet at obstacle position
-        laneletOrientation = calcAngleOfVerticesAtPosition((*intersectionLanelets)[i]->getCenterVertices(), pos);
-
-        auto relationToLanelet =
-            orientationToTrack(obstacleOrientation, laneletOrientation, obj->getOrientationError(), validOrientations);
-        // obstacle is only in a lanelet if it has approx. the same orientation
-        if (relationToLanelet) {
-            double orientationToLanelet = relationToLanelet.value();
-            if (orientationToLanelet < 0) {
-                oppositeLanelets.emplace_back((*intersectionLanelets)[i]);
-            } else {
-                inLanelet->emplace_back((*intersectionLanelets)[i]);
-            }
-        }
-    }
-
-    if (inLanelet->empty()) {
-        *inLanelet = std::move(oppositeLanelets);
-        return true; // lanelets with opposite direction
-    }
-    return false;
-}
-
-std::vector<vertice> resample_polyline(std::vector<vertice> polyline, size_t step) {
+std::vector<vertice> resample_polyline(const std::vector<vertice> &polyline, size_t step) {
     std::vector<vertice> newPolyline{polyline[0]};
     double current_position = 0 + step;
     double current_length =
@@ -136,7 +98,7 @@ std::vector<vertice> resample_polyline(std::vector<vertice> polyline, size_t ste
     return newPolyline;
 }
 
-std::vector<vertice> chaikins_corner_cutting(std::vector<vertice> polyline) {
+std::vector<vertice> chaikins_corner_cutting(const std::vector<vertice> &polyline) {
     std::vector<vertice> newPolyline;
     if (!polyline.empty()) {
         newPolyline.emplace_back(polyline[0]);
@@ -154,7 +116,7 @@ std::vector<vertice> chaikins_corner_cutting(std::vector<vertice> polyline) {
     return newPolyline;
 }
 
-mpolygon_t unify_lanelets(std::vector<vehicularLanelet *> &lanelets) {
+mpolygon_t unify_lanelets(const std::vector<vehicularLanelet *> &lanelets) {
     // Declare strategies
     boost::geometry::strategy::buffer::distance_symmetric<double> distance_strategy(0.01);
     boost::geometry::strategy::buffer::join_round join_strategy;

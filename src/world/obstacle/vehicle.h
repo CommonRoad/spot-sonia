@@ -75,9 +75,9 @@ class vehicle : public obstacle {
     bool getConstrMaxSpeed() const;
     bool getConstrMaxEngine() const;
     bool getConstrMaxAcc() const;
-    const bool &getCompute_Occ_M1() const;
-    const bool &getCompute_Occ_M2() const;
-    const bool &getCompute_Occ_M3() const;
+    bool getCompute_Occ_M1() const;
+    bool getCompute_Occ_M2() const;
+    bool getCompute_Occ_M3() const;
     double getSpeedingFactor() const;
     bool getOnlyInLane() const;
     double getWheelbase() const;
@@ -114,21 +114,31 @@ class vehicle : public obstacle {
                                double vehicleShape_area, double xiSafe_front, size_t k);
 
     // virtual functions
-    virtual void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
-    virtual void M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpolygon_t *occM1);
-    virtual void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);
+    virtual void M1_accelerationBasedOccupancy(const timeStruct &timeInterval, mpolygon_t *occM1);
+    virtual void M1_accelerationBasedOccupancy_tRadius(const timeStruct timeInterval, mpolygon_t *occM1);
+    virtual void M1_fast(const timeStruct &timeInterval, mpolygon_t *occM1);
 
     /*
      * Overriden functions
      */
-    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+    void computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                               timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) override;
     bool possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeInterval) override;
+
     void manageConstraints() override;
     shape &getGeoShape() override;
     uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value) override;
 
   protected:
+    // TODO: rename this method, does more than only checking
+    // Check if the obstacle in in lanelet
+    bool checkInLanelet(const std::vector<vehicularLanelet *> &inLanelet,
+                        const std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval,
+                        mpolygon_t &verticesM1);
+
+    // Manage maximum speed of the obstacle whether the speed is higher than the speed limit
+    void manageSpeedingFactor();
+
     rectangle geoShape; // shape type
     double v_s{5};      // switching velocity in m/s (modeling limited engine power)
 

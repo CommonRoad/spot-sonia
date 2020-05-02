@@ -95,7 +95,7 @@ class pedestrian : public obstacle {
      * Overriden methods
      */
     // predicts the occupancy of the obstacle on the given map for the given time interval
-    void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+    void computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                               timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) override;
 
     // determines if there is a possible intersection with the ego vehicle for the time horizon

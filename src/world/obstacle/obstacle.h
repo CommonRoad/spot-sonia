@@ -98,7 +98,7 @@ class obstacle {
      * Virtual methods
      */
     // predicts the occupancy of the obstacle on the given map for the given time interval
-    virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+    virtual void computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                       timeStruct &timeInterval, class EgoVehicle *egoVehicle,
                                       mpolygon_t &unionLanelets);
 
@@ -115,6 +115,28 @@ class obstacle {
     virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
 
   protected:
+    /**
+     * @brief      Find lanelets where the obstacle has approximately the same or 180 degrees moved orientation as the
+     lanelet.
+     *
+     * @details    This function assumes the obstacle intersects the lanelets in the lanelets vector.
+                       The orientation of the obstacle is calculated, as is the orientation of the lanelets in the
+     lanelets vector. Comparing these orientation with some margin it is determined if the obstacle is in some lanelets
+     with the same orientation or is in some lanelets where the orientation differs by around 180°, i.e. the obstacle
+     moving in the wrong direction (might happen e.g. at overtaking). The
+     *
+     * @param      lanelets The lanelets where the obstacle might be in.
+     *
+     * @param      inLanelet The vector which contains the lanelets where the obstacle is in.
+     *
+     * @param      obj The obstacle for which to determine corresponding lanelets it is in.
+     *
+     * @return     return type
+     */
+    bool
+    findLaneletsCorrespondingToObstacle(const std::vector<vehicularLanelet *> &lanelets,
+                                        std::vector<vehicularLanelet *> &inLanelet); // TODO: make return type clearer
+
     std::vector<std::vector<occTypes>> occupancyMatrix; // occupancy
     std::vector<lane *> inLanes;                        // lane, in which the obstacle is located in
     std::vector<vehicularLanelet *> inLanelets;         // lanelets, in which the obstacle is located in

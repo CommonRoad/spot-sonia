@@ -26,7 +26,7 @@ class EgoVehicle {
      */
     double getAcomfortMax() const;
     double getAcomfortMin() const;
-    vehicularLanelet *getInLanelet();
+    // vehicularLanelet *getInLanelet();
     double getDistRearAxisRear() const;
     size_t getFollowLaneId() const;
     void calcTrajectory(timeStruct timeInterval);

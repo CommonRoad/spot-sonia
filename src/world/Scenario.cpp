@@ -90,7 +90,6 @@ void Scenario::createLanesFromLanelets() {
         // The number of successors indicate a road fork
         std::vector<vehicularLanelet *> LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
         while (!LastInLane.empty() && !cycle) {
-            // for (size_t k = 0; k < LastInLane.size(); k++)
             // Go backwards through vector (so that no new element is asserted before copying the lanes
             // This makes the copying approach a lot easier
             for (int k = LastInLane.size() - 1; k >= 0; k--) // need signed int (before used size_t)
@@ -100,6 +99,10 @@ void Scenario::createLanesFromLanelets() {
                 // the new lanes contain all the previous information (is copied)
                 if (k == 0) {
                     // Check if the lanelet Id is already in the assembly (== cycle)
+                    // TODO: this gets rerun after every outer loop, should be run only once and cycle attr for lane
+                    // should be saved
+                    // FIXME: if LastInLane.at(1) would introduce a cycle, this would not be caught here?
+                    // TODO: for DC, add method isLaneletAlready included
                     for (size_t i = 0; i < LaneList.at(LaneIndex)->getAssLanelets().size(); i++) {
                         if (LastInLane.at(k)->getId() == LaneList.at(LaneIndex)->getAssLanelets().at(i)->getId()) {
                             cycle = true;
@@ -113,7 +116,8 @@ void Scenario::createLanesFromLanelets() {
                         // Move the vertice information to lane instance (note, that the first vertice should be and
                         // is ignored (shares it with previous lanelet)
                         LaneList.at(LaneIndex)->addLeftBorderVertices(LastInLane.at(k)->getLeftBorderVerticesDirect());
-                        LaneList.at(LaneIndex)->addRightBorderVertices(LastInLane.at(k)->getRightBorderVerticesDirect());
+                        LaneList.at(LaneIndex)->addRightBorderVertices(
+                            LastInLane.at(k)->getRightBorderVerticesDirect());
                         LaneList.at(LaneIndex)->addCenterVertices(LastInLane.at(k)->getCenterVerticesDirect());
 
                         std::vector<double> speedlim(LastInLane.at(k)->getLeftBorderVertices().size() - 1,
@@ -423,7 +427,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     // Update ego vehicle properties
     egoVehicleObj->manageConstraints();
     egoVehicleObj->updateInLane(TempLanelist);
-    egoVehicleObj->updateInLanelets(TempLaneletlist);
+    // egoVehicleObj->updateInLanelets(TempLaneletlist);
     EgoCar->calcTrajectory(timeInterval);
     EgoCar->calcM3Bound(TempObstacleList, timeInterval);
     // EgoCar->constantVelocityPrediction(timeInterval); //Todo is included in some test cases --> should do here too?

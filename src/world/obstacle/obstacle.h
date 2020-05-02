@@ -21,7 +21,7 @@ class obstacle {
     // constructor
     obstacle(const bool isStatic = false) {
         occupancyMatrix = std::vector<std::vector<occTypes>>{};
-        inLane = std::vector<lane *>{};
+        inLanes = std::vector<lane *>{};
         reachableLanes = std::vector<size_t>{};
         setIsStatic(isStatic);
     }
@@ -91,7 +91,6 @@ class obstacle {
     bool getIsStatic() const;
 
     virtual void updateInLane(std::vector<lane *> &lanes);
-    virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
 
     uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
 
@@ -117,7 +116,7 @@ class obstacle {
 
   protected:
     std::vector<std::vector<occTypes>> occupancyMatrix; // occupancy
-    std::vector<lane *> inLane;                         // lane, in which the obstacle is located in
+    std::vector<lane *> inLanes;                        // lane, in which the obstacle is located in
     std::vector<vehicularLanelet *> inLanelets;         // lanelets, in which the obstacle is located in
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
@@ -150,7 +149,8 @@ class obstacle {
     size_t occType{0};
     size_t id; // unique id
 
-    //
+    virtual void updateInLanelets();
+
     /**
      * @brief      Finds all tracks in which the obstacle is positioned in.
      *

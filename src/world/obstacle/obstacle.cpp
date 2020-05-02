@@ -145,11 +145,23 @@ void obstacle::setOrientation(const double &value) { orientation = wrapToPi(valu
 
 void obstacle::setOrientationError(const double &value) { orientation_error = value; }
 
-void obstacle::addInLane(lane *l) { inLane.emplace_back(l); }
+void obstacle::addInLane(lane *l) { inLanes.emplace_back(l); }
 
-void obstacle::updateInLane(std::vector<lane *> &lanes) { inLane = this->getInTracks(lanes); }
+void obstacle::updateInLane(std::vector<lane *> &lanes) {
+    inLanes = this->getInTracks(lanes);
+    this->updateInLanelets();
+}
 
-void obstacle::updateInLanelets(std::vector<vehicularLanelet *> &lanelets) { inLanelets = this->getInTracks(lanelets); }
+void obstacle::updateInLanelets() {
+
+    std::vector<vehicularLanelet *> laneletsOfOneLane;
+
+    for (const auto &it : inLanes) {
+        laneletsOfOneLane.clear();
+        laneletsOfOneLane = this->getInTracks(it->getAssLanelets());
+        inLanelets.insert(std::end(inLanelets), std::begin(laneletsOfOneLane), std::end(laneletsOfOneLane));
+    }
+}
 
 void obstacle::setOccType(const size_t type) { occType = type; }
 
@@ -171,7 +183,7 @@ double obstacle::getOrientationError() const { return orientation_error; }
 
 double obstacle::getTimeStamp() const { return timeStamp; }
 
-const std::vector<lane *> &obstacle::getInLane() const { return inLane; }
+const std::vector<lane *> &obstacle::getInLane() const { return inLanes; }
 
 const std::vector<vehicularLanelet *> &obstacle::getInLanelets() const { return inLanelets; }
 

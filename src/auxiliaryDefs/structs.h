@@ -30,6 +30,13 @@ struct border {
     size_t side;
 };
 
+struct ShortestPath {
+    std::vector<size_t> indexBorder;
+    std::vector<double> xi;
+    std::vector<size_t> side;
+    std::vector<double> curvature;
+};
+
 /*
  * time horizon for prediction
  */

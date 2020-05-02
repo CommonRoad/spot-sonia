@@ -41,18 +41,6 @@ std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &con
  */
 lane *flipLane(lane *aLane);
 
-/*
- * find the shortest possible path through the lane (network)
- * by always following the inner bound (i.e. corresponding path, Definition 8)
- */
-shortestPath findShortestPath(border leftBorder, border rightBorder);
-
-/*
- * keep following the inner bound of the lane until the next
- * inflection point and compute the path variable xi of the shortest path
- */
-shortestPath followBound(size_t iStart, shortestPath shortestPath, border innerBound, border outerBound);
-
 // interscect acc-based occupancy of the go vehicle by the road network
 void determineRelevantLanes(std::vector<lane> *lanes, polygon_type *egoM1, std::vector<lane> *relevantLanes);
 

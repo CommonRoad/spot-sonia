@@ -29,7 +29,7 @@ TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]") {
     std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
 
     size_t i;
-    shortestPath shPath[Lanes.size()];
+    ShortestPath shPath[Lanes.size()];
     for (i = 0; i < Lanes.size(); i++) {
         Lanes[i]->calculateShortestPath();
         shPath[i] = Lanes[i]->getShortestPath();

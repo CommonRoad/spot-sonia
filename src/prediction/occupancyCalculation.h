@@ -58,11 +58,11 @@ double furthestLongitudinalReach(double t, double v0, double v_s, double v_max, 
 
 // compute the segmentation through the lane along the shortest path for one time step
 polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, double xiClosest, double xiFurthest,
-                                         const shortestPath &shPath, const border &leftBorder,
+                                         const ShortestPath &shPath, const border &leftBorder,
                                          const border &rightBorder, std::vector<size_t> *reachableLanelets_ids,
                                          std::vector<vehicularLanelet *> &&assLanelets);
 size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, double xiClosest,
-                                   const shortestPath &shPath, const border &leftBorder, const border &rightBorder,
+                                   const ShortestPath &shPath, const border &leftBorder, const border &rightBorder,
                                    vertice *vert);
 
 // calculate minimal/maximal velocity for given time horizon
@@ -77,7 +77,7 @@ double constantAccelerationMotion(double t, double a, double v0, double v_max, d
  * along the shortest path, such that the reachable xiBound is enclosed
  */
 std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::string typeOfBound,
-                                    const std::vector<double> &xi, const shortestPath &shPath, const border &leftBorder,
+                                    const std::vector<double> &xi, const ShortestPath &shPath, const border &leftBorder,
                                     const border &rightBorder, size_t *iLeftBorder_Bound, size_t *iRightBorder_Bound);
 
 // returns true if the intended trajectory of the ego vehicle does not intersect with any reachable set of an obstacle

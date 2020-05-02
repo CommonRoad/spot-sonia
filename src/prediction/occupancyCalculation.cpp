@@ -552,7 +552,7 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
     size_t i;
     double s_diff;
     std::vector<double> velProf = curLane->getOptVelProfile(); // offline calculated velocity profile
-    shortestPath shPath = curLane->getShortestPath();
+    ShortestPath shPath = curLane->getShortestPath();
 
     // ToDO: move this if-clause into an own function. No need to adjust the velocity profile for every iteration of the
     // loop.
@@ -693,7 +693,7 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
 }
 
 size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, double xiClosest,
-                                   const shortestPath &shPath, const border &leftBorder, const border &rightBorder,
+                                   const ShortestPath &shPath, const border &leftBorder, const border &rightBorder,
                                    vertice *vert) {
     // transform the path variable according to the obstacle's position, i.e.
     // such that xi is zero at the obstacle's position
@@ -748,7 +748,7 @@ size_t inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, dou
 }
 
 polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacle, double xiClosest, double xiFurthest,
-                                         const shortestPath &shPath, const border &leftBorder,
+                                         const ShortestPath &shPath, const border &leftBorder,
                                          const border &rightBorder, std::vector<size_t> *reachableLanelets_ids,
                                          std::vector<vehicularLanelet *> &&assLanelets) {
 
@@ -901,7 +901,7 @@ polygon_type inflectionPointSegmentation(size_t iPath_Obstacle, double xiObstacl
 }
 
 std::vector<vertice> constructBound(size_t iPath_Obstacle, double xiBound, std::string typeOfBound,
-                                    const std::vector<double> &xi, const shortestPath &shPath, const border &leftBorder,
+                                    const std::vector<double> &xi, const ShortestPath &shPath, const border &leftBorder,
                                     const border &rightBorder, size_t *iLeftBorder_Bound, size_t *iRightBorder_Bound) {
 
     // construct the bound of the occupancy, such that xiBound is enclosed

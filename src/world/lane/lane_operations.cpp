@@ -6,127 +6,132 @@
 
 #include <stdexcept>
 
-#pragma omp declare reduction(merge_lanes : std::vector <lane> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
+// #pragma omp declare reduction(merge_lanes : std::vector <lane> : omp_out.insert(omp_out.end(), omp_in.begin(),
+// omp_in.end()))
 
-void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *curLanelet, const size_t k) {
+// void combineLaneletAndSuccessors(std::vector<lane> *laneList, vehicularLanelet *curLanelet, const size_t k) {
 
-    if (curLanelet == 0) {
-        return;
-    }
-    // check for cyclic adjacencies
-    lane *specificLane = &(*laneList)[k - 1];
-    for (size_t i = 0; i < specificLane->getAssLanelets().size(); i++) {
+//     if (curLanelet == 0) {
+//         return;
+//     }
+//     // check for cyclic adjacencies
+//     lane *specificLane = &(*laneList)[k - 1];
+//     for (size_t i = 0; i < specificLane->getAssLanelets().size(); i++) {
 
-        if (specificLane->getAssLanelets()[i]->getId() == curLanelet->getId()) {
-            std::cout << "The cyclic adjacency of vehicularLanelet has been cut after one cycle!" << std::endl;
-            return;
-        }
-    }
+//         if (specificLane->getAssLanelets()[i]->getId() == curLanelet->getId()) {
+//             std::cout << "The cyclic adjacency of vehicularLanelet has been cut after one cycle!" << std::endl;
+//             return;
+//         }
+//     }
 
-    std::vector<vertice> temp = specificLane->getLeftBorderVertices();
-    for (size_t i = 1; i < curLanelet->getLeftBorderVertices().size(); i++) {
-        temp.push_back(curLanelet->getLeftBorderVertices()[i]);
-    }
-    specificLane->setLeftBorderVertices(temp);
+//     std::vector<vertice> temp = specificLane->getLeftBorderVertices();
+//     for (size_t i = 1; i < curLanelet->getLeftBorderVertices().size(); i++) {
+//         temp.push_back(curLanelet->getLeftBorderVertices()[i]);
+//     }
+//     specificLane->setLeftBorderVertices(temp);
 
-    temp = specificLane->getRightBorderVertices();
-    for (size_t i = 1; i < curLanelet->getRightBorderVertices().size(); i++) {
-        temp.push_back(curLanelet->getRightBorderVertices()[i]);
-    }
-    // temp.insert(temp.end(), curvehicularLanelet->getRightBorder().begin(),
-    // curvehicularLanelet->getRightBorder().end());
-    specificLane->setRightBorderVertices(temp);
-    specificLane->addAssemblingLanelet(curLanelet);
+//     temp = specificLane->getRightBorderVertices();
+//     for (size_t i = 1; i < curLanelet->getRightBorderVertices().size(); i++) {
+//         temp.push_back(curLanelet->getRightBorderVertices()[i]);
+//     }
+//     // temp.insert(temp.end(), curvehicularLanelet->getRightBorder().begin(),
+//     // curvehicularLanelet->getRightBorder().end());
+//     specificLane->setRightBorderVertices(temp);
+//     specificLane->addAssemblingLanelet(curLanelet);
 
-    std::vector<double> tempSpeed = specificLane->getSpeedLimit();
-    double compSpeed = tempSpeed.back();
-    tempSpeed.pop_back();
+//     std::vector<double> tempSpeed = specificLane->getSpeedLimit();
+//     double compSpeed = tempSpeed.back();
+//     tempSpeed.pop_back();
 
-    if (compSpeed > curLanelet->getSpeedLimit()) {
-        tempSpeed.push_back(compSpeed);
-    } else {
-        tempSpeed.push_back(curLanelet->getSpeedLimit());
-    }
+//     if (compSpeed > curLanelet->getSpeedLimit()) {
+//         tempSpeed.push_back(compSpeed);
+//     } else {
+//         tempSpeed.push_back(curLanelet->getSpeedLimit());
+//     }
 
-    std::vector<double> curVector(curLanelet->getLeftBorderVertices().size() - 1, curLanelet->getSpeedLimit());
-    tempSpeed.insert(tempSpeed.end(), curVector.begin(), curVector.end());
-    specificLane->setSpeedLimit(tempSpeed);
-    for (size_t m = 1; m < curLanelet->getCenterVertices().size(); m++) {
-        specificLane->addCenterVertice(curLanelet->getCenterVertices()[m]);
-    }
+//     std::vector<double> curVector(curLanelet->getLeftBorderVertices().size() - 1, curLanelet->getSpeedLimit());
+//     tempSpeed.insert(tempSpeed.end(), curVector.begin(), curVector.end());
+//     specificLane->setSpeedLimit(tempSpeed);
+//     for (size_t m = 1; m < curLanelet->getCenterVertices().size(); m++) {
+//         specificLane->addCenterVertice(curLanelet->getCenterVertices()[m]);
+//     }
 
-    // for all successor vehicularLanelets, copy this lane in the next rows of the struct
-    for (int e = k + 1; e <= (int)curLanelet->getSuccessors().size() - 1 + (int)k; e++) {
-        if ((int)(*laneList).size() < e) {
-            lane aNewLane;
-            aNewLane.copyLane((*laneList)[k - 1]);
-            (*laneList).push_back(aNewLane);
-        } else {
-            (*laneList)[e - 1].copyLane((*laneList)[k - 1]);
-        }
-    }
+//     // for all successor vehicularLanelets, copy this lane in the next rows of the struct
+//     for (int e = k + 1; e <= (int)curLanelet->getSuccessors().size() - 1 + (int)k; e++) {
+//         if ((int)(*laneList).size() < e) {
+//             lane aNewLane;
+//             aNewLane.copyLane((*laneList)[k - 1]);
+//             (*laneList).push_back(aNewLane);
+//         } else {
+//             (*laneList)[e - 1].copyLane((*laneList)[k - 1]);
+//         }
+//     }
 
-    for (int n = 1; n <= (int)curLanelet->getSuccessors().size(); n++) {
-        lane *specLane1 = &(*laneList)[k - 1];
-        lane *specLane2 = &(*laneList)[n + k - 2];
+//     for (int n = 1; n <= (int)curLanelet->getSuccessors().size(); n++) {
+//         lane *specLane1 = &(*laneList)[k - 1];
+//         lane *specLane2 = &(*laneList)[n + k - 2];
 
-        if ((specLane2->getAssLanelets().size() > specLane1->getAssLanelets().size()) ||
-            (specLane2->getAssLanelets().back()->getId() !=
-             specLane1->getAssLanelets()[specLane2->getAssLanelets().size() - 1]->getId()))
+//         if ((specLane2->getAssLanelets().size() > specLane1->getAssLanelets().size()) ||
+//             (specLane2->getAssLanelets().back()->getId() !=
+//              specLane1->getAssLanelets()[specLane2->getAssLanelets().size() - 1]->getId()))
 
-        {
+//         {
 
-            lane aLane;
-            lane *specificLane = &(*laneList)[k - 1];
+//             lane aLane;
+//             lane *specificLane = &(*laneList)[k - 1];
 
-            std::vector<vehicularLanelet *> tempAssLanelets = aLane.getAssLanelets();
-            tempAssLanelets.emplace_back(specificLane->getAssLanelets().front());
-            aLane.setAssemblingLanelets(tempAssLanelets);
+//             std::vector<vehicularLanelet *> tempAssLanelets = aLane.getAssLanelets();
+//             tempAssLanelets.emplace_back(specificLane->getAssLanelets().front());
+//             aLane.setAssemblingLanelets(tempAssLanelets);
 
-            aLane.setLeftBorderVertices(specificLane->getAssLanelets().front()->getLeftBorderVertices());
-            aLane.setRightBorderVertices(specificLane->getAssLanelets().front()->getRightBorderVertices());
-            std::vector<double> lim(specificLane->getAssLanelets().front()->getLeftBorderVertices().size(),
-                                    specificLane->getAssLanelets().front()->getSpeedLimit());
-            aLane.setSpeedLimit(lim);
-            aLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenterVertices());
-            (*laneList).push_back(aLane);
-            size_t p = 1;
+//             aLane.setLeftBorderVertices(specificLane->getAssLanelets().front()->getLeftBorderVertices());
+//             aLane.setRightBorderVertices(specificLane->getAssLanelets().front()->getRightBorderVertices());
+//             std::vector<double> lim(specificLane->getAssLanelets().front()->getLeftBorderVertices().size(),
+//                                     specificLane->getAssLanelets().front()->getSpeedLimit());
+//             aLane.setSpeedLimit(lim);
+//             aLane.setCenterVertices(specificLane->getAssLanelets().front()->getCenterVertices());
+//             (*laneList).push_back(aLane);
+//             size_t p = 1;
 
-            while ((*laneList).back().getAssLanelets().back()->getId() != curLanelet->getId()) {
-                (*laneList).back().addAssemblingLanelet((*laneList)[k - 1].getAssLanelets()[p]);
-                std::vector<vertice> temp = (*laneList).back().getLeftBorderVertices();
-                for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices().size(); i++) {
-                    temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices()[i]);
-                }
-                (*laneList).back().setLeftBorderVertices(temp);
-                temp = (*laneList).back().getRightBorderVertices();
-                for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getRightBorderVertices().size(); i++) {
-                    temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getRightBorderVertices()[i]);
-                }
-                (*laneList).back().setRightBorderVertices(temp);
-                std::vector<double> tempSp = (*laneList).back().getSpeedLimit();
-                double speed = tempSp.back();
-                tempSp.pop_back();
-                if (speed > (*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit()) {
-                    tempSp.push_back(speed);
-                } else {
-                    tempSp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
-                }
-                std::vector<double> currVector((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices().size() - 1,
-                                               (*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
-                tempSp.insert(tempSp.end(), currVector.begin(), currVector.end());
-                (*laneList).back().setSpeedLimit(tempSp);
-                for (size_t m = 1; m < (*laneList)[k - 1].getAssLanelets()[p]->getCenterVertices().size(); m++) {
-                    (*laneList).back().addCenterVertice((*laneList)[k - 1].getAssLanelets()[p]->getCenterVertices()[m]);
-                }
-                p++;
-            }
-            combineLaneletAndSuccessors(laneList, curLanelet->getSuccessors()[n - 1], (*laneList).size());
-        } else {
-            combineLaneletAndSuccessors(laneList, curLanelet->getSuccessors()[n - 1], k + n - 1);
-        }
-    }
-}
+//             while ((*laneList).back().getAssLanelets().back()->getId() != curLanelet->getId()) {
+//                 (*laneList).back().addAssemblingLanelet((*laneList)[k - 1].getAssLanelets()[p]);
+//                 std::vector<vertice> temp = (*laneList).back().getLeftBorderVertices();
+//                 for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices().size(); i++) {
+//                     temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices()[i]);
+//                 }
+//                 (*laneList).back().setLeftBorderVertices(temp);
+//                 temp = (*laneList).back().getRightBorderVertices();
+//                 for (size_t i = 1; i < (*laneList)[k - 1].getAssLanelets()[p]->getRightBorderVertices().size(); i++)
+//                 {
+//                     temp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getRightBorderVertices()[i]);
+//                 }
+//                 (*laneList).back().setRightBorderVertices(temp);
+//                 std::vector<double> tempSp = (*laneList).back().getSpeedLimit();
+//                 double speed = tempSp.back();
+//                 tempSp.pop_back();
+//                 if (speed > (*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit()) {
+//                     tempSp.push_back(speed);
+//                 } else {
+//                     tempSp.push_back((*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
+//                 }
+//                 std::vector<double> currVector((*laneList)[k - 1].getAssLanelets()[p]->getLeftBorderVertices().size()
+//                 -
+//                                                    1,
+//                                                (*laneList)[k - 1].getAssLanelets()[p]->getSpeedLimit());
+//                 tempSp.insert(tempSp.end(), currVector.begin(), currVector.end());
+//                 (*laneList).back().setSpeedLimit(tempSp);
+//                 for (size_t m = 1; m < (*laneList)[k - 1].getAssLanelets()[p]->getCenterVertices().size(); m++) {
+//                     (*laneList).back().addCenterVertice((*laneList)[k -
+//                     1].getAssLanelets()[p]->getCenterVertices()[m]);
+//                 }
+//                 p++;
+//             }
+//             combineLaneletAndSuccessors(laneList, curLanelet->getSuccessors()[n - 1], (*laneList).size());
+//         } else {
+//             combineLaneletAndSuccessors(laneList, curLanelet->getSuccessors()[n - 1], k + n - 1);
+//         }
+//     }
+// }
 
 std::vector<lane *> findLaneByLanelet(std::vector<lane *> &laneList, size_t vehicularLaneletId) {
     std::vector<lane *> newLanes;
@@ -452,231 +457,13 @@ std::vector<lane *> findReachableLanes_new(std::vector<lane *> &lanes, bool &con
     return reachableByLanelets;
 }
 
-shortestPath findShortestPath(border leftBorder, border rightBorder) {
-    // start at the first vertice of the lane borders
-    size_t iFirst = 0;
-
-    shortestPath result;
-    border innerBound, outerBound;
-
-    // find inner lane bound
-    if (leftBorder.curvature[iFirst] > 0) // (Definition 8)
-    {
-        // left bound is the inner lane bound
-        innerBound = leftBorder;
-        innerBound.side = 1; // flag for left
-        outerBound = rightBorder;
-        outerBound.side = 0; // flag for right
-    } else {
-        // right bound is the inner lane bound
-        innerBound = rightBorder;
-        innerBound.side = 0; // flag for right
-        outerBound = leftBorder;
-        outerBound.side = 1; // flag for left
-    }
-
-    // shortest path starts at the first vertice of the inner bound
-    result.xi.push_back(0);
-    result.indexBorder.push_back(iFirst);
-    result.side.push_back(innerBound.side);
-    result.curvature.push_back(innerBound.curvature[iFirst]);
-    // 2) recursively follow all inner bounds
-    result = followBound(iFirst, result, innerBound, outerBound);
-
-    return result;
-}
-
-shortestPath followBound(size_t iStart, shortestPath shortestPath, border innerBound, border outerBound) {
-    size_t i = iStart;
-    size_t j;
-    while (i < innerBound.distances.size() - 1) {
-        /*
-         * check if at the next vertice the inner bound should change,
-         * i.e. curvature < 0 --> right OR curvature > 0 --> left
-         */
-
-        if ((((innerBound.side && innerBound.curvature[i + 1] < 0) ||
-              (innerBound.side == 0 && innerBound.curvature[i + 1] > 0)) &&
-             (std::abs(innerBound.curvature[i + 1]) > std::abs(outerBound.curvature[i + 1]))) ||
-            (((outerBound.side && outerBound.curvature[i + 1] > 0) ||
-              (outerBound.side == 0 && outerBound.curvature[i + 1] < 0)) &&
-             (std::abs(outerBound.curvature[i + 1]) > std::abs(innerBound.curvature[i + 1])))) {
-            vertice piminus1 =
-                innerBound.vertices[getNextIndex(innerBound.vertices, i, "backward", innerBound.distances)];
-            vertice piplus1 =
-                innerBound.vertices[getNextIndex(innerBound.vertices, i, "forward", innerBound.distances)];
-
-            //  construct tangent at vertice i of inner bound (h')
-            vertice hPrime;
-            hPrime.x = piplus1.x - piminus1.x;
-            hPrime.y = piplus1.y - piminus1.y;
-
-            // construct normal vector to tangent at vertice i of inner bound (g)
-            vertice g;
-            g.x = -hPrime.y;
-            g.y = hPrime.x;
-
-            // std::cout << "i: " << i << std::endl;
-            // std::cout << innerBound.vertices[i].x << std::endl;
-            // construct hCross = gamma + alpha*g
-            vertice gamma = innerBound.vertices[i];
-            vertice hCrossStart = gamma;
-            vertice hCrossEnd;
-            hCrossEnd.x = gamma.x + 1 * g.x;
-            hCrossEnd.y = gamma.y + 1 * g.y;
-
-            /*
-             * find point mu_j on outer bound, such that mu_j is the first
-             * vertice in front of hCross in driving direction
-             * (mu_j is an approximation of mu on the lane grid)
-             */
-            vertice mu_j;
-            for (size_t k = iStart; k < outerBound.vertices.size(); k++) {
-                j = k;
-                mu_j = outerBound.vertices[j];
-                // due to the specific orientation of hCross, mu_j is always on
-                // the right of hCross to be in front in driving direction
-                if (!(isLeft(hCrossStart, hCrossEnd, mu_j))) {
-                    break;
-                }
-            }
-            /*
-             * calculate the distance from mu to mu_j along outer bound
-             * (by intersecting hCross and hPrimeOuterBound)
-             * (vector equation: mu_j + beta*hPrimeOuterBound)
-             */
-            // std::cout << "j: " << j << std::endl;
-            vertice hPrimeOuterBound;
-            if (j > 0) {
-                vertice mu_jminus1 =
-                    outerBound.vertices[getNextIndex(outerBound.vertices, j, "backward", outerBound.distances)];
-                double norm =
-                    std::pow((std::pow((mu_jminus1.x - mu_j.x), 2) + std::pow((mu_jminus1.y - mu_j.y), 2)), 0.5);
-                hPrimeOuterBound.x = (mu_jminus1.x - mu_j.x) / norm;
-                hPrimeOuterBound.y = (mu_jminus1.y - mu_j.y) / norm;
-            } else {
-                vertice mu_jplus1 =
-                    outerBound.vertices[getNextIndex(outerBound.vertices, j, "forward", outerBound.distances)];
-                double norm =
-                    std::pow((std::pow((mu_jplus1.x - mu_j.x), 2) + std::pow((mu_jplus1.y - mu_j.y), 2)), 0.5);
-                hPrimeOuterBound.x = (mu_jplus1.x - mu_j.x) / norm;
-                hPrimeOuterBound.y = (mu_jplus1.y - mu_j.y) / norm;
-            }
-            double beta = calcVectorIntersectionPoint(gamma, g, mu_j, hPrimeOuterBound);
-
-            // update shortestPath:
-            size_t iStartNew;
-            if (j > i) // the new inner bound (j) is ahead of the old one (i)
-            {
-                // std::cout << "beta: " << beta << std::endl;
-                // add distance beta to path variable xi
-                shortestPath.xi.push_back(shortestPath.xi.back() + beta);
-                // the current index is j
-                iStartNew = j;
-            } else // % j <= i
-            {
-                // the new inner bound (j) is behind of the old one (i), so it
-                // must follow up, as we have already checked for inflection
-                // points until i+1 --> follow up on the outer bound to i+1:
-                // add distance beta (i.e. distance mu to mu_j) and the distances
-                // from mu_j until (i+1) to path variable xi
-                double sum = 0;
-                for (size_t z = j + 1; z <= i + 1; z++) {
-                    sum += outerBound.distances[z];
-                }
-                // std::cout << "beta: " << beta << std::endl;
-                // std::cout << "sum: " << sum << std::endl;
-                shortestPath.xi.push_back(shortestPath.xi.back() + beta + sum);
-                // the current index is i+1
-                iStartNew = i + 1;
-            }
-            // the current index of the border is the new starting index
-            shortestPath.indexBorder.push_back(iStartNew);
-            // after the inflection point, the outer bound is the new inner bound
-            shortestPath.side.push_back(outerBound.side);
-            // set the curvature
-            shortestPath.curvature.push_back(outerBound.curvature[iStartNew]);
-
-            // DEBUG: check if outer bound should really become the new inner bound
-            if (shortestPath.side.back()) // -> left
-            {
-                size_t temp;
-                if (outerBound.curvature[i + 1] > 0) {
-                    temp = 1;
-                } else {
-                    temp = -1;
-                }
-                if (temp < 0 && (std::abs(outerBound.curvature[i + 1]) > std::abs(innerBound.curvature[i + 1]))) {
-                    // warning
-                }
-            } else // ~shortestPath.side(end) -> right
-            {
-                size_t temp;
-                if (outerBound.curvature[i + 1] > 0) {
-                    temp = 1;
-                } else {
-                    temp = -1;
-                }
-                if (temp > 0 && (std::abs(outerBound.curvature[i + 1]) > std::abs(innerBound.curvature[i + 1]))) {
-                    // warning
-                }
-            }
-            /*
-             * 5) follow the new inner bound from vertice iStartNew with
-             * switched inner and outer lane bound(recursively call followBound() until the end of the inner bound is
-             * reached)
-             */
-            shortestPath = followBound(iStartNew, shortestPath, outerBound, innerBound);
-            // do not continue on the former inner bound, as an inflection point
-            // has been reached and the new inner bound has been followed
-            break;
-        } else // between the vertices i and (i+1) is no inflection point
-        {
-            // take one step along the current inner bound but omit vertices
-            // which are identical (which can be the case for inner bounds)
-            j = getNextIndex(innerBound.vertices, i, "forward", innerBound.distances);
-
-            double sum = 0;
-            for (size_t a = i + 1; a <= j; a++) {
-                sum += innerBound.distances[a];
-            }
-            // adding the distance between the ith and jth vertice to path variable xi
-            shortestPath.xi.push_back(shortestPath.xi.back() + sum);
-            // the current index is j
-            shortestPath.indexBorder.push_back(j);
-            // the side is the inner bound
-            shortestPath.side.push_back(innerBound.side);
-            // set the curvature
-            shortestPath.curvature.push_back(innerBound.curvature[j]);
-
-            // DEBUG: check if inner bound is really inner bound
-            if (shortestPath.side.back()) // -> left
-            {
-                if (innerBound.curvature[i + 1] < 0 &&
-                    std::abs(innerBound.curvature[i + 1]) > std::abs(outerBound.curvature[i + 1])) {
-                    // warning
-                }
-            } else // ~shortestPath.side(end) -> right
-            {
-                if (innerBound.curvature[i + 1] > 0 &&
-                    std::abs(innerBound.curvature[i + 1]) > std::abs(outerBound.curvature[i + 1])) {
-                }
-            }
-
-            // continue following the bound at j
-            i = j;
-        }
-    }
-    return shortestPath;
-}
-
 // TODO: write test for this method
 void determineRelevantLanes(std::vector<lane> *lanes, polygon_type *egoM1, std::vector<lane> *relevantLanes) {
     std::vector<lane> temp;
 
     //#pragma omp parallel for schedule(guided) reduction(merge_lanes : temp)
     for (size_t i = 0; i < lanes->size(); i++) {
-		if ((*lanes)[i].checkIntersection(*egoM1, PARTIALLY_CONTAINED)){
+        if ((*lanes)[i].checkIntersection(*egoM1, PARTIALLY_CONTAINED)) {
             temp.emplace_back((*lanes)[i]);
         }
     }

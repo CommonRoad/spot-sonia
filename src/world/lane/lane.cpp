@@ -57,11 +57,11 @@ void lane::setAdjacentRight(lane *adjLane, const std::string drv) {
     adjacentRightDir = drv;
 }
 
-void lane::setShortestPath(shortestPath shortest) {
-    shPath.curvature = shortest.curvature;
-    shPath.indexBorder = shortest.indexBorder;
-    shPath.side = shortest.side;
-    shPath.xi = shortest.xi;
+void lane::setShortestPath(ShortestPath shortest) {
+    shortestPath.curvature = shortest.curvature;
+    shortestPath.indexBorder = shortest.indexBorder;
+    shortestPath.side = shortest.side;
+    shortestPath.xi = shortest.xi;
 }
 
 void lane::setCenterVertices(const std::vector<vertice> &centerVer) { centerVertices = centerVer; }
@@ -188,7 +188,7 @@ const std::vector<double> &lane::getRightBorderDistances() const { return rightB
 
 const std::vector<double> &lane::getRightBorderCurvature() const { return rightBorder.curvature; }
 
-const shortestPath &lane::getShortestPath() const { return shPath; }
+const ShortestPath &lane::getShortestPath() const { return shortestPath; }
 
 const std::vector<double> &lane::getCenterDistances() const { return centerDistances; }
 
@@ -237,7 +237,7 @@ void lane::calculateOptimalVelocityProfile() {
     double a_x_max = 8; // maximal feasible acceleration in tangential direction
     double a_y_max = 3; // maximal feasible acceleration in normal direction
 
-    shortestPath path = shPath;
+    ShortestPath path = shortestPath;
     size_t path_length = path.curvature.size();
     std::vector<double> v;
 
@@ -279,7 +279,8 @@ void lane::calculateOptimalVelocityProfile() {
                 break; // break deceleration if radius gets smaller again
             }
             a_x = a_x_max * sqrt(1 - std::pow(std::pow(v_c, 2) / (radius[idx - k] * a_y_max), 2));
-            s_diff = std::abs(shPath.xi[idx - k + 1] - shPath.xi[idx - k]); // distance between current and last vertex
+            s_diff = std::abs(shortestPath.xi[idx - k + 1] -
+                              shortestPath.xi[idx - k]); // distance between current and last vertex
             t = v_c / a_x + sqrt(std::pow((v_c / a_x), 2) + 2 * s_diff / a_x); // determine time to reconstruct velocity
             v_temp[idx - k] = v_c + a_x * t;
             // set acceleration in x direction
@@ -292,7 +293,8 @@ void lane::calculateOptimalVelocityProfile() {
                 break; // break deceleration if radius gets smaller again
             }
             a_x = a_x_max * sqrt(1 - std::pow(v_c, 2) / std::pow((radius[idx + k] * a_y_max), 2));
-            s_diff = std::abs(shPath.xi[idx + k - 1] - shPath.xi[idx + k]); // distance between current and last vertex
+            s_diff = std::abs(shortestPath.xi[idx + k - 1] -
+                              shortestPath.xi[idx + k]); // distance between current and last vertex
             t = v_c / a_x + sqrt(std::pow((v_c / a_x), 2) + 2 * s_diff / a_x); // calculate time for reconstructing v
             v_temp[idx + k] = v_c + a_x * t;
             // set acceleration in x_direction

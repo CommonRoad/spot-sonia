@@ -106,7 +106,7 @@ int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp
 
     // This has to be done each step, since we need to use different obstacles (timestep) each time.
     std::vector<std::shared_ptr<obstacle>> obstacleVector =
-        XMLReader::createObstacleFromXML(xmlFilePath, &param, timeStamp);
+        XMLReader::createObstacleFromXML(xmlFilePath, timeStamp, &param);
     // We need a reference to obstacles later on to publish via ros, however the rvalue constructor requires the
     // use of std::move, which empties the supplied reference. This is why we create a copy here
     std::vector<std::shared_ptr<obstacle>> obstacleVectorCpy(obstacleVector);

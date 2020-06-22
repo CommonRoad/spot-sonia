@@ -189,7 +189,7 @@ TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]") {
     // std::vector <std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, &param, 0.0);
+    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0, &param);
     // Scenario TestScenario(std::move(lanelets),std::move(EmptyObstacle),std::move(EmpytEgo));
     // std::vector<std::shared_ptr<const lane>> lanes(TestScenario.getLaneList()); //not allowed to change lanes
 

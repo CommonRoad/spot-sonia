@@ -60,8 +60,8 @@ file(GLOB_RECURSE spot_files
     "src/prediction/*.cpp"
     "src/inputs/pugi_xml/*.h"
     "src/inputs/pugi_xml/*.cpp"
-    "src/inputs/XMLReader.h"
-    "src/inputs/XMLReader.cpp"
+    "src/inputs/*.h"
+    "src/inputs/*.cpp"
     "src/auxiliaryDefs/*.h"
 	"src/auxiliaryDefs/*.cpp"
 )

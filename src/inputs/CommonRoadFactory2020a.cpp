@@ -143,7 +143,7 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2020a::createLan
 			for (pugi::xml_node trafficSignElement = roadElements.first_child(); trafficSignElement;
 				 trafficSignElement = trafficSignElement.next_sibling()) {
 				auto trafficSignID = trafficSignElement.first_child();
-				if (!strcmp(trafficSignID.child_value(), "274"))
+				if (!strcmp(trafficSignID.child_value(), "274") || !strcmp(trafficSignID.child_value(), "R2-1"))
 					speedLimits.insert(
 						{roadElements.attribute("id").as_int(), atof(trafficSignID.next_sibling().child_value())});
 			}

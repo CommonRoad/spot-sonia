@@ -20,10 +20,10 @@ std::unique_ptr<CommonRoadFactory> createCommonRoadFactory(const std::string &xm
     if (!doc->load_file(xmlFile.c_str()))
         throw std::runtime_error("Couldn't load XML-File");
 
-    const auto version = doc->child("commonRoad").attribute("commonRoad").value();
-    if (strcmp(version, "2017a") || strcmp(version, "2018b"))
+    const auto version = doc->child("commonRoad").attribute("commonRoadVersion").value();
+    if (!strcmp(version, "2017a") || !strcmp(version, "2018b"))
         return std::make_unique<CommonRoadFactory2018b>(std::move(doc));
-    else if (strcmp(version, "2020a"))
+    else if (!strcmp(version, "2020a"))
         return std::make_unique<CommonRoadFactory2020a>(std::move(doc));
     else
         throw std::runtime_error("This CommonRoad version is not supported.");

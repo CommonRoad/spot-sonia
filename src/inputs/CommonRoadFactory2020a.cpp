@@ -131,7 +131,7 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2020a::createLan
 
 	size_t arrayIndex = 0;
 
-	std::map<size_t, double> speedLimits;
+	std::map<unsigned long long, double> speedLimits;
 	// set id of the lanelets
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
 		 roadElements = roadElements.next_sibling()) {
@@ -142,10 +142,10 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2020a::createLan
 		if (!(strcmp(roadElements.name(), "trafficSign"))) {
 			for (pugi::xml_node trafficSignElement = roadElements.first_child(); trafficSignElement;
 				 trafficSignElement = trafficSignElement.next_sibling()) {
-				auto trafficSignID = trafficSignElement.first_child();
-				if (!strcmp(trafficSignID.name(), "274"))
+				const auto trafficSignID = trafficSignElement.first_child();
+				if (!strcmp(trafficSignID.child_value(), "274") || !strcmp(trafficSignID.child_value(), "R2-1"))
 					speedLimits.insert(
-						{roadElements.attribute("id").as_int(), atof(trafficSignID.next_sibling().name())});
+						{roadElements.attribute("id").as_ullong(), trafficSignID.next_sibling().text().as_double()});
 			}
 		}
 	}
@@ -229,9 +229,11 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2020a::createLan
 				}
 				// set speed limit
 				if (!(strcmp(child.name(), "trafficSignRef"))) {
-					size_t trafficSignRef = child.attribute("ref").as_int();
+					const auto trafficSignRef = child.attribute("ref").as_ullong();
 
-					tempLaneletContainer[arrayIndex]->setSpeedLimit(speedLimits.find(trafficSignRef)->second);
+					const auto trafficSign = speedLimits.find(trafficSignRef);
+					if (trafficSign != speedLimits.end())
+						tempLaneletContainer[arrayIndex]->setSpeedLimit(trafficSign->second);
 					continue;
 				}
 			}

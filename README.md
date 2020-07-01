@@ -236,3 +236,10 @@ With pytest installed, your Conda environment activated, and the Python extensio
 The doxygen documentation is configured by `doc/doxyfile.in`.
 In the doxyfile, these keywords are important if you make changes in the code structure: `INPUT`, `EXCLUDE`
 
+## Contributors (in alphabetical order by last name)
+*  Batuhan Canlıtürk
+*  Sebastian Kaster
+*  Markus Koschi
+*  Benjamin Orthen
+*  Florian Schmucker
+*  Lukas Streit

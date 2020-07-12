@@ -6,9 +6,8 @@
 ///
 /// \author Florian Schmucker
 /// \date 17.07.2019
+#pragma once
 
-#ifndef SPOT_TRANSLATEPYTHONTYPES_H
-#define SPOT_TRANSLATEPYTHONTYPES_H
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/world/Spot.h"
@@ -34,5 +33,3 @@ uint8_t convertObstacles(const py::list &py_dynamicObstacles,
 void convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<EgoVehicle> tempEgo);
 
 }; // namespace TranslatePythonTypes
-
-#endif // SPOT_TRANSLATEPYTHONTYPES_H

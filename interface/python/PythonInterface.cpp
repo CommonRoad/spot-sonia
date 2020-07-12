@@ -64,13 +64,8 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::handle &py_laneletNetwork,
     // how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
     // py_SingleLanelet.get_type().attr("__name__").cast<std::string>()
 
-    // temporary pointer which stores translated lanelets
-    std::vector<std::shared_ptr<vehicularLanelet>> tempLaneletContainer;
-    tempLaneletContainer.clear();
-	const py::list &py_lanelets = py_laneletNetwork.attr("lanelets").cast<py::list>();
-    tempLaneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
     // tempLaneletContainer will be filled with the converted lanelets from the python list
-    TranslatePythonTypes::convertLanelets(py_lanelets, tempLaneletContainer); // outsourced function
+    auto tempLaneletContainer = TranslatePythonTypes::convertLanelets(py_laneletNetwork); // outsourced function
 
     //------------------------------- Lane creation  -------------------------------
     // Lanes are now created when constructing the scenario from transfered lanelets (by private member function)

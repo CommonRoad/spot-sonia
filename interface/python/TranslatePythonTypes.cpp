@@ -2,7 +2,22 @@
 // DESCRIPTION: Implementation of the conversion functions defined in "TranslatePythonTypes.h"
 //######################################################################################################################
 #include "TranslatePythonTypes.h"
+#include <limits>
 
+inline double extractSpeedLimit2018(const py::handle &py_singleLanelet) {
+    return py_singleLanelet.attr("speed_limit").cast<double>();
+}
+
+inline double extractSpeedLimit2020(const py::handle &py_singleLanelet, const std::map<int, double> &speedLimits) {
+    const py::list py_trafficSigns = py_singleLanelet.attr("traffic_signs").cast<py::list>();
+    for (const auto &py_trafficSignId : py_trafficSigns) {
+        int trafficSignId = py::cast<int>(py_trafficSignId);
+        const auto trafficSign = speedLimits.find(trafficSignId);
+        if (trafficSign != speedLimits.end())
+            return trafficSign->second;
+    }
+    return std::numeric_limits<double>::infinity();
+}
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Convert the vehicular lanelets from Commonroad to the C++ counterpart
 ///
@@ -20,13 +35,44 @@ TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
     const py::list &py_lanelets = py_laneletNetwork.attr("lanelets").cast<py::list>();
     laneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
 
+    bool usesTrafficSigns = true;
+    std::map<int, double> speedLimits;
+
+    try {
+        const py::list &py_trafficSigns = py_laneletNetwork.attr("traffic_signs").cast<py::list>();
+        for (const auto &py_trafficSign : py_trafficSigns) {
+            int trafficSignId = py_trafficSign.attr("traffic_sign_id").cast<int>();
+            const py::list &py_trafficSignElements = py_trafficSign.attr("traffic_sign_elements").cast<py::list>();
+            for (const py::handle &py_trafficSignElement : py_trafficSignElements) {
+                std::string trafficSignElementId =
+                    py_trafficSignElement.attr("traffic_sign_element_id").cast<py::str>();
+                if (trafficSignElementId.find("MAX_SPEED") != std::string::npos) {
+                    const py::list &additionalValues = py_trafficSignElement.attr("additional_values").cast<py::list>();
+
+                    const std::string py_speedLimit = additionalValues[0].attr("__str__")().cast<std::string>();
+                    double speedLimit = std::stod(py_speedLimit);
+                    speedLimits.insert({trafficSignId, speedLimit});
+                }
+            }
+        }
+        std::cout << "Using traffic signs to determine speed limit." << std::endl;
+
+    } catch (const std::exception &e) {
+        usesTrafficSigns = false;
+        std::cout << "Not using traffic signs to determine speed limit." << std::endl;
+    }
+
     // iterate over items in python list
     for (py::handle py_SingleLanelet : py_lanelets) {
         // how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
         // py_SingleLanelet.get_type().attr("__name__").cast<std::string>()
 
         //-----------------------------------------------------------
-        double speed_lim = py::cast<float>(py_SingleLanelet.attr("speed_limit"));
+        double speed_lim;
+        if (usesTrafficSigns)
+            speed_lim = extractSpeedLimit2020(py_SingleLanelet, speedLimits);
+        else
+            speed_lim = extractSpeedLimit2018(py_SingleLanelet);
 
         //-----------------------------------------------------------
         size_t id = py::cast<size_t>(py_SingleLanelet.attr("lanelet_id"));

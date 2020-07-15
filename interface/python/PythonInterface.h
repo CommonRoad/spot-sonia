@@ -20,11 +20,11 @@
 /// \note This interface is part of the SPOT extension for Commonroad.
 ///     See https://commonroad.in.tum.de/
 
-#ifndef SPOT_PYTHONINTERFACE_H
-#define SPOT_PYTHONINTERFACE_H
+#pragma once
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/world/Spot.h"
+#include "pybind11/pytypes.h"
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -54,9 +54,9 @@ namespace py = pybind11;
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Declaration of interface functions
 uint8_t py_setLoggingMode(py::int_ flag);
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::handle &py_laneletNetwork, py::list &py_dynamicObstacles,
                             py::list &py_planningProblem, py::array_t<double> &py_fieldOfView);
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::handle &py_laneletNetwork, py::list &py_dynamicObstacles,
                             py::list &py_planningProblem);
 uint8_t py_updateScenario();
 uint8_t py_writeScenarioToXML(py::int_ &ScenarioID, py::str &FileName);
@@ -82,10 +82,10 @@ PYBIND11_MODULE(spot, m) {
     m.def("setLoggingMode", &py_setLoggingMode, "Sets the debug mode in Journal");
     m.def(
         "registerScenario",
-        py::overload_cast<py::int_ &, py::list &, py::list &, py::list &, py::array_t<double> &>(&py_registerScenario),
+        py::overload_cast<py::int_ &, py::handle &, py::list &, py::list &, py::array_t<double> &>(&py_registerScenario),
         "Add new scenario to SPOT", py::arg("ScenarioID"), py::arg("py_lanelets"), py::arg("py_dynamicObstacles"),
         py::arg("py_planningProblem"), py::arg("py_fieldOfView"));
-    m.def("registerScenario", py::overload_cast<py::int_ &, py::list &, py::list &, py::list &>(&py_registerScenario),
+    m.def("registerScenario", py::overload_cast<py::int_ &, py::handle &, py::list &, py::list &>(&py_registerScenario),
           "Add new scenario to SPOT without field of view", py::arg("ScenarioID"), py::arg("py_lanelets"),
           py::arg("py_dynamicObstacles"), py::arg("py_planningProblem"));
     m.def("updateScenario", &py_updateScenario, "Update an existing scenario");
@@ -101,5 +101,3 @@ PYBIND11_MODULE(spot, m) {
     m.attr("__version__") = "dev";
 #endif
 }
-
-#endif // SPOT_PYTHONINTERFACE_H

@@ -25,10 +25,6 @@ if consider_occlusion:
     from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
 
 import spot
-# from spot import updateScenario
-# from spot import removeScenario
-# from spot import doOccupancyPrediction
-# from spot import registerScenario
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -49,7 +45,7 @@ if log_and_print_debbuging_information:
     spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
 
 spot_scenario_id = 1
-test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network.lanelets, cr_scenario.dynamic_obstacles,
+test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network, cr_scenario.dynamic_obstacles,
                              [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:

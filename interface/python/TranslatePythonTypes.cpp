@@ -2,18 +2,65 @@
 // DESCRIPTION: Implementation of the conversion functions defined in "TranslatePythonTypes.h"
 //######################################################################################################################
 #include "TranslatePythonTypes.h"
+#include <limits>
 
+inline double extractSpeedLimit2018(const py::handle &py_singleLanelet) {
+    return py_singleLanelet.attr("speed_limit").cast<double>();
+}
+
+inline double extractSpeedLimit2020(const py::handle &py_singleLanelet, const std::map<int, double> &speedLimits) {
+    const py::list py_trafficSigns = py_singleLanelet.attr("traffic_signs").cast<py::list>();
+    for (const auto &py_trafficSignId : py_trafficSigns) {
+        int trafficSignId = py::cast<int>(py_trafficSignId);
+        const auto trafficSign = speedLimits.find(trafficSignId);
+        if (trafficSign != speedLimits.end())
+            return trafficSign->second;
+    }
+    return std::numeric_limits<double>::infinity();
+}
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Convert the vehicular lanelets from Commonroad to the C++ counterpart
 ///
 ///     This function is called from the PythonInterface.cpp
 ///
 /// \param[in] py_lanelets = Commonroad version of lanelets
-/// \param[in] LaneletContainer = Container for SPOT version of lanelets (is filled here and should be empty before)
+/// \param[in] laneletContainer = Container for SPOT version of lanelets (is filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-void TranslatePythonTypes::convertLanelets(const py::list &py_lanelets,
-                                           std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer) {
-    // todo add checks if LaneletContainer is unused
+std::vector<std::shared_ptr<vehicularLanelet>>
+TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
+    // todo add checks if laneletContainer is unused
+
+    std::vector<std::shared_ptr<vehicularLanelet>> laneletContainer;
+    laneletContainer.clear();
+    const py::list &py_lanelets = py_laneletNetwork.attr("lanelets").cast<py::list>();
+    laneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
+
+    bool usesTrafficSigns = true;
+    std::map<int, double> speedLimits;
+
+    try {
+        const py::list &py_trafficSigns = py_laneletNetwork.attr("traffic_signs").cast<py::list>();
+        for (const auto &py_trafficSign : py_trafficSigns) {
+            int trafficSignId = py_trafficSign.attr("traffic_sign_id").cast<int>();
+            const py::list &py_trafficSignElements = py_trafficSign.attr("traffic_sign_elements").cast<py::list>();
+            for (const py::handle &py_trafficSignElement : py_trafficSignElements) {
+                std::string trafficSignElementId =
+                    py_trafficSignElement.attr("traffic_sign_element_id").cast<py::str>();
+                if (trafficSignElementId.find("MAX_SPEED") != std::string::npos) {
+                    const py::list &additionalValues = py_trafficSignElement.attr("additional_values").cast<py::list>();
+
+                    const std::string py_speedLimit = additionalValues[0].attr("__str__")().cast<std::string>();
+                    double speedLimit = std::stod(py_speedLimit);
+                    speedLimits.insert({trafficSignId, speedLimit});
+                }
+            }
+        }
+        std::cout << "Using traffic signs to determine speed limit." << std::endl;
+
+    } catch (const std::exception &e) {
+        usesTrafficSigns = false;
+        std::cout << "Not using traffic signs to determine speed limit." << std::endl;
+    }
 
     // iterate over items in python list
     for (py::handle py_SingleLanelet : py_lanelets) {
@@ -21,7 +68,11 @@ void TranslatePythonTypes::convertLanelets(const py::list &py_lanelets,
         // py_SingleLanelet.get_type().attr("__name__").cast<std::string>()
 
         //-----------------------------------------------------------
-        double speed_lim = py::cast<float>(py_SingleLanelet.attr("speed_limit"));
+        double speed_lim;
+        if (usesTrafficSigns)
+            speed_lim = extractSpeedLimit2020(py_SingleLanelet, speedLimits);
+        else
+            speed_lim = extractSpeedLimit2018(py_SingleLanelet);
 
         //-----------------------------------------------------------
         size_t id = py::cast<size_t>(py_SingleLanelet.attr("lanelet_id"));
@@ -102,12 +153,14 @@ void TranslatePythonTypes::convertLanelets(const py::list &py_lanelets,
         tempLanelet->constructOuterPolygon();
 
         // Add final Lanelet to container
-        LaneletContainer.emplace_back(tempLanelet);
+        laneletContainer.emplace_back(tempLanelet);
     }
 
     // After creation of Lanelets still assign predecessor/successor pointers
     // Call the function below for this (keeps the single functions smaller)
-    TranslatePythonTypes::setLaneletPointer(py_lanelets, LaneletContainer);
+    TranslatePythonTypes::setLaneletPointer(py_lanelets, laneletContainer);
+
+    return laneletContainer;
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -115,14 +168,14 @@ void TranslatePythonTypes::convertLanelets(const py::list &py_lanelets,
 ///
 ///     This function should only be called by TranslatePythonTypes::convertLanelets() and is only meant to outsource
 ///     some of the code.
-///     It is always assumed, that the LaneletContainer is already initialized (holds all the lanelets).
+///     It is always assumed, that the laneletContainer is already initialized (holds all the lanelets).
 ///     Thus this function only assigns the pointer values to predecessor/sucessor
 ///
 /// \param[in] py_lanelets = Commonroad version of lanelets
-/// \param[in] LaneletContainer = Container for SPOT version of lanelets (changes existing given lanelet instances)
+/// \param[in] laneletContainer = Container for SPOT version of lanelets (changes existing given lanelet instances)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
 void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
-                                             std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer) {
+                                             std::vector<std::shared_ptr<vehicularLanelet>> &laneletContainer) {
     // Second loop through lanelets to set pointers of predecessor/successors correctly
     // In commonroad only IDs are given as Integer values --> Search ID in C++ container and store pointer value
     // Todo: Check if this can be done more efficiently (don't loop two times through lanelets, Use std::map?)
@@ -133,11 +186,11 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
         py::object py_predecessors = py_SingleLanelet.attr("predecessor");
         for (py::handle py_item : py_predecessors) {
             // One lanelet can have multiple predecessors
-            for (auto it = LaneletContainer.begin(); it != LaneletContainer.end(); ++it) {
+            for (auto it = laneletContainer.begin(); it != laneletContainer.end(); ++it) {
                 // Search specified predecessor id and store its pointer
                 if ((*it)->getId() == py_item.cast<size_t>()) {
                     // give raw pointer (no ownership only access)
-                    LaneletContainer.at(IndexPointer)->addPredecessor((*it).get());
+                    laneletContainer.at(IndexPointer)->addPredecessor((*it).get());
                     break; // Id's are unique: Stop if found
                 }
             }
@@ -149,11 +202,11 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
         for (py::handle py_item : py_successors) {
             // One lanelet can have multiple sucessors
             // for(std::size_t i=0; i<tempLaneletContainer.size(); ++i)
-            for (auto it = LaneletContainer.begin(); it != LaneletContainer.end(); ++it) {
+            for (auto it = laneletContainer.begin(); it != laneletContainer.end(); ++it) {
                 // Search specified successor id and store its pointer
                 if ((*it)->getId() == py_item.cast<size_t>()) {
                     // give raw pointer (no ownership only access)
-                    LaneletContainer.at(IndexPointer)->addSuccessor((*it).get());
+                    laneletContainer.at(IndexPointer)->addSuccessor((*it).get());
                     break; // Id's are unique
                 }
             }
@@ -164,7 +217,7 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
         py::object py_AdjLeft = py_SingleLanelet.attr("adj_left");
         if (py_AdjLeft.get_type().attr("__name__").cast<std::string>() == "int") {
             // One adjacent lanelet on the left (if not the type is "NoneType" not "int")
-            for (auto it = LaneletContainer.begin(); it != LaneletContainer.end(); ++it) {
+            for (auto it = laneletContainer.begin(); it != laneletContainer.end(); ++it) {
                 // Search specified predecessor id and store its pointer
                 if ((*it)->getId() == py_AdjLeft.cast<size_t>()) {
                     // Found lanelet which is adjacent left
@@ -173,11 +226,11 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
                     if (py_AdjLeftSameDir.cast<bool>()) {
                         // Same direction
                         // give raw pointer (no ownership only access)
-                        LaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "same");
+                        laneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "same");
                     } else {
                         // opposite direction
                         // give raw pointer (no ownership only access)
-                        LaneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "opposite");
+                        laneletContainer.at(IndexPointer)->setLeftAdjacent((*it).get(), "opposite");
                     }
                     break; // Id's are unique
                 }
@@ -189,7 +242,7 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
         py::object py_AdjRight = py_SingleLanelet.attr("adj_right");
         if (py_AdjRight.get_type().attr("__name__").cast<std::string>() == "int") {
             // One adjacent lanelet on the right (if not the type is "NoneType" not "int")
-            for (auto it = LaneletContainer.begin(); it != LaneletContainer.end(); ++it) {
+            for (auto it = laneletContainer.begin(); it != laneletContainer.end(); ++it) {
                 // Search specified predecessor id and store its pointer
                 if ((*it)->getId() == py_AdjRight.cast<size_t>()) {
                     // Found lanelet which is adjacent left
@@ -198,11 +251,11 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
                     if (py_AdjRightSameDir.cast<bool>()) {
                         // Same direction
                         // give raw pointer (no ownership only access)
-                        LaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "same");
+                        laneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "same");
                     } else {
                         // opposite direction
                         // give raw pointer (no ownership only access)
-                        LaneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "opposite");
+                        laneletContainer.at(IndexPointer)->setRightAdjacent((*it).get(), "opposite");
                     }
                     break; // Id's are unique
                 }

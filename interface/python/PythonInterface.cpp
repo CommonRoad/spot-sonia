@@ -53,7 +53,7 @@ uint8_t py_setLoggingMode(py::int_ flag) {
 ///
 /// \returns Integer that indicates if function terminated successfully
 /// \note Variables with python specific types contain a "py_" prefix
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::handle &py_laneletNetwork, py::list &py_dynamicObstacles,
                             py::list &py_planningProblem, py::array_t<double> &py_fieldOfView) {
     // todo Possible to give parameters as const? (as c++ shouldn't change the python side)
 
@@ -64,12 +64,8 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
     // how to tell vehicular and pedestrian lanelets apart (later on if implemented in commonroad)
     // py_SingleLanelet.get_type().attr("__name__").cast<std::string>()
 
-    // temporary pointer which stores translated lanelets
-    std::vector<std::shared_ptr<vehicularLanelet>> tempLaneletContainer;
-    tempLaneletContainer.clear();
-    tempLaneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
     // tempLaneletContainer will be filled with the converted lanelets from the python list
-    TranslatePythonTypes::convertLanelets(py_lanelets, tempLaneletContainer); // outsourced function
+    auto tempLaneletContainer = TranslatePythonTypes::convertLanelets(py_laneletNetwork); // outsourced function
 
     //------------------------------- Lane creation  -------------------------------
     // Lanes are now created when constructing the scenario from transfered lanelets (by private member function)
@@ -127,11 +123,11 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::lis
 /// \brief This function is called from the Python-interface to create a new scenario
 ///
 /// \overload
-uint8_t py_registerScenario(py::int_ &ScenarioID, py::list &py_lanelets, py::list &py_dynamicObstacles,
+uint8_t py_registerScenario(py::int_ &ScenarioID, py::handle &py_laneletNetwork, py::list &py_dynamicObstacles,
                             py::list &py_planningProblem) {
     // create dummy and call overlaoded py_registerScenario (default argument did not work with bindings)
     auto dummy_py_fieldOfView = py::array_t<double>();
-    return py_registerScenario(ScenarioID, py_lanelets, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
+    return py_registerScenario(ScenarioID, py_laneletNetwork, py_dynamicObstacles, py_planningProblem, dummy_py_fieldOfView);
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

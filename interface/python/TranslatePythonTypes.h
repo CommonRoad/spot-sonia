@@ -6,9 +6,8 @@
 ///
 /// \author Florian Schmucker
 /// \date 17.07.2019
+#pragma once
 
-#ifndef SPOT_TRANSLATEPYTHONTYPES_H
-#define SPOT_TRANSLATEPYTHONTYPES_H
 
 #include "../../src/auxiliaryDefs/structs.h"
 #include "../../src/world/Spot.h"
@@ -21,7 +20,7 @@ namespace py = pybind11;
 namespace TranslatePythonTypes {
 
 // Fill the C++ vector with translated commonroad lanelets
-void convertLanelets(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);
+std::vector<std::shared_ptr<vehicularLanelet>> convertLanelets(const py::handle &py_lanelets);
 
 // Set the pointers from lanelets (Commonroad has them only as integer values with IDs)
 void setLaneletPointer(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);
@@ -34,5 +33,3 @@ uint8_t convertObstacles(const py::list &py_dynamicObstacles,
 void convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<EgoVehicle> tempEgo);
 
 }; // namespace TranslatePythonTypes
-
-#endif // SPOT_TRANSLATEPYTHONTYPES_H

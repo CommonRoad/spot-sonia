@@ -32,7 +32,7 @@ def test_register_and_write_scenario(open_scenario):
     in_lanelets = scenario.lanelet_network.lanelets
     in_dynamic_obstacles = scenario.dynamic_obstacles
 
-    test = spot.registerScenario(1, in_lanelets, in_dynamic_obstacles, planning_list)
+    test = spot.registerScenario(1, scenario.lanelet_network, in_dynamic_obstacles, planning_list)
     print('Register Scenario:', test)
 
     test = spot.writeScenarioToXML(1, "pyInterfaceTestLanelets")

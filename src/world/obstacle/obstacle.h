@@ -21,7 +21,7 @@ class obstacle {
     // constructor
     obstacle(const bool isStatic = false) {
         occupancyMatrix = std::vector<std::vector<occTypes>>{};
-        inLane = std::vector<lane *>{};
+        inLanes = std::vector<lane *>{};
         reachableLanes = std::vector<size_t>{};
         setIsStatic(isStatic);
     }
@@ -79,20 +79,18 @@ class obstacle {
     double getYpos() const;
     double getOrientation() const;
     double getOrientationError() const;
-    std::vector<lane *> getInLane() const;
-    std::vector<vehicularLanelet *> getInLanelets() const;
+    const std::vector<lane *> &getInLane() const;
+    const std::vector<vehicularLanelet *> &getInLanelets() const;
     const std::vector<std::vector<occTypes>> &getOccupancyMatrix() const;
     const std::vector<std::vector<occTypes>> *getOccupancyMatrixPtr();
     size_t getOccType() const;
     double getTimeStamp() const;
-    virtual std::vector<trajLane> getTrajectory() const;
     bool getNewObst() const;
     bool getUseShape() const;
     const polygon_type getOccupancyPolygonShape();
     bool getIsStatic() const;
 
     virtual void updateInLane(std::vector<lane *> &lanes);
-    virtual void updateInLanelets(std::vector<vehicularLanelet *> &lanelets);
 
     uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
 
@@ -100,7 +98,7 @@ class obstacle {
      * Virtual methods
      */
     // predicts the occupancy of the obstacle on the given map for the given time interval
-    virtual void computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+    virtual void computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                       timeStruct &timeInterval, class EgoVehicle *egoVehicle,
                                       mpolygon_t &unionLanelets);
 
@@ -117,8 +115,30 @@ class obstacle {
     virtual uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
 
   protected:
+    /**
+     * @brief      Find lanelets where the obstacle has approximately the same or 180 degrees moved orientation as the
+     lanelet.
+     *
+     * @details    This function assumes the obstacle intersects the lanelets in the lanelets vector.
+                       The orientation of the obstacle is calculated, as is the orientation of the lanelets in the
+     lanelets vector. Comparing these orientation with some margin it is determined if the obstacle is in some lanelets
+     with the same orientation or is in some lanelets where the orientation differs by around 180°, i.e. the obstacle
+     moving in the wrong direction (might happen e.g. at overtaking). The
+     *
+     * @param      lanelets The lanelets where the obstacle might be in.
+     *
+     * @param      inLanelet The vector which contains the lanelets where the obstacle is in.
+     *
+     * @param      obj The obstacle for which to determine corresponding lanelets it is in.
+     *
+     * @return     return type
+     */
+    bool
+    findLaneletsCorrespondingToObstacle(const std::vector<vehicularLanelet *> &lanelets,
+                                        std::vector<vehicularLanelet *> &inLanelet); // TODO: make return type clearer
+
     std::vector<std::vector<occTypes>> occupancyMatrix; // occupancy
-    std::vector<lane *> inLane;                         // lane, in which the obstacle is located in
+    std::vector<lane *> inLanes;                        // lane, in which the obstacle is located in
     std::vector<vehicularLanelet *> inLanelets;         // lanelets, in which the obstacle is located in
     bool useShape; // if set the whole shape is used for inferring the current lanes instead of a single center point
 
@@ -151,7 +171,8 @@ class obstacle {
     size_t occType{0};
     size_t id; // unique id
 
-    //
+    virtual void updateInLanelets();
+
     /**
      * @brief      Finds all tracks in which the obstacle is positioned in.
      *
@@ -159,7 +180,7 @@ class obstacle {
      *
      * @return     All the tracks the obstacle is positioned in (determined by shape or only 2D point).
      */
-    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(std::vector<_T_ptr> &tracks);
+    template <typename _T_ptr> std::vector<_T_ptr> tracksAtObjPositionOrShape(const std::vector<_T_ptr> &tracks);
 
     /**
      * @brief      Find all tracks the obstacle is part of.
@@ -172,7 +193,7 @@ class obstacle {
      *
      * @return     All the tracks the obstacle is part of.
      */
-    template <typename _T_ptr> std::vector<_T_ptr> getInTracks(std::vector<_T_ptr> &tracks);
+    template <typename _T_ptr> std::vector<_T_ptr> getInTracks(const std::vector<_T_ptr> &tracks);
 };
 
 #include "obstacle.ipp"

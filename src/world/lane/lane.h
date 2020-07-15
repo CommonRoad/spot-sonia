@@ -8,16 +8,8 @@
 #include "../../auxiliaryDefs/structs.h"
 #include "../track/track.h"
 #include <memory>
-#include <vector>
 
 class vehicularLanelet;
-
-struct shortestPath {
-    std::vector<size_t> indexBorder;
-    std::vector<double> xi;
-    std::vector<size_t> side;
-    std::vector<double> curvature;
-};
 
 class lane : public track {
   public:
@@ -60,7 +52,7 @@ class lane : public track {
     void setLeftBorderCurvature(const std::vector<double> &curvature);
     void setRightBorderCurvature(const std::vector<double> &curvature);
     void setBorders(const border lBorder, const border rBorder);
-    void setShortestPath(shortestPath shortest);
+    void setShortestPath(ShortestPath shortest);
 
     // Move operations (moves information from parameter to member variables)
     void addCenterVertices(std::vector<vertice> &&centerVer);     // Moves content to class variable
@@ -76,9 +68,9 @@ class lane : public track {
      */
     const border &getLeftBorder() const;
     virtual const std::vector<vertice> &getLeftBorderVertices() const;
-    const std::vector<double> &getLeftBorderDistances() const;
+    const std::vector<double> &getLeftBorderDistances() const; // TODO unnecessary
     const std::vector<double> &getLeftBorderCurvature() const;
-    const std::vector<double> &getRightBorderDistances() const;
+    const std::vector<double> &getRightBorderDistances() const; // TODO unnecessary
     const std::vector<double> &getRightBorderCurvature() const;
     const border &getRightBorder() const;
     virtual const std::vector<vertice> &getRightBorderVertices() const;
@@ -90,7 +82,7 @@ class lane : public track {
     std::vector<lane *> getAdjacentRight();
     std::string getAdjacentRightDir() const;
     const std::vector<vertice> &getCenterVertices() const;
-    const shortestPath &getShortestPath() const;
+    const ShortestPath &getShortestPath() const;
     std::vector<double> getOptVelProfile() const;
     const std::vector<double> &getCenterDistances() const;
 
@@ -115,7 +107,7 @@ class lane : public track {
     std::string adjacentLeftDir;
     std::vector<lane *> adjacentRight;
     std::string adjacentRightDir;
-    shortestPath shPath;
+    ShortestPath shortestPath;
     std::vector<double> centerDistances;
     std::vector<double> optVelocityProfile;
     double maxSpeedLimit;

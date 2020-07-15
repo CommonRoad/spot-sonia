@@ -359,7 +359,7 @@ double calcAngleOfVerticesAtPosition(std::vector<vertice> &&v, vertice pos) {
     return angle;
 }
 
-std::vector<size_t> findInnerVerticeOfPosition(vertice position, const shortestPath &shPath,
+std::vector<size_t> findInnerVerticeOfPosition(vertice position, const ShortestPath &shPath,
                                                const std::vector<vertice> &leftBorderVertices,
                                                const std::vector<vertice> &rightBorderVertices) {
 
@@ -397,7 +397,7 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, const shortestP
     return ids;
 }
 
-std::vector<size_t> findInnerVerticeOfPosition(vertice position, shortestPath &&shPath,
+std::vector<size_t> findInnerVerticeOfPosition(vertice position, ShortestPath &&shPath,
                                                std::vector<vertice> &&leftBorderVertices,
                                                std::vector<vertice> &&rightBorderVertices) {
 
@@ -919,4 +919,223 @@ int compareAngles(double sourceAngle, double otherAngle) {
         return -1;
 
     return 0;
+}
+
+ShortestPath findShortestPath(const border &leftBorder, const border &rightBorder) {
+    // start at the first vertice of the lane borders
+    size_t iFirst = 0;
+
+    ShortestPath result;
+    border innerBound, outerBound;
+
+    // find inner lane bound
+    if (leftBorder.curvature[iFirst] > 0) // (Definition 8)
+    {
+        // left bound is the inner lane bound
+        innerBound = leftBorder;
+        innerBound.side = 1; // flag for left
+        outerBound = rightBorder;
+        outerBound.side = 0; // flag for right
+    } else {
+        // right bound is the inner lane bound
+        innerBound = rightBorder;
+        innerBound.side = 0; // flag for right
+        outerBound = leftBorder;
+        outerBound.side = 1; // flag for left
+    }
+
+    // shortest path starts at the first vertice of the inner bound
+    result.xi.push_back(0);
+    result.indexBorder.push_back(iFirst);
+    result.side.push_back(innerBound.side);
+    result.curvature.push_back(innerBound.curvature[iFirst]);
+    // 2) recursively follow all inner bounds
+    result = followBound(iFirst, result, innerBound, outerBound);
+
+    return result;
+}
+
+ShortestPath followBound(size_t iStart, ShortestPath &shortestPath, const border &innerBound,
+                         const border &outerBound) {
+    size_t i = iStart;
+    size_t j;
+    while (i < innerBound.distances.size() - 1) {
+        /*
+         * check if at the next vertice the inner bound should change,
+         * i.e. curvature < 0 --> right OR curvature > 0 --> left
+         */
+
+        if ((((innerBound.side && innerBound.curvature[i + 1] < 0) ||
+              (innerBound.side == 0 && innerBound.curvature[i + 1] > 0)) &&
+             (std::abs(innerBound.curvature[i + 1]) > std::abs(outerBound.curvature[i + 1]))) ||
+            (((outerBound.side && outerBound.curvature[i + 1] > 0) ||
+              (outerBound.side == 0 && outerBound.curvature[i + 1] < 0)) &&
+             (std::abs(outerBound.curvature[i + 1]) > std::abs(innerBound.curvature[i + 1])))) {
+            vertice piminus1 =
+                innerBound.vertices[getNextIndex(innerBound.vertices, i, "backward", innerBound.distances)];
+            vertice piplus1 =
+                innerBound.vertices[getNextIndex(innerBound.vertices, i, "forward", innerBound.distances)];
+
+            //  construct tangent at vertice i of inner bound (h')
+            vertice hPrime;
+            hPrime.x = piplus1.x - piminus1.x;
+            hPrime.y = piplus1.y - piminus1.y;
+
+            // construct normal vector to tangent at vertice i of inner bound (g)
+            vertice g;
+            g.x = -hPrime.y;
+            g.y = hPrime.x;
+
+            // std::cout << "i: " << i << std::endl;
+            // std::cout << innerBound.vertices[i].x << std::endl;
+            // construct hCross = gamma + alpha*g
+            vertice gamma = innerBound.vertices[i];
+            vertice hCrossStart = gamma;
+            vertice hCrossEnd;
+            hCrossEnd.x = gamma.x + 1 * g.x;
+            hCrossEnd.y = gamma.y + 1 * g.y;
+
+            /*
+             * find point mu_j on outer bound, such that mu_j is the first
+             * vertice in front of hCross in driving direction
+             * (mu_j is an approximation of mu on the lane grid)
+             */
+            vertice mu_j;
+            for (size_t k = iStart; k < outerBound.vertices.size(); k++) {
+                j = k;
+                mu_j = outerBound.vertices[j];
+                // due to the specific orientation of hCross, mu_j is always on
+                // the right of hCross to be in front in driving direction
+                if (!(isLeft(hCrossStart, hCrossEnd, mu_j))) {
+                    break;
+                }
+            }
+            /*
+             * calculate the distance from mu to mu_j along outer bound
+             * (by intersecting hCross and hPrimeOuterBound)
+             * (vector equation: mu_j + beta*hPrimeOuterBound)
+             */
+            // std::cout << "j: " << j << std::endl;
+            vertice hPrimeOuterBound;
+            if (j > 0) {
+                vertice mu_jminus1 =
+                    outerBound.vertices[getNextIndex(outerBound.vertices, j, "backward", outerBound.distances)];
+                double norm =
+                    std::pow((std::pow((mu_jminus1.x - mu_j.x), 2) + std::pow((mu_jminus1.y - mu_j.y), 2)), 0.5);
+                hPrimeOuterBound.x = (mu_jminus1.x - mu_j.x) / norm;
+                hPrimeOuterBound.y = (mu_jminus1.y - mu_j.y) / norm;
+            } else {
+                vertice mu_jplus1 =
+                    outerBound.vertices[getNextIndex(outerBound.vertices, j, "forward", outerBound.distances)];
+                double norm =
+                    std::pow((std::pow((mu_jplus1.x - mu_j.x), 2) + std::pow((mu_jplus1.y - mu_j.y), 2)), 0.5);
+                hPrimeOuterBound.x = (mu_jplus1.x - mu_j.x) / norm;
+                hPrimeOuterBound.y = (mu_jplus1.y - mu_j.y) / norm;
+            }
+            double beta = calcVectorIntersectionPoint(gamma, g, mu_j, hPrimeOuterBound);
+
+            // update shortestPath:
+            size_t iStartNew;
+            if (j > i) // the new inner bound (j) is ahead of the old one (i)
+            {
+                // std::cout << "beta: " << beta << std::endl;
+                // add distance beta to path variable xi
+                shortestPath.xi.push_back(shortestPath.xi.back() + beta);
+                // the current index is j
+                iStartNew = j;
+            } else // % j <= i
+            {
+                // the new inner bound (j) is behind of the old one (i), so it
+                // must follow up, as we have already checked for inflection
+                // points until i+1 --> follow up on the outer bound to i+1:
+                // add distance beta (i.e. distance mu to mu_j) and the distances
+                // from mu_j until (i+1) to path variable xi
+                double sum = 0;
+                for (size_t z = j + 1; z <= i + 1; z++) {
+                    sum += outerBound.distances[z];
+                }
+                // std::cout << "beta: " << beta << std::endl;
+                // std::cout << "sum: " << sum << std::endl;
+                shortestPath.xi.push_back(shortestPath.xi.back() + beta + sum);
+                // the current index is i+1
+                iStartNew = i + 1;
+            }
+            // the current index of the border is the new starting index
+            shortestPath.indexBorder.push_back(iStartNew);
+            // after the inflection point, the outer bound is the new inner bound
+            shortestPath.side.push_back(outerBound.side);
+            // set the curvature
+            shortestPath.curvature.push_back(outerBound.curvature[iStartNew]);
+
+            // DEBUG: check if outer bound should really become the new inner bound
+            if (shortestPath.side.back()) // -> left
+            {
+                size_t temp;
+                if (outerBound.curvature[i + 1] > 0) {
+                    temp = 1;
+                } else {
+                    temp = -1;
+                }
+                if (temp < 0 && (std::abs(outerBound.curvature[i + 1]) > std::abs(innerBound.curvature[i + 1]))) {
+                    // warning
+                }
+            } else // ~shortestPath.side(end) -> right
+            {
+                size_t temp;
+                if (outerBound.curvature[i + 1] > 0) {
+                    temp = 1;
+                } else {
+                    temp = -1;
+                }
+                if (temp > 0 && (std::abs(outerBound.curvature[i + 1]) > std::abs(innerBound.curvature[i + 1]))) {
+                    // warning
+                }
+            }
+            /*
+             * 5) follow the new inner bound from vertice iStartNew with
+             * switched inner and outer lane bound(recursively call followBound() until the end of the inner bound is
+             * reached)
+             */
+            shortestPath = followBound(iStartNew, shortestPath, outerBound, innerBound);
+            // do not continue on the former inner bound, as an inflection point
+            // has been reached and the new inner bound has been followed
+            break;
+        } else // between the vertices i and (i+1) is no inflection point
+        {
+            // take one step along the current inner bound but omit vertices
+            // which are identical (which can be the case for inner bounds)
+            j = getNextIndex(innerBound.vertices, i, "forward", innerBound.distances);
+
+            double sum = 0;
+            for (size_t a = i + 1; a <= j; a++) {
+                sum += innerBound.distances[a];
+            }
+            // adding the distance between the ith and jth vertice to path variable xi
+            shortestPath.xi.push_back(shortestPath.xi.back() + sum);
+            // the current index is j
+            shortestPath.indexBorder.push_back(j);
+            // the side is the inner bound
+            shortestPath.side.push_back(innerBound.side);
+            // set the curvature
+            shortestPath.curvature.push_back(innerBound.curvature[j]);
+
+            // DEBUG: check if inner bound is really inner bound
+            if (shortestPath.side.back()) // -> left
+            {
+                if (innerBound.curvature[i + 1] < 0 &&
+                    std::abs(innerBound.curvature[i + 1]) > std::abs(outerBound.curvature[i + 1])) {
+                    // warning
+                }
+            } else // ~shortestPath.side(end) -> right
+            {
+                if (innerBound.curvature[i + 1] > 0 &&
+                    std::abs(innerBound.curvature[i + 1]) > std::abs(outerBound.curvature[i + 1])) {
+                }
+            }
+
+            // continue following the bound at j
+            i = j;
+        }
+    }
+    return shortestPath;
 }

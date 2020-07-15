@@ -26,11 +26,11 @@ class EgoVehicle {
      */
     double getAcomfortMax() const;
     double getAcomfortMin() const;
-    vehicularLanelet *getInLanelet();
+    // vehicularLanelet *getInLanelet();
     double getDistRearAxisRear() const;
     size_t getFollowLaneId() const;
     void calcTrajectory(timeStruct timeInterval);
-    std::vector<trajLane> getTrajectory() const;
+    const std::vector<trajLane> &getTrajectory() const;
     vehicle &getVehicleObj();
 
     // motion of the ego vehicle with constant acceleration/velocity: lane from member is used (previously also unused
@@ -46,9 +46,6 @@ class EgoVehicle {
      *
      */
     uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
-
-    // current lanes based on lanelets; furthermore, the current lanelet is inferred (only one)
-    void lanes_of_position(std::vector<lane *> &lanes, std::vector<vehicularLanelet *> &lanelets);
 
     void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
     void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);

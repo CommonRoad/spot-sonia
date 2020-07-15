@@ -6,7 +6,6 @@
 #define HEADER_GEOMETRICOPERATIONS
 
 #include "../auxiliaryDefs/structs.h"
-#include "../world/lane/lane.h"
 #include "circle.h"
 
 /*
@@ -47,10 +46,10 @@ double calcAngleOfVerticesAtPosition(std::vector<vertice> &&v, vertice pos);
  * find the vertice of the inner bound which has the
  * minimal distance to the object's position
  */
-std::vector<size_t> findInnerVerticeOfPosition(vertice position, const shortestPath &shPath,
+std::vector<size_t> findInnerVerticeOfPosition(vertice position, const ShortestPath &shPath,
                                                const std::vector<vertice> &leftBorderVertices,
                                                const std::vector<vertice> &rightBorderVertices);
-std::vector<size_t> findInnerVerticeOfPosition(vertice position, shortestPath &&shPath,
+std::vector<size_t> findInnerVerticeOfPosition(vertice position, ShortestPath &&shPath,
                                                std::vector<vertice> &&leftBorderVertices,
                                                std::vector<vertice> &&rightBorderVertices);
 size_t findVerticeOfPosition(vertice position, const std::vector<vertice> &centerVertices);
@@ -136,5 +135,17 @@ double calculateDifferenceBetweenAngles(double firstAngle, double secondAngle);
  *         -1 if otherAngle is to the left of sourceAngle
  */
 int compareAngles(double sourceAngle, double otherAngle);
+
+/*
+ * find the shortest possible path through the lane (network)
+ * by always following the inner bound (i.e. corresponding path, Definition 8)
+ */
+ShortestPath findShortestPath(const border &leftBorder, const border &rightBorder);
+
+/*
+ * keep following the inner bound of the lane until the next
+ * inflection point and compute the path variable xi of the shortest path
+ */
+ShortestPath followBound(size_t iStart, ShortestPath &shortestPath, const border &innerBound, const border &outerBound);
 
 #endif

@@ -10,7 +10,6 @@
 
 typedef boost::geometry::model::d2::point_xy<double> point_type;
 typedef boost::geometry::model::polygon<point_type> polygon_type;
-using boost::geometry::get;
 typedef boost::geometry::model::multi_polygon<polygon_type> mpolygon_t;
 typedef boost::geometry::model::linestring<point_type> linestring_t;
 typedef boost::geometry::model::box<point_type> box;
@@ -29,6 +28,13 @@ struct border {
     std::vector<double> distances; // distance of each vertice to previous vertice
     std::vector<double> curvature; // curvature of the right border of each vertice
     size_t side;
+};
+
+struct ShortestPath {
+    std::vector<size_t> indexBorder;
+    std::vector<double> xi;
+    std::vector<size_t> side;
+    std::vector<double> curvature;
 };
 
 /*

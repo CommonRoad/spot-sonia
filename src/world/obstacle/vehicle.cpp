@@ -142,11 +142,11 @@ bool vehicle::getInRoadNetwork() const { return in_road_network; }
 
 bool vehicle::getViolatedCamaxLon() const { return violated_camax_lon; }
 
-const bool &vehicle::getCompute_Occ_M1() const { return compute_occ_m1; }
+bool vehicle::getCompute_Occ_M1() const { return compute_occ_m1; }
 
-const bool &vehicle::getCompute_Occ_M2() const { return compute_occ_m2; }
+bool vehicle::getCompute_Occ_M2() const { return compute_occ_m2; }
 
-const bool &vehicle::getCompute_Occ_M3() const { return compute_occ_m3; }
+bool vehicle::getCompute_Occ_M3() const { return compute_occ_m3; }
 
 void vehicle::setSpeedingFactor(const double factor) { speedingFactor = factor; }
 
@@ -198,10 +198,12 @@ void vehicle::updateParameters(double &amax, double &vmax, double &vs, double &f
     speedingFactor = factor;
 }
 
-void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
+void vehicle::computeOccupancyCore(const std::vector<vehicularLanelet *> &lanelets, std::vector<lane *> &lanes,
                                    timeStruct &timeInterval, EgoVehicle *egoVehicle, mpolygon_t &unionLanelets) {
     if (getIsStatic()) {
-        obstacle::computeOccupancyCore(lanelets, lanes, timeInterval, egoVehicle, unionLanelets);
+        obstacle::computeOccupancyCore(
+            lanelets, lanes, timeInterval, egoVehicle,
+            unionLanelets); // TODO: could be replaced by polymorphism and virtual staticVehicle class
     } else {
         vehicle *egoVehicleObj = &(egoVehicle->getVehicleObj());
 
@@ -283,10 +285,10 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
             boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
 
             std::vector<vehicularLanelet *> obstacleIntersectionLanelets =
-                findInLaneletByShapeAndDelete(&intersectionLanelets, &polygonShape[0]);
+                findInLaneletByShapeAndDelete(intersectionLanelets, polygonShape[0]);
 
-            bool flip = findLaneletsCorrespondingToObstacle(&obstacleIntersectionLanelets, &inLanelet,
-                                                            this); // &vehicleCenter);
+            bool flip =
+                findLaneletsCorrespondingToObstacle(obstacleIntersectionLanelets, inLanelet); // &vehicleCenter);
 
             if (!obstacleIntersectionLanelets.empty()) {
                 this->setInRoadNetwork(true);
@@ -356,14 +358,14 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
              * if speed of obstacle is higher than the speed limit * speeding
              * factor, increase speeding factor
              */
-            manageSpeedingFactor(this);
+            manageSpeedingFactor();
 
             reachableLanes.shrink_to_fit();
             reachableLanelets_ids.shrink_to_fit();
         }
 
         // no M2 nor M3 calc if obstacle is not in a lanelet
-        if (checkInLanelet(this, inLanelet, lanelets, timeInterval, verticesM1)) {
+        if (this->checkInLanelet(inLanelet, lanelets, timeInterval, verticesM1)) {
             return;
         }
 
@@ -518,7 +520,7 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
 
                             bool illegal = false;
                             if (boost::geometry::area(output[0]) < minimalSize) {
-                                illegal = illegalOccupancy(reachableLanes[i]->getAssLanelets(), &reachableLanelets_ids,
+                                illegal = illegalOccupancy(reachableLanes[i]->getAssLanelets(), reachableLanelets_ids,
                                                            output[0], polygonShape[0]);
                             }
                             if (!illegal) {
@@ -675,6 +677,30 @@ void vehicle::computeOccupancyCore(std::vector<vehicularLanelet *> &lanelets, st
     }
 }
 
+void vehicle::manageSpeedingFactor() {
+    /*
+     * Manage constr_max_speed (maximum speed of obstacle):
+     * if speed of obstacle is higher than the speed limit * speeding
+     * factor, increase speeding factor
+     */
+    if (!(this->getInLane().empty())) {
+        if ((this->getVelocity() + this->getVelocityError()) >
+            (this->getInLane().front()->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()))) {
+
+            std::cout << "id: " << this->getId()
+                      << "this->getVelocity() + this->getVelocityError(): " << this->getVelocity()
+                      << " v: " << this->getVelocityError()
+                      << " lvamx: " << this->getInLane().front()->getMaxSpeedLimit() << std::endl;
+
+            double speedingFactor_currently =
+                ((this->getVelocity() + this->getVelocityError()) / this->getInLane().front()->getMaxSpeedLimit()) - 1;
+
+            this->setSpeedingFactor(speedingFactor_currently);
+            this->setViolatedCvmaxLane(true); // set flag for violation of speedlimit constraint
+        }
+    }
+}
+
 void vehicle::manageConstraints() {
 
     // Todo check if this can be done differently (e.g. rename parent)
@@ -742,7 +768,7 @@ void vehicle::manageConstraints() {
     }
 }
 
-void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1) {
+void vehicle::M1_accelerationBasedOccupancy(const timeStruct &timeInterval, mpolygon_t *occM1) {
     std::vector<vertice> p;
     std::vector<vertice> q;
     occM1->clear();
@@ -862,7 +888,7 @@ void vehicle::M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t
     }
 }
 
-void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpolygon_t *occM1) {
+void vehicle::M1_accelerationBasedOccupancy_tRadius(const timeStruct timeInterval, mpolygon_t *occM1) {
     std::vector<vertice> p;
     std::vector<vertice> q;
     occM1->clear();
@@ -975,7 +1001,7 @@ void vehicle::M1_accelerationBasedOccupancy_tRadius(timeStruct timeInterval, mpo
     }
 }
 
-void vehicle::M1_fast(timeStruct timeInterval, mpolygon_t *occM1) {
+void vehicle::M1_fast(const timeStruct &timeInterval, mpolygon_t *occM1) {
     std::vector<vertice> p;
     std::vector<vertice> q;
 
@@ -1378,4 +1404,45 @@ bool vehicle::isInFrontOfEgo_Markus(EgoVehicle *egoVehicle, size_t egoLane_idx, 
         " and area(occM1M2) = " + std::to_string(boost::geometry::area(occM1M2)));
 
     return false;
+}
+
+bool vehicle::checkInLanelet(const std::vector<vehicularLanelet *> &inLanelet,
+                             const std::vector<vehicularLanelet *> &lanelets, timeStruct &timeInterval,
+                             mpolygon_t &verticesM1) {
+    // no M2 nor M3 calc if obstacle is not in a lanelet
+    if (!inLanelet.empty()) {
+        return false;
+    }
+    // return M1 occupancies if obstacle is in road network (but not in a lanelet with approx. same orientation)
+    if (lanelets.empty() || this->getInRoadNetwork()) {
+        if (this->getInRoadNetwork()) {
+            this->setNoInitialLanelet(true);
+        }
+        size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);
+
+        std::vector<std::vector<occTypes>> occMatrix = this->getOccupancyMatrix();
+        occMatrix.resize(timeLength);
+
+        timeStruct tInterval;
+        for (size_t k = 0; k < timeLength; k++) {
+            occMatrix[k].resize(1);
+            tInterval.startingTime = timeInterval.startingTime + timeInterval.timeStep * k;
+            tInterval.timeStep = timeInterval.timeStep;
+            tInterval.ending = timeInterval.startingTime + (k + 1) * timeInterval.timeStep;
+            occMatrix[k][0].timeInterval = tInterval;
+            if (this->getCompute_Occ_M1()) {
+                occMatrix[k][0].vertices.emplace_back(verticesM1[k]);
+            } else {
+                occMatrix[k][0].vertices.emplace_back(polygon_type{});
+            }
+        }
+        this->setOccupancyMatrix(std::move(occMatrix));
+        Journal::getJournal()->addLog("Obstacle " + std::to_string(this->getId()) +
+                                      " is not in Lane. Only considering M1.");
+
+    } else {
+        Journal::getJournal()->addLog("Obstacle " + std::to_string(this->getId()) +
+                                      " is not in a Lane. This object is not considered.");
+    }
+    return true;
 }

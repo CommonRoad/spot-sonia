@@ -23,7 +23,7 @@ class lanelet : public track {
     void addLeftVertice(const vertice left);
     void addRightVertice(const vertice right);
     void addCenterVertice(const vertice center);
-    // Takes lvalue and copies the vectors --> obsolete?
+    // TODO: Takes lvalue and copies the vectors --> obsolete?
     void setLeftBorderVertices(const std::vector<vertice> &leftBorderVertices) override;
     void setRightBorderVertices(const std::vector<vertice> &rightBorderVertices) override;
     void setCenterVertices(const std::vector<vertice> &center) override;

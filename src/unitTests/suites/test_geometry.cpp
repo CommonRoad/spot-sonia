@@ -875,7 +875,7 @@ TEST_CASE("calcVectorIntersectionPoint", "[calcVectorIntersectionPoint]") {
 }
 
 TEST_CASE("findInnerVerticeOfPosition", "[findInnerVerticeOfPosition]") {
-    shortestPath shPath;
+    ShortestPath shPath;
     shPath.side.push_back(0);
     shPath.side.push_back(0);
     shPath.side.push_back(0);

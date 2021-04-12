@@ -2,9 +2,7 @@
  * functions on obstacles
  */
 
-#ifndef HEADER_OBSTACLE_OPERATIONS
-#define HEADER_OBSTACLE_OPERATIONS
-
+#pragma once
 #include "Obstacle.h"
 
 // find Obstacle by id
@@ -20,5 +18,3 @@ bool isObstacleTypeOfClass(const std::shared_ptr<Obstacle> &Obstacle, const std:
 
 // not implemented yet
 void obstacleInteraction(std::vector<Obstacle *> obstacles);
-
-#endif

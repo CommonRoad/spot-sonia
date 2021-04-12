@@ -2,8 +2,7 @@
  * class of PriorityVehicle
  */
 
-#ifndef HEADER_PRIORITY_VEHICLE
-#define HEADER_PRIORITY_VEHICLE
+#pragma once
 
 #include "Vehicle.h"
 #include <limits>
@@ -59,5 +58,3 @@ class PriorityVehicle : public Vehicle {
     double wheelbase_priorityVehicle{1.8};
     double maxSteeringAngle_priorityVehicle{32.0};
 };
-
-#endif

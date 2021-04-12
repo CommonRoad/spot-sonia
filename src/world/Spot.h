@@ -15,8 +15,7 @@
 /// \note This class is part of the SPOT extension for Commonroad
 ///     See https://commonroad.in.tum.de/
 
-#ifndef NEW_INTERFACE_SPOT_H
-#define NEW_INTERFACE_SPOT_H
+#pragma once
 
 #include "Scenario.h"
 #include <tuple>
@@ -52,5 +51,3 @@ class Spot {
     static Spot *Instance; // self-reference
     std::vector<std::tuple<int, std::unique_ptr<Scenario>>> ScenarioList;
 };
-
-#endif // NEW_INTERFACE_SPOT_H

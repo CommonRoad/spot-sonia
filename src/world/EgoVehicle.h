@@ -2,8 +2,8 @@
  * class of the ego Vehicle
  */
 
-#ifndef HEADER_EGOVEHICLE
-#define HEADER_EGOVEHICLE
+#pragma once
+
 
 #include "obstacle/Vehicle.h"
 #include <limits>
@@ -61,4 +61,3 @@ class EgoVehicle {
     Vehicle vehicleObj{Vehicle()}; // Vehicle object
 };
 
-#endif

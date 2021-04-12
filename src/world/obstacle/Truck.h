@@ -2,8 +2,8 @@
  * class of Truck
  */
 
-#ifndef HEADER_TRUCK
-#define HEADER_TRUCK
+#pragma once
+
 
 #include "Vehicle.h"
 #include <limits>
@@ -57,5 +57,3 @@ class Truck : public Vehicle {
     double wheelbase_truck{6.10};
     double maxSteeringAngle_truck{29.0};
 };
-
-#endif

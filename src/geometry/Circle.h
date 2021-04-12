@@ -2,8 +2,7 @@
  * geometry class for circles
  */
 
-#ifndef HEADER_CIRCLE
-#define HEADER_CIRCLE
+#pragma once
 
 #include "../auxiliaryDefs/Structs.h"
 #include "Shape.h"
@@ -47,5 +46,3 @@ class Circle : public Shape {
     double radius;
     vertice center;
 };
-
-#endif

@@ -2,8 +2,7 @@
  * geometry class for rectangles
  */
 
-#ifndef HEADER_RECTANGLE
-#define HEADER_RECTANGLE
+#pragma once
 
 #include "Shape.h"
 
@@ -62,4 +61,3 @@ class Rectangle : public Shape {
     double raw_width;
 };
 
-#endif

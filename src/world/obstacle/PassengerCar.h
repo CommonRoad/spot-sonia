@@ -2,8 +2,7 @@
  * class of the ego Vehicle
  */
 
-#ifndef HEADER_PASSENGERCAR
-#define HEADER_PASSENGERCAR
+#pragma once
 
 #include "Vehicle.h"
 #include <limits>
@@ -60,4 +59,4 @@ class PassengerCar : public Vehicle {
     double maxSteeringAngle_passengerCar{32.0};
 };
 
-#endif
+

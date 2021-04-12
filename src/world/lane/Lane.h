@@ -2,8 +2,7 @@
  * class for representing a drivable union of road segments
  */
 
-#ifndef HEADER_LANE
-#define HEADER_LANE
+#pragma once
 
 #include "../../auxiliaryDefs/Structs.h"
 #include "../track/track.h"
@@ -120,4 +119,3 @@ struct road_network {
     mpolygon_t unionLanelets;
 };
 
-#endif

@@ -2,8 +2,8 @@
  * functions on lanes
  */
 
-#ifndef HEADER_LANE_OPERATIONS
-#define HEADER_LANE_OPERATIONS
+#pragma once
+
 
 #include "../obstacle/Obstacle.h"
 #include "Lane.h"
@@ -52,4 +52,3 @@ bool mergingLanes(const Lane *firstLane, const Lane *secondLane);
 // detect road forks (in developement)
 bool roadFork(const Lane *firstLane, const Lane *secondLane);
 
-#endif

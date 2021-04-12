@@ -1,5 +1,4 @@
-#ifndef HEADER_OBSTACLE
-#define HEADER_OBSTACLE
+#pragma once
 
 #include "../../auxiliaryDefs/Structs.h"
 #include "../../geometry/Rectangle.h"
@@ -197,5 +196,3 @@ class Obstacle {
 };
 
 #include "obstacle.ipp"
-
-#endif

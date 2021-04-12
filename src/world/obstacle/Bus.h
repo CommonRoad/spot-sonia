@@ -2,8 +2,7 @@
  * class of Bus
  */
 
-#ifndef HEADER_BUS
-#define HEADER_BUS
+#pragma once
 
 #include "Vehicle.h"
 #include <limits>
@@ -59,4 +58,3 @@ class Bus : public Vehicle {
     double maxSteeringAngle_bus{30.0};
 };
 
-#endif

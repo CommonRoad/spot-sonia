@@ -2,11 +2,11 @@
  * functions on lanelets
  */
 
-#ifndef HEADER_LANELET_OPERATIONS
-#define HEADER_LANELET_OPERATIONS
+#pragma once
+
 
 #include "VehicularLanelet.h"
-#include "pedestrianLanelet.h"
+#include "PedestrianLanelet.h"
 #include <map>
 
 class Obstacle;
@@ -27,4 +27,3 @@ std::vector<vertice> chaikins_corner_cutting(const std::vector<vertice> &polylin
 // union of all lanelets
 mpolygon_t unify_lanelets(const std::vector<VehicularLanelet *> &lanelets);
 
-#endif

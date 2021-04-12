@@ -14,7 +14,7 @@
 // required for createPhantomObstacles
 // ToDo: move
 #pragma omp declare reduction(merge_segments: std::vector<p_segment> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
-#pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
+#pragma omp declare reduction(merge_obstacles : std::vector<Obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Constructor of Scenario class

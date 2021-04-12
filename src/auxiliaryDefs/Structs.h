@@ -1,5 +1,4 @@
-#ifndef HEADER_STRUCTS
-#define HEADER_STRUCTS
+#pragma once
 
 #include <iostream>
 #include <vector>
@@ -105,4 +104,3 @@ struct trajLane {
     double projectedDist; // projected distance to closest center vertice
 };
 
-#endif

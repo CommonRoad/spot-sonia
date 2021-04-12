@@ -2,8 +2,7 @@
  * representation of road lanelets
  */
 
-#ifndef HEADER_VEHICULARLANELET
-#define HEADER_VEHICULARLANELET
+#pragma once
 
 #include "Lanelet.h"
 
@@ -63,5 +62,3 @@ class VehicularLanelet : public Lanelet {
     adjacent adjacentLeft;                               // left adjacent Lanelet with driving tag
     adjacent adjacentRight;                              // right adjacent Lanelet with driving tag
 };
-
-#endif

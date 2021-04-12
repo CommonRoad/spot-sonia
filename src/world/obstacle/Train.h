@@ -2,8 +2,7 @@
  * class of Train
  */
 
-#ifndef HEADER_TRAIN
-#define HEADER_TRAIN
+#pragma once
 
 #include "Vehicle.h"
 #include <limits>
@@ -58,4 +57,3 @@ class Train : public Vehicle {
     double maxSteeringAngle_train{20.0};
 };
 
-#endif

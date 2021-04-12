@@ -2,8 +2,7 @@
  * predictions for occupancy
  */
 
-#ifndef HEADER_OCCUPANCYCALCULATIONS
-#define HEADER_OCCUPANCYCALCULATIONS
+#pragma once
 
 #include "../geometry/GeometricOperations.h"
 #include "../geometry/Rectangle.h"
@@ -126,4 +125,4 @@ std::vector<std::vector<vertice>> getIntersectedOccupancyPedestrian(Pedestrian *
 // Find the closest point on Lanelet boundary
 VehicularLanelet *getClosestLaneletPedestrian(const std::vector<VehicularLanelet *> &lanelets,
                                               const std::vector<VehicularLanelet *> &inLanelet, vertice pos);
-#endif
+

@@ -2,8 +2,7 @@
  * representation for vehicles.
  */
 
-#ifndef HEADER_VEHICLE
-#define HEADER_VEHICLE
+#pragma once
 #include "../../geometry/Rectangle.h"
 #include "../../geometry/Shape.h"
 #include "../lane/LaneOperations.h"
@@ -174,4 +173,3 @@ class Vehicle : public Obstacle {
     double a_min_long_vehicle{-8};
 };
 
-#endif

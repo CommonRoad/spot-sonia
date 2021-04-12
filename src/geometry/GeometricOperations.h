@@ -2,8 +2,7 @@
  * geometric operations
  */
 
-#ifndef HEADER_GEOMETRICOPERATIONS
-#define HEADER_GEOMETRICOPERATIONS
+#pragma once
 
 #include "../auxiliaryDefs/Structs.h"
 #include "Circle.h"
@@ -148,4 +147,3 @@ ShortestPath findShortestPath(const border &leftBorder, const border &rightBorde
  */
 ShortestPath followBound(size_t iStart, ShortestPath &shortestPath, const border &innerBound, const border &outerBound);
 
-#endif

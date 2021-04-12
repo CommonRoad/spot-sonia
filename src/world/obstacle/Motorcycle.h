@@ -2,8 +2,8 @@
  * class of motorcyclists
  */
 
-#ifndef HEADER_MOTORCYCLE
-#define HEADER_MOTORCYCLE
+#pragma once
+
 
 #include "Vehicle.h"
 
@@ -60,4 +60,3 @@ class Motorcycle : public Vehicle {
     double maxSteeringAngle_motorcycle{45.0};
 };
 
-#endif

@@ -2,8 +2,8 @@
  * class of Bicycle
  */
 
-#ifndef HEADER_BICYCLE
-#define HEADER_BICYCLE
+#pragma once
+
 
 #include "Vehicle.h"
 #include <limits>
@@ -63,4 +63,3 @@ class Bicycle : public Vehicle {
     double a_max_bicycle{0.8};
 };
 
-#endif

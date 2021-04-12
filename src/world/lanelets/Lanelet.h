@@ -2,8 +2,8 @@
  * representation of lanelets
  */
 
-#ifndef HEADER_LANELET
-#define HEADER_LANELET
+#pragma once
+
 
 #include "../../auxiliaryDefs/Structs.h"
 #include "../track/track.h"
@@ -50,4 +50,3 @@ class Lanelet : public track {
     std::vector<vertice> rightBorder; // vertices of right border
 };
 
-#endif

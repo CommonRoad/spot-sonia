@@ -9,8 +9,7 @@
 ///
 /// \author Batuhan Canlıtürk
 /// \date 02.12.2019
-#ifndef SPOT_JOURNAL_H
-#define SPOT_JOURNAL_H
+#pragma once
 
 #include <mutex>
 #include <string>
@@ -52,5 +51,3 @@ class Journal {
     std::vector<std::string> logsList;
     bool loggingMode{false};
 };
-
-#endif // SPOT_JOURNAL_H

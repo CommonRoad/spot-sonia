@@ -2,24 +2,24 @@
  * representation of Pedestrian lanelets. In developement and currently not used.
  */
 
-#ifndef HEADER_PEDESTRIANLANELET
-#define HEADER_PEDESTRIANLANELET
+#pragma once
+
 
 #include "Lanelet.h"
 
 enum pedestrianLanelet_type { SideWalk, Crossing };
 
-class pedestrianLanelet : public Lanelet {
+class PedestrianLanelet : public Lanelet {
   public:
-    pedestrianLanelet() : Lanelet() {
+    PedestrianLanelet() : Lanelet() {
         prio = 1;
         side = "";
     }
-    pedestrianLanelet(const pedestrianLanelet &) = default;            // copy constructor
-    pedestrianLanelet &operator=(const pedestrianLanelet &) = default; // copy assignment
-    pedestrianLanelet(pedestrianLanelet &&) = default;                 // move constructor
-    pedestrianLanelet &operator=(pedestrianLanelet &&) = default;      // move assignment
-    ~pedestrianLanelet() override = default;                           // virtual destructor
+    PedestrianLanelet(const PedestrianLanelet &) = default;            // copy constructor
+    PedestrianLanelet &operator=(const PedestrianLanelet &) = default; // copy assignment
+    PedestrianLanelet(PedestrianLanelet &&) = default;                 // move constructor
+    PedestrianLanelet &operator=(PedestrianLanelet &&) = default;      // move assignment
+    ~PedestrianLanelet() override = default;                           // virtual destructor
 
     /*
      * setter functions
@@ -27,9 +27,9 @@ class pedestrianLanelet : public Lanelet {
     void setPriority(const size_t priority);
     void setType(const pedestrianLanelet_type type);
     void setSide(const std::string sideOfSideWalk);
-    void addConnectedLanelet(pedestrianLanelet *connectedLanelet);
-    void addPredecessor(pedestrianLanelet *pre);
-    void addSuccessor(pedestrianLanelet *suc);
+    void addConnectedLanelet(PedestrianLanelet *connectedLanelet);
+    void addPredecessor(PedestrianLanelet *pre);
+    void addSuccessor(PedestrianLanelet *suc);
 
     /*
      * getter functions
@@ -37,20 +37,18 @@ class pedestrianLanelet : public Lanelet {
     size_t getPriority() const;
     pedestrianLanelet_type getType() const;
     std::string getSide() const;
-    std::vector<pedestrianLanelet *> getConnectedLanelets() const;
-    std::vector<pedestrianLanelet *> getPredecessors() const;
-    std::vector<pedestrianLanelet *> getSuccessors() const;
+    std::vector<PedestrianLanelet *> getConnectedLanelets() const;
+    std::vector<PedestrianLanelet *> getPredecessors() const;
+    std::vector<PedestrianLanelet *> getSuccessors() const;
 
-    std::vector<pedestrianLanelet *> findReachableLanelets(bool bPrio,
-                                                           std::vector<pedestrianLanelet *> reachablelanelets);
+    std::vector<PedestrianLanelet *> findReachableLanelets(bool bPrio,
+                                                           std::vector<PedestrianLanelet *> reachablelanelets);
 
   private:
     pedestrianLanelet_type type;                          // 'crossing' pr 'sideWalk'
     size_t prio;                                          // priority of crossing
     std::string side;                                     // on which side of the Lane the sidewalk is located
-    std::vector<pedestrianLanelet *> connectedLanelets;   // adjacent PedestrianLanelets
-    std::vector<pedestrianLanelet *> predecessorLanelets; // previous lanelets
-    std::vector<pedestrianLanelet *> successorLanelets;   // longitudinally adjacent lanelets
+    std::vector<PedestrianLanelet *> connectedLanelets;   // adjacent PedestrianLanelets
+    std::vector<PedestrianLanelet *> predecessorLanelets; // previous lanelets
+    std::vector<PedestrianLanelet *> successorLanelets;   // longitudinally adjacent lanelets
 };
-
-#endif

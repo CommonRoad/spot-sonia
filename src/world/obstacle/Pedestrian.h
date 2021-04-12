@@ -2,8 +2,7 @@
  * representation for Pedestrian obstacles.
  */
 
-#ifndef HEADER_PEDESTRIAN_NEW
-#define HEADER_PEDESTRIAN_NEW
+#pragma once
 #include "../../geometry/Circle.h"
 #include "Obstacle.h"
 
@@ -146,4 +145,3 @@ class Pedestrian : public Obstacle {
     bool firstOccurence{true}; // is this the first time the Pedestrian is detected in the measurements
 };
 
-#endif

@@ -10,6 +10,7 @@
 #include "PriorityVehicle.h"
 #include "Train.h"
 #include "Truck.h"
+#include "Obstacle.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

@@ -13,8 +13,7 @@
 /// \note This class is part of the SPOT extension for Commonroad
 ///     See https://commonroad.in.tum.de/
 
-#ifndef NEW_INTERFACE_SCENARIO_H
-#define NEW_INTERFACE_SCENARIO_H
+#pragma once
 
 #include "../auxiliaryDefs/Structs.h"
 #include "../geometry/Circle.h"
@@ -94,5 +93,3 @@ struct p_segment {
     segment_t segment;
     VehicularLanelet *laneletPtr;
 };
-
-#endif // NEW_INTERFACE_SCENARIO_H

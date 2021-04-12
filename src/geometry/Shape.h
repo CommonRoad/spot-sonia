@@ -2,8 +2,7 @@
  * parent class for shapes
  */
 
-#ifndef HEADER_SHAPES
-#define HEADER_SHAPES
+#pragma once
 
 #include "../auxiliaryDefs/Structs.h"
 #include <string>
@@ -38,4 +37,4 @@ class Shape {
     virtual std::string getType() = 0;
 };
 
-#endif
+

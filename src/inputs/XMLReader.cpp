@@ -3,11 +3,11 @@
 //
 
 #include "XMLReader.h"
-#include "../geometry/circle.h"
-#include "../geometry/rectangle.h"
+#include "../geometry/Circle.h"
+#include "../geometry/Rectangle.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
-#include "../world/obstacle/obstacle.h"
-#include "../world/obstacle/vehicle.h"
+#include "../world/obstacle/Obstacle.h"
+#include "../world/obstacle/Vehicle.h"
 #include "CommonRoadFactory2018b.h"
 #include "CommonRoadFactory2020a.h"
 // namespace XMLReader
@@ -29,13 +29,13 @@ std::unique_ptr<CommonRoadFactory> createCommonRoadFactory(const std::string &xm
         throw std::runtime_error("This CommonRoad version is not supported.");
 };
 
-std::vector<std::shared_ptr<obstacle>> XMLReader::createObstacleFromXML(const std::string &xmlFile, double timeStamp,
+std::vector<std::shared_ptr<Obstacle>> XMLReader::createObstacleFromXML(const std::string &xmlFile, double timeStamp,
                                                                         const obstacleParameters *param) {
     const auto factory = createCommonRoadFactory(xmlFile);
     return factory->createObstacles(timeStamp, param);
 }
 
-std::vector<std::shared_ptr<vehicularLanelet>> XMLReader::createLaneletFromXML(const std::string &xmlFile) {
+std::vector<std::shared_ptr<VehicularLanelet>> XMLReader::createLaneletFromXML(const std::string &xmlFile) {
 
     const auto factory = createCommonRoadFactory(xmlFile);
     return factory->createLanelets();

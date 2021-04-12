@@ -1,35 +1,35 @@
 #include "CommonRoadFactory2018b.h"
-#include "../world/obstacle/vehicle.h"
+#include "../world/obstacle/Vehicle.h"
 
-std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2018b::createObstacles(double timeStamp,
+std::vector<std::shared_ptr<Obstacle>> CommonRoadFactory2018b::createObstacles(double timeStamp,
 																			   const obstacleParameters *param) {
 
-	std::vector<std::shared_ptr<obstacle>> obstacleList{};
+	std::vector<std::shared_ptr<Obstacle>> obstacleList{};
 
 	pugi::xml_node commonRoad = doc->child("commonRoad");
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
 		 roadElements = roadElements.next_sibling()) {
-		if (!(strcmp(roadElements.name(), "obstacle"))) {
+		if (!(strcmp(roadElements.name(), "Obstacle"))) {
 			if (!(strcmp(roadElements.first_child().text().as_string(), "dynamic")) &&
 				!(strcmp(roadElements.first_child().next_sibling().text().as_string(), "car")))
 
 			{
 				bool timeStampAvailable = false;
 
-				std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
-				// depending on obstacle type)
+				std::shared_ptr<Obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
+				// depending on Obstacle type)
 				if (param)
-					tempObstacle = std::make_shared<vehicle>(
+					tempObstacle = std::make_shared<Vehicle>(
 						param->a_max_vehicles, param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
 						param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
 				else
 
-					tempObstacle = std::make_shared<vehicle>();
+					tempObstacle = std::make_shared<Vehicle>();
 
 				tempObstacle->setId(roadElements.first_attribute().as_int());
 				for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
-					if (!(strcmp(child.name(), "shape"))) {
-						if (!(strcmp(child.first_child().name(), "rectangle"))) {
+					if (!(strcmp(child.name(), "Shape"))) {
+						if (!(strcmp(child.first_child().name(), "Rectangle"))) {
 							tempObstacle->getGeoShape().setLength(
 								child.first_child().child("length").text().as_double());
 							tempObstacle->getGeoShape().setWidth(child.first_child().child("width").text().as_double());
@@ -75,12 +75,12 @@ std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2018b::createObstacles(d
 			}
 			// Todo Add other obstacles than cars
 			else if (!(strcmp(roadElements.first_child().text().as_string(), "static"))) {
-				std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
-				// depending on obstacle type)
-				tempObstacle = std::make_shared<obstacle>(true);
+				std::shared_ptr<Obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
+				// depending on Obstacle type)
+				tempObstacle = std::make_shared<Obstacle>(true);
 				tempObstacle->setId(roadElements.first_attribute().as_int());
 				for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
-					if (!(strcmp(child.name(), "shape"))) {
+					if (!(strcmp(child.name(), "Shape"))) {
 						pugi::xml_node var = child.first_child();
 						// tempObstacle->setOrientation(var.child("orientation").text().as_double());
 						// tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
@@ -106,12 +106,12 @@ std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2018b::createObstacles(d
 
 	return obstacleList;
 }
-std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2018b::createLanelets() {
-	std::vector<std::shared_ptr<vehicularLanelet>> tempLaneletContainer{};
+std::vector<std::shared_ptr<VehicularLanelet>> CommonRoadFactory2018b::createLanelets() {
+	std::vector<std::shared_ptr<VehicularLanelet>> tempLaneletContainer{};
 
 	pugi::xml_node commonRoad = doc->child("commonRoad");
 	// get the number of lanelets
-	size_t n = std::distance(commonRoad.children("lanelet").begin(), commonRoad.children("lanelet").end());
+	size_t n = std::distance(commonRoad.children("Lanelet").begin(), commonRoad.children("Lanelet").end());
 	tempLaneletContainer.clear();
 	tempLaneletContainer.reserve(n); // Already know the size --> Faster memory allocation
 
@@ -121,10 +121,10 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2018b::createLan
 	 */
 
 	for (size_t i = 0; i < n; i++) {
-		vehicularLanelet newLanelet;
+            VehicularLanelet newLanelet;
 
-		// make_shared is faster than (new vehicularLanelet());
-		std::shared_ptr<vehicularLanelet> tempLanelet = std::make_shared<vehicularLanelet>();
+		// make_shared is faster than (new VehicularLanelet());
+		std::shared_ptr<VehicularLanelet> tempLanelet = std::make_shared<VehicularLanelet>();
 		tempLaneletContainer.emplace_back(tempLanelet);
 	}
 
@@ -132,7 +132,7 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2018b::createLan
 	// set id of the lanelets
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
 		 roadElements = roadElements.next_sibling()) {
-		if (!(strcmp(roadElements.name(), "lanelet"))) {
+		if (!(strcmp(roadElements.name(), "Lanelet"))) {
 			tempLaneletContainer[arrayIndex]->setId(roadElements.first_attribute().as_int());
 			arrayIndex++;
 		}
@@ -142,7 +142,7 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2018b::createLan
 	arrayIndex = 0;
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
 		 roadElements = roadElements.next_sibling()) {
-		if (!(strcmp(roadElements.name(), "lanelet"))) {
+		if (!(strcmp(roadElements.name(), "Lanelet"))) {
 			for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
 				// set left bound
 				if (!(strcmp(child.name(), "leftBound"))) {

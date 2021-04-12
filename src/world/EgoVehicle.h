@@ -1,11 +1,11 @@
 /*
- * class of the ego vehicle
+ * class of the ego Vehicle
  */
 
 #ifndef HEADER_EGOVEHICLE
 #define HEADER_EGOVEHICLE
 
-#include "obstacle/vehicle.h"
+#include "obstacle/Vehicle.h"
 #include <limits>
 
 class EgoVehicle {
@@ -16,30 +16,30 @@ class EgoVehicle {
     void setAccComfortMin(const double val);
     void setAccComfortMax(const double val);
     void setAllTrajectories(std::vector<trajLane> &&trajectory);
-    void setInLanelet(vehicularLanelet *l);
+    void setInLanelet(VehicularLanelet *l);
     void setDistRearAxisRear(const double dist);
     void setFollowLaneId(const size_t lane_id);
-    void setVehicleObj(vehicle vehicleObj);
+    void setVehicleObj(Vehicle vehicleObj);
 
     /*
      * getter functions
      */
     double getAcomfortMax() const;
     double getAcomfortMin() const;
-    // vehicularLanelet *getInLanelet();
+    // VehicularLanelet *getInLanelet();
     double getDistRearAxisRear() const;
     size_t getFollowLaneId() const;
     void calcTrajectory(timeStruct timeInterval);
     const std::vector<trajLane> &getTrajectory() const;
-    vehicle &getVehicleObj();
+    Vehicle &getVehicleObj();
 
-    // motion of the ego vehicle with constant acceleration/velocity: lane from member is used (previously also unused
-    // lane* parameter given
+    // motion of the ego Vehicle with constant acceleration/velocity: Lane from member is used (previously also unused
+    // Lane* parameter given
     void constantVelocityPrediction(timeStruct &timeInterval);
     void constantAccelerationPrediction(timeStruct &timeInterval);
 
     // the front bound of the safe-distance occ is the clostest travelled distance at time t
-    void calcM3Bound(std::vector<obstacle *> &obstacles,
+    void calcM3Bound(std::vector<Obstacle *> &obstacles,
                      timeStruct timeInterval); // Todo: Finalize handling of parameters: const obstacles possible?
 
     /*
@@ -54,11 +54,11 @@ class EgoVehicle {
     double a_comfort_max{4}; // used for trajectory prediction
     double a_comfort_min{-1};
     double dist_rearAxis_rear{0};         // needed for BMW ROS
-    std::vector<trajLane> trajectory;     // predicted trajectory of the ego vehicle
-    vehicularLanelet *inLanelet{nullptr}; // current lanelet
-    size_t followed_laneId{0};     // id of the lane chosen for the constant velocity/acceleration motion in the last
+    std::vector<trajLane> trajectory;     // predicted trajectory of the ego Vehicle
+    VehicularLanelet *inLanelet{nullptr}; // current Lanelet
+    size_t followed_laneId{0};     // id of the Lane chosen for the constant velocity/acceleration motion in the last
                                    // measurement
-    vehicle vehicleObj{vehicle()}; // Vehicle object
+    Vehicle vehicleObj{Vehicle()}; // Vehicle object
 };
 
 #endif

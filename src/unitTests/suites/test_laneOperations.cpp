@@ -8,19 +8,19 @@
 #include "../../inputs/XMLReader.h"
 #include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
-#include "../../world/lane/lane_operations.h"
-#include "../../world/lanelets/lanelet_operations.h"
+#include "../../world/lane/LaneOperations.h"
+#include "../../world/lanelets/LaneletOperations.h"
 #include "../catch.hpp"
 
 TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
 
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
     polygon_type Vertices;
     Vertices.outer().reserve(4);
@@ -33,18 +33,18 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
     boost::geometry::simplify(Vertices, Out, 0.01);
     boost::geometry::correct(Out);
 
-    std::vector<lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
+    std::vector<Lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
     for (auto &Lane : Lanes) {
         Lane->constructOuterPolygon();
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
+    std::vector<Lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
     REQUIRE(LanesAtObjPosition.size() == 2);
 
     // We need to account for the parallel processing here
-    std::vector<vehicularLanelet *> ResLanelets1;
-    std::vector<vehicularLanelet *> ResLanelets2;
+    std::vector<VehicularLanelet *> ResLanelets1;
+    std::vector<VehicularLanelet *> ResLanelets2;
     if (LanesAtObjPosition[0]->getAssLanelets()[0]->getId() == 10) {
         ResLanelets1 = LanesAtObjPosition[0]->getAssLanelets();
         ResLanelets2 = LanesAtObjPosition[1]->getAssLanelets();
@@ -61,12 +61,12 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
 
 TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
     polygon_type Vertices;
     Vertices.outer().reserve(4);
@@ -79,16 +79,16 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
     boost::geometry::simplify(Vertices, Out, 0.01);
     boost::geometry::correct(Out);
 
-    std::vector<lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
+    std::vector<Lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
     for (auto &Lane : Lanes) {
         Lane->constructOuterPolygon();
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
+    std::vector<Lane *> LanesAtObjPosition = findTracksByShape(TransLanes, Out);
     REQUIRE(LanesAtObjPosition.size() == 1);
 
-    std::vector<vehicularLanelet *> ResLanelets = LanesAtObjPosition[0]->getAssLanelets();
+    std::vector<VehicularLanelet *> ResLanelets = LanesAtObjPosition[0]->getAssLanelets();
 
     REQUIRE(ResLanelets[0]->getId() == 10);
     REQUIRE(ResLanelets[1]->getId() == 11);
@@ -96,19 +96,19 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
 
 TEST_CASE("findLaneByLanelet", "[findLaneByLanelet]") {
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
-    std::vector<lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
+    std::vector<Lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
     for (auto &Lane : Lanes) {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> LaneOfPos = findLaneByLanelet(TransLanes, 11);
+    std::vector<Lane *> LaneOfPos = findLaneByLanelet(TransLanes, 11);
 
     REQUIRE(LaneOfPos.size() == 1);
     REQUIRE(LaneOfPos[0]->getAssLanelets()[0]->getId() == 10);
@@ -129,16 +129,16 @@ bool compareVerticeVectors(std::vector<vertice> a, std::vector<vertice> b) {
 
 TEST_CASE("flipLanes", "[flipLane]") {
     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
     for (auto &Lane : Lanes) {
-        lane *LaneToFlip = Lane.get();
-        lane *FlippedLane = flipLane(LaneToFlip);
+        Lane *LaneToFlip = Lane.get();
+        Lane *FlippedLane = flipLane(LaneToFlip);
 
         std::vector<vertice> RightFlippedExp = LaneToFlip->getLeftBorderVertices();
         std::vector<vertice> LeftFlippedExp = LaneToFlip->getRightBorderVertices();
@@ -152,16 +152,16 @@ TEST_CASE("flipLanes", "[flipLane]") {
 
 TEST_CASE("flipLanesTwice", "[flipLane]") {
     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
     for (auto &Lane : Lanes) {
-        lane *LaneToFlip = Lane.get();
-        lane *TwiceFlippedLane = flipLane(flipLane(LaneToFlip));
+        Lane *LaneToFlip = Lane.get();
+        Lane *TwiceFlippedLane = flipLane(flipLane(LaneToFlip));
 
         REQUIRE(compareVerticeVectors(LaneToFlip->getLeftBorderVertices(), TwiceFlippedLane->getLeftBorderVertices()));
         REQUIRE(
@@ -171,21 +171,21 @@ TEST_CASE("flipLanesTwice", "[flipLane]") {
 
 TEST_CASE("mergingLanes", "[mergingLanes]") {
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
-    std::vector<lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
+    std::vector<Lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
     for (auto &Lane : Lanes) {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> MergingLanes = findLaneByLanelet(TransLanes, 41225);
-    lane *DisjunctLane1 = findLaneByLanelet(TransLanes, 40955)[0];
-    lane *DisjunctLane2 = findLaneByLanelet(TransLanes, 41239)[0];
+    std::vector<Lane *> MergingLanes = findLaneByLanelet(TransLanes, 41225);
+    Lane *DisjunctLane1 = findLaneByLanelet(TransLanes, 40955)[0];
+    Lane *DisjunctLane2 = findLaneByLanelet(TransLanes, 41239)[0];
 
     REQUIRE(mergingLanes(MergingLanes[0], MergingLanes[1]));
     // Lanes are not merging with themselves
@@ -196,21 +196,21 @@ TEST_CASE("mergingLanes", "[mergingLanes]") {
 
 TEST_CASE("roadFork", "[roadFork]") {
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
-    std::vector<lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
+    std::vector<Lane *> TransLanes{}; // for now needed, as the underlying functions use raw pointers
     for (auto &Lane : Lanes) {
         TransLanes.emplace_back(Lane.get());
     }
 
-    std::vector<lane *> ForkingLanes = findLaneByLanelet(TransLanes, 40951);
-    lane *DisjunctLane1 = findLaneByLanelet(TransLanes, 40955)[0];
-    lane *DisjunctLane2 = findLaneByLanelet(TransLanes, 41239)[0];
+    std::vector<Lane *> ForkingLanes = findLaneByLanelet(TransLanes, 40951);
+    Lane *DisjunctLane1 = findLaneByLanelet(TransLanes, 40955)[0];
+    Lane *DisjunctLane2 = findLaneByLanelet(TransLanes, 41239)[0];
 
     REQUIRE(roadFork(ForkingLanes[0], ForkingLanes[1]));
     // Lanes are not forking with themselves
@@ -221,19 +221,19 @@ TEST_CASE("roadFork", "[roadFork]") {
 
 // TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
 //     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-//     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
-//     // compute the shortest path for every lane
+//     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+//     // compute the shortest path for every Lane
 //     for (size_t i = 0; i < lanelets.size(); i++) {
 //         lanelets[i]->constructOuterPolygon();
 //     }
-//     std::vector<vehicularLanelet *> tempLaneletList;
+//     std::vector<VehicularLanelet *> tempLaneletList;
 //     for (auto &laneletPtr : lanelets) {
 //         tempLaneletList.push_back(laneletPtr.get());
 //     }
 
 //     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
 
-//     vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
+//     Vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
 //     tempEgoVehicleObj->getGeoShape().setLength(5);
 //     tempEgoVehicleObj->getGeoShape().setWidth(6);
@@ -246,18 +246,18 @@ TEST_CASE("roadFork", "[roadFork]") {
 
 // TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
 //     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
-//     std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
-//     // compute the shortest path for every lane
+//     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+//     // compute the shortest path for every Lane
 //     for (size_t i = 0; i < lanelets.size(); i++) {
 //         lanelets[i]->constructOuterPolygon();
 //     }
-//     std::vector<vehicularLanelet *> tempLaneletList;
+//     std::vector<VehicularLanelet *> tempLaneletList;
 //     for (auto &laneletPtr : lanelets) {
 //         tempLaneletList.push_back(laneletPtr.get());
 //     }
 
 //     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-//     vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
+//     Vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
 //     tempEgoVehicleObj->getGeoShape().setLength(5);
 //     tempEgoVehicleObj->getGeoShape().setWidth(4);
@@ -271,7 +271,7 @@ TEST_CASE("roadFork", "[roadFork]") {
 // compute the intersection function whether it properly detects partial and total intersections
 TEST_CASE("checkIntersectionOfTrackAndPolygon", "[checkIntersectionFunctions]") {
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }

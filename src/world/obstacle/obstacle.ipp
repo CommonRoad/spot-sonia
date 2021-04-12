@@ -2,22 +2,22 @@
 
 #include "../../auxiliaryDefs/config.h"
 #include "../../auxiliaryDefs/structs.h"
-#include "obstacle.h"
+#include "Obstacle.h"
 
-template <typename _T_ptr> std::vector<_T_ptr> obstacle::tracksAtObjPositionOrShape(const std::vector<_T_ptr> &tracks) {
+template <typename _T_ptr> std::vector<_T_ptr> Obstacle::tracksAtObjPositionOrShape(const std::vector<_T_ptr> &tracks) {
     std::vector<_T_ptr> trackCandidates;
     if (this->getUseShape()) {
-        // get lanelets which intersect with shape of ego vehicle
+        // get lanelets which intersect with Shape of ego Vehicle
         polygon_type polygonShape = this->getOccupancyPolygonShape();
         trackCandidates = findTracksByShape(tracks, polygonShape);
     } else {
-        // get lanelets which contain the center of the ego vehicle
+        // get lanelets which contain the center of the ego Vehicle
         trackCandidates = findTracksByPosition(tracks, this->getXpos(), this->getYpos());
     }
     return trackCandidates;
 }
 
-template <typename _T_ptr> std::vector<_T_ptr> obstacle::getInTracks(const std::vector<_T_ptr> &tracks) {
+template <typename _T_ptr> std::vector<_T_ptr> Obstacle::getInTracks(const std::vector<_T_ptr> &tracks) {
     std::vector<_T_ptr> tracksAtObjPosition = this->tracksAtObjPositionOrShape(tracks);
     vertice objPos{this->getXpos(), this->getYpos()};
     std::vector<std::optional<double>> tracksOrientation(tracksAtObjPosition.size());

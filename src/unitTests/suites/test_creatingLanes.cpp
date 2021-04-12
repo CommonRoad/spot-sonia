@@ -7,8 +7,8 @@
 #define TESTCREATINGLANES 1
 #include "../../inputs/XMLReader.h"
 #include "../../world/Scenario.h"
-#include "../../world/lane/lane_operations.h"
-#include "../../world/lanelets/lanelet_operations.h"
+#include "../../world/lane/LaneOperations.h"
+#include "../../world/lanelets/LaneletOperations.h"
 #include "../catch.hpp"
 
 #if TESTCREATINGLANES == 1
@@ -18,11 +18,11 @@ using namespace XMLReader;
 TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]") {
     std::cout << "creating lanes unittests executed" << std::endl;
     std::string xmlFileDirectory = "unittest_data/GER_Muc_3a_lanelets.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = createLaneletFromXML(xmlFileDirectory);
     REQUIRE(lanelets.size() == 33);
 
-    // find the lanelets which have no predecessor, i.e. the begin of a lane
-    std::vector<vehicularLanelet *> noPredLanelets = noPredecessorLanelets(lanelets);
+    // find the lanelets which have no predecessor, i.e. the begin of a Lane
+    std::vector<VehicularLanelet *> noPredLanelets = noPredecessorLanelets(lanelets);
     REQUIRE(noPredLanelets.size() == 8);
     REQUIRE((*noPredLanelets[0]).getId() == 490);
     REQUIRE((*noPredLanelets[1]).getId() == 494);
@@ -34,9 +34,9 @@ TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]") {
     REQUIRE((*noPredLanelets[7]).getId() == 3286);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);          // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> EmptyObstacle{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> EmptyObstacle{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(EmptyObstacle), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); // not allowed to change lanes
+    std::vector<std::shared_ptr<Lane>> lanes(TestScenario.getLaneList()); // not allowed to change lanes
     REQUIRE(lanes.size() == 13);
     REQUIRE(lanes[0]->getAssLanelets().size() == 3);
     REQUIRE(lanes[0]->getCenterVertices().size() == 36);
@@ -119,11 +119,11 @@ TEST_CASE("Ger_Muc_3a_creatingLanes", "[creatingLanes]") {
 
 TEST_CASE("Ger_Muc_1a_creatingLanes", "[creatingLanes]") {
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = createLaneletFromXML(xmlFileDirectory);
     REQUIRE(lanelets.size() == 145);
 
     // lanelets with no predeccesors
-    std::vector<vehicularLanelet *> noPredLanelets = noPredecessorLanelets(lanelets);
+    std::vector<VehicularLanelet *> noPredLanelets = noPredecessorLanelets(lanelets);
     REQUIRE(noPredLanelets.size() == 18);
     REQUIRE((*noPredLanelets[0]).getId() == 40951);
     REQUIRE((*noPredLanelets[1]).getId() == 40953);
@@ -145,9 +145,9 @@ TEST_CASE("Ger_Muc_1a_creatingLanes", "[creatingLanes]") {
     REQUIRE((*noPredLanelets[17]).getId() == 41237);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);          // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> EmptyObstacle{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> EmptyObstacle{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(EmptyObstacle), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> lanes(TestScenario.getLaneList()); // not allowed to change lanes
+    std::vector<std::shared_ptr<Lane>> lanes(TestScenario.getLaneList()); // not allowed to change lanes
     REQUIRE(lanes.size() == 42);
     REQUIRE(lanes[0]->getAssLanelets().size() == 7);
     REQUIRE(lanes[0]->getCenterVertices().size() == 44);

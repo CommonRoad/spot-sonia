@@ -96,7 +96,7 @@ struct traj {
 };
 
 /*
- * trajectory struct for a lane
+ * trajectory struct for a Lane
  */
 struct trajLane {
     bool bounded = false;

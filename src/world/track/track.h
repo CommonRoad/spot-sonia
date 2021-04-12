@@ -1,7 +1,7 @@
 /*
- * Interface class for methods shared by lane and lanelets.
- * Here track refers to an object which can either be a lane or a lanelet.
- * This class ensures that the mehtods needed for the template functions exist in lane and lanelet.
+ * Interface class for methods shared by Lane and lanelets.
+ * Here track refers to an object which can either be a Lane or a Lanelet.
+ * This class ensures that the mehtods needed for the template functions exist in Lane and Lanelet.
  * This class can further model the similarities between lanes and lanelets, maybe using the composite pattern.
  */
 #pragma once
@@ -34,23 +34,23 @@ class track {
     virtual const std::vector<vertice> &getLeftBorderVertices() const = 0;
     virtual const std::vector<vertice> &getRightBorderVertices() const = 0;
 
-    void constructOuterPolygon(); // construct outer shape from borders
+    void constructOuterPolygon(); // construct outer Shape from borders
 
     bool checkIntersection(const polygon_type &intersecting, size_t intersection_flag) const;
     bool checkIntersection(const point_type &point) const;
 
   protected:
     size_t id;
-    polygon_type outerPolygon; // outer shape of the lanelets as Boost polyon
-    box boundingBox;           // Boost bounding box of the lanelet
+    polygon_type outerPolygon; // outer Shape of the lanelets as Boost polyon
+    box boundingBox;           // Boost bounding box of the Lanelet
     std::vector<vertice> centerVertices;
 
     template <typename T> inline bool applyIntersectionTesting(const T &intersecting) const;
 };
 /**
- * @brief      Determine whether an obstacle is in a lanelet using its orientation.
+ * @brief      Determine whether an Obstacle is in a Lanelet using its orientation.
  *
- * @param[in]  obstacleOrientation Orientation in rad of obstacle.
+ * @param[in]  obstacleOrientation Orientation in rad of Obstacle.
  *
  * @param[in]  trackOrientation Orientation in rad of track.
  *
@@ -60,8 +60,8 @@ class track {
  * intervals [0, sameTrackOrientation] and [oppositeTrackOrientation, M_PI] that define which orientation difference is
  * valid.
  *
- * @return     Either not in lanelet (nothing), in lanelet but opposite direction (negative orientation difference
- * value) or in lanelet with same direction (positive orientation difference value).
+ * @return     Either not in Lanelet (nothing), in Lanelet but opposite direction (negative orientation difference
+ * value) or in Lanelet with same direction (positive orientation difference value).
  */
 std::optional<double> orientationToTrack(double obstacleOrientation, double trackOrientation, double orientationError,
                                          const std::pair<double, double> &validTrackOrientations);

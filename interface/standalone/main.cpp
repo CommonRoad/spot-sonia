@@ -11,12 +11,9 @@
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"
-#include "../../src/world/lanelets/lanelet_operations.h"
-#include "../../src/world/obstacle/obstacle_operations.h"
+#include "../../src/world/lanelets/LaneletOperations.h"
+#include "../../src/world/obstacle/ObstacleOperations.h"
 #include "main.h"
-
-namespace po = boost::program_options;
-namespace fs = boost::filesystem;
 
 int main(int argc, char **argv) {
     // By default, logging is OFF. Use Journal class as depicted below to print the logs.
@@ -30,26 +27,26 @@ int main(int argc, char **argv) {
     std::string xmlFileName, xmlFilePath;
     try {
 
-        po::options_description desc("Allowed options");
+        boost::program_options::options_description desc("Allowed options");
         desc.add_options()("help", "produce help message")(
-            "timestep,s", po::value<float>(&timeStep)->default_value(0.1), "set time step for prediction")(
+            "timestep,s", boost::program_options::value<float>(&timeStep)->default_value(0.1), "set time step for prediction")(
             "input-file",
-            po::value<std::string>(&xmlFilePath)->default_value("unittest_data/DEU_Muc-3_1_T-1.xml")->required(),
-            "Input file to run SPOT on")("threads,t", po::value<int>(&num_threads)->default_value(4),
+            boost::program_options::value<std::string>(&xmlFilePath)->default_value("unittest_data/DEU_Muc-3_1_T-1.xml")->required(),
+            "Input file to run SPOT on")("threads,t", boost::program_options::value<int>(&num_threads)->default_value(4),
                                          "set number of threads to run with");
-        po::positional_options_description p;
+        boost::program_options::positional_options_description p;
         p.add("input-file", -1);
 
-        po::variables_map vm;
-        po::store(po::command_line_parser(argc, argv).options(desc).positional(p).run(), vm);
-        po::notify(vm);
+        boost::program_options::variables_map vm;
+        boost::program_options::store(boost::program_options::command_line_parser(argc, argv).options(desc).positional(p).run(), vm);
+        boost::program_options::notify(vm);
 
         if (vm.count("help")) {
             std::cout << desc << "\n";
             return 0;
         }
 
-        xmlFileName = fs::path(xmlFilePath).stem().string();
+        xmlFileName = boost::filesystem::path(xmlFilePath).stem().string();
 
     } catch (std::exception &e) {
         std::cerr << "error: " << e.what() << "\n";
@@ -65,14 +62,14 @@ int main(int argc, char **argv) {
 
     timeStruct timeHorizon{0.0, timeStep, 1.0};
 
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFilePath);
 
-    std::vector<std::shared_ptr<obstacle>> obstacleVector{};
+    std::vector<std::shared_ptr<Obstacle>> obstacleVector{};
     int timeStamp = 0;
     obstacleVector = XMLReader::createObstacleFromXML(xmlFilePath, timeStamp);
 
     std::shared_ptr<EgoVehicle> tempEgo =
-        std::make_shared<EgoVehicle>(); // empty ego vehicle with default values from constructor
+        std::make_shared<EgoVehicle>(); // empty ego Vehicle with default values from constructor
 
     Spot *SpotInterface = Spot::getInstance();
     int ScenarioID = 1;

@@ -15,7 +15,7 @@
 // Copied information from old main.cpp
 #if ROS == 1
 obstacleParameters param;
-std::vector<std::shared_ptr<obstacle>> obstacleList;
+std::vector<std::shared_ptr<Obstacle>> obstacleList;
 EgoVehicle egoCar;
 
 // dynamic reconfigure
@@ -63,7 +63,7 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
 // --------------------------- ROS - CommonRoad ----------------------------------- //
 
 typedef ros::Publisher publisher_array[4];
-std::vector<std::shared_ptr<vehicularLanelet>> lanelets;
+std::vector<std::shared_ptr<VehicularLanelet>> lanelets;
 bool isInitialized = false; // keeps track of whether the first initialization step in test_spot should be executed
 mpolygon_t unionLanelets;
 
@@ -71,8 +71,8 @@ mpolygon_t unionLanelets;
 /// \brief Loads a scenario from XML and calculates & publishes occupancies to ros
 ///
 /// This function will load the scenario file supplied as the xmlFileName parameter and create a scenario instance
-/// with it. Obstacles will be read from the xml file as well and their current state will be the state of each obstacle
-/// at timeStep. This function will then calculate obstacle occupancies and publish them in a format that can be
+/// with it. Obstacles will be read from the xml file as well and their current state will be the state of each Obstacle
+/// at timeStep. This function will then calculate Obstacle occupancies and publish them in a format that can be
 /// displayed by rviz via multiple ros::Publisher.
 ///
 /// \param[in] xmlFileName = Name of the XML file to load (last path segment only)
@@ -105,20 +105,20 @@ int test_spot(std::string xmlFileName, publisher_array *pub_array, int timeStamp
     }
 
     // This has to be done each step, since we need to use different obstacles (timestep) each time.
-    std::vector<std::shared_ptr<obstacle>> obstacleVector =
+    std::vector<std::shared_ptr<Obstacle>> obstacleVector =
         XMLReader::createObstacleFromXML(xmlFilePath, timeStamp, &param);
     // We need a reference to obstacles later on to publish via ros, however the rvalue constructor requires the
     // use of std::move, which empties the supplied reference. This is why we create a copy here
-    std::vector<std::shared_ptr<obstacle>> obstacleVectorCpy(obstacleVector);
+    std::vector<std::shared_ptr<Obstacle>> obstacleVectorCpy(obstacleVector);
 
-    // This part is a little hacky - we need to supply an ego vehicle to SpotInterface::registerScenario,
+    // This part is a little hacky - we need to supply an ego Vehicle to SpotInterface::registerScenario,
     // which is why we initialize a default one here and mvoe it out of the relevant frame.
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle *vehicleObj = &(tempEgo->getVehicleObj());
+    Vehicle *vehicleObj = &(tempEgo->getVehicleObj());
     vehicleObj->setPosition(-100000, -100000);
 
     // See reasoning for copying obstacles above
-    std::vector<std::shared_ptr<vehicularLanelet>> laneletsCpy(lanelets);
+    std::vector<std::shared_ptr<VehicularLanelet>> laneletsCpy(lanelets);
     uint8_t returnValue = SpotInterface->registerScenario(ScenarioID, std::move(laneletsCpy),
                                                           std::move(obstacleVectorCpy), std::move(tempEgo));
     if (returnValue) {
@@ -221,7 +221,7 @@ void newRoadNetwork(const boost::shared_ptr<const bmw_em_msgs::CommonRoad> &msg,
 void updateEgoPos(tf::TransformListener *listener) {
     std::vector<vertice> temp = rotateAndTranslateVertices(
         std::vector<vertice>{
-            vertice{dynamic_cast<rectangle *>(egoCar.getShape())->getLength() / 2.0 - egoCar.getDistRearAxisRear(), 0}},
+            vertice{dynamic_cast<Rectangle *>(egoCar.getShape())->getLength() / 2.0 - egoCar.getDistRearAxisRear(), 0}},
         vertice{0, 0}, 0.0);
 
     geometry_msgs::PoseStamped poseIn, poseOut;
@@ -312,11 +312,11 @@ int main(int argc, char **argv) {
 
     tf::TransformListener listener;
 
-    // get and set ego vehicle dimensions
+    // get and set ego Vehicle dimensions
     std::map<std::string, double> vehicle_param_map;
-    n.getParam("vehicle", vehicle_param_map);
-    rectangle *rect1 =
-        new rectangle(vehicle_param_map["dimension_length"], vehicle_param_map["dimension_width_mirror"]);
+    n.getParam("Vehicle", vehicle_param_map);
+    Rectangle *rect1 =
+        new Rectangle(vehicle_param_map["dimension_length"], vehicle_param_map["dimension_width_mirror"]);
     egoCar.setShape(rect1);
     egoCar.setDistRearAxisRear(vehicle_param_map["distance_rearaxis_rear"]);
 
@@ -327,7 +327,7 @@ int main(int argc, char **argv) {
     ros::Publisher ego_info_pub = n.advertise<bmw_em_msgs::EgoInfo>("ego_info", 1);
     ros::Publisher ibeo_pub = n.advertise<visualization_msgs::MarkerArray>("ibeo", 1);
 
-    std::string egoVehicle_dynamics_topic = "/vehicle/dynamics";
+    std::string egoVehicle_dynamics_topic = "/Vehicle/dynamics";
     std::string objectList_topic = "/em/object_list_incl_nonmoving";
 
     ros::Subscriber sub4 =

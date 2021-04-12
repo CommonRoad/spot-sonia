@@ -7,11 +7,11 @@
 
 #define TESTSHORTESTPATH 1
 #include "../../inputs/XMLReader.h"
-#include "../../prediction/occupancyCalculation.h"
+#include "../../prediction/OccupancyCalculation.h"
 #include "../../world/Scenario.h"
-#include "../../world/lane/lane_operations.h"
-#include "../../world/lanelets/lanelet_operations.h"
-#include "../../world/obstacle/obstacle_operations.h"
+#include "../../world/lane/LaneOperations.h"
+#include "../../world/lanelets/LaneletOperations.h"
+#include "../../world/obstacle/ObstacleOperations.h"
 #include "../catch.hpp"
 
 #if TESTSHORTESTPATH == 1
@@ -21,12 +21,12 @@ TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]") {
     double epsilon = 0.00000001;
 
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here
-    std::vector<std::shared_ptr<obstacle>> obstacles{}; // only test lanes and lanelets here
+    std::vector<std::shared_ptr<Obstacle>> obstacles{}; // only test lanes and lanelets here
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(EmpytEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
     size_t i;
     ShortestPath shPath[Lanes.size()];
@@ -35,7 +35,7 @@ TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]") {
         shPath[i] = Lanes[i]->getShortestPath();
     }
 
-    // test side of shortestPath according to the lane
+    // test side of shortestPath according to the Lane
     REQUIRE(shPath[0].side.size() == 44);
     REQUIRE(shPath[0].side[0] == 1);
     REQUIRE(shPath[0].side[1] == 0);

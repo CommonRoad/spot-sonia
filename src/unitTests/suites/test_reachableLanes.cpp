@@ -7,12 +7,12 @@
 
 #define TESTREACHABLELANES 1
 #include "../../inputs/XMLReader.h"
-#include "../../prediction/occupancyCalculation.h"
+#include "../../prediction/OccupancyCalculation.h"
 #include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
-#include "../../world/lane/lane_operations.h"
-#include "../../world/lanelets/lanelet_operations.h"
-#include "../../world/obstacle/obstacle_operations.h"
+#include "../../world/lane/LaneOperations.h"
+#include "../../world/lanelets/LaneletOperations.h"
+#include "../../world/obstacle/ObstacleOperations.h"
 #include "../catch.hpp"
 
 #if TESTREACHABLELANES == 1
@@ -21,21 +21,21 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
 
     std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
-    // compute the shortest path for every lane
+    // compute the shortest path for every Lane
     for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
+    Vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
     tempEgoVehicleObj->getGeoShape().setLength(5);
     tempEgoVehicleObj->getGeoShape().setWidth(2);
 
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
-    std::vector<obstacle *> TempObstacleList;
+    std::vector<std::shared_ptr<Obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
+    std::vector<Obstacle *> TempObstacleList;
 
     REQUIRE(obstacles.size() == 1);
     REQUIRE(obstacles.front()->getId() == 102);
@@ -51,7 +51,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     float GiveEndTime = 1.0;
     int NumThreads = 1;
 
-    // This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
+    // This includes: union of lanelets, shortest path for every Lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
     // Todo More tests?
@@ -62,37 +62,37 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
 
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
-    // compute the shortest path for every lane
+    // compute the shortest path for every Lane
     for (size_t i = 0; i < lanelets.size(); i++) {
         lanelets[i]->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
-    vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
+    Vehicle *tempEgoVehicleObj = &(tempEgo->getVehicleObj());
 
     tempEgoVehicleObj->getGeoShape().setLength(5);
     tempEgoVehicleObj->getGeoShape().setWidth(2);
 
-    std::vector<std::shared_ptr<obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
-    std::vector<obstacle *> TempObstacleList;
+    std::vector<std::shared_ptr<Obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
+    std::vector<Obstacle *> TempObstacleList;
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
     Scenario TestScenario(std::move(lanelets), std::move(obstacles), std::move(tempEgo));
-    std::vector<std::shared_ptr<lane>> Lanes(TestScenario.getLaneList());
+    std::vector<std::shared_ptr<Lane>> Lanes(TestScenario.getLaneList());
 
     float GiveStartTime = 0.0;
     float GiveTimeStep = 0.1;
     float GiveEndTime = 1.0;
     int NumThreads = 1;
 
-    // This includes: union of lanelets, shortest path for every lane and computeOccupancyCore
+    // This includes: union of lanelets, shortest path for every Lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
-    vehicle *car = dynamic_cast<vehicle *>(TempObstacleList[1]);
+    Vehicle *car = dynamic_cast<Vehicle *>(TempObstacleList[1]);
 
     REQUIRE(car->getReachableLanes().size() == 1);
     REQUIRE(car->getReachableLanes()[0] == Lanes.front()->getId());

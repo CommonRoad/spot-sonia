@@ -12,7 +12,7 @@
 #define TESTCOMPLETESCENARIO 1
 
 #include "../../inputs/XMLReader.h"
-#include "../../prediction/occupancyCalculation.h"
+#include "../../prediction/OccupancyCalculation.h"
 #include "../../world/EgoVehicle.h"
 #include "../../world/Scenario.h"
 #include "../../world/Spot.h"
@@ -32,11 +32,11 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
     int scenarioID = 1;
     timeStruct timeHorizon{0.0, timeStep, 1.0};
 
-    std::vector<std::shared_ptr<vehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
-    std::vector<std::shared_ptr<obstacle>> obstacleVector =
+    std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
+    std::vector<std::shared_ptr<Obstacle>> obstacleVector =
         XMLReader::createObstacleFromXML(xmlFileDirectory, timeStamp);
     std::shared_ptr<EgoVehicle> tempEgo =
-        std::make_shared<EgoVehicle>(); // empty ego vehicle with default values from constructor
+        std::make_shared<EgoVehicle>(); // empty ego Vehicle with default values from constructor
     Spot *SpotInterface = Spot::getInstance();
 
     uint8_t returnValue =
@@ -52,9 +52,9 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
 
     REQUIRE(occupancyList.size() == 3);
 
-    // test samples from occupancy from each dynamic vehicle
+    // test samples from occupancy from each dynamic Vehicle
 
-    // test position in occupancy from vehicle 0
+    // test position in occupancy from Vehicle 0
     auto vecOfOccTypes = std::get<1>(occupancyList[0]);
     occTypes testOccType = (*vecOfOccTypes)[1][0];
     auto testPoly = testOccType.vertices[1].outer();
@@ -65,7 +65,7 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
     testPoly = testOccType.vertices[2].outer();
     REQUIRE(testPoly.size() == 0);
 
-    // test occupancy from vehicle 1
+    // test occupancy from Vehicle 1
 
     // first test sizes of different polygons (change this when the prediction changes
     vecOfOccTypes = std::get<1>(occupancyList[1]);
@@ -88,7 +88,7 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
     REQUIRE(abs(testOccType.minVelo - 9.0888998092651363) < epsilon);
     REQUIRE(abs(testOccType.maxVelo - 15.776613776610166) < epsilon);
 
-    // test position at the end in occupancy from vehicle 2
+    // test position at the end in occupancy from Vehicle 2
     vecOfOccTypes = std::get<1>(occupancyList[2]);
     testOccType = (*vecOfOccTypes)[9][0];
     testPoly = testOccType.vertices[0].outer();

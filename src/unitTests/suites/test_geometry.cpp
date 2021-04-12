@@ -6,7 +6,7 @@
  */
 #define TESTGEOMETRY 1
 #include "../../auxiliaryDefs/structs.h"
-#include "../../geometry/geometricOperations.h"
+#include "../../geometry/GeometricOperations.h"
 #include "../catch.hpp"
 
 #if TESTGEOMETRY == 1
@@ -951,7 +951,7 @@ TEST_CASE("encloseByPolygon", "[encloseByPolygon]") {
     std::vector<vertice> vertices;
 
     double radius = 1.0;
-    circle circle_obj(radius);
+    Circle circle_obj(radius);
 
     vertices = encloseByPolygon(circle_obj, 8, 0.0);
 

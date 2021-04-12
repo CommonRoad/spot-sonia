@@ -1,5 +1,5 @@
 #include "track.h"
-#include "../../auxiliaryDefs/config.h"
+#include "../../auxiliaryDefs/Config.h"
 #include <boost/geometry/algorithms/intersects.hpp>
 #include <boost/range/adaptor/reversed.hpp>
 #include <iterator>

@@ -7,7 +7,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
 
-#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/auxiliaryDefs/Structs.h"
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/world/Journal.h"
 #include "../../src/world/Spot.h"

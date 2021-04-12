@@ -411,7 +411,7 @@ bool Obstacle::findLaneletsCorrespondingToObstacle(const std::vector<VehicularLa
     // if Obstacle intersects with any Lanelet --> Obstacle is in road network
 
     vertice pos = vertice{this->getXpos(), this->getYpos()};
-    std::pair<double, double> validOrientations = config::getValidTrackOrientations();
+    std::pair<double, double> validOrientations = Config::getValidTrackOrientations();
     for (i = 0; i < intersectionLanelets.size(); i++) {
         // calculate orientation of Lanelet at Obstacle position
         laneletOrientation = calcAngleOfVerticesAtPosition((intersectionLanelets)[i]->getCenterVertices(), pos);

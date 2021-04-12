@@ -1,5 +1,5 @@
 #include "EgoVehicle.h"
-#include "../auxiliaryDefs/config.h"
+#include "../auxiliaryDefs/Config.h"
 #include "../geometry/GeometricOperations.h"
 #include "../prediction/OccupancyCalculation.h"
 #include "lanelets/LaneletOperations.h"

@@ -5,7 +5,7 @@
 #ifndef HEADER_LANELET
 #define HEADER_LANELET
 
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include "../track/track.h"
 
 class Lanelet : public track {

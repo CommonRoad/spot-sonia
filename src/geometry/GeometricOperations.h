@@ -5,7 +5,7 @@
 #ifndef HEADER_GEOMETRICOPERATIONS
 #define HEADER_GEOMETRICOPERATIONS
 
-#include "../auxiliaryDefs/structs.h"
+#include "../auxiliaryDefs/Structs.h"
 #include "Circle.h"
 
 /*

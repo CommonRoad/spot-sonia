@@ -1,5 +1,5 @@
 #include "LaneletOperations.h"
-#include "../../auxiliaryDefs/config.h"
+#include "../../auxiliaryDefs/Config.h"
 
 #include "../../geometry/GeometricOperations.h"
 #include "../../geometry/Rectangle.h"

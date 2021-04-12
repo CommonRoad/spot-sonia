@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "../auxiliaryDefs/structs.h"
+#include "../auxiliaryDefs/Structs.h"
 #include "../world/obstacle/Obstacle.h"
 #include <cstddef>
 #include <memory>

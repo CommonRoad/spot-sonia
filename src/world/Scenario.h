@@ -16,7 +16,7 @@
 #ifndef NEW_INTERFACE_SCENARIO_H
 #define NEW_INTERFACE_SCENARIO_H
 
-#include "../auxiliaryDefs/structs.h"
+#include "../auxiliaryDefs/Structs.h"
 #include "../geometry/Circle.h"
 #include "../geometry/Rectangle.h"
 #include "EgoVehicle.h"

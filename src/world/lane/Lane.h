@@ -5,7 +5,7 @@
 #ifndef HEADER_LANE
 #define HEADER_LANE
 
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include "../track/track.h"
 #include <memory>
 

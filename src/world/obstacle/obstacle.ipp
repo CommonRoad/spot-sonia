@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../auxiliaryDefs/config.h"
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Config.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include "Obstacle.h"
 
 template <typename _T_ptr> std::vector<_T_ptr> Obstacle::tracksAtObjPositionOrShape(const std::vector<_T_ptr> &tracks) {
@@ -28,7 +28,7 @@ template <typename _T_ptr> std::vector<_T_ptr> Obstacle::getInTracks(const std::
      * assume that a traffic participant is only in a track, if its
      * orientation differs less than +- pi/5 from the track orientation
      */
-    const auto validOrientations = config::getValidTrackOrientations();
+    const auto validOrientations = Config::getValidTrackOrientations();
     double trackOrientation;
 
     for (i = 0; i < tracksAtObjPosition.size(); i++) {

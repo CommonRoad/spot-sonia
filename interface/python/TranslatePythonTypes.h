@@ -9,7 +9,7 @@
 #pragma once
 
 
-#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/auxiliaryDefs/Structs.h"
 #include "../../src/world/Spot.h"
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>

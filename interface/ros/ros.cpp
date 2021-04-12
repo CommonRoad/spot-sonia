@@ -48,7 +48,7 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
     param.bstop = config.bstop;
     param.bslack = config.bslack;
     param.bperp = config.bperp;
-    egoCar.setAccComfortMin(-999); // config.a_comfort_min_ego);
+    egoCar.setAccComfortMin(-999); // Config.a_comfort_min_ego);
     egoCar.setAccComfortMax(config.a_comfort_max_ego);
 
     if (((int)(10 * config.time_end) - (int)(10 * config.time_start)) % (int)(10 * config.time_step) == 0) {

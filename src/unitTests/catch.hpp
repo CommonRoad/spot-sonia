@@ -5539,8 +5539,8 @@ class Win32ColourImpl : public IColourImpl {
 IColourImpl *platformColourInstance() {
     static Win32ColourImpl s_instance;
 
-    IConfigPtr config = getCurrentContext().getConfig();
-    UseColour::YesOrNo colourMode = config ? config->useColour() : UseColour::Auto;
+    IConfigPtr Config = getCurrentContext().getConfig();
+    UseColour::YesOrNo colourMode = Config ? Config->useColour() : UseColour::Auto;
     if (colourMode == UseColour::Auto)
         colourMode = UseColour::Yes;
     return colourMode == UseColour::Yes ? &s_instance : NoColourImpl::instance();
@@ -6367,7 +6367,7 @@ struct TagInfo {
 
 std::size_t listTags(Config const &config);
 
-std::size_t listReporters(Config const & /*config*/);
+std::size_t listReporters(Config const & /*Config*/);
 
 Option<std::size_t> list(Config const &config);
 
@@ -6486,7 +6486,7 @@ std::size_t listTags(Config const &config) {
     return tagCounts.size();
 }
 
-std::size_t listReporters(Config const & /*config*/) {
+std::size_t listReporters(Config const & /*Config*/) {
     Catch::cout() << "Available reporters:\n";
     IReporterRegistry::FactoryMap const &factories = getRegistryHub().getReporterRegistry().getFactories();
     std::size_t maxNameLen = 0;
@@ -7689,7 +7689,7 @@ int Session::runInternal() {
         return 0;
 
     try {
-        config(); // Force config to be constructed
+        config(); // Force Config to be constructed
 
         seedRng(*m_config);
 
@@ -10774,7 +10774,7 @@ int main(int argc, char *const argv[]) {
 
 #if !defined(CATCH_CONFIG_DISABLE)
 //////
-// If this config identifier is defined then all CATCH macros are prefixed with CATCH_
+// If this Config identifier is defined then all CATCH macros are prefixed with CATCH_
 #ifdef CATCH_CONFIG_PREFIX_ALL
 
 #define CATCH_REQUIRE(...) INTERNAL_CATCH_TEST("CATCH_REQUIRE", Catch::ResultDisposition::Normal, __VA_ARGS__)
@@ -10951,7 +10951,7 @@ using Catch::Detail::Approx;
 
 #else
 //////
-// If this config identifier is defined then all CATCH macros are prefixed with CATCH_
+// If this Config identifier is defined then all CATCH macros are prefixed with CATCH_
 #ifdef CATCH_CONFIG_PREFIX_ALL
 
 #define CATCH_REQUIRE(...) (void)(0)

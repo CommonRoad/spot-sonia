@@ -39,7 +39,7 @@ class Journal {
     // Constructor
     Journal() {
 #ifdef DEBUG_CONFIG
-        // Code is compiled in Debug config
+        // Code is compiled in Debug Config
         loggingMode = true;
 #endif
         addLog("Created Journal instance. Logging mode is " + std::to_string(loggingMode) + '.');

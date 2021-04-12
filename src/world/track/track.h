@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include <algorithm>
 
 

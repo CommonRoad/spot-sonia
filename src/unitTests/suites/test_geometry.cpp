@@ -5,7 +5,7 @@
  *      Author: Sebastian
  */
 #define TESTGEOMETRY 1
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include "../../geometry/GeometricOperations.h"
 #include "../catch.hpp"
 

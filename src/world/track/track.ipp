@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include "boost/geometry.hpp"
 
 namespace bg = boost::geometry;

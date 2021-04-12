@@ -5,7 +5,7 @@
 #ifndef HEADER_CIRCLE
 #define HEADER_CIRCLE
 
-#include "../auxiliaryDefs/structs.h"
+#include "../auxiliaryDefs/Structs.h"
 #include "Shape.h"
 
 class Circle : public Shape {

@@ -5,7 +5,7 @@
 #ifndef HEADER_SHAPES
 #define HEADER_SHAPES
 
-#include "../auxiliaryDefs/structs.h"
+#include "../auxiliaryDefs/Structs.h"
 #include <string>
 
 class Shape {

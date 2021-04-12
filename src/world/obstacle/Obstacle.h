@@ -1,7 +1,7 @@
 #ifndef HEADER_OBSTACLE
 #define HEADER_OBSTACLE
 
-#include "../../auxiliaryDefs/structs.h"
+#include "../../auxiliaryDefs/Structs.h"
 #include "../../geometry/Rectangle.h"
 #include "../../geometry/Shape.h"
 #include "../lane/Lane.h"

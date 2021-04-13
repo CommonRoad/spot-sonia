@@ -1316,7 +1316,7 @@ bool Vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeI
     bool interaction;
 
     if (getIsStatic()) {
-        Obstacle::possibleIntersection(egoM1Polygon, timeInterval);
+        interaction = Obstacle::possibleIntersection(egoM1Polygon, timeInterval);
     } else {
         // adjust time horizon if Obstacle data is from a previous time stamp
         timeStruct obstacle_timeInterval = timeInterval;
@@ -1330,7 +1330,7 @@ bool Vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeI
         // calculate big M1 for the whole time horizon
         this->M1_fast(timeStruct{0.0, obstacle_timeInterval.ending, obstacle_timeInterval.ending}, &polygonM1);
 
-        // omit Obstacle if there is no possible interection
+        // omit Obstacle if there is no possible interaction
         if (boost::geometry::intersects(polygonM1[0], *egoM1Polygon)) {
             interaction = true;
         } else {

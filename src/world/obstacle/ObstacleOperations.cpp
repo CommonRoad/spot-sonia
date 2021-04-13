@@ -10,39 +10,40 @@
 #include "PriorityVehicle.h"
 #include "Train.h"
 #include "Truck.h"
-//#include "Obstacle.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
 
+//TODO Code duplication and possible memory leak
 Obstacle *getObstacleByIdAndRemove(std::vector<Obstacle *> *obstacleList, size_t id) {
-    Obstacle *temp = 0;
-    for (size_t i = 0; i < (*obstacleList).size(); i++) {
-        if ((*obstacleList)[i]->getId() == id) {
-            temp = (*obstacleList)[i];
-            (*obstacleList)[i] = 0;
+    Obstacle *temp = nullptr;
+    for (auto & i : *obstacleList) {
+        if (i->getId() == id) {
+            temp = i;
+            i = nullptr;
             break;
         }
     }
     return temp;
 }
-
+// TODO use find and obstacleInPreviousObstacles()
 Obstacle *getObstacleById(std::vector<Obstacle *> *obstacleList, size_t id) {
-    Obstacle *temp = 0;
-    for (size_t i = 0; i < (*obstacleList).size(); i++) {
-        if ((*obstacleList)[i]->getId() == id) {
-            temp = (*obstacleList)[i];
+    Obstacle *temp = nullptr;
+    for (auto & i : *obstacleList) {
+        if (i->getId() == id) {
+            temp = i;
             break;
         }
     }
     return temp;
 }
 
+// TODO use find
 bool obstacleInPreviousObstacles(std::vector<Obstacle *> *obstacleList, size_t id) {
     bool temp = false;
-    for (size_t i = 0; i < (*obstacleList).size(); i++) {
-        if ((*obstacleList)[i]->getId() == id) {
+    for (auto & i : *obstacleList) {
+        if (i->getId() == id) {
             temp = true;
             break;
         }
@@ -51,35 +52,34 @@ bool obstacleInPreviousObstacles(std::vector<Obstacle *> *obstacleList, size_t i
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief Determines whether the type of the Obstacle is in the class hierarchy
+/// \brief Determines whether the type of the obstacle is in the class hierarchy
 ///
-///  Returns true if the Obstacle can be dynamically casted to the ClassName (provided as string) and false otherwise
+///  Returns true if the obstacle can be dynamically casted to the ClassName (provided as string) and false otherwise
 ///
-bool isObstacleTypeOfClass(const std::shared_ptr<Obstacle> &Obstacle, const std::string &ClassName) {
-//    if (ClassName == "Obstacle" && dynamic_cast<Obstacle *>(Obstacle.get())) {
-//        return true;
-//    } else
-    if (ClassName == "Vehicle" && dynamic_cast<Vehicle *>(Obstacle.get())) {
+bool isObstacleTypeOfClass(const std::shared_ptr<Obstacle> &obstacle, const std::string &ClassName) {
+    if (ClassName == "obstacle" && dynamic_cast<Obstacle *>(obstacle.get())){
         return true;
-    } else if (ClassName == "Bicycle" && dynamic_cast<Bicycle *>(Obstacle.get())) {
+    } else if (ClassName == "Vehicle" && dynamic_cast<Vehicle *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "Bus" && dynamic_cast<Bus *>(Obstacle.get())) {
+    } else if (ClassName == "Bicycle" && dynamic_cast<Bicycle *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "Motorcycle" && dynamic_cast<Motorcycle *>(Obstacle.get())) {
+    } else if (ClassName == "Bus" && dynamic_cast<Bus *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "PassengerCar" && dynamic_cast<PassengerCar *>(Obstacle.get())) {
+    } else if (ClassName == "Motorcycle" && dynamic_cast<Motorcycle *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "Pedestrian" && dynamic_cast<Pedestrian *>(Obstacle.get())) {
+    } else if (ClassName == "PassengerCar" && dynamic_cast<PassengerCar *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "PriorityVehicle" && dynamic_cast<PriorityVehicle *>(Obstacle.get())) {
+    } else if (ClassName == "Pedestrian" && dynamic_cast<Pedestrian *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "Train" && dynamic_cast<Train *>(Obstacle.get())) {
+    } else if (ClassName == "PriorityVehicle" && dynamic_cast<PriorityVehicle *>(obstacle.get())) {
         return true;
-    } else if (ClassName == "Truck" && dynamic_cast<Truck *>(Obstacle.get())) {
+    } else if (ClassName == "Train" && dynamic_cast<Train *>(obstacle.get())) {
+        return true;
+    } else if (ClassName == "Truck" && dynamic_cast<Truck *>(obstacle.get())) {
         return true;
     } else {
-        Journal::getJournal()->addLog("Obstacle " + std::to_string(Obstacle->getId()) + " of type " +
-                                      typeid(*Obstacle).name() + " is not part of Class " + ClassName + '\n');
+        Journal::getJournal()->addLog("obstacle " + std::to_string(obstacle->getId()) + " of type " +
+                                      typeid(*obstacle).name() + " is not part of Class " + ClassName + '\n');
         return false;
     }
 }

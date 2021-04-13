@@ -391,7 +391,7 @@ bool Obstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &time
 
     boost::geometry::correct(polygon);
 
-    // omit Obstacle if there is no possible interection
+    // omit Obstacle if there is no possible interaction
     if (boost::geometry::intersects(polygon, *egoM1Polygon)) {
         interaction = true;
     } else {

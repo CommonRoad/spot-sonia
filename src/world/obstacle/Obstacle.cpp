@@ -1,4 +1,5 @@
 #include "Obstacle.h"
+#include "../../auxiliaryDefs/Config.h"
 #include "../../geometry/GeometricOperations.h"
 #include "../../geometry/Rectangle.h"
 #include "../Journal.h"

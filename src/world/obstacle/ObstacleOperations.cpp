@@ -10,7 +10,7 @@
 #include "PriorityVehicle.h"
 #include "Train.h"
 #include "Truck.h"
-#include "Obstacle.h"
+//#include "Obstacle.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
@@ -56,9 +56,10 @@ bool obstacleInPreviousObstacles(std::vector<Obstacle *> *obstacleList, size_t i
 ///  Returns true if the Obstacle can be dynamically casted to the ClassName (provided as string) and false otherwise
 ///
 bool isObstacleTypeOfClass(const std::shared_ptr<Obstacle> &Obstacle, const std::string &ClassName) {
-    if (ClassName == "Obstacle" && dynamic_cast<Obstacle *>(Obstacle.get())) {
-        return true;
-    } else if (ClassName == "Vehicle" && dynamic_cast<Vehicle *>(Obstacle.get())) {
+//    if (ClassName == "Obstacle" && dynamic_cast<Obstacle *>(Obstacle.get())) {
+//        return true;
+//    } else
+    if (ClassName == "Vehicle" && dynamic_cast<Vehicle *>(Obstacle.get())) {
         return true;
     } else if (ClassName == "Bicycle" && dynamic_cast<Bicycle *>(Obstacle.get())) {
         return true;

@@ -17,6 +17,8 @@ class CommonRoadFactory {
 
 	virtual vector<std::shared_ptr<VehicularLanelet>> createLanelets() = 0;
 
+        virtual ~CommonRoadFactory() = default;
+
   protected:
 	std::unique_ptr<pugi::xml_document> doc;
 	// pugi::xml_document doc;

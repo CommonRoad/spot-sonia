@@ -250,8 +250,8 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto & lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); // only test lanes and lanelets here
@@ -267,12 +267,12 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
 
     timeStruct timeInterval = {0.0, 0.1, 1.0};
 
-    Vehicle *car = dynamic_cast<Vehicle *>(obstacles[1].get()); // only use dynamic Obstacle (first is static)
+    auto *car = dynamic_cast<Vehicle *>(obstacles[1].get()); // only use dynamic Obstacle (first is static)
     mpolygon_t M2_withoutUncertainties, M2_withUncertainties;
 
     std::vector<size_t> reachabelLanelet_ids;
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        reachabelLanelet_ids.emplace_back(lanelets[i]->getId());
+    for (auto & lanelet : lanelets) {
+        reachabelLanelet_ids.emplace_back(lanelet->getId());
     }
 
     // compute the shortest path for every Lane
@@ -339,8 +339,8 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
     std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto & lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();

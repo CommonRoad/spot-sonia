@@ -37,18 +37,18 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
         XMLReader::createObstacleFromXML(xmlFileDirectory, timeStamp);
     std::shared_ptr<EgoVehicle> tempEgo =
         std::make_shared<EgoVehicle>(); // empty ego Vehicle with default values from constructor
-    Spot *SpotInterface = Spot::getInstance();
+    Spot *spotInterface = Spot::getInstance();
 
     uint8_t returnValue =
-        SpotInterface->registerScenario(scenarioID, std::move(lanelets), std::move(obstacleVector), std::move(tempEgo));
+        spotInterface->registerScenario(scenarioID, std::move(lanelets), std::move(obstacleVector), std::move(tempEgo));
     REQUIRE(returnValue == 0);
 
-    returnValue = SpotInterface->triggerOccupancyPrediction(scenarioID, timeHorizon.startingTime, timeHorizon.timeStep,
+    returnValue = spotInterface->triggerOccupancyPrediction(scenarioID, timeHorizon.startingTime, timeHorizon.timeStep,
                                                             timeHorizon.ending, numThreads);
 
     REQUIRE(returnValue == 0);
 
-    auto occupancyList = SpotInterface->getOccupancyList(scenarioID);
+    auto occupancyList = spotInterface->getOccupancyList(scenarioID);
 
     REQUIRE(occupancyList.size() == 3);
 

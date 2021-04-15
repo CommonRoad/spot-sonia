@@ -8,6 +8,10 @@
 #include "Shape.h"
 
 class Circle : public Shape {
+  private:
+    double radius;
+    vertice center;
+
   public:
     Circle() {
         radius = 0;
@@ -41,8 +45,4 @@ class Circle : public Shape {
 
     void scaleShape(double factor) override;
     std::string getType() override;
-
-  private:
-    double radius;
-    vertice center;
 };

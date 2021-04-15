@@ -157,6 +157,7 @@ void Scenario::createLanesFromLanelets() {
     }
 }
 
+// TODO alredy exists in ObstacleOperations
 std::shared_ptr<Obstacle> Scenario::findObstacleById(const size_t &Id) {
     for (auto obstacle : Scenario::ObstacleList) {
         if (obstacle->getId() == Id) {
@@ -500,26 +501,26 @@ uint8_t Scenario::updateProperties(
                     return EgoVehicleUpdateResult;
                 }
             } else if (ObstacleId > 0) {
-                std::shared_ptr<Obstacle> Obstacle = Scenario::findObstacleById(ObstacleId);
-                if (!Obstacle || !isObstacleTypeOfClass(Obstacle, ObstacleType)) {
-                    std::cout << "Cannot update, since Obstacle with ID " << std::to_string(ObstacleId)
+                std::shared_ptr<Obstacle> obstacle = Scenario::findObstacleById(ObstacleId);
+                if (!obstacle || !isObstacleTypeOfClass(obstacle, ObstacleType)) {
+                    std::cout << "Cannot update, since obstacle with ID " << std::to_string(ObstacleId)
                               << " and of type " << ObstacleType << " not found!" << std::endl;
                     return 1;
                 }
-                uint8_t ObstacleUpdateResult = Obstacle->updateProperties(UpdatePair);
+                uint8_t ObstacleUpdateResult = obstacle->updateProperties(UpdatePair);
                 if (ObstacleUpdateResult > 0) {
                     return ObstacleUpdateResult;
                 }
             } else if (ObstacleId == 0) { // change UpdatePair for all obstacles of ObstacleType
                 bool ObstacleTypeExists = false;
-                for (auto &Obstacle : Scenario::ObstacleList) {
-                    if (!isObstacleTypeOfClass(Obstacle, ObstacleType)) {
+                for (auto &obstacle : Scenario::ObstacleList) {
+                    if (!isObstacleTypeOfClass(obstacle, ObstacleType)) {
                         continue;
                     }
                     ObstacleTypeExists = true;
-                    uint8_t ObstacleUpdateResult = Obstacle->updateProperties(UpdatePair);
-                    // std::cout << "updated Obstacle " << std::to_string(Obstacle->getId()) << " of type "
-                    //          << typeid(*Obstacle).name() << '\n'; // only for debugging
+                    uint8_t ObstacleUpdateResult = obstacle->updateProperties(UpdatePair);
+                    // std::cout << "updated obstacle " << std::to_string(obstacle->getId()) << " of type "
+                    //          << typeid(*obstacle).name() << '\n'; // only for debugging
                     if (ObstacleUpdateResult > 0) {
                         return ObstacleUpdateResult;
                     }

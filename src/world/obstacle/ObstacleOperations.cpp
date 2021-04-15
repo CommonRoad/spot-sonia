@@ -15,29 +15,35 @@
 #define M_PI 3.14159265358979323846f
 #endif
 
-// TODO Code duplication and possible memory leak
 Obstacle *getObstacleByIdAndRemove(std::vector<Obstacle *> *obstacleList, size_t id) {
-        return *std::remove_if(obstacleList->begin(), obstacleList->end(),
-                       [&id](const Obstacle &obstacle) { return obstacle.getId() == id; });
+    auto obsTmp = getObstacleById(obstacleList, id);
+    if(obsTmp) {
+        auto itr = std::remove_if(obstacleList->begin(), obstacleList->end(),
+                                  [&id](const Obstacle *obstacle) { return obstacle->getId() == id; });
+        obstacleList->erase(itr, obstacleList->end());
+        return obsTmp;
+    }
+    return nullptr;
 }
 Obstacle *getObstacleById(std::vector<Obstacle *> *obstacleList, size_t id) {
     auto res = std::find_if(obstacleList->begin(), obstacleList->end(),
-                            [&id](const Obstacle &obstacle) { return obstacle.getId() == id; });
-    if (res != obstacleList->end())
-        return *res;
-    return nullptr;
+                            [&id](const Obstacle *obstacle) { return obstacle->getId() == id; });
+    return res != obstacleList->end() ? *res : nullptr;
 }
 
 bool obstacleInPreviousObstacles(std::vector<Obstacle *> *obstacleList, size_t id) {
     return std::find_if(obstacleList->begin(), obstacleList->end(),
-                        [&id](const Obstacle &obstacle) { return obstacle.getId() == id; }) != obstacleList->end();
+                        [&id](const Obstacle *obstacle) { return obstacle->getId() == id; }) != obstacleList->end();
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Determines whether the type of the obstacle is in the class hierarchy
 ///
 ///  Returns true if the obstacle can be dynamically casted to the ClassName (provided as string) and false otherwise
-///
+/// // TODO First comparison really necessary?
+/// \param obstacle
+/// \param ClassName
+/// \return
 bool isObstacleTypeOfClass(const std::shared_ptr<Obstacle> &obstacle, const std::string &ClassName) {
     if (ClassName == "obstacle" && dynamic_cast<Obstacle *>(obstacle.get())) {
         return true;

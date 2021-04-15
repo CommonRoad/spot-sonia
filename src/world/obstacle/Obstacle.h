@@ -241,5 +241,3 @@ class Obstacle {
         return inTracks;
     }
 };
-
-//#include "Obstacle.ipp"

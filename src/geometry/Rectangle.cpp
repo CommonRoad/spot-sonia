@@ -30,4 +30,4 @@ void Rectangle::printParameters() {
     std::cout << "width: " << this->getRawWidth() << std::endl;
 }
 
-std::string Rectangle::getType() { return "Rectangle"; }
+std::string Rectangle::getType() { return "rectangle"; }

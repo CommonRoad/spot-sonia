@@ -257,7 +257,7 @@ const polygon_type Obstacle::getOccupancyPolygonShape() {
     polygon_type polygonShape;
     // size_t i;
 
-    if (this->getGeoShape().getType() == "Rectangle") {
+    if (this->getGeoShape().getType() == "rectangle") {
 
         // p are vertices of the bounding Rectangle
         // vertices p represent the occupancy with Vehicle dimensions (Theorem 1)
@@ -315,7 +315,7 @@ void Obstacle::computeOccupancyCore(const std::vector<VehicularLanelet *> &lanel
     // compute the occupancy for static and dynamic objects
     // std::cout << this->getShape() << std::endl;
     polygon_type polygon;
-    if (this->getGeoShape().getType() == "Rectangle") {
+    if (this->getGeoShape().getType() == "rectangle") {
         vertice q1;
 
         q1.x = 0;
@@ -365,7 +365,7 @@ bool Obstacle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &time
     std::vector<vertice> q;
 
     polygon_type polygon;
-    if (this->getGeoShape().getType() == "Rectangle") {
+    if (this->getGeoShape().getType() == "rectangle") {
         vertice q1;
 
         vertice position;

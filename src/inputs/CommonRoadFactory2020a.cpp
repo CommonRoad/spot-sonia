@@ -28,8 +28,8 @@ std::vector<std::shared_ptr<Obstacle>> CommonRoadFactory2020a::createObstacles(d
 
 				tempObstacle->setId(roadElements.first_attribute().as_int());
 				for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
-					if (!(strcmp(child.name(), "Shape"))) {
-						if (!(strcmp(child.first_child().name(), "Rectangle"))) {
+					if (!(strcmp(child.name(), "shape"))) {
+						if (!(strcmp(child.first_child().name(), "rectangle"))) {
 							tempObstacle->getGeoShape().setLength(
 								child.first_child().child("length").text().as_double());
 							tempObstacle->getGeoShape().setWidth(child.first_child().child("width").text().as_double());
@@ -82,7 +82,7 @@ std::vector<std::shared_ptr<Obstacle>> CommonRoadFactory2020a::createObstacles(d
 			tempObstacle = std::make_shared<Obstacle>(true);
 			tempObstacle->setId(roadElements.first_attribute().as_int());
 			for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
-				if (!(strcmp(child.name(), "Shape"))) {
+				if (!(strcmp(child.name(), "shape"))) {
 					pugi::xml_node var = child.first_child();
 					// tempObstacle->setOrientation(var.child("orientation").text().as_double());
 					// tempObstacle->setPosition(var.child("center").child("x").text().as_double(),
@@ -112,7 +112,7 @@ std::vector<std::shared_ptr<VehicularLanelet>> CommonRoadFactory2020a::createLan
 
 	pugi::xml_node commonRoad = doc->child("commonRoad");
 	// get the number of lanelets
-	size_t n = std::distance(commonRoad.children("Lanelet").begin(), commonRoad.children("Lanelet").end());
+	size_t n = std::distance(commonRoad.children("lanelet").begin(), commonRoad.children("lanelet").end());
 	tempLaneletContainer.clear();
 	tempLaneletContainer.reserve(n); // Already know the size --> Faster memory allocation
 
@@ -135,7 +135,7 @@ std::vector<std::shared_ptr<VehicularLanelet>> CommonRoadFactory2020a::createLan
 	// set id of the lanelets
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
 		 roadElements = roadElements.next_sibling()) {
-		if (!(strcmp(roadElements.name(), "Lanelet"))) {
+		if (!(strcmp(roadElements.name(), "lanelet"))) {
 			tempLaneletContainer[arrayIndex]->setId(roadElements.first_attribute().as_int());
 			arrayIndex++;
 		}
@@ -154,7 +154,7 @@ std::vector<std::shared_ptr<VehicularLanelet>> CommonRoadFactory2020a::createLan
 	arrayIndex = 0;
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
 		 roadElements = roadElements.next_sibling()) {
-		if (!(strcmp(roadElements.name(), "Lanelet"))) {
+		if (!(strcmp(roadElements.name(), "lanelet"))) {
 			for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
 				// set left bound
 				if (!(strcmp(child.name(), "leftBound"))) {

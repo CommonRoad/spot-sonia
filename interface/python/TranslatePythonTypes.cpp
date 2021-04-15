@@ -342,7 +342,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 }
                 i++;
             }
-        } else if (temp_Uncertainty == "Rectangle") {
+        } else if (temp_Uncertainty == "rectangle") {
             // Uncertainty is given with shape of rectangle
             int i = 0;
             for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center")) {
@@ -355,7 +355,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             }
             UncertaintyLength = py_singleObstacle.attr("initial_state").attr("position").attr("length").cast<double>();
             UncertaintyWidth = py_singleObstacle.attr("initial_state").attr("position").attr("width").cast<double>();
-        } else if (temp_Uncertainty == "Circle") {
+        } else if (temp_Uncertainty == "circle") {
             // Uncertainty is given with shape of circle
             int i = 0;
             for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center")) {
@@ -396,21 +396,21 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (tempObstacle->getGeoShape().getType() == "Rectangle") {
+        if (tempObstacle->getGeoShape().getType() == "rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
             double RawLength = 0;
             double RawWidth = 0;
 
-            if (CommonroadShape == "Rectangle") {
+            if (CommonroadShape == "rectangle") {
                 RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
                 RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
 
                 // If there were uncertainties, one has to add these to length and width
                 RectLength = RawLength + UncertaintyAllDim + UncertaintyLength;
                 RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
-            } else if (CommonroadShape == "Circle") {
+            } else if (CommonroadShape == "circle") {
                 std::cout << "Commonroad vehicles of shape circle currently not supported" << std::endl;
                 return 5;
             } else if (CommonroadShape == "Polygon") {
@@ -428,19 +428,19 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle->getGeoShape().setLength_raw(RawLength);
             tempObstacle->getGeoShape().setWidth_raw(RawWidth);
 
-        } else if (tempObstacle->getGeoShape().getType() == "Circle") {
+        } else if (tempObstacle->getGeoShape().getType() == "circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before
             double UncertaintyRadius = sqrt(pow(UncertaintyLength, 2) + pow(UncertaintyWidth, 2)) / 2.0;
             double Radius = 0; // Radius assigned to circular shape
 
-            if (CommonroadShape == "Rectangle") {
+            if (CommonroadShape == "rectangle") {
                 double RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
                 double RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
 
                 Radius = sqrt(pow(RawLength, 2) + pow(RawWidth, 2)) / 2.0 + UncertaintyAllDim + UncertaintyRadius;
-            } else if (CommonroadShape == "Circle") {
+            } else if (CommonroadShape == "circle") {
                 double RawRadius = py_singleObstacle.attr("obstacle_shape").attr("radius").cast<double>();
 
                 Radius = RawRadius + UncertaintyAllDim + UncertaintyRadius + UncertaintyAllDim;

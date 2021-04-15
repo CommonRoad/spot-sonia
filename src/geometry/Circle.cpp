@@ -21,4 +21,4 @@ vertice Circle::getCenter() const { return center; }
 
 void Circle::scaleShape(double factor) { this->setRadius(this->getRadius() * factor); }
 
-std::string Circle::getType() { return "Circle"; }
+std::string Circle::getType() { return "circle"; }

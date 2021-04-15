@@ -600,7 +600,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     // write lanelets
     for (size_t i = 0; i < VehLaneletList.size(); i++) {
         // add Lanelet node with id
-        pugi::xml_node curLanelet = commonRoad.append_child("Lanelet");
+        pugi::xml_node curLanelet = commonRoad.append_child("lanelet");
         curLanelet.append_attribute("id") = VehLaneletList[i]->getId();
 
         // add left bound vertices
@@ -659,7 +659,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     // write dynamic obstacles (always write them, leave out occupancy if prediction is not done)
     for (size_t i = 0; i < ObstacleList.size(); i++) {
         // add Lanelet node with id
-        pugi::xml_node curObstacle = commonRoad.append_child("Obstacle");
+        pugi::xml_node curObstacle = commonRoad.append_child("obstacle");
         curObstacle.append_attribute("id") = ObstacleList[i]->getId();
 
         // Go through Obstacle
@@ -670,7 +670,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
             type.append_child(pugi::node_pcdata).set_value("parkedVehicle");
             pugi::xml_node occupancySet = curObstacle.append_child("occupancySet");
             pugi::xml_node occupancy = occupancySet.append_child("occupancy");
-            pugi::xml_node shapeOfObstacle = occupancy.append_child("Shape");
+            pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
             pugi::xml_node poly = shapeOfObstacle.append_child("polygon");
             std::vector<std::vector<occTypes>> occupancyMatrix = ObstacleList[i]->getOccupancyMatrix();
 
@@ -697,8 +697,8 @@ void Scenario::writeToXML(const std::string &xmlFile) {
             if (dynamic_cast<Vehicle *>(ObstacleList[i].get())) {
                 pugi::xml_node type = curObstacle.append_child("type");
                 type.append_child(pugi::node_pcdata).set_value("car");
-                pugi::xml_node shape_obst = curObstacle.append_child("Shape");
-                pugi::xml_node rect_shape = shape_obst.append_child("Rectangle");
+                pugi::xml_node shape_obst = curObstacle.append_child("shape");
+                pugi::xml_node rect_shape = shape_obst.append_child("rectangle");
                 pugi::xml_node length = rect_shape.append_child("length");
                 length.append_child(pugi::node_pcdata)
                     .set_value(ToString(ObstacleList[i]->getGeoShape().getLength()).c_str());
@@ -725,8 +725,8 @@ void Scenario::writeToXML(const std::string &xmlFile) {
             } else if (dynamic_cast<Pedestrian *>(ObstacleList[i].get())) {
                 pugi::xml_node type = curObstacle.append_child("type");
                 type.append_child(pugi::node_pcdata).set_value("Pedestrian");
-                pugi::xml_node shape_obst = curObstacle.append_child("Shape");
-                pugi::xml_node circle_sh = shape_obst.append_child("Circle");
+                pugi::xml_node shape_obst = curObstacle.append_child("shape");
+                pugi::xml_node circle_sh = shape_obst.append_child("circle");
                 pugi::xml_node radius = circle_sh.append_child("radius");
                 radius.append_child(pugi::node_pcdata)
                     .set_value(ToString(ObstacleList[i]->getGeoShape().getRadius()).c_str());
@@ -757,7 +757,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 // add occupancy objects
                 for (size_t k = 0; k < occupancyMatrix.size(); k++) {
                     pugi::xml_node occupancy = occupancySet.append_child("occupancy");
-                    pugi::xml_node shapeOfObstacle = occupancy.append_child("Shape");
+                    pugi::xml_node shapeOfObstacle = occupancy.append_child("shape");
 
                     for (size_t l = 0; l < occupancyMatrix[k].size(); l++) {
                         for (size_t n = 0; n < occupancyMatrix[k][l].vertices.size(); n++) {

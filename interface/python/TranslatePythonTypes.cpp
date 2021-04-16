@@ -271,17 +271,17 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
 ///     This function is called from the PythonInterface.cpp
 ///
 /// \param[in] py_dynamicObstacles = Commonroad version of obstacles
-/// \param[in] ObstacleContainer = Container for SPOT version of the obstacles (filled here and should be empty before)
+/// \param[in] obstacleContainer = Container for SPOT version of the obstacles (filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
 uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacles,
-                                               std::vector<std::shared_ptr<obstacle>> &ObstacleContainer) {
+                                               std::vector<std::shared_ptr<Obstacle>> &obstacleContainer) {
     // loop through all the given dynamic obstacles and differentiate between different commonroad types
     // assign the corresponding C++ version of the obstacles
     for (py::handle py_singleObstacle : py_dynamicObstacles) {
         //-----------------------------------------------------------
         // ToDo: Additionally revise how the default parameters of each class are set
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
-        std::shared_ptr<obstacle> tempObstacle(
+        std::shared_ptr<Obstacle> tempObstacle(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle type)
 
         // Vehicles get the shape rectangular and pedestrian a circle in SPOT
@@ -294,22 +294,22 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         // might be interesting to look at with level 2 architecture change
 
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
-            tempObstacle = std::make_shared<passengerCar>();
+            tempObstacle = std::make_shared<PassengerCar>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
-            tempObstacle = std::make_shared<truck>();
+            tempObstacle = std::make_shared<Truck>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BUS"))) {
-            tempObstacle = std::make_shared<bus>();
+            tempObstacle = std::make_shared<Bus>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
-            tempObstacle = std::make_shared<priorityVehicle>();
+            tempObstacle = std::make_shared<PriorityVehicle>();
             //        ToDo: uncomment the lines below when commonroad-io supports motorcycles
             //        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
             //            tempObstacle = std::make_shared<motorcycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
-            tempObstacle = std::make_shared<bicycle>();
+            tempObstacle = std::make_shared<Bicycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
-            tempObstacle = std::make_shared<train>();
+            tempObstacle = std::make_shared<Train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
-            tempObstacle = std::make_shared<pedestrian>();
+            tempObstacle = std::make_shared<Pedestrian>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
             std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
             return 1;
@@ -387,7 +387,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         //-----------------------------------------------------------
         // Use extracted uncertainties from above to
-        std::unique_ptr<shape> tempShape(
+        std::unique_ptr<Shape> tempShape(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle shape)
 
         // Get the shape of the obstacle in commonRoad
@@ -509,7 +509,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         //-----------------------------------------------------------
         // Set values which are handled the same for all obstacle types
-        ObstacleContainer.emplace_back(tempObstacle);
+        obstacleContainer.emplace_back(tempObstacle);
     }
 
     return 0;

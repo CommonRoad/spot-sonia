@@ -9,8 +9,6 @@
 // find Obstacle by id
 Obstacle *getObstacleById(std::vector<Obstacle *> *obstacleList, size_t id);
 
-// find Obstacle by id and set pointer to zero
-// TODO Find out why setting pointer to nullptr would be important
 Obstacle *getObstacleByIdAndRemove(std::vector<Obstacle *> *obstacleList, size_t id);
 
 // returns true if Obstacle id is already present in previous obstacles

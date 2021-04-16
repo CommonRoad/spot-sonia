@@ -26,11 +26,11 @@ inline double extractSpeedLimit2020(const py::handle &py_singleLanelet, const st
 /// \param[in] py_lanelets = Commonroad version of lanelets
 /// \param[in] laneletContainer = Container for SPOT version of lanelets (is filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-std::vector<std::shared_ptr<vehicularLanelet>>
+std::vector<std::shared_ptr<VehicularLanelet>>
 TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
     // todo add checks if laneletContainer is unused
 
-    std::vector<std::shared_ptr<vehicularLanelet>> laneletContainer;
+    std::vector<std::shared_ptr<VehicularLanelet>> laneletContainer;
     laneletContainer.clear();
     const py::list &py_lanelets = py_laneletNetwork.attr("lanelets").cast<py::list>();
     laneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
@@ -143,8 +143,8 @@ TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
         // Later: Compare what distinguishes the lanelets and create right instance (for addition of pedestrianLanelets)
         // Specific lanelet then should both be assignable to general pointer (polymorphism)
         // Alternative: Add container with pedestrianLanelets to Scenario
-        std::shared_ptr<vehicularLanelet> tempLanelet =
-            std::make_shared<vehicularLanelet>(); // make_shared is faster than (new vehicularLanelet());
+        std::shared_ptr<VehicularLanelet> tempLanelet =
+            std::make_shared<VehicularLanelet>(); // make_shared is faster than (new VehicularLanelet());
         tempLanelet->setId(id);
         tempLanelet->setSpeedLimit(speed_lim);
         tempLanelet->moveLeftBorder(std::move(left_vertices));
@@ -175,7 +175,7 @@ TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
 /// \param[in] laneletContainer = Container for SPOT version of lanelets (changes existing given lanelet instances)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
 void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
-                                             std::vector<std::shared_ptr<vehicularLanelet>> &laneletContainer) {
+                                             std::vector<std::shared_ptr<VehicularLanelet>> &laneletContainer) {
     // Second loop through lanelets to set pointers of predecessor/successors correctly
     // In commonroad only IDs are given as Integer values --> Search ID in C++ container and store pointer value
     // Todo: Check if this can be done more efficiently (don't loop two times through lanelets, Use std::map?)

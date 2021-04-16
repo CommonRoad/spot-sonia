@@ -530,7 +530,7 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
     // be updated with updateScenario
     for (py::handle pyEgo : py_planningProblem) {
         // List should contain only one element (loop only one time)
-        vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+        Vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
         tempEgoVehicleObj.setId(pyEgo.attr("planning_problem_id").cast<size_t>());
         tempEgoVehicleObj.setVelocity(pyEgo.attr("initial_state").attr("velocity").cast<double>());
         tempEgoVehicleObj.setOrientation(pyEgo.attr("initial_state").attr("orientation").cast<double>());

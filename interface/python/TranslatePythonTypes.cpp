@@ -286,10 +286,10 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         // Vehicles get the shape rectangular and pedestrian a circle in SPOT
         // The the subclasses of dynamicObstacle: vehicle and pedestrian have their own specific
-        // implementations of "Compute occupancy core --> There either a rectangle or a circle is extracted from shape
+        // implementations of "Compute occupancy core --> There either a Rectangle or a circle is extracted from shape
         // Todo this implicit handling might not be advisable for the future (needs assumption, that here the corect
         // subclass of shape is assigned)
-        // Is this assumption even needed? (Why not let also pedestrian be rectangles
+        // Is this assumption even needed? (Why not let also pedestrian be Rectangles
         // if they were like this in Commonroad)
         // might be interesting to look at with level 2 architecture change
 
@@ -342,8 +342,8 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 }
                 i++;
             }
-        } else if (temp_Uncertainty == "rectangle") {
-            // Uncertainty is given with shape of rectangle
+        } else if (temp_Uncertainty == "Rectangle") {
+            // Uncertainty is given with shape of Rectangle
             int i = 0;
             for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center")) {
                 if (i == 0) {
@@ -355,7 +355,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             }
             UncertaintyLength = py_singleObstacle.attr("initial_state").attr("position").attr("length").cast<double>();
             UncertaintyWidth = py_singleObstacle.attr("initial_state").attr("position").attr("width").cast<double>();
-        } else if (temp_Uncertainty == "circle") {
+        } else if (temp_Uncertainty == "Circle") {
             // Uncertainty is given with shape of circle
             int i = 0;
             for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center")) {
@@ -380,7 +380,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             // position_uncertainty = math.sqrt(length_x**2+length_y**2)
         } else {
             std::cout << "Unknown uncertainty type for ID: " << temp_ID
-                      << " (only circles, polygons and rectangles supported)" << std::endl;
+                      << " (only circles, polygons and Rectangles supported)" << std::endl;
             return 2; // Don't know uncertainty type
         }
         tempObstacle->setPosition(xPos, yPos); // set position
@@ -396,30 +396,30 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (tempObstacle->getGeoShape().getType() == "rectangle") {
+        if (tempObstacle->getGeoShape().getType() == "Rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
             double RawLength = 0;
             double RawWidth = 0;
 
-            if (CommonroadShape == "rectangle") {
+            if (CommonroadShape == "Rectangle") {
                 RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
                 RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
 
                 // If there were uncertainties, one has to add these to length and width
                 RectLength = RawLength + UncertaintyAllDim + UncertaintyLength;
                 RectWidth = RawWidth + UncertaintyAllDim + UncertaintyWidth;
-            } else if (CommonroadShape == "circle") {
+            } else if (CommonroadShape == "Circle") {
                 std::cout << "Commonroad vehicles of shape circle currently not supported" << std::endl;
                 return 5;
             } else if (CommonroadShape == "Polygon") {
                 std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
-                // Todo This would basically be a bounding box = rectangle?
+                // Todo This would basically be a bounding box = Rectangle?
                 return 4;
             } else {
                 std::cout << "Unknown obstacle shape for ID: " << temp_ID
-                          << " (only circles, polygons and rectangles supported)" << std::endl;
+                          << " (only circles, polygons and Rectangles supported)" << std::endl;
                 return 3; // Don't know obstacle shape
             }
 
@@ -428,29 +428,29 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle->getGeoShape().setLength_raw(RawLength);
             tempObstacle->getGeoShape().setWidth_raw(RawWidth);
 
-        } else if (tempObstacle->getGeoShape().getType() == "circle") {
+        } else if (tempObstacle->getGeoShape().getType() == "Circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before
             double UncertaintyRadius = sqrt(pow(UncertaintyLength, 2) + pow(UncertaintyWidth, 2)) / 2.0;
             double Radius = 0; // Radius assigned to circular shape
 
-            if (CommonroadShape == "rectangle") {
+            if (CommonroadShape == "Rectangle") {
                 double RawLength = py_singleObstacle.attr("obstacle_shape").attr("length").cast<double>();
                 double RawWidth = py_singleObstacle.attr("obstacle_shape").attr("width").cast<double>();
 
                 Radius = sqrt(pow(RawLength, 2) + pow(RawWidth, 2)) / 2.0 + UncertaintyAllDim + UncertaintyRadius;
-            } else if (CommonroadShape == "circle") {
+            } else if (CommonroadShape == "Circle") {
                 double RawRadius = py_singleObstacle.attr("obstacle_shape").attr("radius").cast<double>();
 
                 Radius = RawRadius + UncertaintyAllDim + UncertaintyRadius + UncertaintyAllDim;
             } else if (CommonroadShape == "Polygon") {
                 std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
-                // Todo This would basically be a bounding box = rectangle?
+                // Todo This would basically be a bounding box = Rectangle?
                 return 4;
             } else {
                 std::cout << "Unknown obstacle shape for ID: " << temp_ID
-                          << " (only circles, polygons and rectangles supported)" << std::endl;
+                          << " (only circles, polygons and Rectangles supported)" << std::endl;
                 return 3; // Don't know obstacle shape
             }
 

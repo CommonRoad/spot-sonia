@@ -1,16 +1,15 @@
 
-#include "../../world/obstacle/Obstacle.h"
-#include "../../world/obstacle/ObstacleOperations.h"
-#include "../../world/obstacle/Bicycle.h"
-#include "../../world/obstacle/Bus.h"
-#include "../../world/obstacle/Motorcycle.h"
-#include "../../world/obstacle/PassengerCar.h"
-#include "../../world/obstacle/Pedestrian.h"
-#include "../../world/obstacle/PriorityVehicle.h"
-#include "../../world/obstacle/Train.h"
-#include "../../world/obstacle/Truck.h"
+#include "../../src/world/obstacle/Bicycle.h"
+#include "../../src/world/obstacle/Bus.h"
+#include "../../src/world/obstacle/Motorcycle.h"
+#include "../../src/world/obstacle/Obstacle.h"
+#include "../../src/world/obstacle/ObstacleOperations.h"
+#include "../../src/world/obstacle/PassengerCar.h"
+#include "../../src/world/obstacle/Pedestrian.h"
+#include "../../src/world/obstacle/PriorityVehicle.h"
+#include "../../src/world/obstacle/Train.h"
+#include "../../src/world/obstacle/Truck.h"
 #include "../catch.hpp"
-
 
 TEST_CASE("obstacleInPreviousObstacles", "[obstacleInPreviousObstacles]") {
     Bicycle bicycle;

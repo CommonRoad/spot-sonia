@@ -6,13 +6,13 @@
  */
 
 #define TESTREACHABLELANES 1
-#include "../../inputs/XMLReader.h"
-#include "../../prediction/OccupancyCalculation.h"
-#include "../../world/EgoVehicle.h"
-#include "../../world/Scenario.h"
-#include "../../world/lane/LaneOperations.h"
-#include "../../world/lanelets/LaneletOperations.h"
-#include "../../world/obstacle/ObstacleOperations.h"
+#include "../../src/inputs/XMLReader.h"
+#include "../../src/prediction/OccupancyCalculation.h"
+#include "../../src/world/EgoVehicle.h"
+#include "../../src/world/Scenario.h"
+#include "../../src/world/lane/LaneOperations.h"
+#include "../../src/world/lanelets/LaneletOperations.h"
+#include "../../src/world/obstacle/ObstacleOperations.h"
 #include "../catch.hpp"
 
 #if TESTREACHABLELANES == 1

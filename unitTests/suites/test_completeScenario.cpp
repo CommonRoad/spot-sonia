@@ -11,11 +11,11 @@
 
 #define TESTCOMPLETESCENARIO 1
 
-#include "../../inputs/XMLReader.h"
-#include "../../prediction/OccupancyCalculation.h"
-#include "../../world/EgoVehicle.h"
-#include "../../world/Scenario.h"
-#include "../../world/Spot.h"
+#include "../../src/inputs/XMLReader.h"
+#include "../../src/prediction/OccupancyCalculation.h"
+#include "../../src/world/EgoVehicle.h"
+#include "../../src/world/Scenario.h"
+#include "../../src/world/Spot.h"
 #include "../catch.hpp"
 #include <vector>
 
@@ -27,7 +27,7 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
 
     float timeStep = 0.1;
     int numThreads = 4;
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
     int timeStamp = 0;
     int scenarioID = 1;
     timeStruct timeHorizon{0.0, timeStep, 1.0};

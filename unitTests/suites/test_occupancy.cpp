@@ -6,12 +6,12 @@
  */
 
 #define TESTOCCUPANCY 1
-#include "../../inputs/XMLReader.h"
-#include "../../prediction/OccupancyCalculation.h"
-#include "../../world/EgoVehicle.h"
-#include "../../world/Scenario.h"
-#include "../../world/lanelets/LaneletOperations.h"
-#include "../../world/obstacle/Pedestrian.h"
+#include "../../src/inputs/XMLReader.h"
+#include "../../src/prediction/OccupancyCalculation.h"
+#include "../../src/world/EgoVehicle.h"
+#include "../../src/world/Scenario.h"
+#include "../../src/world/lanelets/LaneletOperations.h"
+#include "../../src/world/obstacle/Pedestrian.h"
 #include "../catch.hpp"
 
 #if TESTOCCUPANCY == 1

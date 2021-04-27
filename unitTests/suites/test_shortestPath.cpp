@@ -20,7 +20,7 @@ TEST_CASE("Ger_Muc_1a_shortestPath", "[shortestPath]") {
     std::cout << "shortest path unittests executed" << std::endl;
     double epsilon = 0.00000001;
 
-    std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> EmpytEgo(nullptr);      // only test lanes and lanelets here

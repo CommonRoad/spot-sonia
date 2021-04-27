@@ -15,9 +15,9 @@ file(GLOB_RECURSE spot_files
         "src/*.cpp"
         )
 
-set(spot_files_lib spot_files_lib)
-add_library(${spot_files_lib} STATIC ${spot_files})
-target_link_libraries(${spot_files_lib}
+set(spot_lib spot_lib)
+add_library(${spot_lib} STATIC ${spot_files})
+target_link_libraries(${spot_lib}
         PUBLIC
         Boost::filesystem
         Boost::program_options
@@ -25,15 +25,16 @@ target_link_libraries(${spot_files_lib}
         )
 
 # Exec
-add_executable(spot_exec interface/standalone/main.h interface/standalone/main.cpp)
-target_link_libraries(spot_exec PUBLIC ${spot_files_lib})
-target_compile_options(spot_exec PUBLIC -Werror)
+set(spot_exec spot_exec)
+add_executable(${spot_exec} interface/standalone/main.h interface/standalone/main.cpp)
+target_link_libraries(${spot_exec} PUBLIC ${spot_lib})
+target_compile_options(${spot_exec} PUBLIC -Werror)
 
 add_subdirectory(unitTests)
 #Coverage
 #include(CodeCoverage)
 #add_executable(spot_test_coverage unitTests/runners/test_exit_zero.cpp)
-#target_link_libraries(spot_test_coverage PUBLIC ${spot_files_lib} spot_tests_lib)
+#target_link_libraries(spot_test_coverage PUBLIC ${spot_lib} spot_tests_lib)
 ##APPEND_COVERAGE_COMPILER_FLAGS()
 #set(COVERAGE_GCOVR_EXCLUDES
 #        src/inputs/pugi_xml/pugixml.hpp
@@ -42,7 +43,7 @@ add_subdirectory(unitTests)
 #        )
 
 # Use C++17
-target_compile_features(${spot_files_lib} PUBLIC cxx_std_17)
+target_compile_features(${spot_lib} PUBLIC cxx_std_17)
 
 #Doxygen
 include(doxygen)

@@ -63,7 +63,7 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
     // test some polygon sizes which should be 0 (#116 where they weren't)
     testOccType = (*vecOfOccTypes)[0][0];
     testPoly = testOccType.vertices[2].outer();
-    REQUIRE(testPoly.size() == 0);
+    REQUIRE(testPoly.empty());
 
     // test occupancy from Vehicle 1
 
@@ -77,11 +77,11 @@ TEST_CASE("DEU_Muc-3_1_T-1", "[completeScenarioTest]") {
 
     testOccType = (*vecOfOccTypes)[2][1];
     testPoly = testOccType.vertices[0].outer();
-    REQUIRE(testPoly.size() == 0);
+    REQUIRE(testPoly.empty());
 
     testOccType = (*vecOfOccTypes)[2][2];
     testPoly = testOccType.vertices[0].outer();
-    REQUIRE(testPoly.size() == 0);
+    REQUIRE(testPoly.empty());
 
     // sample velocity (change when movement prediction algos are changed)
     testOccType = (*vecOfOccTypes)[6][1];

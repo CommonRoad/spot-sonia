@@ -14,7 +14,7 @@
 
 TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
 
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -60,7 +60,7 @@ TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
 }
 
 TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -95,7 +95,7 @@ TEST_CASE("find1LaneByShape", "[findLaneByShape]") {
 }
 
 TEST_CASE("findLaneByLanelet", "[findLaneByLanelet]") {
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -128,7 +128,7 @@ bool compareVerticeVectors(std::vector<vertice> a, std::vector<vertice> b) {
 }
 
 TEST_CASE("flipLanes", "[flipLane]") {
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -151,7 +151,7 @@ TEST_CASE("flipLanes", "[flipLane]") {
 }
 
 TEST_CASE("flipLanesTwice", "[flipLane]") {
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -170,7 +170,7 @@ TEST_CASE("flipLanesTwice", "[flipLane]") {
 }
 
 TEST_CASE("mergingLanes", "[mergingLanes]") {
-    std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -195,7 +195,7 @@ TEST_CASE("mergingLanes", "[mergingLanes]") {
 }
 
 TEST_CASE("roadFork", "[roadFork]") {
-    std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     std::shared_ptr<EgoVehicle> emptyEgo(nullptr);      // only test lanes and lanelets here
@@ -220,7 +220,7 @@ TEST_CASE("roadFork", "[roadFork]") {
 }
 
 // TEST_CASE("findLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
-//     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+//     std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
 //     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 //     // compute the shortest path for every Lane
 //     for (size_t i = 0; i < lanelets.size(); i++) {
@@ -245,7 +245,7 @@ TEST_CASE("roadFork", "[roadFork]") {
 // }
 
 // TEST_CASE("findOppositeLaneletsByUseShapeOfEgoVehicle", "[findLaneletByShape]") {
-//     std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+//     std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
 //     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 //     // compute the shortest path for every Lane
 //     for (size_t i = 0; i < lanelets.size(); i++) {
@@ -270,7 +270,7 @@ TEST_CASE("roadFork", "[roadFork]") {
 
 // compute the intersection function whether it properly detects partial and total intersections
 TEST_CASE("checkIntersectionOfTrackAndPolygon", "[checkIntersectionFunctions]") {
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     for (auto & lanelet : lanelets) {
         lanelet->constructOuterPolygon();

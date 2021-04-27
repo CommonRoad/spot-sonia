@@ -20,12 +20,12 @@
 TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
 
-    std::string xmlFileDirectory = "unittest_data/GER_Muc_1a_lanelets.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "GER_Muc_1a_lanelets.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto &lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
@@ -40,6 +40,7 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
     REQUIRE(obstacles.size() == 1);
     REQUIRE(obstacles.front()->getId() == 102);
 
+    TempObstacleList.reserve(obstacles.size());
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
@@ -61,12 +62,12 @@ TEST_CASE("Ger_Muc_1a_reachableLanes", "[reachableLanes]") {
 TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     std::cout << "reachable lanes unittests executed" << std::endl;
 
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto &lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
@@ -77,6 +78,7 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
 
     std::vector<std::shared_ptr<Obstacle>> obstacles = XMLReader::createObstacleFromXML(xmlFileDirectory, 0.0);
     std::vector<Obstacle *> TempObstacleList;
+    TempObstacleList.reserve(obstacles.size());
     for (auto &ObstPtr : obstacles) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
@@ -92,7 +94,7 @@ TEST_CASE("minimalExample_reachableLanes", "[minimalExample_reachableLanes]") {
     // This includes: union of lanelets, shortest path for every Lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
-    Vehicle *car = dynamic_cast<Vehicle *>(TempObstacleList[1]);
+    auto *car = dynamic_cast<Vehicle *>(TempObstacleList[1]);
 
     REQUIRE(car->getReachableLanes().size() == 1);
     REQUIRE(car->getReachableLanes()[0] == Lanes.front()->getId());

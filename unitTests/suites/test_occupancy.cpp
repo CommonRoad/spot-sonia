@@ -246,7 +246,7 @@ TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]") {
 
 TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
 
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // compute the shortest path for every Lane
@@ -276,11 +276,11 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
     }
 
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanes.size(); i++) {
-        lanes[i]->calculateShortestPath();
-        lanes[i]->constructOuterPolygon();
-        lanes[i]->calcCenterVerticesDistances();
-        lanes[i]->calcMaxSpeedLimit();
+    for (auto & lane : lanes) {
+        lane->calculateShortestPath();
+        lane->constructOuterPolygon();
+        lane->calcCenterVerticesDistances();
+        lane->calcMaxSpeedLimit();
     }
 
     car->setOrientationError(0.0);
@@ -336,7 +336,7 @@ TEST_CASE("M2_Occupancy_uncertain", "[M2_Occupancy_uncertain]") {
 
 TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
 
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every Lane
     for (auto & lanelet : lanelets) {
@@ -412,11 +412,11 @@ TEST_CASE("M1_staticObstacle", "[M1_staticObstacle]") {
 // multiple "Requires")?
 TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
 
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto & lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
@@ -442,7 +442,7 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
     int NumThreads = 1;
 
     // First dynamic Vehicle shouldn't keep safety distance
-    Vehicle *car = dynamic_cast<Vehicle *>(TempObstacleList.front());
+    auto *car = dynamic_cast<Vehicle *>(TempObstacleList.front());
     car->setCompute_Occ_M3(false);
     // This includes: union of lanelets, shortest path for every Lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
@@ -466,11 +466,11 @@ TEST_CASE("M3_safe_distance", "[M3_safe_distance]") {
 
 TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto & lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
@@ -496,7 +496,7 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
     int NumThreads = 1;
 
     // First dynamic Vehicle shouldn't keep safety distance
-    Vehicle *car = dynamic_cast<Vehicle *>(TempObstacleList.front());
+    auto *car = dynamic_cast<Vehicle *>(TempObstacleList.front());
     // This includes: union of lanelets, shortest path for every Lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 
@@ -516,11 +516,11 @@ TEST_CASE("M3_safe_distance_2", "[M3_safe_distance_2]") {
 
 TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
 
-    std::string xmlFileDirectory = "unittest_data/DEU_Muc-3_1_T-1.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "DEU_Muc-3_1_T-1.xml";
     std::vector<std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
     // compute the shortest path for every Lane
-    for (size_t i = 0; i < lanelets.size(); i++) {
-        lanelets[i]->constructOuterPolygon();
+    for (auto & lanelet : lanelets) {
+        lanelet->constructOuterPolygon();
     }
 
     std::shared_ptr<EgoVehicle> tempEgo = std::make_shared<EgoVehicle>();
@@ -545,7 +545,7 @@ TEST_CASE("M3_safe_distance_4", "[M3_safe_distance_4]") {
     int NumThreads = 1;
 
     // First dynamic Vehicle shouldn't keep safety distance
-    Vehicle *car = dynamic_cast<Vehicle *>(TempObstacleList.front());
+    auto *car = dynamic_cast<Vehicle *>(TempObstacleList.front());
     // This includes: union of lanelets, shortest path for every Lane and computeOccupancyCore
     TestScenario.doOccupancyPrediction(GiveStartTime, GiveTimeStep, GiveEndTime, NumThreads);
 

@@ -5,9 +5,9 @@
  *      Author: Sebastian
  */
 #define TESTGEOMETRY 1
+#include <catch2/catch.hpp>
 #include "../../src/auxiliaryDefs/Structs.h"
 #include "../../src/geometry/GeometricOperations.h"
-#include "../catch.hpp"
 
 #if TESTGEOMETRY == 1
 

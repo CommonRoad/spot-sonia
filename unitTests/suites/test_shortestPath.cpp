@@ -6,13 +6,13 @@
  */
 
 #define TESTSHORTESTPATH 1
+#include <catch2/catch.hpp>
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/prediction/OccupancyCalculation.h"
 #include "../../src/world/Scenario.h"
 #include "../../src/world/lane/LaneOperations.h"
 #include "../../src/world/lanelets/LaneletOperations.h"
 #include "../../src/world/obstacle/ObstacleOperations.h"
-#include "../catch.hpp"
 
 #if TESTSHORTESTPATH == 1
 

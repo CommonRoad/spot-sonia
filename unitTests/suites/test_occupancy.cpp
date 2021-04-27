@@ -6,13 +6,13 @@
  */
 
 #define TESTOCCUPANCY 1
+#include <catch2/catch.hpp>
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/prediction/OccupancyCalculation.h"
 #include "../../src/world/EgoVehicle.h"
 #include "../../src/world/Scenario.h"
 #include "../../src/world/lanelets/LaneletOperations.h"
 #include "../../src/world/obstacle/Pedestrian.h"
-#include "../catch.hpp"
 
 #if TESTOCCUPANCY == 1
 
@@ -129,7 +129,7 @@ TEST_CASE("minimalVelocity", "[minimalVelocity]") {
 TEST_CASE("M1_Occupancy_uncertain", "[M1_Occupancy_uncertain]") {
 
     // Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     // std::vector <std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here
@@ -185,7 +185,7 @@ TEST_CASE("M1_Occupancy_basic", "[M1_Occupancy_basic]") {
     param.a_max_vehicles = 0.6;
 
     // Todo are the lanes and lanelets even needed here: only for obstacles->updateinLane?
-    std::string xmlFileDirectory = "unittest_data/XML_commonRoad_minimalExample.xml";
+    std::string xmlFileDirectory = std::string(UNITTESTDATA) + "XML_commonRoad_minimalExample.xml";
     // std::vector <std::shared_ptr<VehicularLanelet>> lanelets = XMLReader::createLaneletFromXML(xmlFileDirectory);
 
     // std::shared_ptr<EgoVehicle> EmpytEgo(nullptr); //only test lanes and lanelets here

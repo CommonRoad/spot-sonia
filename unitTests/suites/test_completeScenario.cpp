@@ -11,13 +11,13 @@
 
 #define TESTCOMPLETESCENARIO 1
 
+#include <catch2/catch.hpp>
+#include <vector>
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/prediction/OccupancyCalculation.h"
 #include "../../src/world/EgoVehicle.h"
 #include "../../src/world/Scenario.h"
 #include "../../src/world/Spot.h"
-#include "../catch.hpp"
-#include <vector>
 
 #if TESTCOMPLETESCENARIO
 

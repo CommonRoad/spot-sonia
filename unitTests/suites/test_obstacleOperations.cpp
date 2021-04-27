@@ -1,4 +1,4 @@
-
+#include <catch2/catch.hpp>
 #include "../../src/world/obstacle/Bicycle.h"
 #include "../../src/world/obstacle/Bus.h"
 #include "../../src/world/obstacle/Motorcycle.h"
@@ -9,7 +9,6 @@
 #include "../../src/world/obstacle/PriorityVehicle.h"
 #include "../../src/world/obstacle/Train.h"
 #include "../../src/world/obstacle/Truck.h"
-#include "../catch.hpp"
 
 TEST_CASE("obstacleInPreviousObstacles", "[obstacleInPreviousObstacles]") {
     Bicycle bicycle;

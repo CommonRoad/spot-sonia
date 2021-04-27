@@ -4,13 +4,12 @@
  *  Created on: 24.06.2019
  *      Author: Lukas Streit
  */
-
+#include <catch2/catch.hpp>
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/world/EgoVehicle.h"
 #include "../../src/world/Scenario.h"
 #include "../../src/world/lane/LaneOperations.h"
 #include "../../src/world/lanelets/LaneletOperations.h"
-#include "../catch.hpp"
 
 TEST_CASE("find2LanesByShape", "[findLaneByShape]") {
 

@@ -3,9 +3,17 @@ file(GLOB_RECURSE spot_tests
         "*.cpp"
         )
 
+Include(FetchContent)
+FetchContent_Declare(
+        Catch2
+        URL "${PROJECT_SOURCE_DIR}/libs/Catch2-2.x.zip"
+)
+
+FetchContent_MakeAvailable(Catch2)
+
 set(spot_test spot_test)
 add_executable(${spot_test} ${spot_files} ${spot_tests})
-target_link_libraries(${spot_test} PUBLIC ${spot_lib})
+target_link_libraries(${spot_test} PUBLIC ${spot_lib} Catch2::Catch2)
 
 # Macro for test data directory
 target_compile_definitions(

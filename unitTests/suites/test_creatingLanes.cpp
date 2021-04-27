@@ -4,12 +4,12 @@
  *  Created on: 20.03.2018
  *      Author: Sebastian
  */
+#include <catch2/catch.hpp>
 #define TESTCREATINGLANES 1
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/world/Scenario.h"
 #include "../../src/world/lane/LaneOperations.h"
 #include "../../src/world/lanelets/LaneletOperations.h"
-#include "../catch.hpp"
 
 #if TESTCREATINGLANES == 1
 

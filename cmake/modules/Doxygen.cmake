@@ -10,9 +10,12 @@ if (DOXYGEN)
         # Find all the public headers
         file(GLOB_RECURSE spot_headers
                 "${PROJECT_SOURCE_DIR}/src/*.h"
+                "${PROJECT_SOURCE_DIR}/src/*.cpp"
                 )
 
-        message("Spot headers are ${spot_headers}")
+        # Exclude pugixml stuff
+        list(FILTER spot_headers EXCLUDE REGEX "pugi")
+
         set(DOXYGEN_INPUT_DIRECTORY ${spot_headers})
         set(DOXYGEN_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/doxygen)
         set(DOXYGEN_INDEX_FILE ${DOXYGEN_OUTPUT_DIRECTORY}/xml/index.xml)

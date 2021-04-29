@@ -613,7 +613,7 @@ double furthestLongitudinalReach(double tf, double v0, double v_s, double v_max,
     xi = 0;
 
     /*
-     * Calculate furthest reach with respect to v_s and v_max. We have to keep track of the distance between to vertice
+     * Calculate furthest reach with respect to v_s and v_max. We have to keep Track of the distance between to vertice
      * and the final time for the interval
      */
     while (index < velProf.size() - 1) {

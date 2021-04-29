@@ -6,9 +6,9 @@
 
 
 #include "../../auxiliaryDefs/Structs.h"
-#include "../track/track.h"
+#include "../track/Track.h"
 
-class Lanelet : public track {
+class Lanelet : public Track {
   public:
     Lanelet() { id = 0; }
     Lanelet(const Lanelet &) = default;            // copy constructor

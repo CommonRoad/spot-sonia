@@ -1,25 +1,34 @@
-file(GLOB_RECURSE spot_tests
-        "*.hpp"
-        "*.cpp"
-        )
+option(SPOT_TEST "Unit tests" OFF)
+if (SPOT_TEST)
+    message(STATUS "Spot tests enabled")
+    file(GLOB_RECURSE spot_test_files
+            "*.hpp"
+            "*.cpp"
+            )
 
-Include(FetchContent)
-FetchContent_Declare(
-        Catch2
-        URL "${PROJECT_SOURCE_DIR}/libs/Catch2-2.x.zip"
-)
+    Include(FetchContent)
+    FetchContent_Declare(
+            Catch2
+            URL "${PROJECT_SOURCE_DIR}/libs/Catch2-2.x.zip"
+    )
+    FetchContent_MakeAvailable(Catch2)
 
-FetchContent_MakeAvailable(Catch2)
-include(CTest)
-include(Catch)
-include(ParseAndAddCatchTests)
-set(spot_test spot_test)
-add_executable(${spot_test} ${spot_files} ${spot_tests})
-target_link_libraries(${spot_test} PUBLIC ${spot_lib} Catch2::Catch2)
-ParseAndAddCatchTests(${spot_test})
+    # Register with CTest
+    include(CTest)
+    include(Catch)
+    include(ParseAndAddCatchTests)
 
-# Macro for test data directory
-target_compile_definitions(
-        ${spot_test} PRIVATE
-        UNITTESTDATA=\"${PROJECT_SOURCE_DIR}/unitTests/unittest_data/\"
-)
+    # New policy allows special characters in tests
+    cmake_policy(SET CMP0110 NEW)
+
+    set(spot_test ${PROJECT_NAME}_test)
+    add_executable(${spot_test} ${spot_files} ${spot_test_files})
+    target_link_libraries(${spot_test} PUBLIC ${spot_lib} Catch2::Catch2)
+    ParseAndAddCatchTests(${spot_test})
+
+    # Macro for test data directory
+    target_compile_definitions(
+            ${spot_test} PRIVATE
+            UNITTESTDATA=\"${PROJECT_SOURCE_DIR}/unitTests/unittest_data/\"
+    )
+endif ()

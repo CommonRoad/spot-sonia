@@ -5,12 +5,12 @@
 #pragma once
 
 #include "../../auxiliaryDefs/Structs.h"
-#include "../track/track.h"
+#include "../track/Track.h"
 #include <memory>
 
 class VehicularLanelet;
 
-class Lane : public track {
+class Lane : public Track {
   public:
     Lane() {
         // if static variable is not initialized yet

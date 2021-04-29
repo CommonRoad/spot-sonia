@@ -64,7 +64,7 @@ void updateParameters(dynamic_tutorials::TutorialsConfig &config, uint32_t level
 
 typedef ros::Publisher publisher_array[4];
 std::vector<std::shared_ptr<VehicularLanelet>> lanelets;
-bool isInitialized = false; // keeps track of whether the first initialization step in test_spot should be executed
+bool isInitialized = false; // keeps Track of whether the first initialization step in test_spot should be executed
 mpolygon_t unionLanelets;
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

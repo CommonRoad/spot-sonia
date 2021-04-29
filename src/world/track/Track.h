@@ -1,6 +1,6 @@
 /*
  * Interface class for methods shared by Lane and lanelets.
- * Here track refers to an object which can either be a Lane or a Lanelet.
+ * Here Track refers to an object which can either be a Lane or a Lanelet.
  * This class ensures that the mehtods needed for the template functions exist in Lane and Lanelet.
  * This class can further model the similarities between lanes and lanelets, maybe using the composite pattern.
  */
@@ -9,11 +9,13 @@
 #include "../../auxiliaryDefs/Structs.h"
 #include <algorithm>
 
+const size_t PARTIALLY_CONTAINED = 1;
+const size_t COMPLETELY_CONTAINED = 2;
 
-class track {
+class Track {
 
   public:
-    virtual ~track() {}
+    virtual ~Track() {}
 
     /*
      * setter functions
@@ -52,7 +54,7 @@ class track {
  *
  * @param[in]  obstacleOrientation Orientation in rad of Obstacle.
  *
- * @param[in]  trackOrientation Orientation in rad of track.
+ * @param[in]  trackOrientation Orientation in rad of Track.
  *
  * @param[in]  orientationError Orientation error that is added on possible orientation difference.
  *
@@ -79,7 +81,21 @@ std::optional<double> orientationToTrack(double obstacleOrientation, double trac
  * @return     The tracks which intersect with the polygon.
  */
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByShape(const std::vector<_T_ptr> &tracks, const polygon_type &polygonShape);
+std::vector<_T_ptr> findTracksByShape(const std::vector<_T_ptr> &tracks, const polygon_type &polygonShape){
+
+    std::vector<_T_ptr> inTrack;
+
+#pragma omp parallel for schedule(guided)
+    for (size_t i = 0; i < tracks.size(); i++) {
+
+        if (tracks[i]->checkIntersection(polygonShape, PARTIALLY_CONTAINED)) {
+#pragma omp critical
+            inTrack.push_back(tracks[i]);
+        }
+    }
+
+    return inTrack;
+}
 
 /**
  * @brief      Find all tracks that are at a certain position.
@@ -94,17 +110,30 @@ std::vector<_T_ptr> findTracksByShape(const std::vector<_T_ptr> &tracks, const p
  * @return     The tracks that are at the position.
  */
 template <typename _T_ptr>
-std::vector<_T_ptr> findTracksByPosition(const std::vector<_T_ptr> &tracks, double xPos, double yPos);
+std::vector<_T_ptr> findTracksByPosition(const std::vector<_T_ptr> &tracks, double xPos, double yPos){
+
+    std::vector<_T_ptr> cuttedTracks;
+    polygon_type polygonPos;
+    boost::geometry::append(polygonPos, point_type{xPos, yPos});
+
+    return findTracksByShape(tracks, polygonPos);
+}
 
 /**
- * @brief      Find a track by its id and return it.
+ * @brief      Find a Track by its id and return it.
  *
- * @details    Search through all tracks and return the first track which matches the id.
+ * @details    Search through all tracks and return the first Track which matches the id.
  *
  * @param      id Id to be matched.
  *
- * @return     Pointer to track found.
+ * @return     Pointer to Track found.
  */
-template <typename _T_ptr> _T_ptr findTrackById(std::vector<_T_ptr> tracks, size_t id);
+template <typename _T_ptr> _T_ptr findTrackById(std::vector<_T_ptr> tracks, size_t id){
+    auto it = std::find_if(std::begin(tracks), std::end(tracks), [id](auto val) { return val->getId() == id; });
+    if (it == std::end(tracks)) {
+        return nullptr;
+    }
+    return *it;
+}
 
 #include "track.ipp"

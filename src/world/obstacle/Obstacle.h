@@ -212,8 +212,8 @@ class Obstacle {
         std::vector<_T_ptr> inTracks;
 
         /*
-         * assume that a traffic participant is only in a track, if its
-         * orientation differs less than +- pi/5 from the track orientation
+         * assume that a traffic participant is only in a Track, if its
+         * orientation differs less than +- pi/5 from the Track orientation
          */
         const auto validOrientations = Config::getValidTrackOrientations();
         double trackOrientation;
@@ -230,7 +230,7 @@ class Obstacle {
             }
         }
 
-        // consider tracks with opposite direction, if there is no track with appropriate orientation
+        // consider tracks with opposite direction, if there is no Track with appropriate orientation
         if (inTracks.size() == 0) {
             for (i = 0; i < tracksAtObjPosition.size(); i++) {
                 if (tracksOrientation[i] && tracksOrientation[i].value() < 0) {

@@ -6,10 +6,10 @@
 ///// tests return 0)
 /////
 ////===----------------------------------------------------------------------===//
-//
-//#define CATCH_CONFIG_RUNNER
-//#include <catch2/catch.hpp>
-//int main(int argc, char *argv[]) {
-//    Catch::Session().run(argc, argv);
-//    return 0;
-//}
+
+#define CATCH_CONFIG_RUNNER
+#include <catch2/catch.hpp>
+int main(int argc, char *argv[]) {
+    Catch::Session().run(argc, argv);
+    return 0;
+}

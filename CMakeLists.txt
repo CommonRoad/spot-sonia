@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.9)
+cmake_minimum_required(VERSION 3.15)
 
 project(spot
         DESCRIPTION "Set-based prediction of traffic participants"
@@ -62,22 +62,20 @@ endif (NOT BUILD_VARIANT)
 
 # Distinguish between build variants
 if (BUILD_VARIANT STREQUAL Standalone)
-    MESSAGE("Using variant Standalone")
-    # Exec
-    set(spot_exec spot_exec)
-    add_executable(${spot_exec} interface/standalone/main.h interface/standalone/main.cpp)
-    target_link_libraries(${spot_exec} PUBLIC ${spot_lib})
-    target_compile_options(${spot_exec} PUBLIC -Werror)
-
+    add_subdirectory(interface/standalone)
     add_subdirectory(unitTests)
     #Coverage
-    #include(CodeCoverageSpot)
-
-    # Use C++17
-    target_compile_features(${spot_lib} PUBLIC cxx_std_17)
-
+    include(CodeCoverageSpot)
 elseif (BUILD_VARIANT STREQUAL Python)
-    add_subdirectory(interface/python)
+    message("Using variant Python")
+    file(GLOB_RECURSE python_files
+            "${PROJECT_SOURCE_DIR}/interface/python/*.h"
+            "${PROJECT_SOURCE_DIR}/interface/python/*.cpp"
+            )
+    add_subdirectory(${PROJECT_SOURCE_DIR}/interface/python/pybind11)
+    pybind11_add_module(spot ${spot_files} ${python_files})
+    target_compile_features(spot PUBLIC cxx_std_17)
+    #add_subdirectory(interface/python)
 elseif (BUILD_VARIANT STREQUAL ROS)
     add_subdirectory(interface/ros)
 elseif (BUILD_VARIANT STREQUAL ROSBMW)

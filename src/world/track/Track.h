@@ -135,5 +135,3 @@ template <typename _T_ptr> _T_ptr findTrackById(std::vector<_T_ptr> tracks, size
     }
     return *it;
 }
-
-#include "track.ipp"

@@ -24,7 +24,7 @@ endif ()
 
 # We need OpenMP and Boost
 find_package(OpenMP REQUIRED)
-find_package(Boost REQUIRED COMPONENTS filesystem program_options)
+find_package(Boost 1.75 REQUIRED COMPONENTS filesystem program_options)
 
 # Create shared library from spot files
 file(GLOB_RECURSE spot_files

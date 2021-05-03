@@ -37,6 +37,7 @@ class Journal {
 
     // Constructor
     Journal() {
+        // TODO This config is gone, think of sth prettier
 #ifdef DEBUG_CONFIG
         // Code is compiled in Debug Config
         loggingMode = true;

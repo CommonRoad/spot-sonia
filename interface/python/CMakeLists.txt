@@ -4,6 +4,8 @@ file(GLOB_RECURSE python_files
         "*.cpp"
         )
 add_subdirectory(${PROJECT_SOURCE_DIR}/interface/python/pybind11)
-pybind11_add_module(spot ${spot_files} ${python_files})
-target_compile_features(spot PUBLIC cxx_std_17)
-#set(PYBIND11_CPP_STANDARD -std=c++17) Does this even do anything?
+#pybind11_add_module(spot spot_lib python_files)
+set(PYBIND11_CPP_STANDARD -std=c++17)
+pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h
+        interface/python/TranslatePythonTypes.cpp interface/python/TranslatePythonTypes.h)
+#target_compile_features(spot PUBLIC cxx_std_17)

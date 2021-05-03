@@ -7,7 +7,6 @@ if (SPOT_CODE_COVERAGE)
         target_link_options(spot_test PRIVATE --coverage -fPIC -O0)
 
         include(CodeCoverage)
-#        SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME spot_coverage
         SETUP_TARGET_FOR_COVERAGE_gcovr_html(NAME spot_coverage
                 EXECUTABLE spot_test
                 DEPENDENCIES spot_test

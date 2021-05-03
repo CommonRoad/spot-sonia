@@ -24,61 +24,86 @@ endif ()
 
 # We need OpenMP and Boost
 find_package(OpenMP REQUIRED)
-find_package(Boost REQUIRED COMPONENTS filesystem program_options)
+#find_package(Boost REQUIRED COMPONENTS filesystem program_options)
 
 # Create static library from spot files
 file(GLOB_RECURSE spot_files
         "src/*.h"
         "src/*.cpp"
         )
-
+#set(spot_files spot_files)
 set(spot_lib spot_lib)
 add_library(${spot_lib} STATIC ${spot_files})
-target_link_libraries(${spot_lib}
-        PUBLIC
-        Boost::filesystem
-        Boost::program_options
-        OpenMP::OpenMP_CXX
-        )
+#target_link_libraries(${spot_lib}
+#        PUBLIC
+#        Boost::filesystem
+#        Boost::program_options
+#        OpenMP::OpenMP_CXX
+#        )
 
 # Different build variants, Standalone is default
-set(BUILD_VARIANTS "Standalone;Python;ROS;ROSBMW")
-set(BUILD_VARIANT
-        "Standalone"
+set(BUILD_VARIANTS "STANDALONE;PYTHON;ROS;ROSBMW")
+set(VARIANT
+        "STANDALONE"
         CACHE STRING "Choose the build variant, options are (${BUILD_VARIANTS})."
         )
 
-set_property(CACHE BUILD_VARIANT PROPERTY STRINGS ${BUILD_VARIANTS})
+set_property(CACHE VARIANT PROPERTY STRINGS ${BUILD_VARIANTS})
 
-if (NOT BUILD_VARIANT)
+if (NOT VARIANT)
     set(
-            BUILD_VARIANT
-            "Standalone"
+            VARIANT
+            "STANDALONE"
             CACHE
             STRING "Choose the build variant, options are ${BUILD_VARIANTS}"
             FORCE
     )
-endif (NOT BUILD_VARIANT)
+endif ()
+
+
+
+add_subdirectory(interface/standalone)
 
 # Distinguish between build variants
-if (BUILD_VARIANT STREQUAL Standalone)
-    add_subdirectory(interface/standalone)
-    add_subdirectory(unitTests)
-    #Coverage
-    include(CodeCoverageSpot)
-elseif (BUILD_VARIANT STREQUAL Python)
-    message("Using variant Python")
-    file(GLOB_RECURSE python_files
-            "${PROJECT_SOURCE_DIR}/interface/python/*.h"
-            "${PROJECT_SOURCE_DIR}/interface/python/*.cpp"
+if (VARIANT STREQUAL STANDALONE)
+    find_package(Boost REQUIRED COMPONENTS filesystem program_options)
+    target_link_libraries(${spot_lib}
+            PUBLIC
+            Boost::filesystem
+            Boost::program_options
+            OpenMP::OpenMP_CXX
             )
+
+    # Tests
+    add_subdirectory(unitTests)
+
+    #Coverage
+    if (CMAKE_COMPILER_IS_GNUCXX)
+        include(CodeCoverageSpot)
+    endif ()
+elseif (VARIANT STREQUAL PYTHON)
+    set(spot_python spot)
+    message("Using variant Python")
+    #    file(GLOB_RECURSE python_files
+    #            "${PROJECT_SOURCE_DIR}/interface/python/*.h"
+    #            "${PROJECT_SOURCE_DIR}/interface/python/*.cpp"
+    #            )
+    set(PYBIND11_CPP_STANDARD -std=c++17)
     add_subdirectory(${PROJECT_SOURCE_DIR}/interface/python/pybind11)
-    pybind11_add_module(spot ${spot_files} ${python_files})
-    target_compile_features(spot PUBLIC cxx_std_17)
+    pybind11_add_module(${spot_python} ${spot_files} interface/python/PythonInterface.h interface/python/PythonInterface.cpp
+            interface/python/TranslatePythonTypes.h interface/python/TranslatePythonTypes.cpp)
+
+    target_link_libraries(${spot_python}
+            PUBLIC
+            OpenMP::OpenMP_CXX
+            )
+
+    #pybind11_add_module(spot ${spot_files} ${python_files})
+    #target_compile_features(spot PUBLIC cxx_std_17)
     #add_subdirectory(interface/python)
-elseif (BUILD_VARIANT STREQUAL ROS)
+elseif (VARIANT STREQUAL ROS)
     add_subdirectory(interface/ros)
-elseif (BUILD_VARIANT STREQUAL ROSBMW)
+elseif (VARIANT STREQUAL ROSBMW)
     MESSAGE("Variant ROSBMW is not yet implemented.")
 else ()
     MESSAGE("Invalid variant. Options are ${BUILD_VARIANTS}")

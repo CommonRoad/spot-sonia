@@ -10,7 +10,6 @@
 typedef boost::geometry::model::d2::point_xy<double> point_type;
 typedef boost::geometry::model::polygon<point_type> polygon_type;
 using boost::geometry::get;
- //TODO Too close to MPI
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
@@ -302,6 +301,7 @@ std::vector<vertice> rotateAndTranslateVertices(std::vector<vertice> &&vertices,
 size_t findClosestVertexOfPosition(const std::vector<vertice> &v, vertice pos) {
     size_t id = 0;
     double distance = boost::math::tools::max_value<double>();
+
     double temp;
     for (size_t i = 0; i < v.size(); i++) {
         temp = std::pow(std::pow(v[i].x - pos.x, 2) + std::pow(v[i].y - pos.y, 2), 0.5);
@@ -319,6 +319,7 @@ size_t findClosestVertexOfPosition(const std::vector<vertice> &v, vertice pos) {
 size_t findClosestVertexOfPosition(std::vector<vertice> &&v, vertice pos) {
     size_t id = 0;
     double distance = boost::math::tools::max_value<double>();
+
     double temp;
     for (size_t i = 0; i < v.size(); i++) {
         temp = std::pow(std::pow(v[i].x - pos.x, 2) + std::pow(v[i].y - pos.y, 2), 0.5);
@@ -366,6 +367,7 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, const ShortestP
     size_t iBorder;
     std::vector<size_t> ids;
     double minDistance = boost::math::tools::max_value<double>();
+
     size_t iPath_min = 0;
     double dist;
 
@@ -404,6 +406,7 @@ std::vector<size_t> findInnerVerticeOfPosition(vertice position, ShortestPath &&
     size_t iBorder;
     std::vector<size_t> ids;
     double minDistance = boost::math::tools::max_value<double>();
+
     size_t iPath_min = 0;
     double dist;
 
@@ -457,6 +460,7 @@ size_t findVerticeOfPosition(vertice position, std::vector<vertice> &&centerVert
     // all vertices (to find the global minima)
     size_t iPath_min = 0;
     double minDistance = boost::math::tools::max_value<double>();
+
     for (size_t iPath = 0; iPath < centerVertices.size(); iPath++) {
         double dist = sqrt(std::pow(centerVertices[iPath].x - position.x, 2.0) +
                            std::pow(centerVertices[iPath].y - position.y, 2.0));

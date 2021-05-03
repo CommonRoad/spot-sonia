@@ -785,7 +785,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
         }
     }
 
-    std::string output_name = "results/Output_";
+    std::string output_name = std::string(RESULTS) + "/Output_";
     std::string temp = xmlFile;
     size_t found = temp.find_last_of("/");
     output_name += temp.substr(found + 1);
@@ -821,7 +821,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     //}
 
     if (!doc.save_file(output_name.c_str())) {
-        std::cout << "File couldn't be saved: Does the results directory exist?" << std::endl;
+        std::cout << "File couldn't be saved: Does the results directory exist?\n" << output_name.c_str() << std::endl;
     }
 }
 

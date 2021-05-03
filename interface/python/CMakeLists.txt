@@ -1,11 +1,15 @@
-message("Using variant Python")
-file(GLOB_RECURSE python_files
-        "*.h"
-        "*.cpp"
-        )
-add_subdirectory(${PROJECT_SOURCE_DIR}/interface/python/pybind11)
-#pybind11_add_module(spot spot_lib python_files)
+message("Using variant PYTHON")
+
+set(spot_python spot)
 set(PYBIND11_CPP_STANDARD -std=c++17)
-pybind11_add_module(spot ${spot_files} interface/python/PythonInterface.cpp interface/python/PythonInterface.h
-        interface/python/TranslatePythonTypes.cpp interface/python/TranslatePythonTypes.h)
-#target_compile_features(spot PUBLIC cxx_std_17)
+add_subdirectory(pybind11)
+pybind11_add_module(${spot_python} PythonInterface.h PythonInterface.cpp
+        TranslatePythonTypes.h TranslatePythonTypes.cpp)
+
+target_link_libraries(${spot_python}
+        PUBLIC
+        spot_lib
+#        Boost::filesystem
+#        Boost::program_options
+#        OpenMP::OpenMP_CXX
+        )

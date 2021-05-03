@@ -786,8 +786,9 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     }
 
     std::string output_name = std::string(RESULTS) + "/Output_";
-    std::string temp = xmlFile;
-    size_t found = temp.find_last_of("/");
+//    std::string output_name = "/Output_";
+    const std::string& temp = xmlFile;
+    size_t found = temp.find_last_of('/');
     output_name += temp.substr(found + 1);
     output_name += ".xml";
 

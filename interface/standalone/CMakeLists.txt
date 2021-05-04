@@ -2,8 +2,8 @@ MESSAGE("Using variant STANDALONE")
 # Exec
 set(spot_exec spot_exec)
 # Set the output folder where your program will be created
-set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
-set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
+#set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/)
+#set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR})
 
 add_executable(${spot_exec} main.h main.cpp)
 target_link_libraries(${spot_exec}

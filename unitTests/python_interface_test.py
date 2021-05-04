@@ -4,6 +4,7 @@ import sys
 import os
 import pytest
 
+# TODO Fix paths
 
 sys.path.insert(1, os.path.join(sys.path[0], '../..'))
 import spot

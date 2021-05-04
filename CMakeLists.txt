@@ -41,6 +41,7 @@ target_compile_definitions(
         spot_lib PUBLIC
         RESULTS=\"${PROJECT_SOURCE_DIR}/results/\"
 )
+
 target_link_libraries(${spot_lib}
         PUBLIC
         Boost::filesystem

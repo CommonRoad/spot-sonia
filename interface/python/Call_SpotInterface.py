@@ -1,5 +1,6 @@
 # ------------------------------- User settings ----------------------------------- #
 scenario_name = 'DEU_Muc-3_1_T-1'
+# TODO Path
 scenario_path = '../../unitTests/unittest_data/'  # or use path/to/commonroad_scenarios
 
 start_time = 0.0

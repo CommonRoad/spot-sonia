@@ -1,5 +1,5 @@
-option(SPOT_TEST "Unit tests" OFF)
-if (SPOT_TEST)
+option(BUILD_TESTS "Unit tests" OFF)
+if (BUILD_TESTS)
     message(STATUS "Spot tests enabled")
     file(GLOB_RECURSE spot_test_files
             "*.hpp"

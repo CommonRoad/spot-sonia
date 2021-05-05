@@ -1,6 +1,13 @@
 option(SPOT_CODE_COVERAGE "Code Coverage" OFF)
 if (SPOT_CODE_COVERAGE)
-    if (CMAKE_BUILD_TYPE MATCHES Debug)
+    if (NOT BUILD_TESTS)
+        message(WARNING "Code Coverage only works with BUILD_TESTS=ON")
+        set(BUILD_TESTS ON CACHE BOOL "" FORCE)
+    endif ()
+    if (NOT CMAKE_BUILD_TYPE MATCHES Debug)
+        message(WARNING "Code Coverage only works with CMAKE_BUILD_TYPE=Debug")
+        set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "" FORCE)
+    else ()
         message(STATUS "Spot code coverage enabled")
 
         target_compile_options(spot_test PRIVATE --coverage -fPIC -O0)
@@ -13,8 +20,5 @@ if (SPOT_CODE_COVERAGE)
                 EXCLUDE "src/inputs/pugi_xml/pugixml.hpp"
                 "src/inputs/pugi_xml/pugixml.cpp"
                 "unitTests/*")
-
-    else ()
-        message(FATAL_ERROR "Code Coverage only works with CMAKE_BUILD_TYPE=Debug")
     endif ()
 endif ()

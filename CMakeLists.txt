@@ -54,7 +54,7 @@ target_link_libraries(${spot_lib}
 set(BUILD_VARIANTS "STANDALONE;PYTHON;ROS;ROSBMW")
 set(VARIANT
         "STANDALONE"
-        CACHE STRING "Choose the build variant, options are (${BUILD_VARIANTS})."
+        CACHE STRING "Choose the build variant, options are ${BUILD_VARIANTS}."
         )
 
 set_property(CACHE VARIANT PROPERTY STRINGS ${BUILD_VARIANTS})

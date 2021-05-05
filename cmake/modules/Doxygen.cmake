@@ -24,10 +24,11 @@ if (DOXYGEN)
         set(DOXYGEN_GENERATE_XML NO)
         set(DOXYGEN_GENERATE_LATEX NO)
 
-        doxygen_add_docs(Doxygen
+        doxygen_add_docs(doc_doxygen
                 ${DOXYGEN_INPUT_DIRECTORY}
                 COMMENT "Generating docs")
     else ()
-        message(FATAL_ERROR "Doxygen not found")
+        message(WARNING "Doxygen not found. No docs will be generated. Please install doxygen and dot.")
+        set(DOXYGEN OFF CACHE BOOL "" FORCE)
     endif ()
 endif ()

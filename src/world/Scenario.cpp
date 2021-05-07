@@ -785,8 +785,8 @@ void Scenario::writeToXML(const std::string &xmlFile) {
         }
     }
 
-    std::string output_name = std::string(RESULTS) + "/Output_";
-//    std::string output_name = "/Output_";
+    // TODO existing files are not overwritten
+    std::string output_name = std::string(RESULTS) + "Output_";
     const std::string& temp = xmlFile;
     size_t found = temp.find_last_of('/');
     output_name += temp.substr(found + 1);

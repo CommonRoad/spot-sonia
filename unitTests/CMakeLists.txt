@@ -6,7 +6,7 @@ if (BUILD_TESTS)
             "*.cpp"
             )
 
-    Include(FetchContent)
+    include(FetchContent)
     FetchContent_Declare(
             Catch2
             URL "${PROJECT_SOURCE_DIR}/libs/Catch2-2.x.zip"

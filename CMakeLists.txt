@@ -25,7 +25,9 @@ endif ()
 
 # We need OpenMP
 find_package(OpenMP REQUIRED)
-#find_package(Boost REQUIRED COMPONENTS filesystem program_options)
+
+# Doxygen
+include(Doxygen)
 
 # Create shared library from spot files
 file(GLOB_RECURSE spot_files
@@ -43,10 +45,9 @@ target_compile_definitions(
         RESULTS=\"${PROJECT_SOURCE_DIR}/results/\"
 )
 
+# Link against OpenMP
 target_link_libraries(${spot_lib}
         PUBLIC
-        #        Boost::filesystem
-        #        Boost::program_options
         OpenMP::OpenMP_CXX
         )
 
@@ -93,6 +94,5 @@ else ()
     message(STATUS "Invalid variant. Options are ${BUILD_VARIANTS}")
 endif ()
 
-# Doxygen
-include(Doxygen)
+
 

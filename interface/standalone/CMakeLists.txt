@@ -6,6 +6,8 @@ set(spot_exec spot_exec)
 find_package(Boost REQUIRED COMPONENTS filesystem program_options)
 
 add_executable(${spot_exec} main.h main.cpp)
+
+# Link against spot shared library and Boost stuff
 target_link_libraries(${spot_exec}
         PUBLIC
         ${spot_lib}
@@ -13,7 +15,5 @@ target_link_libraries(${spot_exec}
         Boost::program_options
         )
 
+# Treat warnings as errors
 target_compile_options(${spot_exec} PUBLIC -Werror)
-
-## Use C++17
-#target_compile_features(${spot_lib} PUBLIC cxx_std_17)

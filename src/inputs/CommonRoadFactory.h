@@ -13,6 +13,8 @@ class CommonRoadFactory {
   public:
 	CommonRoadFactory(std::unique_ptr<pugi::xml_document> xmlDocument) { doc = std::move(xmlDocument); }
 
+	virtual ~CommonRoadFactory() {}
+
 	virtual vector<std::shared_ptr<obstacle>> createObstacles(double timeStamp, const obstacleParameters *param) = 0;
 
 	virtual vector<std::shared_ptr<vehicularLanelet>> createLanelets() = 0;

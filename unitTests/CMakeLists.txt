@@ -1,4 +1,4 @@
-option(BUILD_TESTS "Unit tests" OFF)
+option(BUILD_TESTS ${BUILD_TESTS_DESCRIPTION} OFF)
 if (BUILD_TESTS)
     message(STATUS "Spot tests enabled")
     file(GLOB_RECURSE spot_test_files

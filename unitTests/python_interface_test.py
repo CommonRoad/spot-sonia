@@ -6,7 +6,7 @@ import pytest
 
 # TODO Fix paths
 
-sys.path.insert(1, os.path.join(sys.path[0], '../..'))
+sys.path.insert(1, os.path.join(sys.path[0], '../'))
 import spot
 
 # ------------------------------- open scenario----- ---------------------------#
@@ -14,7 +14,7 @@ import spot
 
 @pytest.fixture(scope="module", autouse=True)
 def open_scenario():
-    dir_path = os.path.dirname(os.path.realpath(__file__)) + '/../../'
+    dir_path = os.path.dirname(os.path.realpath(__file__)) + '/'
     scenario_name = 'DEU_Muc-3_1_T-1'
     scenario_path = 'unittest_data/'
 

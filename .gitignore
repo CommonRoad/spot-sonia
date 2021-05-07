@@ -45,3 +45,4 @@ doc/latex/
 
 /.clangd/
 /compile_commands.json
+/dockerLocal/

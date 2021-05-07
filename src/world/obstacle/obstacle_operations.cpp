@@ -76,8 +76,10 @@ bool isObstacleTypeOfClass(const std::shared_ptr<obstacle> &Obstacle, const std:
     } else if (ClassName == "truck" && dynamic_cast<truck *>(Obstacle.get())) {
         return true;
     } else {
+        // retrieve raw pointer for typeid
+        obstacle *ObstaclePtr = Obstacle.get();
         Journal::getJournal()->addLog("obstacle " + std::to_string(Obstacle->getId()) + " of type " +
-                                      typeid(*Obstacle).name() + " is not part of Class " + ClassName + '\n');
+                                      typeid(*ObstaclePtr).name() + " is not part of Class " + ClassName + '\n');
         return false;
     }
 }

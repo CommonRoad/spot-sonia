@@ -31,16 +31,16 @@ class circle : public shape {
     /*
      * setter functions
      */
-    void setRadius(const double rad);
-    void setCenter(const double x, const double y);
+    void setRadius(const double rad) override;
+    void setCenter(const double x, const double y) override;
 
     /*
      * getter functions
      */
-    double getRadius() const;
-    vertice getCenter() const;
+    double getRadius() const override;
+    vertice getCenter() const override;
 
-    void scaleShape(double factor);
+    void scaleShape(double factor) override;
     std::string getType() override;
 
   private:

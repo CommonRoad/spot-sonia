@@ -1316,7 +1316,7 @@ bool vehicle::possibleIntersection(polygon_type *egoM1Polygon, timeStruct &timeI
     bool interaction;
 
     if (getIsStatic()) {
-        obstacle::possibleIntersection(egoM1Polygon, timeInterval);
+        return obstacle::possibleIntersection(egoM1Polygon, timeInterval);
     } else {
         // adjust time horizon if obstacle data is from a previous time stamp
         timeStruct obstacle_timeInterval = timeInterval;

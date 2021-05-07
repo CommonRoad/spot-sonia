@@ -38,21 +38,21 @@ class rectangle : public shape {
     /*
      * setter functions
      */
-    void setLength(const double &l);
-    void setWidth(const double &w);
-    void setLength_raw(const double &raw_l);
-    void setWidth_raw(const double &raw_w);
+    void setLength(const double &l) override;
+    void setWidth(const double &w) override;
+    void setLength_raw(const double &raw_l) override;
+    void setWidth_raw(const double &raw_w) override;
 
     /*
      * getter functions
      */
-    double getLength() const;
-    double getWidth() const;
-    double getRawLength() const;
-    double getRawWidth() const;
+    double getLength() const override;
+    double getWidth() const override;
+    double getRawLength() const override;
+    double getRawWidth() const override;
 
-    void scaleShape(double factor);
-    void printParameters();
+    void scaleShape(double factor) override;
+    void printParameters() override;
     std::string getType() override;
 
   private:

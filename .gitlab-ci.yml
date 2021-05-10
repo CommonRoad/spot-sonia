@@ -2,9 +2,13 @@ stages:
   - build
   - test
 
+before_script:
+  # This is required for the GitLab runner to have permissions to all the repos the user stating the job has.
+  - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.lrz.de/".insteadOf "git@gitlab.lrz.de:"
+
 build-standalone:
   stage: build
-  image: spotcpp/spotcmake
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotcmake/ci:v0.5
   script:
     - mkdir build && cd "$_"
     - cmake -DCMAKE_BUILD_TYPE=Debug ..
@@ -16,7 +20,7 @@ build-standalone:
 
 build-test:
   stage: build
-  image: spotcpp/spotcmake
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotcmake/ci:v0.5
   script:
     - mkdir build && cd "$_"
     - cmake -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON ..
@@ -28,7 +32,7 @@ build-test:
 
 build-run-coverage:
   stage: build
-  image: spotcpp/spotcmake
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotcmake/ci:v0.5
   script:
     - mkdir build && cd "$_"
     - cmake -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DSPOT_CODE_COVERAGE=ON ..
@@ -41,7 +45,7 @@ build-run-coverage:
 
 build-ros:
   stage: build
-  image: spotcpp/spotros
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotros/ci:v0.5
   script:
     - export SPOTDIR=$PWD
 #    - echo $PWD
@@ -52,7 +56,7 @@ build-ros:
 
 build-python:
   stage: build
-  image: spotcpp/spotcmake
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotcmake/ci:v0.5
   script:
     - python3 -m pip install commonroad-io
     - python3 setup.py build_ext -i --debug
@@ -63,7 +67,7 @@ build-python:
 
 test:
   stage: test
-  image: spotcpp/spotcmake
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotcmake/ci:v0.5
   script:
     - ./spot_test -r junit | tee test_results.xml
   dependencies:
@@ -74,7 +78,7 @@ test:
 
 test-python:
   stage: test
-  image: spotcpp/spotcmake
+  image: $CI_REGISTRY/cps/spot-cpp/ci-dockerfiles/spotcmake/ci:v0.5
   script:
     - python3 -m pip install 'commonroad-io==2019.2' pytest
     - pytest src/unitTests/python_interface_test.py

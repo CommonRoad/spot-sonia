@@ -13,7 +13,6 @@
 #include "../../src/world/Spot.h"
 #include "../../src/world/lanelets/LaneletOperations.h"
 #include "../../src/world/obstacle/ObstacleOperations.h"
-#include "main.h"
 
 int main(int argc, char **argv) {
     // By default, logging is OFF. Use Journal class as depicted below to print the logs.

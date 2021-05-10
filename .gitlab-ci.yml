@@ -69,6 +69,7 @@ test:
   stage: test
   image: $CI_REGISTRY/cps/spot-cpp/ci/spotcmake
   script:
+    - cd build/unitTests
     - ./spot_test -r junit | tee test_results.xml
   dependencies:
     - build-test

@@ -5,7 +5,7 @@ set(spot_exec spot_exec)
 # Boost
 find_package(Boost REQUIRED COMPONENTS filesystem program_options)
 
-add_executable(${spot_exec} main.h main.cpp)
+add_executable(${spot_exec} main.cpp)
 
 # Link against spot shared library and Boost stuff
 target_link_libraries(${spot_exec}

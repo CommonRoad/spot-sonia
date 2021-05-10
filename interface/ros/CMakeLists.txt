@@ -1,4 +1,5 @@
 message("Using variant ROS")
+
 ## Find catkin macros and libraries
 ## if COMPONENTS list like find_package(catkin REQUIRED COMPONENTS xyz)
 ## is used, also find other catkin packages
@@ -34,7 +35,7 @@ file(GLOB_RECURSE ros_files
 
 ## Generate dynamic reconfigure parameters in the 'cfg' folder
 generate_dynamic_reconfigure_options(
-        interface/ros/cfg/Tutorials.cfg
+        ${CMAKE_CURRENT_SOURCE_DIR}/cfg/Tutorials.cfg
 )
 
 ###################################
@@ -63,7 +64,7 @@ include_directories(
         # include
         ${catkin_INCLUDE_DIRS}
 )
+add_executable(spot ${ros_files})
 
-add_executable(spot ${spot_files} ${ros_files})
-add_dependencies(spot set_based_prediction_gencfg ${catkin_EXPORTED_TARGETS})
-target_link_libraries(spot ${catkin_LIBRARIES} ${Boost_LIBRARIES})
+add_dependencies(spot ${PROJECT_NAME}_gencfg ${catkin_EXPORTED_TARGETS})
+target_link_libraries(spot ${spot_lib} ${catkin_LIBRARIES} ${Boost_LIBRARIES})

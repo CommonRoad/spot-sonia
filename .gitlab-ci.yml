@@ -44,7 +44,7 @@ build-ros:
   image: spotcpp/spotros
   script:
     - export SPOTDIR=$PWD
-    - echo $PWD
+#    - echo $PWD
     - cd ~/ws
     - cp -r $SPOTDIR src/
     - rosdep install --from-paths src -y -i
@@ -80,14 +80,3 @@ test-python:
     - pytest src/unitTests/python_interface_test.py
   dependencies:
     - build-python
-
-#publish-coverage:
-#  stage: test
-#  image: spotcpp/spotcmake
-#  script:
-#    - gcovr -e src/inputs/pugi_xml/pugixml.hpp -e src/inputs/pugi_xml/pugixml.cpp
-#  dependencies:
-#    - build-run-coverage
-#  artifacts:
-#    paths:
-#      - spot_coverage

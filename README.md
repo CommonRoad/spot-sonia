@@ -44,7 +44,7 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
 2. Create a Conda environment with Python3.7 and pip:
 
-        $ conda create -n commonroad-py36 python=3.7 pip
+        $ conda create -n commonroad-py37 python=3.7 pip
 
 3.  Activate your Conda environment:
 

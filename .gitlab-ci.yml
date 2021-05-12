@@ -76,7 +76,7 @@ test:
     - build-test
   artifacts:
     reports:
-      junit: test_results.xml
+      junit: build/unitTests/test_results.xml
 
 test-python:
   stage: test

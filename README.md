@@ -28,11 +28,16 @@ For running spot in ROS, you will additionally need:
 * ROS Kinetic or ROS Melodic
 
 ## Generate doxygen documentation
-1. Open a terminal in the directory `./doc` of of your local spot-cpp repository, and compile the documentation:
+1. Open a terminal, create a build folder, and navigate there:
 
-        $ doxygen doxyfile.in
+        $ mkdir build && cd "$_"
+2. Configure with CMake:
 
-2. View the documentation (e.g. in a browser) by opening `./doc/html/index.html`.
+        $ cmake -DDOXYGEN=ON ..
+3. Build the documentation:
+   
+        $ make doc_doxygen
+3. View the documentation (e.g. in a browser) by opening `./doxygen/html/index.html`.
 
 ## Installation SPOT with Python-Interface (using commonroad-io)
 
@@ -69,30 +74,28 @@ Optionally, if you require the handling of uncertain initial states, copy the fi
 
 This guide demonstrates how to compile spot as standalone executable. For a given CommonRoad xml-file, SPOT calculates the occupancies of the obstacles and writes the scenario with the occupancies to a new xml-file. The resulting xml-file can be found in the folder ./results.
 
-1. Create build files:
+1. Open a terminal, create a build folder, and navigate there:
 
-    - for the release configuration:
+        $ mkdir build && cd "$_"
+   
+2. Configure with CMake:
 
-            $ cmake -DCMAKE_BUILD_TYPE=Release .
+    - Release configuration (default):
 
-    - or alternatively for the debug configuration:
+            $ cmake -DCMAKE_BUILD_TYPE=Release ..
 
-            $ cmake -DCMAKE_BUILD_TYPE=Debug .
+    - Debug configuration:
 
+            $ cmake -DCMAKE_BUILD_TYPE=Debug ..
 
-    If you do not specify a MAKE_BUILD_TYPE, cmake will try to figure out which one is appropriate.
-    If a .git subfolder is present, the Debug configuration is chosen, else the Release configuration.
-
-2. Build the executable (if you want to build other targets, replace `spot_exec` accordingly):
-
+    
+2. Build the executable 
+   
         $ make spot_exec
 
 3. Run spot with a specific CommonRoad xml-file (where filename includes the relative path to the file):
 
         $ ./spot_exec filename.xml
-
-   If you run `spot_exec --help`, you get a list of possible options.
-
 
 ## Installation for ROS
 
@@ -204,22 +207,37 @@ Use exceptions to handle invalid user input.
 
 ## Running the tests
 
-To run the spot unit-tests, use the *spot_test* build target to build and run the tests using
+To run the spot unit-tests, use the *spot_test* build target to build the tests using:
+    
+    $ mkdir build && cd "$_"
+    $ cmake -DBUILD_TESTS=ON ..
+    $ make spot_test
 
-    $ cmake .
-    $ cmake --build . --target spot_test && ./spot_test
+Finally, run the tests with:
+
+    $ cd unitTests && ./spot_test
+
+Or simply use ctest:
+
+    $ cd unitTests && ctest
 
 ## Generate report of the test coverage
 
-*gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run
+1. *gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run:
+
 
     $ sudo apt-get install gcovr
 
-Generate the coverage report with
+2. Create a build folder, and navigate there:
 
-    $ cmake .
-    $ cmake --build . --target spot_coverage
 
+    $ mkdir build && cd "$_"
+   
+3. Configure (the coverage report has to be created in Debug mode with testing enabled):
+
+   
+    $ cmake -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DSPOT_CODE_COVERAGE=ON ..
+    $ make spot_coverage
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.
 
 ## Running the Python interface tests
@@ -230,12 +248,13 @@ The Python interface tests are designed to verify that the interface does not ma
 
 With pytest installed, your Conda environment activated, and the Python extension for SPOT compiled, you can run the interface tests:
 
-    $ pytest src/unitTests/python_interface_test.py
+    $ pytest unitTests/python_interface_test.py
 
 
 ## Changing the doxygen documentation (automatic documentation from source code)
-The doxygen documentation is configured by `doc/doxyfile.in`.
-In the doxyfile, these keywords are important if you make changes in the code structure: `INPUT`, `EXCLUDE`
+The doxygen documentation is configured by `cmake/modules/Doxygen.cmake`.
+A list of CMake variables including their functions can be found  here:
+https://cmake.org/cmake/help/latest/module/FindDoxygen.html
 
 ## Contributors (in alphabetical order by last name)
 *  Batuhan Canlıtürk

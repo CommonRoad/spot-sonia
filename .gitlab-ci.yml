@@ -28,6 +28,7 @@ build-test:
   artifacts:
     paths:
       - build/unitTests/spot_test
+      - build/libspot_lib.so
     expire_in: 20 minutes
 
 build-run-coverage:

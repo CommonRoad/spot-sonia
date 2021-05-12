@@ -38,31 +38,31 @@ For running spot in ROS, you will additionally need:
 
 This guide demonstrates how to compile spot as dynamic library in order to use its prediction from commonroad-io in Python3.
 
-It is assumed that you have installed [Anaconda](http://www.anaconda.com/download/#download) as Python distribution. (If you already have installed commonroad-io in an environment called `commonroad-py36` and this env is activated, start with step 4.)
+It is assumed that you have installed [Anaconda](http://www.anaconda.com/download/#download) as Python distribution. (If you already have installed commonroad-io in an environment called `commonroad-py37` and this env is activated, start with step 4.)
 
 1. Open a terminal in the directory of your local spot-cpp repository.
 
-2. Create a Conda environment with Python3.6 and pip:
+2. Create a Conda environment with Python3.7 and pip:
 
-        $ conda create -n commonroad-py36 python=3.6 pip
+        $ conda create -n commonroad-py37 python=3.7 pip
 
 3.  Activate your Conda environment:
 
-        $ source activate commonroad-py36
+        $ source activate commonroad-py37
 
-4. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip (use a version before 2020.1):
+4. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip:
 
-        $ pip install 'commonroad-io<=2019.2'
+        $ pip install 'commonroad-io'
 
 5. Compile the extension of spot:
 
         $ python setup.py build_ext -i # for the release configuration
-		
-		$ python setup.py build_ext -i --debug # for the debug configuration
+       
+       $ python setup.py build_ext -i --debug # for the debug configuration
 
 6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 
-Optionally, if you require the handling of uncertain intial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py36/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
+Optionally, if you require the handling of uncertain initial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py37/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
 
 
 ## Installation SPOT-Standalone
@@ -78,9 +78,10 @@ This guide demonstrates how to compile spot as standalone executable. For a give
     - or alternatively for the debug configuration:
 
             $ cmake -DCMAKE_BUILD_TYPE=Debug .
-			
-	If you do not specify a MAKE_BUILD_TYPE, cmake will try to figure out which one is appropriate.
-	If a .git subfolder is present, the Debug configuration is chosen, else the Release configuration.
+
+
+    If you do not specify a MAKE_BUILD_TYPE, cmake will try to figure out which one is appropriate.
+    If a .git subfolder is present, the Debug configuration is chosen, else the Release configuration.
 
 2. Build the executable (if you want to build other targets, replace `spot_exec` accordingly):
 
@@ -89,8 +90,8 @@ This guide demonstrates how to compile spot as standalone executable. For a give
 3. Run spot with a specific CommonRoad xml-file (where filename includes the relative path to the file):
 
         $ ./spot_exec filename.xml
-		
-	If you run `spot_exec --help`, you get a list of possible options.
+
+   If you run `spot_exec --help`, you get a list of possible options.
 
 
 ## Installation for ROS
@@ -121,11 +122,11 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 1. Configure a ROS environment.
 
-2. Install JSK Rviz plugins: 
+2. Install JSK Rviz plugins:
 
         $ sudo apt-get install ros-melodic-jsk-rviz-plugins
 
-    or 
+   or
 
         $ sudo apt-get install ros-kinetic-jsk-rviz-plugins
 
@@ -133,20 +134,20 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 4. Open *<ROS-Env>/src/spot-cpp/interface/ros/ros.h* and set the define-values as follows:
 
-	- `define ROS 1`
-	- `define BMW 0`
+    - `define ROS 1`
+    - `define BMW 0`
 
 5. (not always necessary) Set your C++ compiler: `export CXX=/path/to/compiler`
 
-6. Build spot: 
+6. Build spot:
 
     - for the release configuration:
-    
-        $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Release
+
+      $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Release
 
     - or alternatively for the debug configuration:
 
-        $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Debug
+      $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Debug
 
 7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.  
    If an error occurs that says setup.sh cannot be found, try to source setup.sh instead of setup.bash.
@@ -155,32 +156,32 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
         $ roscore
 
-9. Go to *<ROS-Env>/src/spot-cpp* and start spot: 
+9. Go to *<ROS-Env>/src/spot-cpp* and start spot:
 
         $ rosrun spot spot
 
-10. Start a talker node: 
+10. Start a talker node:
 
         $ rosrun spot talker.py
 
 
-11. Start RVIZ and change the fixed_frame to my_frame. We need to configure rviz and can do this using the configuration file *interface/ros/rviz_config* by starting rviz with 
+11. Start RVIZ and change the fixed_frame to my_frame. We need to configure rviz and can do this using the configuration file *interface/ros/rviz_config* by starting rviz with
 
         $ rviz -d interface/ros/rviz_config.rviz
 
     Alternatively, you can add the following markers manually:
 
-	- jsk_recognition_msgs/BoundingBoxArray with topic /initial_array
-	- MarkerArray with topic /occupancy_array
-	- MarkerArray with topic /marker_viz
-	- MarkerArray with topic /lanelet_viz
+    - jsk_recognition_msgs/BoundingBoxArray with topic /initial_array
+    - MarkerArray with topic /occupancy_array
+    - MarkerArray with topic /marker_viz
+    - MarkerArray with topic /lanelet_viz
 
-    If RVIZ gives the the error 'No tf data. Actual error: Fixed Frame [world] does not exist', start a new terminal and execute: 
+    If RVIZ gives the the error 'No tf data. Actual error: Fixed Frame [world] does not exist', start a new terminal and execute:
 
         $ rosrun tf static_transform_publisher 0 0 0 0 0 0 1 map my_frame 10
 
 
-**Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet. 
+**Optional:** Start dynamic reconfigure to modify values of the obstacles, the calculations, and the visualization. Note, not every feature given in the dynamic_reocnfigure window is implemented for this framework yet.
 
 # 2. Development
 
@@ -203,7 +204,7 @@ Use exceptions to handle invalid user input.
 
 ## Running the tests
 
-To run the spot unit-tests, use the *spot_test* build target to build and run the tests using 
+To run the spot unit-tests, use the *spot_test* build target to build and run the tests using
 
     $ cmake .
     $ cmake --build . --target spot_test && ./spot_test

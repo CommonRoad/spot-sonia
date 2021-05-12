@@ -31,12 +31,15 @@ For running spot in ROS, you will additionally need:
 1. Open a terminal, create a build folder, and navigate there:
 
         $ mkdir build && cd "$_"
+   
 2. Configure with CMake:
 
         $ cmake -DDOXYGEN=ON ..
+   
 3. Build the documentation:
    
         $ make doc_doxygen
+   
 3. View the documentation (e.g. in a browser) by opening `./doxygen/html/index.html`.
 
 ## Installation SPOT with Python-Interface (using commonroad-io)
@@ -60,10 +63,14 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
         $ pip install 'commonroad-io'
 
 5. Compile the extension of spot:
-
-        $ python setup.py build_ext -i # for the release configuration
-       
-       $ python setup.py build_ext -i --debug # for the debug configuration
+   
+   - Release configuration:
+    
+            $ python setup.py build_ext -i
+     
+   - Debug configuration:
+    
+            $ python setup.py build_ext -i --debug 
 
 6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 
@@ -87,7 +94,6 @@ This guide demonstrates how to compile spot as standalone executable. For a give
     - Debug configuration:
 
             $ cmake -DCMAKE_BUILD_TYPE=Debug ..
-
     
 2. Build the executable 
    
@@ -128,7 +134,7 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 2. Install JSK Rviz plugins:
 
         $ sudo apt-get install ros-melodic-jsk-rviz-plugins
-
+   
    or
 
         $ sudo apt-get install ros-kinetic-jsk-rviz-plugins
@@ -144,13 +150,13 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 
 6. Build spot:
 
-    - for the release configuration:
+    - Release configuration:
+    
+            $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Release
 
-      $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Release
+    - Debug configuration:
 
-    - or alternatively for the debug configuration:
-
-      $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Debug
+            $ catkin_make -DVARIANT=ROS -DCMAKE_BUILD_TYPE=Debug
 
 7. Source your ROS environment in every terminal: `source <ROS-Env>/devel/setup.bash`. Or add it in .bashrc.  
    If an error occurs that says setup.sh cannot be found, try to source setup.sh instead of setup.bash.
@@ -166,7 +172,6 @@ http://wiki.ros.org/catkin/Tutorials/create_a_workspace).
 10. Start a talker node:
 
         $ rosrun spot talker.py
-
 
 11. Start RVIZ and change the fixed_frame to my_frame. We need to configure rviz and can do this using the configuration file *interface/ros/rviz_config* by starting rviz with
 
@@ -225,19 +230,17 @@ Or simply use ctest:
 
 1. *gcovr* needs to be installed on your machine. If it is installed, running `gcovr --version` should output the *gcovr* version. To install *gcovr*, run:
 
-
     $ sudo apt-get install gcovr
 
 2. Create a build folder, and navigate there:
-
 
     $ mkdir build && cd "$_"
    
 3. Configure (the coverage report has to be created in Debug mode with testing enabled):
 
-   
     $ cmake -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTS=ON -DSPOT_CODE_COVERAGE=ON ..
     $ make spot_coverage
+   
 Having run this successfully, you can view your coverage report by opening the *index.html* that should be located within the newly created *spot_coverage* folder.
 
 ## Running the Python interface tests

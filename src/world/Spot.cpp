@@ -44,15 +44,15 @@ Spot *Spot::getInstance() {
 /// \brief Adds a new Scenario, if Id is unused
 /// \param[in] Id Unique scenario-ID (shouldn't be already used by other scenario)
 /// \param[in] tempLanelet rvalue-Reference to container with vehicularLanelets (gets plundered)
-/// \param[in] tempObstacle rvalue-Reference to container with obstacle (gets plundered)
+/// \param[in] tempObstacle rvalue-Reference to container with Obstacle (gets plundered)
 /// \param[in] tempEgoCar rvalue-Reference to EgoVehicle pointer (gets plundered)
 /// \param[in] tmpFieldOfView <b>[optional argument]</b> rvalue-Reference to FieldOfView pointer (gets plundered)
 /// \returns 0 = success
 ///          1 = ID already in use
 /// \note The given std::vectors are rvalue references and the information plundered with std::move in the process.
 /// Thus, the caller shouldn't use the std::vectors anymore
-uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-                               std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
+uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<VehicularLanelet>> &&tempLanelet,
+                               std::vector<std::shared_ptr<Obstacle>> &&tempObstacle,
                                std::shared_ptr<EgoVehicle> &&tempEgoCar,
                                std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView) {
     for (auto const &it : Spot::ScenarioList) {

@@ -9,8 +9,7 @@
 ///
 /// \author Batuhan Canlıtürk
 /// \date 02.12.2019
-#ifndef SPOT_JOURNAL_H
-#define SPOT_JOURNAL_H
+#pragma once
 
 #include <mutex>
 #include <string>
@@ -38,8 +37,9 @@ class Journal {
 
     // Constructor
     Journal() {
+        // TODO This config is gone, think of sth prettier
 #ifdef DEBUG_CONFIG
-        // Code is compiled in Debug config
+        // Code is compiled in Debug Config
         loggingMode = true;
 #endif
         addLog("Created Journal instance. Logging mode is " + std::to_string(loggingMode) + '.');
@@ -52,5 +52,3 @@ class Journal {
     std::vector<std::string> logsList;
     bool loggingMode{false};
 };
-
-#endif // SPOT_JOURNAL_H

@@ -26,11 +26,11 @@ inline double extractSpeedLimit2020(const py::handle &py_singleLanelet, const st
 /// \param[in] py_lanelets = Commonroad version of lanelets
 /// \param[in] laneletContainer = Container for SPOT version of lanelets (is filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
-std::vector<std::shared_ptr<vehicularLanelet>>
+std::vector<std::shared_ptr<VehicularLanelet>>
 TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
     // todo add checks if laneletContainer is unused
 
-    std::vector<std::shared_ptr<vehicularLanelet>> laneletContainer;
+    std::vector<std::shared_ptr<VehicularLanelet>> laneletContainer;
     laneletContainer.clear();
     const py::list &py_lanelets = py_laneletNetwork.attr("lanelets").cast<py::list>();
     laneletContainer.reserve(py_lanelets.size()); // Already know the size --> Faster memory allocation
@@ -143,8 +143,8 @@ TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
         // Later: Compare what distinguishes the lanelets and create right instance (for addition of pedestrianLanelets)
         // Specific lanelet then should both be assignable to general pointer (polymorphism)
         // Alternative: Add container with pedestrianLanelets to Scenario
-        std::shared_ptr<vehicularLanelet> tempLanelet =
-            std::make_shared<vehicularLanelet>(); // make_shared is faster than (new vehicularLanelet());
+        std::shared_ptr<VehicularLanelet> tempLanelet =
+            std::make_shared<VehicularLanelet>(); // make_shared is faster than (new VehicularLanelet());
         tempLanelet->setId(id);
         tempLanelet->setSpeedLimit(speed_lim);
         tempLanelet->moveLeftBorder(std::move(left_vertices));
@@ -175,7 +175,7 @@ TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
 /// \param[in] laneletContainer = Container for SPOT version of lanelets (changes existing given lanelet instances)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
 void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
-                                             std::vector<std::shared_ptr<vehicularLanelet>> &laneletContainer) {
+                                             std::vector<std::shared_ptr<VehicularLanelet>> &laneletContainer) {
     // Second loop through lanelets to set pointers of predecessor/successors correctly
     // In commonroad only IDs are given as Integer values --> Search ID in C++ container and store pointer value
     // Todo: Check if this can be done more efficiently (don't loop two times through lanelets, Use std::map?)
@@ -271,45 +271,45 @@ void TranslatePythonTypes::setLaneletPointer(const py::list &py_lanelets,
 ///     This function is called from the PythonInterface.cpp
 ///
 /// \param[in] py_dynamicObstacles = Commonroad version of obstacles
-/// \param[in] ObstacleContainer = Container for SPOT version of the obstacles (filled here and should be empty before)
+/// \param[in] obstacleContainer = Container for SPOT version of the obstacles (filled here and should be empty before)
 /// \note The functions inside the namesapce "TranslatePythonTypes" are only used by the python-interface
 uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacles,
-                                               std::vector<std::shared_ptr<obstacle>> &ObstacleContainer) {
+                                               std::vector<std::shared_ptr<Obstacle>> &obstacleContainer) {
     // loop through all the given dynamic obstacles and differentiate between different commonroad types
     // assign the corresponding C++ version of the obstacles
     for (py::handle py_singleObstacle : py_dynamicObstacles) {
         //-----------------------------------------------------------
         // ToDo: Additionally revise how the default parameters of each class are set
         py::object py_ObstacleType = py_singleObstacle.attr("obstacle_type");
-        std::shared_ptr<obstacle> tempObstacle(
+        std::shared_ptr<Obstacle> tempObstacle(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle type)
 
         // Vehicles get the shape rectangular and pedestrian a circle in SPOT
         // The the subclasses of dynamicObstacle: vehicle and pedestrian have their own specific
-        // implementations of "Compute occupancy core --> There either a rectangle or a circle is extracted from shape
+        // implementations of "Compute occupancy core --> There either a Rectangle or a circle is extracted from shape
         // Todo this implicit handling might not be advisable for the future (needs assumption, that here the corect
         // subclass of shape is assigned)
-        // Is this assumption even needed? (Why not let also pedestrian be rectangles
+        // Is this assumption even needed? (Why not let also pedestrian be Rectangles
         // if they were like this in Commonroad)
         // might be interesting to look at with level 2 architecture change
 
         if (py_ObstacleType.is(py_ObstacleType.attr("CAR"))) {
-            tempObstacle = std::make_shared<passengerCar>();
+            tempObstacle = std::make_shared<PassengerCar>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRUCK"))) {
-            tempObstacle = std::make_shared<truck>();
+            tempObstacle = std::make_shared<Truck>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BUS"))) {
-            tempObstacle = std::make_shared<bus>();
+            tempObstacle = std::make_shared<Bus>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
-            tempObstacle = std::make_shared<priorityVehicle>();
+            tempObstacle = std::make_shared<PriorityVehicle>();
             //        ToDo: uncomment the lines below when commonroad-io supports motorcycles
             //        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
             //            tempObstacle = std::make_shared<motorcycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
-            tempObstacle = std::make_shared<bicycle>();
+            tempObstacle = std::make_shared<Bicycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
-            tempObstacle = std::make_shared<train>();
+            tempObstacle = std::make_shared<Train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
-            tempObstacle = std::make_shared<pedestrian>();
+            tempObstacle = std::make_shared<Pedestrian>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
             std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
             return 1;
@@ -343,7 +343,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 i++;
             }
         } else if (temp_Uncertainty == "Rectangle") {
-            // Uncertainty is given with shape of rectangle
+            // Uncertainty is given with shape of Rectangle
             int i = 0;
             for (auto &elements : py_singleObstacle.attr("initial_state").attr("position").attr("center")) {
                 if (i == 0) {
@@ -380,14 +380,14 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             // position_uncertainty = math.sqrt(length_x**2+length_y**2)
         } else {
             std::cout << "Unknown uncertainty type for ID: " << temp_ID
-                      << " (only circles, polygons and rectangles supported)" << std::endl;
+                      << " (only circles, polygons and Rectangles supported)" << std::endl;
             return 2; // Don't know uncertainty type
         }
         tempObstacle->setPosition(xPos, yPos); // set position
 
         //-----------------------------------------------------------
         // Use extracted uncertainties from above to
-        std::unique_ptr<shape> tempShape(
+        std::unique_ptr<Shape> tempShape(
             nullptr); // Empty pointer (specific object gets assigned depending on obstacle shape)
 
         // Get the shape of the obstacle in commonRoad
@@ -415,11 +415,11 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 return 5;
             } else if (CommonroadShape == "Polygon") {
                 std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
-                // Todo This would basically be a bounding box = rectangle?
+                // Todo This would basically be a bounding box = Rectangle?
                 return 4;
             } else {
                 std::cout << "Unknown obstacle shape for ID: " << temp_ID
-                          << " (only circles, polygons and rectangles supported)" << std::endl;
+                          << " (only circles, polygons and Rectangles supported)" << std::endl;
                 return 3; // Don't know obstacle shape
             }
 
@@ -446,11 +446,11 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
                 Radius = RawRadius + UncertaintyAllDim + UncertaintyRadius + UncertaintyAllDim;
             } else if (CommonroadShape == "Polygon") {
                 std::cout << "Obstacles with polygon shape currently not supported" << std::endl;
-                // Todo This would basically be a bounding box = rectangle?
+                // Todo This would basically be a bounding box = Rectangle?
                 return 4;
             } else {
                 std::cout << "Unknown obstacle shape for ID: " << temp_ID
-                          << " (only circles, polygons and rectangles supported)" << std::endl;
+                          << " (only circles, polygons and Rectangles supported)" << std::endl;
                 return 3; // Don't know obstacle shape
             }
 
@@ -509,7 +509,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         //-----------------------------------------------------------
         // Set values which are handled the same for all obstacle types
-        ObstacleContainer.emplace_back(tempObstacle);
+        obstacleContainer.emplace_back(tempObstacle);
     }
 
     return 0;
@@ -530,7 +530,7 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
     // be updated with updateScenario
     for (py::handle pyEgo : py_planningProblem) {
         // List should contain only one element (loop only one time)
-        vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
+        Vehicle tempEgoVehicleObj = tempEgo->getVehicleObj();
         tempEgoVehicleObj.setId(pyEgo.attr("planning_problem_id").cast<size_t>());
         tempEgoVehicleObj.setVelocity(pyEgo.attr("initial_state").attr("velocity").cast<double>());
         tempEgoVehicleObj.setOrientation(pyEgo.attr("initial_state").attr("orientation").cast<double>());

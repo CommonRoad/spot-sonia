@@ -25,8 +25,8 @@
 
 #include "../../src/inputs/XMLReader.h"
 #include "../../src/world/EgoVehicle.h"
-#include "../../src/world/lanelets/lanelet_operations.h"
-#include "../../src/world/obstacle/obstacle_operations.h"
+#include "../../src/world/lanelets/LaneletOperations.h"
+#include "../../src/world/obstacle/ObstacleOperations.h"
 
 // Doxygen documentation of interface
 /// \defgroup group2 ROS_interface

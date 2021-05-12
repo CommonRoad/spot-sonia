@@ -3,10 +3,10 @@
 #include <tf/transform_datatypes.h>
 
 void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray,
-                         std::vector<std::shared_ptr<vehicularLanelet>> *lanelets) {
+                         std::vector<std::shared_ptr<VehicularLanelet>> *lanelets) {
 
     geometry_msgs::Point32 point;
-    point.z = 0.0; // lanelet network and obstacles are just two dimensional
+    point.z = 0.0; // Lanelet network and obstacles are just two dimensional
     int j;
     int i;
 
@@ -55,7 +55,7 @@ void exportRVIZ_lanelets(visualization_msgs::MarkerArray *markerArray,
 
 void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_initial,
                           visualization_msgs::MarkerArray *marker_array,
-                          std::vector<std::shared_ptr<obstacle>> *obstacles,
+                          std::vector<std::shared_ptr<Obstacle>> *obstacles,
                           std::vector<std::tuple<size_t, const std::vector<std::vector<occTypes>> *>> *occupancies,
                           visualization_msgs::MarkerArray *occupancy_array) {
 
@@ -63,7 +63,7 @@ void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_init
     obstacles_initial->header.frame_id = "/my_frame";
 
     geometry_msgs::Point32 point;
-    point.z = 0.0; // lanelet network and obstacles are just two dimensional
+    point.z = 0.0; // Lanelet network and obstacles are just two dimensional
     int j;
     int i;
     int marker_id = 0;
@@ -71,7 +71,7 @@ void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_init
     std::cout << "Starting occ loop" << std::endl;
     for (auto &occ : *occupancies) {
         // we assume that obstacles and occupancies are not necessarily in the same order
-        std::shared_ptr<obstacle> obstacle;
+        std::shared_ptr<Obstacle> obstacle;
         for (auto &obst : *obstacles) {
             if (obst->getId() == std::get<0>(occ)) {
                 obstacle = obst;
@@ -102,8 +102,8 @@ void exportRVIZ_obstacles(jsk_recognition_msgs::BoundingBoxArray *obstacles_init
 
         marker_array->markers.push_back(marker);
 
-        shape *obstacleShape = &(obstacle->getGeoShape());
-        if (obstacleShape->getType() == "Rectangle") {
+        Shape *obstacleShape = &(obstacle->getGeoShape());
+        if (obstacleShape->getType() == "rectangle") {
             jsk_recognition_msgs::BoundingBox poly_initialPos;
             geometry_msgs::Pose obj_pose;
 

@@ -1,11 +1,11 @@
 #include "CommonRoadFactory2020a.h"
-#include "../world/obstacle/vehicle.h"
+#include "../world/obstacle/Vehicle.h"
 
 #include <stdlib.h>
 
-std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2020a::createObstacles(double timeStamp,
+std::vector<std::shared_ptr<Obstacle>> CommonRoadFactory2020a::createObstacles(double timeStamp,
 																			   const obstacleParameters *param) {
-	std::vector<std::shared_ptr<obstacle>> obstacleList{};
+	std::vector<std::shared_ptr<Obstacle>> obstacleList{};
 
 	pugi::xml_node commonRoad = doc->child("commonRoad");
 	for (pugi::xml_node roadElements = commonRoad.first_child(); roadElements;
@@ -16,15 +16,15 @@ std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2020a::createObstacles(d
 			{
 				bool timeStampAvailable = false;
 
-				std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
-				// depending on obstacle type)
+				std::shared_ptr<Obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
+				// depending on Obstacle type)
 				if (param)
-					tempObstacle = std::make_shared<vehicle>(
+					tempObstacle = std::make_shared<Vehicle>(
 						param->a_max_vehicles, param->v_max_vehicles, param->v_s_vehicles, param->speedingFactor,
 						param->occM1_vehicles, param->occM2_vehicles, param->occM3_vehicles);
 				else
 
-					tempObstacle = std::make_shared<vehicle>();
+					tempObstacle = std::make_shared<Vehicle>();
 
 				tempObstacle->setId(roadElements.first_attribute().as_int());
 				for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
@@ -77,9 +77,9 @@ std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2020a::createObstacles(d
 		// Todo Add other obstacles than cars
 		else if (!(strcmp(roadElements.name(), "dynamicObstacle"))) {
 			// else if (!(strcmp(roadElements.first_child().text().as_string(), "static"))) {
-			std::shared_ptr<obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
-			// depending on obstacle type)
-			tempObstacle = std::make_shared<obstacle>(true);
+			std::shared_ptr<Obstacle> tempObstacle(nullptr); // Empty pointer (specific object gets assigned
+			// depending on Obstacle type)
+			tempObstacle = std::make_shared<Obstacle>(true);
 			tempObstacle->setId(roadElements.first_attribute().as_int());
 			for (pugi::xml_node child = roadElements.first_child(); child; child = child.next_sibling()) {
 				if (!(strcmp(child.name(), "shape"))) {
@@ -106,9 +106,9 @@ std::vector<std::shared_ptr<obstacle>> CommonRoadFactory2020a::createObstacles(d
 
 	return obstacleList;
 }
-std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2020a::createLanelets() {
+std::vector<std::shared_ptr<VehicularLanelet>> CommonRoadFactory2020a::createLanelets() {
 
-	std::vector<std::shared_ptr<vehicularLanelet>> tempLaneletContainer{};
+	std::vector<std::shared_ptr<VehicularLanelet>> tempLaneletContainer{};
 
 	pugi::xml_node commonRoad = doc->child("commonRoad");
 	// get the number of lanelets
@@ -122,10 +122,10 @@ std::vector<std::shared_ptr<vehicularLanelet>> CommonRoadFactory2020a::createLan
 	 */
 
 	for (size_t i = 0; i < n; i++) {
-		vehicularLanelet newLanelet;
+            VehicularLanelet newLanelet;
 
-		// make_shared is faster than (new vehicularLanelet());
-		std::shared_ptr<vehicularLanelet> tempLanelet = std::make_shared<vehicularLanelet>();
+		// make_shared is faster than (new VehicularLanelet());
+		std::shared_ptr<VehicularLanelet> tempLanelet = std::make_shared<VehicularLanelet>();
 		tempLaneletContainer.emplace_back(tempLanelet);
 	}
 

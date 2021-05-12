@@ -33,7 +33,7 @@ share/python-wheels/
 *.egg
 
 # CLion config files
-.idea/workspace.xml
+.idea/
 
 # Documentation
 doctrees
@@ -45,3 +45,4 @@ doc/latex/
 
 /.clangd/
 /compile_commands.json
+/dockerLocal/

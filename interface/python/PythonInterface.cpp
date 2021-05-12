@@ -18,7 +18,7 @@
 /// \param[in] Boolean variable to set debug mode to false or true
 ///
 uint8_t py_setLoggingMode(py::int_ flag) {
-    if (flag == 1) {
+    if (flag.is(static_cast<py::int_>(1))) {
         Journal::getJournal()->setLoggingMode(true);
     } else {
         Journal::getJournal()->setLoggingMode(false);
@@ -72,7 +72,7 @@ uint8_t py_registerScenario(py::int_ &ScenarioID, py::handle &py_laneletNetwork,
 
     //------------------------------- Dynamic obstacles  -------------------------------
     // temporary pointer which stores translated dynamic obstacles
-    std::vector<std::shared_ptr<obstacle>> tempObstacleContainer{};
+    std::vector<std::shared_ptr<Obstacle>> tempObstacleContainer{};
     uint8_t ObstacleConversionFlag = TranslatePythonTypes::convertObstacles(py_dynamicObstacles, tempObstacleContainer);
     if (ObstacleConversionFlag) {
         // Todo One undefined obstacle parameter brings the program to a stop --> Check if this is desired

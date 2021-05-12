@@ -4,8 +4,8 @@
 
 #pragma once
 
-#include "../auxiliaryDefs/structs.h"
-#include "../world/obstacle/obstacle.h"
+#include "../auxiliaryDefs/Structs.h"
+#include "../world/obstacle/Obstacle.h"
 #include <cstddef>
 #include <memory>
 #include <vector>
@@ -13,16 +13,16 @@
 namespace XMLReader {
 
 // creates all obstacles objects (currently only vehicles) from the XML input
-// std::vector<std::shared_ptr<obstacle>> createObstacleFromXML(const std::string &xmlFile,
+// std::vector<std::shared_ptr<Obstacle>> createObstacleFromXML(const std::string &xmlFile,
 //                                                              const obstacleParameters *param, const double
 //                                                              &timeStamp);
 
-std::vector<std::shared_ptr<obstacle>> createObstacleFromXML(const std::string &xmlFile, double timeStamp,
+std::vector<std::shared_ptr<Obstacle>> createObstacleFromXML(const std::string &xmlFile, double timeStamp,
                                                              const obstacleParameters *param = NULL);
 
-// std::vector<std::shared_ptr<obstacle>> createObstacleFromXML(const std::string &xmlFile, const double &timeStamp);
+// std::vector<std::shared_ptr<Obstacle>> createObstacleFromXML(const std::string &xmlFile, const double &timeStamp);
 
-// creates all vehicular lanelet objects from the XML input
-std::vector<std::shared_ptr<vehicularLanelet>> createLaneletFromXML(const std::string &xmlFile);
+// creates all vehicular Lanelet objects from the XML input
+std::vector<std::shared_ptr<VehicularLanelet>> createLaneletFromXML(const std::string &xmlFile);
 
 }; // namespace XMLReader

@@ -1,0 +1,121 @@
+/*
+ * class for representing a drivable union of road segments
+ */
+
+#pragma once
+
+#include "../../auxiliaryDefs/Structs.h"
+#include "../track/Track.h"
+#include <memory>
+
+class VehicularLanelet;
+
+class Lane : public Track {
+  public:
+    Lane() {
+        // if static variable is not initialized yet
+        if (!Lane::initialized) {
+            Lane::laneIdCount = 0;
+            Lane::initialized = true;
+        }
+        Lane::laneIdCount++;
+        id = laneIdCount;
+        adjacentLeftDir = "";
+        adjacentRightDir = "";
+        maxSpeedLimit = 9999;
+    }
+    Lane(const Lane &) = default;            // copy constructor
+    Lane &operator=(const Lane &) = default; // copy assignment
+    Lane(Lane &&) = default;                 // move constructor
+    Lane &operator=(Lane &&) = default;      // move assignment
+    ~Lane() = default;                       // virtual destructor
+
+    /*
+     * setter functions
+     */
+    void setLeftBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
+                       const std::vector<double> &curvature);
+    void setRightBorder(const std::vector<vertice> &vertices, const std::vector<double> &distances,
+                        const std::vector<double> &curvature);
+    virtual void setLeftBorderVertices(const std::vector<vertice> &vertices);
+    virtual void setRightBorderVertices(const std::vector<vertice> &vertices);
+    void addAssemblingLanelet(VehicularLanelet *ass);
+    void setAssemblingLanelets(std::vector<VehicularLanelet *> ass);
+    void setSpeedLimit(const std::vector<double> lim);
+    void setAdjacentLeft(Lane *adjLane, const std::string drv);
+    void setAdjacentRight(Lane *adjLane, const std::string drv);
+    virtual void setCenterVertices(const std::vector<vertice> &centerVer);
+    void addCenterVertice(const vertice &centerVer);
+    void setLeftBorderDistances(const std::vector<double> &distances);
+    void setRightBorderDistances(const std::vector<double> &distances);
+    void setLeftBorderCurvature(const std::vector<double> &curvature);
+    void setRightBorderCurvature(const std::vector<double> &curvature);
+    void setBorders(const border lBorder, const border rBorder);
+    void setShortestPath(ShortestPath shortest);
+
+    // Move operations (moves information from parameter to member variables)
+    void addCenterVertices(std::vector<vertice> &&centerVer);     // Moves content to class variable
+    void addLeftBorderVertices(std::vector<vertice> &&vertices);  // Moves content to class variable
+    void addRightBorderVertices(std::vector<vertice> &&vertices); // Moves content to class variable
+    void addSpeedLimit(std::vector<double> &&lim);
+
+    // Copy constructor (actual copy function) //todo change to copyConstructor
+    void copyLane(Lane &copiedLane);
+
+    /*
+     * getter functions
+     */
+    const border &getLeftBorder() const;
+    virtual const std::vector<vertice> &getLeftBorderVertices() const;
+    const std::vector<double> &getLeftBorderDistances() const; // TODO unnecessary
+    const std::vector<double> &getLeftBorderCurvature() const;
+    const std::vector<double> &getRightBorderDistances() const; // TODO unnecessary
+    const std::vector<double> &getRightBorderCurvature() const;
+    const border &getRightBorder() const;
+    virtual const std::vector<vertice> &getRightBorderVertices() const;
+    std::vector<VehicularLanelet *> getAssLanelets() const;
+    std::vector<double> getSpeedLimit() const;
+    double getMaxSpeedLimit() const;
+    std::vector<Lane *> getAdjacentLeft();
+    std::string getAdjacentLeftDir() const;
+    std::vector<Lane *> getAdjacentRight();
+    std::string getAdjacentRightDir() const;
+    const std::vector<vertice> &getCenterVertices() const;
+    const ShortestPath &getShortestPath() const;
+    std::vector<double> getOptVelProfile() const;
+    const std::vector<double> &getCenterDistances() const;
+
+    void calculateShortestPath();       // shortest path through Lane
+    void calcCenterVerticesDistances(); // distances between neighboring center vertices
+    void
+    calculateOptimalVelocityProfile(); // calculate the maximal feasible velocity at every point of the shortest path
+    void calcMaxSpeedLimit();          // maximum speed of all assemling lanelets
+
+    // Overloaded << operator to directly print whole Lanelet
+    friend std::ostream &operator<<(std::ostream &os, const Lane &LaneToPrint);
+
+    static size_t laneIdCount;
+    static bool initialized;
+
+  private:
+    border leftBorder;
+    border rightBorder;
+    std::vector<VehicularLanelet *> assemblingLanelets; // sorted list of lanelets which assemble to the Lane object
+    std::vector<double> speedLimit;                     // official speed limit of the Lane in m/s at each vertice
+    std::vector<Lane *> adjacentLeft;
+    std::string adjacentLeftDir;
+    std::vector<Lane *> adjacentRight;
+    std::string adjacentRightDir;
+    ShortestPath shortestPath;
+    std::vector<double> centerDistances;
+    std::vector<double> optVelocityProfile;
+    double maxSpeedLimit;
+};
+
+// struct for road network
+struct road_network {
+    std::vector<VehicularLanelet> lanelets;
+    std::vector<Lane> lanes;
+    mpolygon_t unionLanelets;
+};
+

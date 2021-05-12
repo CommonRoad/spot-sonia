@@ -9,7 +9,7 @@
 #pragma once
 
 
-#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/auxiliaryDefs/Structs.h"
 #include "../../src/world/Spot.h"
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -20,14 +20,14 @@ namespace py = pybind11;
 namespace TranslatePythonTypes {
 
 // Fill the C++ vector with translated commonroad lanelets
-std::vector<std::shared_ptr<vehicularLanelet>> convertLanelets(const py::handle &py_lanelets);
+std::vector<std::shared_ptr<VehicularLanelet>> convertLanelets(const py::handle &py_lanelets);
 
 // Set the pointers from lanelets (Commonroad has them only as integer values with IDs)
-void setLaneletPointer(const py::list &py_lanelets, std::vector<std::shared_ptr<vehicularLanelet>> &LaneletContainer);
+void setLaneletPointer(const py::list &py_lanelets, std::vector<std::shared_ptr<VehicularLanelet>> &LaneletContainer);
 
 // Fill the C++ vector with translated commonroad obstacles
 uint8_t convertObstacles(const py::list &py_dynamicObstacles,
-                         std::vector<std::shared_ptr<obstacle>> &ObstacleContainer);
+                         std::vector<std::shared_ptr<Obstacle>> &obstacleContainer);
 
 // Create an egoVehicle from python information
 void convertEgoVehicle(const py::list &py_planningProblem, std::shared_ptr<EgoVehicle> tempEgo);

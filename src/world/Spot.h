@@ -7,7 +7,7 @@
 ///
 ///        One can register new scenarios over this class, which only holds a tuple
 ///        of scenario ID and the pointer to the scenario class
-///        (which hold all information regarding the road network and obstacle parameters).
+///        (which hold all information regarding the road network and Obstacle parameters).
 ///
 /// \author Markus Koschi
 /// \author Florian Schmucker
@@ -15,8 +15,7 @@
 /// \note This class is part of the SPOT extension for Commonroad
 ///     See https://commonroad.in.tum.de/
 
-#ifndef NEW_INTERFACE_SPOT_H
-#define NEW_INTERFACE_SPOT_H
+#pragma once
 
 #include "Scenario.h"
 #include <tuple>
@@ -26,8 +25,8 @@ class Spot {
     //-------------- Functions -------------------------------
   public:
     static Spot *getInstance(); // Instantiates Singleton/gives back reference
-    uint8_t registerScenario(const int &Id, std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-                             std::vector<std::shared_ptr<obstacle>> &&tempObstacle,
+    uint8_t registerScenario(const int &Id, std::vector<std::shared_ptr<VehicularLanelet>> &&tempLanelet,
+                             std::vector<std::shared_ptr<Obstacle>> &&tempObstacle,
                              std::shared_ptr<EgoVehicle> &&tempEgoCar,
                              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     uint8_t updateProperties(
@@ -52,5 +51,3 @@ class Spot {
     static Spot *Instance; // self-reference
     std::vector<std::tuple<int, std::unique_ptr<Scenario>>> ScenarioList;
 };
-
-#endif // NEW_INTERFACE_SPOT_H

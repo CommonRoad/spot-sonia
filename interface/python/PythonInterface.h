@@ -6,7 +6,7 @@
 ///        This means that there are no changes to the variables that are defined in Python.
 ///
 ///        Implementation philosophy uses as few exposure as possible: Python gives list objects to the functions and
-///        doesn't have to know about specific implemenations on the C++ side
+///        doesn't have to know about specific implementations on the C++ side
 ///
 ///         Expected program flow in Python:
 ///         1. Add one or more scenario with unique IDs (scenario with lanelets and obstacles + egoVehicle)
@@ -22,7 +22,7 @@
 
 #pragma once
 
-#include "../../src/auxiliaryDefs/structs.h"
+#include "../../src/auxiliaryDefs/Structs.h"
 #include "../../src/world/Spot.h"
 #include "pybind11/pytypes.h"
 #include <pybind11/numpy.h>

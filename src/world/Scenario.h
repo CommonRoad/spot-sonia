@@ -13,23 +13,22 @@
 /// \note This class is part of the SPOT extension for Commonroad
 ///     See https://commonroad.in.tum.de/
 
-#ifndef NEW_INTERFACE_SCENARIO_H
-#define NEW_INTERFACE_SCENARIO_H
+#pragma once
 
-#include "../auxiliaryDefs/structs.h"
-#include "../geometry/circle.h"
-#include "../geometry/rectangle.h"
+#include "../auxiliaryDefs/Structs.h"
+#include "../geometry/Circle.h"
+#include "../geometry/Rectangle.h"
 #include "EgoVehicle.h"
-#include "lane/lane.h"
-#include "lanelets/vehicularLanelet.h"
-#include "obstacle/bicycle.h"
-#include "obstacle/bus.h"
-#include "obstacle/motorcycle.h"
-#include "obstacle/passengerCar.h"
-#include "obstacle/pedestrian.h"
-#include "obstacle/priorityVehicle.h"
-#include "obstacle/train.h"
-#include "obstacle/truck.h"
+#include "lane/Lane.h"
+#include "lanelets/VehicularLanelet.h"
+#include "obstacle/Bicycle.h"
+#include "obstacle/Bus.h"
+#include "obstacle/Motorcycle.h"
+#include "obstacle/PassengerCar.h"
+#include "obstacle/Pedestrian.h"
+#include "obstacle/PriorityVehicle.h"
+#include "obstacle/Train.h"
+#include "obstacle/Truck.h"
 
 #include <chrono> // for high_resolution_clock
 #include <iostream>
@@ -41,8 +40,8 @@
 class Scenario {
     //-------------- Functions -------------------------------
   public:
-    Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-             std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
+    Scenario(std::vector<std::shared_ptr<VehicularLanelet>> &&tempLanelet,
+             std::vector<std::shared_ptr<Obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
              std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView = nullptr);
     Scenario(const Scenario &) = default;            // copy constructor
     Scenario &operator=(const Scenario &) = default; // copy assignment
@@ -50,11 +49,11 @@ class Scenario {
     Scenario &operator=(Scenario &&) = default;      // move assignment
     ~Scenario() = default;                           // virtual destructor
 
-    std::vector<std::shared_ptr<lane>> getLaneList() const; // Only used for unit tests
-    // TODO: Use later: std::vector<std::shared_ptr<const lane>> getLaneList() const; (for now unit tests need to do
-    // changes in lane)
+    std::vector<std::shared_ptr<Lane>> getLaneList() const; // Only used for unit tests
+    // TODO: Use later: std::vector<std::shared_ptr<const Lane>> getLaneList() const; (for now unit tests need to do
+    // changes in Lane)
 
-    // Function that triggers occupancy calculation of each obstacle member
+    // Function that triggers occupancy calculation of each Obstacle member
     uint8_t doOccupancyPrediction(const float &GiveStartTime, const float &GiveTimeStep, const float &GiveEndTime,
                                   const int &NumThreads);
     uint8_t updateProperties(
@@ -66,10 +65,10 @@ class Scenario {
     void writeToXML(const std::string &xmlFile); // Write all information into XML
 
   private:
-    void createLanesFromLanelets(); // Called during construction of class or after lanelet update
-    std::shared_ptr<obstacle> findObstacleById(const size_t &Id);
-    std::vector<vehicularLanelet *> findLaneStarts() const; // Called solely during laneCreation
-    std::vector<obstacle *> createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets, vertice pos,
+    void createLanesFromLanelets(); // Called during construction of class or after Lanelet update
+    std::shared_ptr<Obstacle> findObstacleById(const size_t &Id);
+    std::vector<VehicularLanelet *> findLaneStarts() const; // Called solely during laneCreation
+    std::vector<Obstacle *> createPhantomObstacles(const std::vector<VehicularLanelet *> &lanelets, vertice pos,
                                                    double orientation, polygon_type *egoM1);
 
     //-------------- Variables -------------------------------
@@ -77,9 +76,9 @@ class Scenario {
     // Contains all lanelets from the scenario
     // Use shared_ptr, as in a later step the lanelets could be created only once and used in multiple classes
     // For now all the information is copied, so that one could also use a unique_ptr
-    std::vector<std::shared_ptr<vehicularLanelet>> VehLaneletList;
-    std::vector<std::shared_ptr<lane>> LaneList;
-    std::vector<std::shared_ptr<obstacle>> ObstacleList;
+    std::vector<std::shared_ptr<VehicularLanelet>> VehLaneletList;
+    std::vector<std::shared_ptr<Lane>> LaneList;
+    std::vector<std::shared_ptr<Obstacle>> ObstacleList;
     std::shared_ptr<EgoVehicle> EgoCar;
     std::shared_ptr<std::vector<vertice>> FieldOfView;
 
@@ -92,7 +91,5 @@ class Scenario {
 // ToDo: move
 struct p_segment {
     segment_t segment;
-    vehicularLanelet *laneletPtr;
+    VehicularLanelet *laneletPtr;
 };
-
-#endif // NEW_INTERFACE_SCENARIO_H

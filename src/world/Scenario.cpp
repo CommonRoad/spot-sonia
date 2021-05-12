@@ -3,18 +3,18 @@
 //######################################################################################################################
 
 #include "Scenario.h"
-#include "../geometry/geometricOperations.h"
+#include "../geometry/GeometricOperations.h"
 #include "../inputs/pugi_xml/pugixml.hpp"
-#include "lanelets/lanelet_operations.h"
-#include "obstacle/obstacle_operations.h"
-#include "obstacle/passengerCar.h"
+#include "lanelets/LaneletOperations.h"
+#include "obstacle/ObstacleOperations.h"
+#include "obstacle/PassengerCar.h"
 #include <ctime>
 #include <memory>
 
 // required for createPhantomObstacles
 // ToDo: move
 #pragma omp declare reduction(merge_segments: std::vector<p_segment> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
-#pragma omp declare reduction(merge_obstacles : std::vector<obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
+#pragma omp declare reduction(merge_obstacles : std::vector<Obstacle*> : omp_out.insert(omp_out.end(), omp_in.begin(), omp_in.end()))
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Constructor of Scenario class
@@ -26,8 +26,8 @@
 /// \param[in] tempObstacle rvalue-Reference to container with obstacles (gets plundered)
 /// \param[in] tempEgoCar rvalue-Reference to EgoVehicle pointer (gets plundered)
 /// \param[in] tmpFieldOfView <b>[optional argument]</b> rvalue-Reference to FieldOfView pointer (gets plundered)
-Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
-                   std::vector<std::shared_ptr<obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
+Scenario::Scenario(std::vector<std::shared_ptr<VehicularLanelet>> &&tempLanelet,
+                   std::vector<std::shared_ptr<Obstacle>> &&tempObstacle, std::shared_ptr<EgoVehicle> &&tempEgoCar,
                    std::shared_ptr<std::vector<vertice>> &&tmpFieldOfView)
     : VehLaneletList(std::move(tempLanelet)), ObstacleList(std::move(tempObstacle)), EgoCar(std::move(tempEgoCar)),
       FieldOfView(std::move(tmpFieldOfView)) {
@@ -42,7 +42,7 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
     std::cout << std::endl << "Given lanelets: " << std::endl;
     for(std::size_t i=0; i<VehLaneletList.size(); ++i)
     {
-        std::cout << i+1 <<"-th lanelet:" << std::endl;
+        std::cout << i+1 <<"-th Lanelet:" << std::endl;
         std::cout << *(VehLaneletList.at(i)) << std::endl;
     }
 #endif
@@ -51,7 +51,7 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
 #if 0
     for(std::size_t i=0; i<LaneList.size(); ++i)
     {
-        std::cout << i+1 <<"-th lane:" << std::endl;
+        std::cout << i+1 <<"-th Lane:" << std::endl;
         std::cout << *(LaneList.at(i)) << std::endl;
     }
 #endif
@@ -64,15 +64,15 @@ Scenario::Scenario(std::vector<std::shared_ptr<vehicularLanelet>> &&tempLanelet,
 ///
 void Scenario::createLanesFromLanelets() {
     // Get the starting points of the lanes (lanelets that don't have predecessor)
-    std::vector<vehicularLanelet *> firstLanelets = Scenario::findLaneStarts();
+    std::vector<VehicularLanelet *> firstLanelets = Scenario::findLaneStarts();
 
     for (auto itv = firstLanelets.begin(); itv != firstLanelets.end(); itv++) {
-        // set the vehicularLanelet properties of the ith first vehicularLanelet into the list
-        std::shared_ptr<lane> tempLaneObject = std::make_shared<lane>();
+        // set the VehicularLanelet properties of the ith first VehicularLanelet into the list
+        std::shared_ptr<Lane> tempLaneObject = std::make_shared<Lane>();
         tempLaneObject->setLeftBorderVertices((*itv)->getLeftBorderVertices());
         tempLaneObject->setRightBorderVertices((*itv)->getRightBorderVertices());
-        tempLaneObject->setAssemblingLanelets(std::vector<vehicularLanelet *>{(*itv)});
-        // set speed limit for each lane in m/s at each vertice
+        tempLaneObject->setAssemblingLanelets(std::vector<VehicularLanelet *>{(*itv)});
+        // set speed limit for each Lane in m/s at each vertice
         std::vector<double> speedLim((*itv)->getLeftBorderVertices().size(), (*itv)->getSpeedLimit());
         tempLaneObject->setSpeedLimit(speedLim);
         tempLaneObject->setCenterVertices((*itv)->getCenterVertices());
@@ -81,40 +81,40 @@ void Scenario::createLanesFromLanelets() {
     }
 
     // The Lanelist contains the curret starting lanelets at this point (start different lanes for sure)
-    // Go through current Lanes and add the successors of the last lanelet
-    // At a road fork: Copy the current lane and add a new lane at the end of the vector
+    // Go through current Lanes and add the successors of the last Lanelet
+    // At a road fork: Copy the current Lane and add a new Lane at the end of the vector
     // The outer loop gets dynamically enlarged with additional road forks
     bool cycle = false;
     auto size = LaneList.size();
-    for (std::vector<std::shared_ptr<lane>>::size_type LaneIndex = 0; LaneIndex < size; ++LaneIndex) {
+    for (std::vector<std::shared_ptr<Lane>>::size_type LaneIndex = 0; LaneIndex < size; ++LaneIndex) {
         // The number of successors indicate a road fork
-        std::vector<vehicularLanelet *> LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
+        std::vector<VehicularLanelet *> LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
         while (!LastInLane.empty() && !cycle) {
             // Go backwards through vector (so that no new element is asserted before copying the lanes
             // This makes the copying approach a lot easier
             for (int k = LastInLane.size() - 1; k >= 0; k--) // need signed int (before used size_t)
             {
                 // One successor (size() = 1) = continue through lanelets
-                // Multiple successors (size() > 1) = first successor is the current lane, the others build a new one
+                // Multiple successors (size() > 1) = first successor is the current Lane, the others build a new one
                 // the new lanes contain all the previous information (is copied)
                 if (k == 0) {
-                    // Check if the lanelet Id is already in the assembly (== cycle)
-                    // TODO: this gets rerun after every outer loop, should be run only once and cycle attr for lane
+                    // Check if the Lanelet Id is already in the assembly (== cycle)
+                    // TODO: this gets rerun after every outer loop, should be run only once and cycle attr for Lane
                     // should be saved
                     // FIXME: if LastInLane.at(1) would introduce a cycle, this would not be caught here?
                     // TODO: for DC, add method isLaneletAlready included
                     for (size_t i = 0; i < LaneList.at(LaneIndex)->getAssLanelets().size(); i++) {
                         if (LastInLane.at(k)->getId() == LaneList.at(LaneIndex)->getAssLanelets().at(i)->getId()) {
                             cycle = true;
-                            std::cout << "The cyclic adjacency of vehicularLanelet has been cut after one cycle!"
+                            std::cout << "The cyclic adjacency of VehicularLanelet has been cut after one cycle!"
                                       << std::endl;
                             break;
                         }
                     }
                     if (!cycle) {
                         LaneList.at(LaneIndex)->addAssemblingLanelet(LastInLane.at(k));
-                        // Move the vertice information to lane instance (note, that the first vertice should be and
-                        // is ignored (shares it with previous lanelet)
+                        // Move the vertice information to Lane instance (note, that the first vertice should be and
+                        // is ignored (shares it with previous Lanelet)
                         LaneList.at(LaneIndex)->addLeftBorderVertices(LastInLane.at(k)->getLeftBorderVerticesDirect());
                         LaneList.at(LaneIndex)->addRightBorderVertices(
                             LastInLane.at(k)->getRightBorderVerticesDirect());
@@ -126,14 +126,14 @@ void Scenario::createLanesFromLanelets() {
                     }
                 } else {
                     // Add the new lanes at the end of the list
-                    std::shared_ptr<lane> tempLaneObject = std::make_shared<lane>();
+                    std::shared_ptr<Lane> tempLaneObject = std::make_shared<Lane>();
                     tempLaneObject->copyLane(*(LaneList.at(LaneIndex).get()));
 
-                    // For the new lanes: Copy previous lane
-                    // Already add the specific successor and push back as new lane
+                    // For the new lanes: Copy previous Lane
+                    // Already add the specific successor and push back as new Lane
                     tempLaneObject->addAssemblingLanelet(LastInLane.at(k));
-                    // Move the vertice information to lane instance (note, that the first vertice should be and
-                    // is ignored (shares it with previous lanelet)
+                    // Move the vertice information to Lane instance (note, that the first vertice should be and
+                    // is ignored (shares it with previous Lanelet)
                     tempLaneObject->addLeftBorderVertices(LastInLane.at(k)->getLeftBorderVerticesDirect());
                     tempLaneObject->addRightBorderVertices(LastInLane.at(k)->getRightBorderVerticesDirect());
                     tempLaneObject->addCenterVertices(LastInLane.at(k)->getCenterVerticesDirect());
@@ -144,20 +144,21 @@ void Scenario::createLanesFromLanelets() {
 
                     // LaneList.emplace_back(std::move(tempLaneObject)); //push back fork
                     LaneList.insert(LaneList.begin() + LaneIndex + 1,
-                                    std::move(tempLaneObject)); // Insert after current lane
-                    ++size;                                     // Added new lane --> Outer loop is increased by one
+                                    std::move(tempLaneObject)); // Insert after current Lane
+                    ++size;                                     // Added new Lane --> Outer loop is increased by one
                 }
             }
             LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors(); // next successors
-            // if no successor --> finished lane (while loop condition met)
-            // if one or more successor --> continue lane
+            // if no successor --> finished Lane (while loop condition met)
+            // if one or more successor --> continue Lane
         }
         cycle = false;
-        // continue building of next lane
+        // continue building of next Lane
     }
 }
 
-std::shared_ptr<obstacle> Scenario::findObstacleById(const size_t &Id) {
+// TODO alredy exists in ObstacleOperations
+std::shared_ptr<Obstacle> Scenario::findObstacleById(const size_t &Id) {
     for (auto obstacle : Scenario::ObstacleList) {
         if (obstacle->getId() == Id) {
             return obstacle;
@@ -170,18 +171,18 @@ std::shared_ptr<obstacle> Scenario::findObstacleById(const size_t &Id) {
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /// \brief Get the stored list of lanes
 ///
-///  The receiver is not allowed to change the values from the different lane instances
+///  The receiver is not allowed to change the values from the different Lane instances
 ///  This function is solely used for testing inside unit tests and shouldn't be used otherwise
 ///
-std::vector<std::shared_ptr<lane>> Scenario::getLaneList() const {
-    // Later: std::vector<std::shared_ptr<const lane>> Scenario::getLaneList() const
+std::vector<std::shared_ptr<Lane>> Scenario::getLaneList() const {
+    // Later: std::vector<std::shared_ptr<const Lane>> Scenario::getLaneList() const
     // Ensure, that values of pointers cannot be changed by caller
-    // std::vector<std::shared_ptr<const lane>> returnLanes;
+    // std::vector<std::shared_ptr<const Lane>> returnLanes;
     // returnLanes.assign(Scenario::LaneList.begin(), Scenario::LaneList.end());
     // return returnLanes;
     // alternatively could also return a const reference to the member itself
 
-    // For now: unitTests change lane instances thus:
+    // For now: unitTests change Lane instances thus:
     return Scenario::LaneList;
 }
 
@@ -191,10 +192,10 @@ std::vector<std::shared_ptr<lane>> Scenario::getLaneList() const {
 ///  The lanelets without predecessors mark beginnings of lanes.
 ///  This lanelets are thus the starting point for the building of the lanes.
 ///
-std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
-    std::vector<vehicularLanelet *> noPredLanelets;
+std::vector<VehicularLanelet *> Scenario::findLaneStarts() const {
+    std::vector<VehicularLanelet *> noPredLanelets;
     for (size_t i = 0; i < VehLaneletList.size(); i++) {
-        if (VehLaneletList.at(i)->getPredecessors().empty()) // lanelet has no predecessor
+        if (VehLaneletList.at(i)->getPredecessors().empty()) // Lanelet has no predecessor
         {
             noPredLanelets.emplace_back(VehLaneletList.at(i).get());
         }
@@ -203,21 +204,21 @@ std::vector<vehicularLanelet *> Scenario::findLaneStarts() const {
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief Create phantom obstacles at the edges of the field of view of the ego vehicle
+/// \brief Create phantom obstacles at the edges of the field of view of the ego Vehicle
 ///
-///     Phantom obstacles are created at all edges of the polygon Scenario::FieldOfView that intersect with the lanelet
+///     Phantom obstacles are created at all edges of the polygon Scenario::FieldOfView that intersect with the Lanelet
 ///     network.
 ///
 ///  \note This function has been copied from obstacle_operations.cpp and requires review! This function is still in
 ///  development.
-std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehicularLanelet *> &lanelets,
+std::vector<Obstacle *> Scenario::createPhantomObstacles(const std::vector<VehicularLanelet *> &lanelets,
                                                          const vertice pos, const double orientation,
                                                          polygon_type *egoM1) {
-    std::vector<obstacle *> phantomObstacles; // return object
+    std::vector<Obstacle *> phantomObstacles; // return object
     timeStruct timeHorizon = {0.0, 0.1, 1.0};
 
     /*
-    // create FieldOfView as a polygon around the current state of the ego vehicle
+    // create FieldOfView as a polygon around the current state of the ego Vehicle
     std::vector<vertice> field_of_view = {
         vertice{(double)-param->sensorRange_longitudinal, (double)param->sensorRange_lateral},
         vertice{(double)-param->sensorRange_longitudinal / 2, (double)param->sensorRange_lateral / 2},
@@ -241,7 +242,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
     }
     sensorLine.back() = point_type((*Scenario::FieldOfView)[0].x, (*Scenario::FieldOfView)[0].y);
 
-    // intersect sensor range with lanelet network
+    // intersect sensor range with Lanelet network
     std::vector<p_segment> phantomSegments;
 #pragma omp parallel for schedule(guided) private(i) reduction(merge_segments : phantomSegments)
     for (i = 0; i < lanelets.size(); i++) {
@@ -275,7 +276,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                     (phantomSegments[i].segment.second.y() + phantomSegments[i].segment.first.y()) / 2.0});
 
         if (M_PI - std::abs(std::abs((orientation - M_PI / 2.0) - laneletOrientation) - M_PI) < M_PI / 4.0) {
-            passengerCar *car = new passengerCar();
+            PassengerCar *car = new PassengerCar();
 
             vertice areaSegment;
             areaSegment.x = phantomSegments[i].segment.first.x() - phantomSegments[i].segment.second.x();
@@ -308,7 +309,7 @@ std::vector<obstacle *> Scenario::createPhantomObstacles(const std::vector<vehic
                 phantomObstacles.emplace_back(car);
             }
         } else {
-            obstacle *staticObj = new obstacle(true);
+            Obstacle *staticObj = new Obstacle(true);
 
             double length = 0.01;
             double width =
@@ -386,34 +387,34 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 
     // todo: Clarify what should be done where: Completeley rework given parameters + make more clear, when pointer
     // values are changed
-    // The given pointers should be const std::vector <const std::shared_ptr<const lane>> if they only read
+    // The given pointers should be const std::vector <const std::shared_ptr<const Lane>> if they only read
     // (Don't allow subfunctions to change values if not needed --> Use const): Part of level 2 architecture change
 
     // Todo: Remove conversion
-    std::vector<lane *> TempLanelist; // Temporary conversion solution (should later be fixed)
+    std::vector<Lane *> TempLanelist; // Temporary conversion solution (should later be fixed)
     for (auto &LanePtr : LaneList) {
         TempLanelist.push_back(
             LanePtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
 
-    std::vector<vehicularLanelet *> TempLaneletlist; // Temporary conversion solution (should later be fixed)
+    std::vector<VehicularLanelet *> TempLaneletlist; // Temporary conversion solution (should later be fixed)
     for (auto &LaneletPtr : VehLaneletList) {
         TempLaneletlist.push_back(
             LaneletPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
 
-    std::vector<obstacle *> TempObstacleList;
+    std::vector<Obstacle *> TempObstacleList;
     for (auto &ObstPtr : ObstacleList) {
         TempObstacleList.push_back(
             ObstPtr.get()); // Store raw pointers from share_ptrs (should only be a temporary solution)
     }
-    vehicle *egoVehicleObj = &(EgoCar->getVehicleObj());
+    Vehicle *egoVehicleObj = &(EgoCar->getVehicleObj());
 
     // add phantom obstacles to scenario
     if (Scenario::FieldOfView) {
-        mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego vehicle of the whole time horizon
+        mpolygon_t egoPolygonM1; // acceleration based occupancy of the ego Vehicle of the whole time horizon
         EgoCar->M1_fast(timeStruct{0.0, timeInterval.ending, timeInterval.ending}, &egoPolygonM1);
-        std::vector<obstacle *> phantomObstacles;
+        std::vector<Obstacle *> phantomObstacles;
         phantomObstacles = Scenario::createPhantomObstacles(TempLaneletlist,
                                                             vertice{egoVehicleObj->getXpos(), egoVehicleObj->getYpos()},
                                                             egoVehicleObj->getOrientation(), &egoPolygonM1[0]);
@@ -424,7 +425,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
         }
     }
 
-    // Update ego vehicle properties
+    // Update ego Vehicle properties
     egoVehicleObj->manageConstraints();
     egoVehicleObj->updateInLane(TempLanelist);
     // egoVehicleObj->updateInLanelets(TempLaneletlist);
@@ -440,7 +441,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     start = std::chrono::high_resolution_clock::now();
 
 // compute the occupancy for all obstacles in the map for the time interval
-// parallelize the prediction of each obstacle
+// parallelize the prediction of each Obstacle
 #pragma omp parallel for schedule(guided)
     for (size_t i = 0; i < ObstacleList.size(); i++) {
         ObstacleList[i]->updateInLane(TempLanelist); // Needed?
@@ -460,24 +461,24 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 }
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// \brief Updates properties of a Scenario according to UpdateParams map by calling obstacle::updateProperties()
+/// \brief Updates properties of a Scenario according to UpdateParams map by calling Obstacle::updateProperties()
 ///
 /// \param[in] UpdateParams Nested map with three levels: ObstacleType -> ObstacleId -> (ObstacleParameterName, Value)
 ///
-/// ObstacleType: any obstacle class (defined in src/world/obstacle)
-/// ObstacleId: (positive) ID of obstacle or 0 to update all obstacles (of given type)
-/// (ObstacleParameterName, Value): see obstacle::updateProperties() for supported properties
+/// ObstacleType: any Obstacle class (defined in src/world/Obstacle)
+/// ObstacleId: (positive) ID of Obstacle or 0 to update all obstacles (of given type)
+/// (ObstacleParameterName, Value): see Obstacle::updateProperties() for supported properties
 ///
 /// An example for the structure of the update map:
 ///
 ///     UpdateParams = {
-///         "vehicle": {
+///         "Vehicle": {
 ///             58: {
 ///                 "v_max": 100.0,
 ///                 "compute_occ_m3": False
 ///             }
 ///         },
-///         "pedestrian": {
+///         "Pedestrian": {
 ///             0: {
 ///                 "notOnRoad": False
 ///             }
@@ -486,46 +487,46 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 ///
 /// \returns Number that indicates if update was successful
 ///          0 = success
-///          1 = obstacle for given type and/or id not found
-///          2 = obstacle property not found
+///          1 = Obstacle for given type and/or id not found
+///          2 = Obstacle property not found
 ///          more return values to be defined
 uint8_t Scenario::updateProperties(
     const std::map<std::string, std::map<size_t, std::map<std::string, std::variant<bool, float>>>> &UpdateMap) {
     for (auto const &[ObstacleType, UpdateMapById] : UpdateMap) {
         for (auto const &[ObstacleId, UpdatePair] : UpdateMapById) {
             if (ObstacleType == "EgoVehicle") {
-                vehicle *vehicleObj = &(EgoCar->getVehicleObj());
+                Vehicle *vehicleObj = &(EgoCar->getVehicleObj());
                 uint8_t EgoVehicleUpdateResult = vehicleObj->updateProperties(UpdatePair);
                 if (EgoVehicleUpdateResult > 0) {
                     return EgoVehicleUpdateResult;
                 }
             } else if (ObstacleId > 0) {
-                std::shared_ptr<obstacle> Obstacle = Scenario::findObstacleById(ObstacleId);
-                if (!Obstacle || !isObstacleTypeOfClass(Obstacle, ObstacleType)) {
+                std::shared_ptr<Obstacle> obstacle = Scenario::findObstacleById(ObstacleId);
+                if (!obstacle || !isObstacleTypeOfClass(obstacle, ObstacleType)) {
                     std::cout << "Cannot update, since obstacle with ID " << std::to_string(ObstacleId)
                               << " and of type " << ObstacleType << " not found!" << std::endl;
                     return 1;
                 }
-                uint8_t ObstacleUpdateResult = Obstacle->updateProperties(UpdatePair);
+                uint8_t ObstacleUpdateResult = obstacle->updateProperties(UpdatePair);
                 if (ObstacleUpdateResult > 0) {
                     return ObstacleUpdateResult;
                 }
             } else if (ObstacleId == 0) { // change UpdatePair for all obstacles of ObstacleType
                 bool ObstacleTypeExists = false;
-                for (auto &Obstacle : Scenario::ObstacleList) {
-                    if (!isObstacleTypeOfClass(Obstacle, ObstacleType)) {
+                for (auto &obstacle : Scenario::ObstacleList) {
+                    if (!isObstacleTypeOfClass(obstacle, ObstacleType)) {
                         continue;
                     }
                     ObstacleTypeExists = true;
-                    uint8_t ObstacleUpdateResult = Obstacle->updateProperties(UpdatePair);
-                    // std::cout << "updated obstacle " << std::to_string(Obstacle->getId()) << " of type "
-                    //          << typeid(*Obstacle).name() << '\n'; // only for debugging
+                    uint8_t ObstacleUpdateResult = obstacle->updateProperties(UpdatePair);
+                    // std::cout << "updated obstacle " << std::to_string(obstacle->getId()) << " of type "
+                    //          << typeid(*obstacle).name() << '\n'; // only for debugging
                     if (ObstacleUpdateResult > 0) {
                         return ObstacleUpdateResult;
                     }
                 }
                 if (!ObstacleTypeExists) {
-                    std::cout << "Warning in Scenario::updateProperties: No obstacle of type " << ObstacleType
+                    std::cout << "Warning in Scenario::updateProperties: No Obstacle of type " << ObstacleType
                               << " found! All parameters for this type have been skipped." << std::endl;
                     // function does not return here to accept a general applicable UpdateMap
                 }
@@ -542,7 +543,7 @@ uint8_t Scenario::updateProperties(
 /// \brief Read out the occupancyMatrices from the different obstacles
 ///
 ///  Stores the occupancy predictions of all the obstacles inside a vector of tuples
-///  Tuple consists of obstacle Id and the prediction
+///  Tuple consists of Obstacle Id and the prediction
 ///
 /// \returns std::vector, that contains tuples of ObstacleIds and their occupancies as occTypes
 ///          (sorted by lanes and timesteps)
@@ -599,7 +600,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
     // write lanelets
     for (size_t i = 0; i < VehLaneletList.size(); i++) {
-        // add lanelet node with id
+        // add Lanelet node with id
         pugi::xml_node curLanelet = commonRoad.append_child("lanelet");
         curLanelet.append_attribute("id") = VehLaneletList[i]->getId();
 
@@ -637,14 +638,14 @@ void Scenario::writeToXML(const std::string &xmlFile) {
             successor.append_attribute("ref") = VehLaneletList[i]->getSuccessors()[j]->getId();
         }
 
-        // add adjacent left lanelet
+        // add adjacent left Lanelet
         if (VehLaneletList[i]->getAdjacentLeft().size() != 0) {
             pugi::xml_node adjacentLeft = curLanelet.append_child("adjacentLeft");
             adjacentLeft.append_attribute("drivingDir") = VehLaneletList[i]->getAdjacentLeftDir().c_str();
             adjacentLeft.append_attribute("ref") = VehLaneletList[i]->getAdjacentLeft()[0]->getId();
         }
 
-        // add adjacent right lanelet
+        // add adjacent right Lanelet
         if (VehLaneletList[i]->getAdjacentRight().size() != 0) {
             pugi::xml_node adjacentRight = curLanelet.append_child("adjacentRight");
             adjacentRight.append_attribute("drivingDir") = VehLaneletList[i]->getAdjacentRightDir().c_str();
@@ -658,11 +659,11 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
     // write dynamic obstacles (always write them, leave out occupancy if prediction is not done)
     for (size_t i = 0; i < ObstacleList.size(); i++) {
-        // add lanelet node with id
+        // add Lanelet node with id
         pugi::xml_node curObstacle = commonRoad.append_child("obstacle");
         curObstacle.append_attribute("id") = ObstacleList[i]->getId();
 
-        // Go through obstacle
+        // Go through Obstacle
         if (ObstacleList[i].get()->getIsStatic()) {
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("static");
@@ -694,7 +695,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
             pugi::xml_node role = curObstacle.append_child("role");
             role.append_child(pugi::node_pcdata).set_value("dynamic");
 
-            if (dynamic_cast<vehicle *>(ObstacleList[i].get())) {
+            if (dynamic_cast<Vehicle *>(ObstacleList[i].get())) {
                 pugi::xml_node type = curObstacle.append_child("type");
                 type.append_child(pugi::node_pcdata).set_value("car");
                 pugi::xml_node shape_obst = curObstacle.append_child("shape");
@@ -718,13 +719,13 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node velocity = initial_st.append_child("velocity");
                 pugi::xml_node exact2 = velocity.append_child("exact");
                 exact2.append_child(pugi::node_pcdata)
-                    .set_value(ToString(dynamic_cast<vehicle *>(ObstacleList[i].get())->getVelocity()).c_str());
+                    .set_value(ToString(dynamic_cast<Vehicle *>(ObstacleList[i].get())->getVelocity()).c_str());
                 pugi::xml_node time = initial_st.append_child("time");
                 pugi::xml_node exact3 = time.append_child("exact");
                 exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
-            } else if (dynamic_cast<pedestrian *>(ObstacleList[i].get())) {
+            } else if (dynamic_cast<Pedestrian *>(ObstacleList[i].get())) {
                 pugi::xml_node type = curObstacle.append_child("type");
-                type.append_child(pugi::node_pcdata).set_value("pedestrian");
+                type.append_child(pugi::node_pcdata).set_value("Pedestrian");
                 pugi::xml_node shape_obst = curObstacle.append_child("shape");
                 pugi::xml_node circle_sh = shape_obst.append_child("circle");
                 pugi::xml_node radius = circle_sh.append_child("radius");
@@ -743,7 +744,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
                 pugi::xml_node velocity = initial_st.append_child("velocity");
                 pugi::xml_node exact2 = velocity.append_child("exact");
                 exact2.append_child(pugi::node_pcdata)
-                    .set_value(ToString(dynamic_cast<pedestrian *>(ObstacleList[i].get())->getVelocity()).c_str());
+                    .set_value(ToString(dynamic_cast<Pedestrian *>(ObstacleList[i].get())->getVelocity()).c_str());
                 pugi::xml_node time = initial_st.append_child("time");
                 pugi::xml_node exact3 = time.append_child("exact");
                 exact3.append_child(pugi::node_pcdata).set_value(ToString(0).c_str());
@@ -784,9 +785,10 @@ void Scenario::writeToXML(const std::string &xmlFile) {
         }
     }
 
-    std::string output_name = "results/Output_";
-    std::string temp = xmlFile;
-    size_t found = temp.find_last_of("/");
+    // TODO existing files are not overwritten
+    std::string output_name = std::string(RESULTS) + "Output_";
+    const std::string& temp = xmlFile;
+    size_t found = temp.find_last_of('/');
     output_name += temp.substr(found + 1);
     output_name += ".xml";
 
@@ -820,14 +822,14 @@ void Scenario::writeToXML(const std::string &xmlFile) {
     //}
 
     if (!doc.save_file(output_name.c_str())) {
-        std::cout << "File couldn't be saved: Does the results directory exist?" << std::endl;
+        std::cout << "File couldn't be saved: Does the results directory exist?\n" << output_name.c_str() << std::endl;
     }
 }
 
 // Tests for const pointer to const value interaction
-// const std::shared_ptr<const lane> tester = LaneList[0]; //This does work
-// const std::shared_ptr<const lane> tester2 = tester;     //This does also work
-// std::shared_ptr<lane> tester3 = tester2;          //This obviously doesn't work
-// std::shared_ptr<const lane> tester3 = tester2;          //This works
+// const std::shared_ptr<const Lane> tester = LaneList[0]; //This does work
+// const std::shared_ptr<const Lane> tester2 = tester;     //This does also work
+// std::shared_ptr<Lane> tester3 = tester2;          //This obviously doesn't work
+// std::shared_ptr<const Lane> tester3 = tester2;          //This works
 // Note with C++11 the std::vector isn't allowed to hold const or references
 // Other note: std::vector<unique_ptr<const T>> vec; is allowed -->Usable for other containers

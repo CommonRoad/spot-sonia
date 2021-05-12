@@ -1,4 +1,4 @@
-FROM ubuntu:20.04
+FROM gcc:9
 
 ## the following two lines are required to make tzdata configuration non-interactive
 ENV TZ=Europe/Berlin

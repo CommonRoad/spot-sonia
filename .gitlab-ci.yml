@@ -15,7 +15,7 @@ build-standalone:
     - make spot_exec -j4
   artifacts:
     paths:
-      - interface/standalone/spot_exec
+      - build/interface/standalone/spot_exec
     expire_in: 20 minutes
 
 build-test:
@@ -27,7 +27,7 @@ build-test:
     - make spot_test -j4
   artifacts:
     paths:
-      - unitTests/spot_test
+      - build/unitTests/spot_test
     expire_in: 20 minutes
 
 build-run-coverage:
@@ -40,7 +40,7 @@ build-run-coverage:
     - if [ $exit_code -ne 0 ]; then echo "Previous command failed"; fi;
   artifacts:
     paths:
-      - spot_coverage
+      - build/spot_coverage
     expire_in: 20 minutes
 
 build-ros:
@@ -63,6 +63,7 @@ build-python:
   artifacts:
     paths:
       - spot.cpython*
+      - libspot_lib.so
     expire_in: 20 minutes
 
 test:

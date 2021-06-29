@@ -64,7 +64,6 @@ build-python:
   artifacts:
     paths:
       - spot.cpython*
-      - libspot_lib.so
     expire_in: 20 minutes
 
 test:

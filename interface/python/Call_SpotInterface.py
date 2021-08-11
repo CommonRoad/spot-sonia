@@ -25,7 +25,7 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 if consider_occlusion:
     from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
 
-import spot
+import commonroad_spot as pyspot
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -43,11 +43,11 @@ if consider_occlusion:
 
 # --------------------------- Call SPOT-Interface ----------------------------------- #
 if log_and_print_debbuging_information:
-    spot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
+    pyspot.setLoggingMode(1)  # default is false (unless compile configuration is DEBUG)
 
 spot_scenario_id = 1
-test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network, cr_scenario.dynamic_obstacles,
-                             [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
+test = pyspot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network, cr_scenario.dynamic_obstacles,
+                               [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
     quit()
@@ -72,15 +72,15 @@ if update_obstacle_parameters:
             }
         }
     }
-    test = spot.updateProperties(spot_scenario_id, update_dict)
+    test = pyspot.updateProperties(spot_scenario_id, update_dict)
     print('Update Properties finished with status:', test)
 
 # --------------------------- Occupancy calculation ----------------------------------- #
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,
       '] with step size of ', time_step_size)
 # py::list py_doOccupancyPrediction(py::int_ &ScenarioID, py::float_ &StartTime, py::float_ &TimeStep, py::float_ &EndTime, py::int_ &NumThreads)
-test = spot.doOccupancyPrediction(spot_scenario_id, float(start_time), float(time_step_size), float(end_time),
-                                  num_threads)
+test = pyspot.doOccupancyPrediction(spot_scenario_id, float(start_time), float(time_step_size), float(end_time),
+                                    num_threads)
 
 # copy prediction into dynamic obstacles of commonroad scenario
 print('Number of predicted obstacles:', len(test))
@@ -142,7 +142,7 @@ for cpp_obstacle in test:
 
 # --------------------------- write and display result ----------------------------------- #
 if write_output_to_xml:
-    test = spot.writeScenarioToXML(spot_scenario_id, scenario_name)
+    test = pyspot.writeScenarioToXML(spot_scenario_id, scenario_name)
     print('write Spot Scenario to XML finished with status:', test)
 
 plt.clf()
@@ -160,5 +160,5 @@ plt.gca().set_aspect('equal')
 plt.show()
 
 # --------------------------- remove cpp scenario ----------------------------------- #
-test = spot.removeScenario(spot_scenario_id)
+test = pyspot.removeScenario(spot_scenario_id)
 print('Remove Spot Scenario finished with status:', test)

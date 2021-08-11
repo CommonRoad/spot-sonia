@@ -1,5 +1,5 @@
 message("Using variant PYTHON")
-set(spot_python spot)
+set(spot_python commonroad_spot)
 
 # Pybind
 add_subdirectory(pybind11)

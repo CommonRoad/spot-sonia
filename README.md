@@ -81,7 +81,7 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
    - Test in python console:
 
-            >>> import commonroad_spot
+            >>> import spot
  
 7. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 

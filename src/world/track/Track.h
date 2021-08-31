@@ -8,6 +8,7 @@
 
 #include "../../auxiliaryDefs/Structs.h"
 #include <algorithm>
+#include <optional>
 
 const size_t PARTIALLY_CONTAINED = 1;
 const size_t COMPLETELY_CONTAINED = 2;

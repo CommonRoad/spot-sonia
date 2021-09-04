@@ -80,6 +80,33 @@ uint8_t EgoVehicle::updateProperty(const std::string &name, const std::variant<b
     return 0;
 }
 
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+/// \brief Update this EgoVehicle's properties according to an update map.
+///
+///     This will go through the keys in the given update map and update the corresponding Obstacle property
+///     with the corresponding update map value by calling updateProperty().
+///
+///     Each Obstacle subclass supports different properties:
+///         - EgoVehicle::updateProperty()
+///
+///     This function should probably not be overridden.
+///
+///     See Scenario::updateProperties() for more information.
+///
+/// \param[in] UpdateMap Map where keys denote a property to be updated and value the according values to set.
+/// \returns Number that indicates if run was successful
+///          0 = success
+///          2 = property not found
+uint8_t EgoVehicle::updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap) {
+    for (auto const &[key, val] : UpdateMap) {
+        uint8_t res = updateProperty(key, val);
+        if (res) {
+            return res;
+        }
+    }
+    return 0;
+}
+
 void EgoVehicle::calcTrajectory(timeStruct timeInterval) {
 
     size_t timeLength = round((timeInterval.ending - timeInterval.startingTime) / timeInterval.timeStep);

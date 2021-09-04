@@ -51,9 +51,11 @@ Vehicle &EgoVehicle::getVehicleObj() { return vehicleObj; }
 ///          2 = property not found
 uint8_t EgoVehicle::updateProperty(const std::string &name, const std::variant<bool, float> &value) {
 
+//    std::cout << "<EgoVehicle/updatePropery>\n";
+
     if (name == "length") {
         auto lengthNew = std::get<float>(value);
-        auto widthOld = vehicleObj.getGeoShape().getLength();
+        auto widthOld = vehicleObj.getGeoShape().getWidth();
 
         vehicleObj.getGeoShape().setLength(lengthNew);
         vehicleObj.getGeoShape().setWidth(widthOld);

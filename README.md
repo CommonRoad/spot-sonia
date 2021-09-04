@@ -21,6 +21,7 @@ The required dependencies for running spot are:
 
 * gcc >= 7.0.0
 * Boost >= 1.66.0
+* Cmake >= 3.16
 * CPython >= 3.6
 * Pybind11 >= 2.2
 
@@ -54,7 +55,7 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
         $ conda create -n commonroad-py37 python=3.7 pip
 
-3.  Activate your Conda environment:
+3. Activate your Conda environment:
 
         $ source activate commonroad-py37
 
@@ -71,8 +72,18 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
    - Debug configuration:
     
             $ python setup.py build_ext -i --debug 
+   
+6. Alternatively Compile and Install:
+    
+   - Installation:
+        
+            $ python setup.py install
 
-6. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
+   - Test in python console:
+
+            >>> import spot
+ 
+7. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 
 Optionally, if you require the handling of uncertain initial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py37/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
 

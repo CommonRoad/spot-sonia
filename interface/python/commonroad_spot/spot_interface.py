@@ -26,8 +26,8 @@ from commonroad.scenario.obstacle import Obstacle, StaticObstacle, DynamicObstac
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State
 
-from .configurations import SPOTConfiguration
-from .util import compute_field_of_view, \
+from commonroad_spot.configurations import SPOTConfiguration
+from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, \
     update_planning_problem, get_polygons_from_spot_lane_occupancy_vertices_list, get_unary_polygon, \
     SPOTException, parse_num_threads

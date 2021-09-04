@@ -1,6 +1,6 @@
 from typing import Dict
 
-from .util import parse_num_threads
+from commonroad_spot.util import parse_num_threads
 
 
 class OcclusionConfig:

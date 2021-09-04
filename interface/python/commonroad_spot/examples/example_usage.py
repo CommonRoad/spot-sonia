@@ -16,7 +16,7 @@ from commonroad_spot.spot_interface import SPOTInterface
 scenario_name = 'DEU_Ffb-2_2_T-1'
 # scenario_name = 'USA_US101-3_5_T-1'
 # scenario_name = 'RUS_Bicycle-4_1_T-1'
-scenario_path = '../../scenarios/'
+scenario_path = '../../../../unitTests/unittest_data/'
 
 from_time_step_shift_val = 15
 prediction_start_time_step = 0

@@ -1,5 +1,5 @@
 # ------------------------------- User settings ----------------------------------- #
-scenario_name = 'DEU_Muc-3_1_T-1'
+scenario_name = 'USA_US101-3_5_T-1'
 # TODO Path
 scenario_path = '../../unitTests/unittest_data/'  # or use path/to/commonroad_scenarios
 
@@ -55,25 +55,32 @@ if test:
 # --------------------------- Update obstacle params ----------------------------------- #
 if update_obstacle_parameters:
     # Play around a bit with these params and see what happens.. (see Scenario::updateProperties() for details)
-    update_dict = {
-        "vehicle": {
+    update_dict1 = {
+        "Vehicle": {
             0: {  # 0 means that all vehicles will be changed
                 "a_max": 6.0,
+                "v_max": 20.0,
                 "compute_occ_m1": True,
                 "compute_occ_m2": True,
-                "compute_occ_m3": True
+                "compute_occ_m3": True,
+                "onlyInLane": True
             }
         },
-        "egoVehicle": {
+    }
+    test = spot.updateProperties(spot_scenario_id, update_dict1)
+    print('Update Properties1 finished with status:', test)
+
+    update_dict2 = {
+        "EgoVehicle": {
             0: {  # ID is ignored for ego vehicle (which is created based on cr_planning problem)
                 "a_max": 1.0,
+                "width": 2.0,
                 "length": 5.0,
-                "width": 2.0
             }
         }
     }
-    test = spot.updateProperties(spot_scenario_id, update_dict)
-    print('Update Properties finished with status:', test)
+    test = spot.updateProperties(spot_scenario_id, update_dict2)
+    print('Update Properties2 finished with status:', test)
 
 # --------------------------- Occupancy calculation ----------------------------------- #
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,

@@ -9,8 +9,6 @@ import matplotlib as mpl
 from commonroad.common.validity import is_natural_number
 from commonroad.visualization.draw_dispatch_cr import draw_object
 
-from commonroad_spot.configurations import SPOTConfiguration
-
 try:
     mpl.use('Qt5Agg')
     import matplotlib.pyplot as plt
@@ -28,7 +26,8 @@ from commonroad.scenario.obstacle import Obstacle, StaticObstacle, DynamicObstac
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State
 
-from commonroad_spot.util import compute_field_of_view, \
+from .configurations import SPOTConfiguration
+from .util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, \
     update_planning_problem, get_polygons_from_spot_lane_occupancy_vertices_list, get_unary_polygon, \
     SPOTException, parse_num_threads

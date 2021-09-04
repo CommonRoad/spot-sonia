@@ -3,13 +3,13 @@ scenario_name = 'USA_US101-3_5_T-1'
 # TODO Path
 scenario_path = '../../unitTests/unittest_data/'  # or use path/to/commonroad_scenarios
 
-start_time = 0.0
 time_step_size = 0.1
-end_time = 15 * time_step_size + start_time
+start_time = 0 * time_step_size
+end_time = 8 * time_step_size + start_time
 num_threads = 4
 
 log_and_print_debbuging_information = False  # whether you want SPOT to print the debug logs
-update_obstacle_parameters = False  # whether you want to modify the default predition prameters
+update_obstacle_parameters = True  # whether you want to modify the default predition prameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results

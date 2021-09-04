@@ -46,6 +46,7 @@ class EgoVehicle {
      *
      */
     uint8_t updateProperty(const std::string &name, const std::variant<bool, float> &value);
+    uint8_t updateProperties(const std::map<std::string, std::variant<bool, float>> &UpdateMap);
 
     void M1_accelerationBasedOccupancy(timeStruct &timeInterval, mpolygon_t *occM1);
     void M1_fast(timeStruct timeInterval, mpolygon_t *occM1);

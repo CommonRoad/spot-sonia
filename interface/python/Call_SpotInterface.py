@@ -32,13 +32,13 @@ import matplotlib.pyplot as plt
 
 # ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
-cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
+cr_planning_problem = list(cr_planning_problem_set.planning_problem_dict.values())[0]
 
 # --------------------------- (Optionally) create field-of-view of the ego vehicle ----------------------------------- #
 field_of_view = np.empty([0, 2], float)
 if consider_occlusion:
     # sensor_area is (currently) circle with radius of sensor_range and discretization with num_measurement_points
-    field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem_set, sensor_range=75,
+    field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem, sensor_range=75,
                                           num_measurement_points=360)
 
 # --------------------------- Call SPOT-Interface ----------------------------------- #
@@ -47,7 +47,7 @@ if log_and_print_debbuging_information:
 
 spot_scenario_id = 1
 test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network, cr_scenario.dynamic_obstacles,
-                             [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
+                             [cr_planning_problem], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
     quit()
@@ -150,10 +150,10 @@ plt.cla()
 plt.close()
 fig, ax = plt.subplots(1)
 draw_object(cr_scenario)
-draw_object(cr_planning_problem_set)
+draw_object(cr_planning_problem)
 if consider_occlusion:
     x, y = field_of_view.T
-    plt.plot(x, y, 'r')
+    plt.plot(x, y, 'r', zorder=40)
 ax.autoscale_view()
 # plt.axis('off')
 plt.gca().set_aspect('equal')

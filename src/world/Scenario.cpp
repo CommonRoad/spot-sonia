@@ -89,7 +89,8 @@ void Scenario::createLanesFromLanelets() {
     for (std::vector<std::shared_ptr<Lane>>::size_type LaneIndex = 0; LaneIndex < size; ++LaneIndex) {
         // The number of successors indicate a road fork
         std::vector<VehicularLanelet *> LastInLane = LaneList.at(LaneIndex)->getAssLanelets().back()->getSuccessors();
-        while (!LastInLane.empty() && !cycle) {
+        int cycle_cnt = 0;
+        while (!LastInLane.empty() && !cycle && cycle_cnt < 10000) {
             // Go backwards through vector (so that no new element is asserted before copying the lanes
             // This makes the copying approach a lot easier
             for (int k = LastInLane.size() - 1; k >= 0; k--) // need signed int (before used size_t)
@@ -106,8 +107,9 @@ void Scenario::createLanesFromLanelets() {
                     for (size_t i = 0; i < LaneList.at(LaneIndex)->getAssLanelets().size(); i++) {
                         if (LastInLane.at(k)->getId() == LaneList.at(LaneIndex)->getAssLanelets().at(i)->getId()) {
                             cycle = true;
-                            std::cout << "The cyclic adjacency of VehicularLanelet has been cut after one cycle!"
-                                      << std::endl;
+                            //                            std::cout << "The cyclic adjacency of VehicularLanelet has
+                            //                            been cut after one cycle!"
+                            //                                      << std::endl;
                             break;
                         }
                     }
@@ -123,6 +125,8 @@ void Scenario::createLanesFromLanelets() {
                         std::vector<double> speedlim(LastInLane.at(k)->getLeftBorderVertices().size() - 1,
                                                      LastInLane.at(k)->getSpeedLimit());
                         LaneList.at(LaneIndex)->addSpeedLimit(std::move(speedlim));
+                    } else {
+                        ++cycle_cnt;
                     }
                 } else {
                     // Add the new lanes at the end of the list
@@ -154,6 +158,11 @@ void Scenario::createLanesFromLanelets() {
         }
         cycle = false;
         // continue building of next Lane
+        if (size > 10000) {
+            throw std::runtime_error(std::string(
+                "Probably Infinite Loop because of the cyclic adjacency of VehicularLanelet, solution has not been "
+                "implemented yet."));
+        }
     }
 }
 
@@ -787,7 +796,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
     // TODO existing files are not overwritten
     std::string output_name = std::string(RESULTS) + "Output_";
-    const std::string& temp = xmlFile;
+    const std::string &temp = xmlFile;
     size_t found = temp.find_last_of('/');
     output_name += temp.substr(found + 1);
     output_name += ".xml";

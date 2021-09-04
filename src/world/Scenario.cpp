@@ -495,8 +495,9 @@ uint8_t Scenario::updateProperties(
     for (auto const &[ObstacleType, UpdateMapById] : UpdateMap) {
         for (auto const &[ObstacleId, UpdatePair] : UpdateMapById) {
             if (ObstacleType == "EgoVehicle") {
-                Vehicle *vehicleObj = &(EgoCar->getVehicleObj());
-                uint8_t EgoVehicleUpdateResult = vehicleObj->updateProperties(UpdatePair);
+//                std::cout << "updating EgoVehicle properties\n";
+//                Vehicle *vehicleObj = &(EgoCar->getVehicleObj());
+                uint8_t EgoVehicleUpdateResult = EgoCar->updateProperties(UpdatePair);
                 if (EgoVehicleUpdateResult > 0) {
                     return EgoVehicleUpdateResult;
                 }

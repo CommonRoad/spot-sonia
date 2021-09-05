@@ -7,13 +7,14 @@ import sys
 import platform
 import subprocess
 
-from setuptools import setup, Extension
+from setuptools import setup, Extension, find_packages
 from setuptools.command.build_ext import build_ext
 from distutils.version import LooseVersion
 
 import os
 
 __version__ = '0.0.1'
+
 
 # check compiler version
 def check_compiler_version(compiler):
@@ -25,7 +26,6 @@ def check_compiler_version(compiler):
 
 check_compiler_version("gcc")
 check_compiler_version("g++")
-
 
 # add environment args
 os.environ['CFLAGS'] = '-fopenmp -O3'
@@ -99,10 +99,18 @@ setup(
     version='0.0.1',
     author='Sebastian Kaster',
     author_email='sebastiankaster@googlemail.com',
-    description='Using pybind11 to expose SPOT to python',
+    description='Using pybind11 and commonroad_spot module to expose SPOT to python',
     long_description='',
     ext_modules=[CMakeExtension('spot_pybind11')],
     cmdclass=dict(build_ext=CMakeBuild),
+    packages=find_packages('interface/python'),
+    package_dir={"commonroad_spot": "interface/python/commonroad_spot"},
+    # package_data={'commonroad_spot': ['spot.cpython-37m-x86_64-linux-gnu.so']},
+    include_package_data=True,
+    install_requires=[
+        'numpy',
+        # TODO add more
+    ],
     classifiers=[
         "Programming Language :: C++",
         "Programming Language :: Python :: 3.7",

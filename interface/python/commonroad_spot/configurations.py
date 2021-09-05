@@ -23,6 +23,8 @@ class SPOTConfiguration:
         self.compute_assumption_m1 = dict_relevant['compute_assumption_m1']
         self.compute_assumption_m2 = dict_relevant['compute_assumption_m2']
         self.compute_assumption_m3 = dict_relevant['compute_assumption_m3']
+        self.compute_only_in_lane = dict_relevant['only_in_lane']
+
         self.num_threads = parse_num_threads(dict_relevant['num_threads'])
 
         self.consider_occlusion = dict_relevant['consider_occlusion']
@@ -41,9 +43,11 @@ class SPOTConfiguration:
 
                 'iss_horizon': 1,
                 'time_steps_computation_extra': 9,
+                
                 'compute_assumption_m1': True,
                 'compute_assumption_m2': True,
                 'compute_assumption_m3': True,
+                'only_in_lane': True,
 
                 'num_threads': 8,
 

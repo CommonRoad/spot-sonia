@@ -95,7 +95,7 @@ class CMakeBuild(build_ext):
 
 
 setup(
-    name='spot_pybind11',
+    name='commonroad-spot',
     version='0.0.1',
     author='Sebastian Kaster',
     author_email='sebastiankaster@googlemail.com',
@@ -103,5 +103,11 @@ setup(
     long_description='',
     ext_modules=[CMakeExtension('spot_pybind11')],
     cmdclass=dict(build_ext=CMakeBuild),
+    classifiers=[
+        "Programming Language :: C++",
+        "Programming Language :: Python :: 3.7",
+        "Operating System :: POSIX :: Linux",
+        "Operating System :: MacOS",
+    ],
     zip_safe=False,
 )

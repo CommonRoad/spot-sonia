@@ -207,14 +207,15 @@ class SPOTInterface:
                           prediction_result_by_obstacle_dict.items()}
         vel_interval_dict = {veh_id: pred_dict['velocity_interval_dict'] for veh_id, pred_dict in
                              prediction_result_by_obstacle_dict.items()}
-        poly_list_dict = {veh_id: pred_dict['poly_list'] for veh_id, pred_dict in
-                          prediction_result_by_obstacle_dict.items()}
+        occ_poly_list_dict = {veh_id: pred_dict['poly_list'] for veh_id, pred_dict in
+                              prediction_result_by_obstacle_dict.items()}
 
-        return prediction_result_by_obstacle_dict, scenario_time_step, occupancy_dict, vel_interval_dict, poly_list_dict
+        return prediction_result_by_obstacle_dict, scenario_time_step, occupancy_dict, vel_interval_dict, occ_poly_list_dict
 
     # ================ other helper methods ================ #
     @profile
     def process_results(self, scenario_time_step, prediction_start_time_step, res):
+
         prediction_result_by_obstacle_dict = {}
 
         # draw_object(self._scenario, draw_params={'lanelet': {'show_label': True,
@@ -235,12 +236,9 @@ class SPOTInterface:
             prediction_result_by_obstacle_dict[obstacle_id] = {"occupancy_dict": {},
                                                                "velocity_interval_dict": {},
                                                                "poly_list": {}}
-            occupancy_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id][
-                "occupancy_dict"]
-            velocity_interval_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id][
-                "velocity_interval_dict"]
-            poly_list_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id][
-                "poly_list"]
+            occupancy_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["occupancy_dict"]
+            velocity_interval_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["velocity_interval_dict"]
+            poly_list_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["poly_list"]
 
             for time_step_inc, (velocity_interval_lists, occupancy_vertices_list) in enumerate(
                     list_occ_polygons_and_vel_intervals):
@@ -285,8 +283,7 @@ class SPOTInterface:
                           f"time step: {curr_pred_time_step}")
 
         self._last_occ_pred_result_by_obstacles_dict = prediction_result_by_obstacle_dict
-        self._occ_pred_result_by_scenario_time_step_dict[
-            scenario_time_step] = prediction_result_by_obstacle_dict
+        self._occ_pred_result_by_scenario_time_step_dict[scenario_time_step] = prediction_result_by_obstacle_dict
 
         return prediction_result_by_obstacle_dict
 

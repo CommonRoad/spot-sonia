@@ -93,7 +93,7 @@ def main():
     spot_interface.set_logging_mode(log_and_print_debbuging_information)
 
     # --------------------------- Predict Occupancies --------------------------- #
-    prediction_dict, scenario_time_step, occupancy_dict, vel_interval_dict, poly_list_dict = \
+    prediction_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict = \
         spot_interface.do_occupancy_prediction(
             scenario_time_step=from_time_step_shift_val,
             prediction_start_time_step=prediction_start_time_step,

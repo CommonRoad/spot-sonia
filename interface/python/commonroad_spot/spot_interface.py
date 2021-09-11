@@ -158,7 +158,7 @@ class SPOTInterface:
                                 prediction_horizon: int = 8,
                                 num_threads: int = 4,
                                 ego_state_in_scenario_time_step: Union[None, State] = None,
-                                update_dict: Union[None, dict] = None) -> Tuple[dict, int, dict, dict, dict]:
+                                update_dict: Union[None, dict] = None) -> Tuple[dict, int, dict, dict]:
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -203,14 +203,14 @@ class SPOTInterface:
         # ================ process result ================ #
         prediction_result_by_obstacle_dict = self.process_results(scenario_time_step, prediction_start_time_step, res)
 
-        occupancy_dict = {veh_id: pred_dict['occupancy_dict'] for veh_id, pred_dict in
-                          prediction_result_by_obstacle_dict.items()}
+        # occupancy_dict = {veh_id: pred_dict['occupancy_dict'] for veh_id, pred_dict in
+        #                   prediction_result_by_obstacle_dict.items()}
         vel_interval_dict = {veh_id: pred_dict['velocity_interval_dict'] for veh_id, pred_dict in
                              prediction_result_by_obstacle_dict.items()}
-        occ_poly_list_dict = {veh_id: pred_dict['poly_list'] for veh_id, pred_dict in
+        occ_poly_list_dict = {veh_id: pred_dict['occ_poly_list'] for veh_id, pred_dict in
                               prediction_result_by_obstacle_dict.items()}
 
-        return prediction_result_by_obstacle_dict, scenario_time_step, occupancy_dict, vel_interval_dict, occ_poly_list_dict
+        return prediction_result_by_obstacle_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict
 
     # ================ other helper methods ================ #
     @profile
@@ -233,12 +233,15 @@ class SPOTInterface:
         for obstacle_id, list_occ_polygons_and_vel_intervals in res:
             # struct_obstacle[0] := obstacle ID
             # struct_obstacle[1] := list of vertices of occupancy polygon
-            prediction_result_by_obstacle_dict[obstacle_id] = {"occupancy_dict": {},
-                                                               "velocity_interval_dict": {},
-                                                               "poly_list": {}}
-            occupancy_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["occupancy_dict"]
-            velocity_interval_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["velocity_interval_dict"]
-            poly_list_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["poly_list"]
+            prediction_result_by_obstacle_dict[obstacle_id] = {
+                # "occupancy_dict": {},
+                "velocity_interval_dict": {},
+                "occ_poly_list": {},
+            }
+            # occupancy_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["occupancy_dict"]
+            velocity_interval_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id][
+                "velocity_interval_dict"]
+            poly_list_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["occ_poly_list"]
 
             for time_step_inc, (velocity_interval_lists, occupancy_vertices_list) in enumerate(
                     list_occ_polygons_and_vel_intervals):
@@ -254,27 +257,27 @@ class SPOTInterface:
                 if len(occupancy_vertices_list) > 0:
                     poly_list = get_polygons_from_spot_lane_occupancy_vertices_list(occupancy_vertices_list)
 
+                    poly_list_dict_for_obstacle[curr_pred_time_step] = poly_list
+
                     # for poly in poly_list:
                     #     polly = np.array(poly.exterior.xy)
                     #     draw_object(crgs.Polygon(polly.T))
 
-                    # TODO do union operation in postprocessing
-                    # set increment to 1[cm]
-                    unary_polygon, iterations = get_unary_polygon(poly_list, increment=1e-2)
-
-                    if self.spot_config.debug_mode:
-                        _fn = self.do_occupancy_prediction.__name__
-                        print(f"<{self._cn}/{_fn}> timestep: {curr_pred_time_step}, "
-                              f"unary polygon_iterations {iterations}")
-
-                    # CommonRoad Polygon can only be constructed from the boundary vertices
-                    exterior_vertices = np.array(unary_polygon.exterior.xy)
-                    unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
-
-                    occupancy_dict_for_obstacle[curr_pred_time_step] = Occupancy(curr_pred_time_step,
-                                                                                 unary_cr_polygon)
-                    poly_list_dict_for_obstacle[curr_pred_time_step] = poly_list
-
+                    # # TODO do union operation in postprocessing
+                    # # set increment to 1[cm]
+                    # unary_polygon, iterations = get_unary_polygon(poly_list, increment=1e-2)
+                    #
+                    # if self.spot_config.debug_mode:
+                    #     _fn = self.do_occupancy_prediction.__name__
+                    #     print(f"<{self._cn}/{_fn}> timestep: {curr_pred_time_step}, "
+                    #           f"unary polygon_iterations {iterations}")
+                    #
+                    # # CommonRoad Polygon can only be constructed from the boundary vertices
+                    # exterior_vertices = np.array(unary_polygon.exterior.xy)
+                    # unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
+                    #
+                    # occupancy_dict_for_obstacle[curr_pred_time_step] = Occupancy(curr_pred_time_step,
+                    #                                                              unary_cr_polygon)
                     # draw_object(occupancy_dict_for_obstacle[curr_pred_time_step])
                     # plt.show(block=False)
                 elif self.spot_config.debug_mode:
@@ -309,10 +312,36 @@ class SPOTInterface:
                               if obs.obstacle_id in prediction_result_by_obstacle_dict.keys()}
 
         for obstacle_id, occ_and_vel_int_dict in prediction_result_by_obstacle_dict.items():
-            initial_time_step = min(occ_and_vel_int_dict["occupancy_dict"].keys())
+
+            initial_time_step = min(occ_and_vel_int_dict["occ_poly_list"].keys())
+
+            def create_occupancy_from_occ_poly_list_dict(occ_poly_list_dict, increment=1e-4):
+                occ_dict = {}
+
+                for time_step, poly_list in occ_poly_list_dict.items():
+                    # set increment to 1[cm]
+                    unary_polygon, iterations = get_unary_polygon(poly_list, increment=increment)
+
+                    if self.spot_config.debug_mode:
+                        _fn = self.do_occupancy_prediction.__name__
+                        print(f"<{self._cn}/{_fn}> timestep: {time_step}, "
+                              f"unary polygon_iterations {iterations}")
+
+                    # CommonRoad Polygon can only be constructed from the boundary vertices
+                    exterior_vertices = np.array(unary_polygon.exterior.xy)
+                    unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
+
+                    occ_dict[time_step] = Occupancy(time_step, unary_cr_polygon)
+                    draw_object(occ_dict[time_step])
+                    plt.show(block=False)
+
+                return occ_dict
+
+            prediction_result_by_obstacle_dict[obstacle_id]["occupancy_dict"] \
+                = create_occupancy_from_occ_poly_list_dict(occ_and_vel_int_dict["occ_poly_list"])
+
             set_based_prediction = SetBasedPrediction(initial_time_step,
-                                                      list(occ_and_vel_int_dict[
-                                                               "occupancy_dict"].values()))
+                                                      list(occ_and_vel_int_dict["occupancy_dict"].values()))
             try:
                 sbp_obstacles_dict[obstacle_id].prediction = set_based_prediction
             except KeyError:

@@ -106,7 +106,7 @@ def main():
               f" {scenario_time_step}:\n{prediction_dict}")
 
     # --------------------------- Postprocess Results --------------------------- #
-    set_based_prediction_dict = spot_interface.postprocess_results(scenario_time_step, prediction_dict)
+    set_based_prediction_dict = spot_interface.postprocess_results(scenario_time_step, prediction_dict, increment=1e-2)
     if print_results:
         print(f"Set-Based-Prediction result for scenario time step"
               f" {scenario_time_step}:\n{set_based_prediction_dict}")

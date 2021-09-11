@@ -290,8 +290,32 @@ class SPOTInterface:
 
         return prediction_result_by_obstacle_dict
 
+    def create_occupancy_from_occ_poly_list_dict(self, occ_poly_list_dict, increment=1e-4):
+        occ_dict = {}
+
+        for time_step, poly_list in occ_poly_list_dict.items():
+            # set increment to 1[cm]
+            unary_polygon, iterations = get_unary_polygon(poly_list, increment=increment)
+
+            if self.spot_config.debug_mode:
+                _fn = self.do_occupancy_prediction.__name__
+                print(f"<{self._cn}/{_fn}> timestep: {time_step}, "
+                      f"unary polygon_iterations {iterations}")
+
+            # CommonRoad Polygon can only be constructed from the boundary vertices
+            exterior_vertices = np.array(unary_polygon.exterior.xy)
+            unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
+
+            occ_dict[time_step] = Occupancy(time_step, unary_cr_polygon)
+            draw_object(occ_dict[time_step])
+            plt.show(block=False)
+
+        return occ_dict
+
     def postprocess_results(self, scenario_time_step: int,
-                            prediction_result_by_obstacle_dict: Union[dict, None] = None) -> dict:
+                            prediction_result_by_obstacle_dict: Union[dict, None] = None,
+                            increment=1e-4) -> dict:
+
         assert isinstance(scenario_time_step, int) and scenario_time_step >= 0
 
         if prediction_result_by_obstacle_dict is None:
@@ -313,33 +337,12 @@ class SPOTInterface:
 
         for obstacle_id, occ_and_vel_int_dict in prediction_result_by_obstacle_dict.items():
 
-            initial_time_step = min(occ_and_vel_int_dict["occ_poly_list"].keys())
-
-            def create_occupancy_from_occ_poly_list_dict(occ_poly_list_dict, increment=1e-4):
-                occ_dict = {}
-
-                for time_step, poly_list in occ_poly_list_dict.items():
-                    # set increment to 1[cm]
-                    unary_polygon, iterations = get_unary_polygon(poly_list, increment=increment)
-
-                    if self.spot_config.debug_mode:
-                        _fn = self.do_occupancy_prediction.__name__
-                        print(f"<{self._cn}/{_fn}> timestep: {time_step}, "
-                              f"unary polygon_iterations {iterations}")
-
-                    # CommonRoad Polygon can only be constructed from the boundary vertices
-                    exterior_vertices = np.array(unary_polygon.exterior.xy)
-                    unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
-
-                    occ_dict[time_step] = Occupancy(time_step, unary_cr_polygon)
-                    draw_object(occ_dict[time_step])
-                    plt.show(block=False)
-
-                return occ_dict
+            occ_poly_list_dict = occ_and_vel_int_dict["occ_poly_list"]
 
             prediction_result_by_obstacle_dict[obstacle_id]["occupancy_dict"] \
-                = create_occupancy_from_occ_poly_list_dict(occ_and_vel_int_dict["occ_poly_list"])
+                = self.create_occupancy_from_occ_poly_list_dict(occ_poly_list_dict, increment=increment)
 
+            initial_time_step = min(occ_poly_list_dict.keys())
             set_based_prediction = SetBasedPrediction(initial_time_step,
                                                       list(occ_and_vel_int_dict["occupancy_dict"].values()))
             try:

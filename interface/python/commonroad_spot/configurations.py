@@ -29,10 +29,13 @@ class SPOTConfiguration:
 
         self.consider_occlusion = dict_relevant['consider_occlusion']
         self.occlusion_config = OcclusionConfig(self.consider_occlusion, dict_relevant['occlusion_settings'])
-        self.debug_mode = dict_relevant['print_operation_status']
 
-        self.print_predicted_velocity_intervals = dict_relevant['print_predicted_velocity_intervals']
         self.update_obstacle_parameters = dict_relevant["update_obstacle_parameters"]
+
+        self.debug_mode = dict_relevant['debug_mode']
+
+        self.print_operation_status = dict_relevant['print_operation_status']
+        self.print_predicted_velocity_intervals = dict_relevant['print_predicted_velocity_intervals']
 
     @staticmethod
     def create_default_config_dict() -> dict:

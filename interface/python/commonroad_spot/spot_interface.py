@@ -307,8 +307,8 @@ class SPOTInterface:
             unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
 
             occ_dict[time_step] = Occupancy(time_step, unary_cr_polygon)
-            draw_object(occ_dict[time_step])
-            plt.show(block=False)
+            # draw_object(occ_dict[time_step])
+            # plt.show(block=False)
 
         return occ_dict
 

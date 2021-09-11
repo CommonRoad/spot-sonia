@@ -158,7 +158,7 @@ class SPOTInterface:
                                 prediction_horizon: int = 8,
                                 num_threads: int = 4,
                                 ego_state_in_scenario_time_step: Union[None, State] = None,
-                                update_dict: Union[None, dict] = None) -> Tuple[dict, int, dict, dict]:
+                                update_dict: Union[None, dict] = None) -> Tuple[dict, int, dict, dict, dict]:
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -271,10 +271,12 @@ class SPOTInterface:
                           prediction_result_by_obstacle_dict.items()}
         vel_interval_dict = {veh_id: pred_dict['velocity_interval_dict'] for veh_id, pred_dict in
                              prediction_result_by_obstacle_dict.items()}
+        poly_list_dict = {veh_id: pred_dict['poly_list'] for veh_id, pred_dict in
+                          prediction_result_by_obstacle_dict.items()}
 
-        return prediction_result_by_obstacle_dict, scenario_time_step, occupancy_dict, vel_interval_dict
-        # ================ other helper methods ================ #
+        return prediction_result_by_obstacle_dict, scenario_time_step, occupancy_dict, vel_interval_dict, poly_list_dict
 
+    # ================ other helper methods ================ #
     def postprocess_results(self, scenario_time_step: int,
                             prediction_result_by_obstacle_dict: Union[dict, None] = None) -> dict:
         assert isinstance(scenario_time_step, int) and scenario_time_step >= 0

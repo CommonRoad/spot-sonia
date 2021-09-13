@@ -144,7 +144,9 @@ class SPOTInterface:
                                                                 ego_state_in_scenario_time_step)
 
         if self.spot_config.consider_occlusion:
-            modified_field_of_view = compute_field_of_view(modified_scenario, modified_planning_problem)
+            modified_field_of_view = compute_field_of_view(modified_scenario, modified_planning_problem,
+                                                           self.spot_config.occlusion_config.sensor_range,
+                                                           self.spot_config.occlusion_config.num_measurement_points)
         else:
             modified_field_of_view = None
 

@@ -43,7 +43,7 @@ def parse_num_threads(num_threads: int = 1) -> int:
 
 def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: State, time_step: int = 0,
                                                 sensor_range: float = 50,
-                                                num_measurement_points: int = 360) -> np.ndarray:
+                                                num_measurement_points: int = 360, do_plot: bool = False) -> np.ndarray:
     """
     Create sensor_area as circle with radius of sensor_range and discretization with
     num_measurement_points
@@ -55,6 +55,7 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
     time_step
     sensor_range
     num_measurement_points
+    do_plot
 
     Returns
     -------
@@ -74,13 +75,16 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
         sensor_area[i][1] = sensor_range * np.cos(i * central_angle + ego_state.orientation) + \
                             ego_state.position[1]
 
-    # x, y = sensor_area.T  # only for plotting
-    # plt.plot(x, y, 'b')
-
     # create collision_checker from obstacles in scenario
     collision_checker = create_collision_checker(scenario)
-    draw_object_cc(collision_checker.time_slice(time_step))
-    draw_object(ego_state)
+
+    if do_plot:
+        from matplotlib import do_plot as plt
+        x, y = sensor_area.T  # only for plotting
+        plt.plot(x, y, 'b')
+
+        draw_object_cc(collision_checker.time_slice(time_step))
+        draw_object(ego_state)
 
     # compute area that can be observed from the ego vehicle,
     #   i.e. where the sensor points are not blocked by obstacles
@@ -112,11 +116,12 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
             field_of_view[i][0] = sensor_area[i][0]
             field_of_view[i][1] = sensor_area[i][1]
 
-    # x, y = field_of_view.T  # only for plotting
-    # plt.plot(x, y, 'r')
-    # plt.autoscale()
-    # plt.axis('equal')
-    # plt.show()
+    if do_plot:
+        x, y = field_of_view.T  # only for plotting
+        plt.plot(x, y, 'r')
+        plt.autoscale()
+        plt.axis('equal')
+        plt.show(block=False)
 
     return field_of_view
 

@@ -4,6 +4,8 @@ import copy
 import warnings
 import psutil
 
+import copy
+
 import shapely.geometry as sgeom
 from commonroad.prediction.prediction import TrajectoryPrediction, Prediction, SetBasedPrediction, \
     Occupancy
@@ -19,6 +21,7 @@ from commonroad.visualization.draw_dispatch_cr import draw_object
 from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import \
     create_collision_checker
 from commonroad_dc.collision.visualization.draw_dispatch import draw_object as draw_object_cc
+from line_profiler_pycharm import profile
 from shapely.ops import unary_union
 
 
@@ -41,6 +44,7 @@ def parse_num_threads(num_threads: int = 1) -> int:
     return num_threads
 
 
+@profile
 def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: State, time_step: int = 0,
                                                 sensor_range: float = 50,
                                                 num_measurement_points: int = 360, do_plot: bool = False) -> np.ndarray:
@@ -136,6 +140,7 @@ def compute_field_of_view(scenario: Scenario, planning_problem: PlanningProblem,
                                                        num_measurement_points=num_measurement_points)
 
 
+@profile
 def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_step):
     j = 1  # iterator over struct_polygon_at_time_step
     b = 0  # index to select struct_polygon_at_time_step that are the start of a new polygon
@@ -180,6 +185,7 @@ def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-5) -
     return unary_polygon, iteration_counter
 
 
+@profile
 def occupancy_set_time_step_shift_to_zero(occ_set: List[Occupancy],
                                           from_time_step: int,
                                           time_delta: int):
@@ -199,6 +205,7 @@ def occupancy_set_time_step_shift_to_zero(occ_set: List[Occupancy],
         del occ_set[del_idx]
 
 
+@profile
 def trajectory_prediction_time_step_shift_to_zero(trajectory_prediction: TrajectoryPrediction,
                                                   from_time_step: int,
                                                   time_delta: int):
@@ -236,6 +243,7 @@ def trajectory_prediction_time_step_shift_to_zero(trajectory_prediction: Traject
     pred.final_time_step = max(pred.final_time_step - time_delta, 0)
 
 
+@profile
 def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedPrediction,
                                                  from_time_step: int,
                                                  time_delta: int):
@@ -259,6 +267,7 @@ def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedP
     pred.initial_time_step = pred.initial_time_step - time_delta
 
 
+@profile
 def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) -> Scenario:
     """
     The function shifts the scenario's to_
@@ -285,6 +294,12 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
         'a positive integer (greater than 0)!'
 
     modified_scenario = copy.deepcopy(scenario)
+
+    new_scenario = Scenario(scenario.dt,scenario.scenario_id,scenario.author,scenario.tags,
+                            scenario.affiliation,scenario.source,
+                            scenario.location,scenario.benchmark_id)
+    new_scenario.add_objects(copy.copy(scenario.obstacles))
+    new_scenario.add_objects(copy.deepcopy(scenario.lanelet_network))
 
     converted_obs = []
 

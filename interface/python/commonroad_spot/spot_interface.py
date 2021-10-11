@@ -8,6 +8,7 @@ import numpy as np
 import matplotlib as mpl
 from commonroad.common.validity import is_natural_number
 from commonroad.visualization.draw_dispatch_cr import draw_object
+from line_profiler_pycharm import profile
 
 try:
     mpl.use('Qt5Agg')
@@ -122,6 +123,7 @@ class SPOTInterface:
             res = "success" if res == 0 else "failure"
             print('Update Properties finished with status:', res)
 
+    @profile
     def re_register_scenario(self, scenario_time_step: int,
                              ego_state_in_scenario_time_step: Union[None, State] = None):
 
@@ -155,6 +157,7 @@ class SPOTInterface:
                                [modified_planning_problem],
                                modified_field_of_view)
 
+    @profile
     def do_occupancy_prediction(self, scenario_time_step: int = 0,
                                 prediction_start_time_step: int = 0,
                                 prediction_horizon: int = 8,
@@ -292,6 +295,7 @@ class SPOTInterface:
 
         return prediction_result_by_obstacle_dict
 
+    @profile
     def create_occupancy_from_occ_poly_list_dict(self, occ_poly_list_dict, increment=1e-4):
         occ_dict = {}
 
@@ -314,6 +318,7 @@ class SPOTInterface:
 
         return occ_dict
 
+    @profile
     def postprocess_results(self, scenario_time_step: int,
                             prediction_result_by_obstacle_dict: Union[dict, None] = None,
                             increment=1e-4) -> dict:

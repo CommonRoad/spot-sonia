@@ -4,8 +4,6 @@ import copy
 import warnings
 import psutil
 
-import copy
-
 import shapely.geometry as sgeom
 from commonroad.prediction.prediction import TrajectoryPrediction, Prediction, SetBasedPrediction, \
     Occupancy
@@ -295,11 +293,11 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
 
     modified_scenario = copy.deepcopy(scenario)
 
-    new_scenario = Scenario(scenario.dt,scenario.scenario_id,scenario.author,scenario.tags,
-                            scenario.affiliation,scenario.source,
-                            scenario.location,scenario.benchmark_id)
-    new_scenario.add_objects(copy.copy(scenario.obstacles))
-    new_scenario.add_objects(copy.deepcopy(scenario.lanelet_network))
+    # new_scenario = Scenario(scenario.dt,scenario.scenario_id,scenario.author,scenario.tags,
+    #                         scenario.affiliation,scenario.source,
+    #                         scenario.location,scenario.benchmark_id)
+    # new_scenario.add_objects(copy.copy(scenario.obstacles))
+    # new_scenario.add_objects(copy.deepcopy(scenario.lanelet_network))
 
     converted_obs = []
 

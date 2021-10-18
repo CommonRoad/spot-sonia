@@ -5,17 +5,17 @@ from typing import Union, List, Tuple, Dict
 
 import numpy as np
 
-import matplotlib as mpl
 from commonroad.common.validity import is_natural_number
 from commonroad.visualization.draw_dispatch_cr import draw_object
 from line_profiler_pycharm import profile
 
-try:
-    mpl.use('Qt5Agg')
-    import matplotlib.pyplot as plt
-except ImportError:
-    mpl.use('TkAgg')
-    import matplotlib.pyplot as plt
+# import matplotlib as mpl
+# try:
+#     mpl.use('Qt5Agg')
+# except ImportError:
+#     mpl.use('TkAgg')
+
+import matplotlib.pyplot as plt
 
 import spot as pyspot
 import commonroad.geometry.shape as crgs

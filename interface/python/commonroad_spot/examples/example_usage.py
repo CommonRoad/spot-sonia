@@ -1,11 +1,11 @@
 import matplotlib as mpl
-
 try:
     mpl.use('Qt5Agg')
-    import matplotlib.pyplot as plt
 except ImportError:
     mpl.use('TkAgg')
-    import matplotlib.pyplot as plt
+
+import matplotlib.pyplot as plt
+
 
 from commonroad.common.file_reader import CommonRoadFileReader
 

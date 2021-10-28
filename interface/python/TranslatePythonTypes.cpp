@@ -55,7 +55,7 @@ TranslatePythonTypes::convertLanelets(const py::handle &py_laneletNetwork) {
                 }
             }
         }
-        std::cout << "Using traffic signs to determine speed limit." << std::endl;
+        //std::cout << "Using traffic signs to determine speed limit." << std::endl;
 
     } catch (const std::exception &e) {
         usesTrafficSigns = false;

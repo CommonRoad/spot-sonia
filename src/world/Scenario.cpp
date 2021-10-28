@@ -372,16 +372,16 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
     Scenario::timeInterval.timeStep = GiveTimeStep;
     Scenario::timeInterval.ending = GiveEndTime;
 
-    std::cout << "Using Boost " << BOOST_VERSION / 100000 << "." // major version
-              << BOOST_VERSION / 100 % 1000 << "."               // minor version
-              << BOOST_VERSION % 100                             // patch level
-              << std::endl;
+    //std::cout << "Using Boost " << BOOST_VERSION / 100000 << "." // major version
+    //          << BOOST_VERSION / 100 % 1000 << "."               // minor version
+    //          << BOOST_VERSION % 100                             // patch level
+    //          << std::endl;
 
     auto start = std::chrono::high_resolution_clock::now(); // Record start time
 
-    std::cout << "Number of obstacles: " << ObstacleList.size() << std::endl;
-    std::cout << "Number of lanelets: " << VehLaneletList.size() << std::endl;
-    std::cout << "Number of lanes: " << LaneList.size() << std::endl;
+    //std::cout << "Number of obstacles: " << ObstacleList.size() << std::endl;
+    //std::cout << "Number of lanelets: " << VehLaneletList.size() << std::endl;
+    //std::cout << "Number of lanes: " << LaneList.size() << std::endl;
 
     omp_set_num_threads(NumThreads); // set number of threads for all regions which are parallelized with OpenMP
 
@@ -446,7 +446,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 
     auto finish = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = finish - start;
-    std::cout << "Elapsed time setup: " << elapsed.count() << " s\n";
+    //std::cout << "Elapsed time setup: " << elapsed.count() << " s\n";
     start = std::chrono::high_resolution_clock::now();
 
 // compute the occupancy for all obstacles in the map for the time interval
@@ -462,7 +462,7 @@ uint8_t Scenario::doOccupancyPrediction(const float &GiveStartTime, const float 
 
     finish = std::chrono::high_resolution_clock::now();
     elapsed = finish - start;
-    std::cout << "Elapsed time prediction: " << elapsed.count() << " s\n\n";
+    //std::cout << "Elapsed time prediction: " << elapsed.count() << " s\n\n";
 
     PredictionDone = true;
     TimeElapsed = elapsed.count();

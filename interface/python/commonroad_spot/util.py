@@ -284,7 +284,7 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided scenario is not valid!'
 
     if from_time_step == 0:
-        warnings.warn("<SpotInterface/scenario_time_step_shift_to_zero> no shift happened!")
+        # warnings.warn("<SpotInterface/scenario_time_step_shift_to_zero> no shift happened!")
         return scenario
 
     assert from_time_step > 0 and isinstance(from_time_step, int), \

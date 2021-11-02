@@ -411,9 +411,9 @@ class SPOTInterface:
                 res = "success" if res == 0 else "failure"
                 print(f"<{self._cn}/{_fn}> Remove Spot Scenario finished with "
                       f"status: {res}")
-        else:
-            warnings.warn(f"<{self._cn}/{_fn}> scenario can not be de-registered because it was not "
-                          f"registered at all!")
+        # else:
+        #     warnings.warn(f"<{self._cn}/{_fn}> scenario can not be de-registered because it was not "
+        #                   f"registered at all!")
 
     def plot_scenario_and_prediction_at_time_step(self, scenario_time_step: int = 0,
                                                   sbp_dict_at_time_step: Union[dict, None] = None,

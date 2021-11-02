@@ -687,10 +687,10 @@ void Vehicle::manageSpeedingFactor() {
         if ((this->getVelocity() + this->getVelocityError()) >
             (this->getInLane().front()->getMaxSpeedLimit() * (1 + this->getSpeedingFactor()))) {
 
-            std::cout << "id: " << this->getId()
-                      << "this->getVelocity() + this->getVelocityError(): " << this->getVelocity()
-                      << " v: " << this->getVelocityError()
-                      << " lvamx: " << this->getInLane().front()->getMaxSpeedLimit() << std::endl;
+//            std::cout << "id: " << this->getId()
+//                      << "this->getVelocity() + this->getVelocityError(): " << this->getVelocity()
+//                      << " v: " << this->getVelocityError()
+//                      << " lvamx: " << this->getInLane().front()->getMaxSpeedLimit() << std::endl;
 
             double speedingFactor_currently =
                 ((this->getVelocity() + this->getVelocityError()) / this->getInLane().front()->getMaxSpeedLimit()) - 1;

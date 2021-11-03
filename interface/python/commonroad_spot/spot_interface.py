@@ -147,7 +147,8 @@ class SPOTInterface:
         # free up cpp allocated memory
         self.de_register_scenario()
 
-        modified_scenario = scenario_time_step_shift_to_zero(self._scenario, scenario_time_step)
+        modified_scenario = scenario_time_step_shift_to_zero(self._scenario, scenario_time_step,
+                                                             custom_obstacles=with_obstacles)
 
         if ego_state_in_scenario_time_step is None:
             if self._last_predicted_ego_state is None:
@@ -178,7 +179,8 @@ class SPOTInterface:
                                 prediction_horizon: int = 8,
                                 num_threads: int = 4,
                                 ego_state_in_scenario_time_step: Union[None, State] = None,
-                                update_dict: Union[None, dict] = None) -> Tuple[dict, int, dict, dict]:
+                                update_dict: Union[None, dict] = None,
+                                for_obstacles: Union[None, List[Obstacle]] = None) -> Tuple[dict, int, dict, dict]:
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -192,11 +194,12 @@ class SPOTInterface:
                                   and ego_state_in_scenario_time_step != self._last_predicted_ego_state
         re_register_and_manipulate_scenario = re_register_condition_1 or re_register_condition_2
 
-        if re_register_and_manipulate_scenario:
+        if re_register_and_manipulate_scenario or for_obstacles is not None:
             self.re_register_scenario(scenario_time_step,
-                                      ego_state_in_scenario_time_step)
+                                      ego_state_in_scenario_time_step, with_obstacles=for_obstacles)
 
         # ================ update properties if needed ================ #
+
         if update_dict is not None:
             self.update_properties(update_dict)
 
@@ -460,7 +463,6 @@ class SPOTInterface:
         plt.gca().set_aspect('equal')
         plt.tight_layout()
         plt.autoscale()
-        plt.show()
 
     def set_logging_mode(self, print_debugging_information: bool = False):
         logging_mode = 1 if print_debugging_information else 0

@@ -1,5 +1,9 @@
+import itertools
+import random
+
 import matplotlib
 import matplotlib.pyplot as plt
+from line_profiler_pycharm import profile
 
 from commonroad.common.file_reader import CommonRoadFileReader
 
@@ -24,7 +28,7 @@ consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_results = True  # whether you want SPOT to print the prediction results
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
 
-
+@profile
 def main():
     # --------------------------- Open CommonRoad (cr) scenario --------------------------- #
     cr_scenario, cr_planning_problem_set = CommonRoadFileReader(
@@ -87,13 +91,24 @@ def main():
     spot_interface.set_logging_mode(log_and_print_debbuging_information)
 
     # --------------------------- Predict Occupancies --------------------------- #
+    # prediction_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict = \
+    #     spot_interface.do_occupancy_prediction(
+    #         scenario_time_step=from_time_step_shift_val,
+    #         prediction_start_time_step=prediction_start_time_step,
+    #         prediction_horizon=prediction_horizon,
+    #         num_threads=num_threads,
+    #         update_dict=update_dict)
+
+    predict_only_for_obstacles = random.sample(cr_scenario.obstacles, random.randint(1, len(cr_scenario.obstacles)))
+
     prediction_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict = \
         spot_interface.do_occupancy_prediction(
             scenario_time_step=from_time_step_shift_val,
             prediction_start_time_step=prediction_start_time_step,
             prediction_horizon=prediction_horizon,
             num_threads=num_threads,
-            update_dict=update_dict)
+            update_dict=update_dict,
+            for_obstacles=predict_only_for_obstacles)
 
     if print_results:
         print(f"<__main__/main> Occupancy prediction result for scenario time step"
@@ -135,7 +150,7 @@ def main():
     spot_interface.plot_scenario_and_prediction_at_time_step(scenario_time_step,
                                                              set_based_prediction_dict,
                                                              field_of_view)
-
+    plt.show(block=False)
     # --------------------------- Remove Cpp Scenario --------------------------- #
     spot_interface.de_register_scenario()
 

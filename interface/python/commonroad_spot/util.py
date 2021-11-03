@@ -1,4 +1,8 @@
-from typing import List, Tuple
+import io
+import os
+import sys
+from io import StringIO
+from typing import List, Tuple, Union
 import numpy as np
 import copy
 import warnings
@@ -8,7 +12,7 @@ import shapely.geometry as sgeom
 from commonroad.prediction.prediction import TrajectoryPrediction, Prediction, SetBasedPrediction, \
     Occupancy
 from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, PhantomObstacle, \
-    EnvironmentObstacle
+    EnvironmentObstacle, Obstacle
 from commonroad.scenario.scenario import Scenario
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.trajectory import State
@@ -21,6 +25,39 @@ from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch impor
 from commonroad_dc.collision.visualization.draw_dispatch import draw_object as draw_object_cc
 from line_profiler_pycharm import profile
 from shapely.ops import unary_union
+
+
+class CppStdOutDiscarder:
+    def __init__(self):
+        sys.stdout.flush()
+        # sys.stderr.flush()
+        self.logpath_out = os.devnull
+        # self.logpath_err = os.devnull
+
+        self.logfile_out = os.open(self.logpath_out, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
+        # self.logfile_err = os.open(self.logpath_err, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
+
+    def __enter__(self):
+        self.orig_stdout = os.dup(1)
+        # self.orig_stderr = os.dup(2)
+        self.new_stdout = os.dup(1)
+        # self.new_stderr = os.dup(2)
+        os.dup2(self.logfile_out, 1)
+        # os.dup2(self.logfile_err, 2)
+        sys.stdout = os.fdopen(self.new_stdout, 'w')
+        # sys.stderr = os.fdopen(self.new_stderr, 'w')
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        sys.stdout.flush()
+        # sys.stderr.flush()
+
+        os.dup2(self.orig_stdout, 1)
+        # os.dup2(self.orig_stderr, 2)
+        os.close(self.orig_stdout)
+        # os.close(self.orig_stderr)
+
+        os.close(self.logfile_out)
+        # os.close(self.logfile_err)
 
 
 class SPOTException(RuntimeError):
@@ -266,7 +303,8 @@ def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedP
 
 
 @profile
-def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) -> Scenario:
+def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
+                                     custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
     """
     The function shifts the scenario's to_
 
@@ -274,6 +312,7 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
     ----------
     scenario
     from_time_step
+    custom_obstacles    if this given, then remove all obstacles from the scenario and use only these
 
     Returns
     -------
@@ -291,24 +330,28 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided time_step has to be ' \
         'a positive integer (greater than 0)!'
 
-    modified_scenario = copy.deepcopy(scenario)
+    # modified_scenario = copy.deepcopy(scenario)
 
-    # new_scenario = Scenario(scenario.dt,scenario.scenario_id,scenario.author,scenario.tags,
-    #                         scenario.affiliation,scenario.source,
-    #                         scenario.location,scenario.benchmark_id)
-    # new_scenario.add_objects(copy.copy(scenario.obstacles))
-    # new_scenario.add_objects(copy.deepcopy(scenario.lanelet_network))
+    modified_scenario = Scenario(scenario.dt, scenario.scenario_id, scenario.author, scenario.tags,
+                            scenario.affiliation, scenario.source,
+                            scenario.location, scenario.benchmark_id)
+    # lanelet network is not changed so it does not need to be copied
+    modified_scenario.add_objects(scenario.lanelet_network)
 
+    obstacles_to_modify = scenario.obstacles if custom_obstacles is None else custom_obstacles
+
+    obstacles_to_add = []
     converted_obs = []
 
-    for obs in modified_scenario.obstacles:
+    for obs in obstacles_to_modify:
         if isinstance(obs, StaticObstacle):
             # we do not have to do anything, because its initial timestep stays the same
             # theoretically it is always 0
+            obstacles_to_add.append(copy.deepcopy(obs))
             continue
         elif isinstance(obs, DynamicObstacle):
             if not hasattr(obs, 'prediction'):
-                modified_scenario.remove_obstacle(obs)
+                # modified_scenario.remove_obstacle(obs)
                 continue
             elif isinstance(obs.prediction, TrajectoryPrediction):
                 initial_time_step = obs.initial_state.time_step
@@ -317,9 +360,11 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
                 final_time_step = obs.prediction.final_time_step
 
                 if from_time_step > final_time_step:
-                    modified_scenario.remove_obstacle(obs)
+                    # modified_scenario.remove_obstacle(obs)
+                    continue
                 # we can shift
                 else:
+                    obs = copy.deepcopy(obs)
                     # shift downward
                     if from_time_step <= initial_time_step:
                         if from_time_step < initial_time_step:
@@ -346,6 +391,7 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
                         trajectory_prediction_time_step_shift_to_zero(obs.prediction,
                                                                       from_time_step=from_time_step,
                                                                       time_delta=time_delta)
+                    obstacles_to_add.append(obs)
 
             elif isinstance(obs.prediction, SetBasedPrediction):
                 initial_time_step = obs.initial_state.time_step
@@ -354,9 +400,11 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
                 final_time_step = end_time_step
 
                 if from_time_step > final_time_step:
-                    modified_scenario.remove_obstacle(obs)
+                    # modified_scenario.remove_obstacle(obs)
+                    continue
                 # we can shift
                 else:
+                    obs = copy.deepcopy(obs)
                     # shift downward
                     # but only if from_time_step <= initial_time_step
                     # otherwise convert to Phantom obstacle ( we lose the initial state)
@@ -372,6 +420,7 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
                         set_based_prediction_time_step_shift_to_zero(obs.prediction,
                                                                      from_time_step=from_time_step,
                                                                      time_delta=time_delta)
+                        obstacles_to_add.append(obs)
                     # shift upward
                     else:
                         time_delta = - abs(initial_time_step - from_time_step)
@@ -382,9 +431,9 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
                                                                      time_delta=time_delta)
                         phantom_obstacle = PhantomObstacle(obs.obstacle_id, sbp)
 
-                        modified_scenario.remove_obstacle(obs)
-
+                        # modified_scenario.remove_obstacle(obs)
                         converted_obs.append(phantom_obstacle)
+
         elif isinstance(obs, PhantomObstacle):
             initial_time_step = obs.initial_state.time_step
             pred_horizon = len(obs.prediction.occupancy_set)
@@ -392,9 +441,11 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
             final_time_step = end_time_step
 
             if from_time_step > final_time_step:
-                modified_scenario.remove_obstacle(obs)
+                # modified_scenario.remove_obstacle(obs)
+                continue
             # we can shift
             else:
+                obs = copy.deepcopy(obs)
                 # shift downward
                 if from_time_step < initial_time_step:
                     time_delta = abs(initial_time_step - from_time_step)
@@ -407,8 +458,13 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int) ->
                 set_based_prediction_time_step_shift_to_zero(obs.prediction,
                                                              from_time_step=from_time_step,
                                                              time_delta=time_delta)
+                obstacles_to_add.append(obs)
+
         elif isinstance(obs, EnvironmentObstacle):
             continue
+
+    if obstacles_to_add:
+        modified_scenario.add_objects(obstacles_to_add)
 
     if converted_obs:
         modified_scenario.add_objects(converted_obs)

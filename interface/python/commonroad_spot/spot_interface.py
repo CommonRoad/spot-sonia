@@ -1,6 +1,8 @@
 import copy
+import io
 import sys
 import warnings
+from contextlib import redirect_stdout, redirect_stderr
 from typing import Union, List, Tuple, Dict
 
 import numpy as np
@@ -31,7 +33,7 @@ from commonroad_spot.configurations import SPOTConfiguration
 from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, \
     update_planning_problem, get_polygons_from_spot_lane_occupancy_vertices_list, get_unary_polygon, \
-    SPOTException, parse_num_threads
+    SPOTException, parse_num_threads, CppStdOutDiscarder
 
 
 class SPOTInterface:
@@ -101,38 +103,52 @@ class SPOTInterface:
         if field_of_view is None:
             field_of_view = self._initial_field_of_view
 
-        res = pyspot.registerScenario(self._spot_scenario_id,
-                                      lanelet_network,
-                                      obstacles,
-                                      planning_problem_list,
-                                      field_of_view)
+        with CppStdOutDiscarder():
+            res = pyspot.registerScenario(self._spot_scenario_id,
+                                          lanelet_network,
+                                          obstacles,
+                                          planning_problem_list,
+                                          field_of_view)
+
         if 0 != res:
             _fn = self.register_scenario.__name__
             raise SPOTException(f"<{self._cn}/{_fn}> could not register scenario with "
                                 f"ID: {self._spot_scenario_id}")
 
+        if self.spot_config.debug_mode:
+            res = "success" if res == 0 else "failure"
+            _fn = self.register_scenario.__name__
+            print(f"<{self._cn}/{_fn}> scenario registered with status: {res}")
+
         self._scenario_registered = True
 
     def update_properties(self, update_dict: dict) -> None:
-        res = pyspot.updateProperties(self._spot_scenario_id, update_dict)
+        with CppStdOutDiscarder():
+            res = pyspot.updateProperties(self._spot_scenario_id, update_dict)
+
         if 0 != res:
             _fn = self.update_properties.__name__
             warnings.warn(f"<{self._cn}/{_fn}> could not update the properties of "
                           f"scenario with ID: {self._spot_scenario_id}")
+
         if self.spot_config.debug_mode:
             res = "success" if res == 0 else "failure"
-            print('Update Properties finished with status:', res)
+            _fn = self.update_properties.__name__
+            print(f"<{self._cn}/{_fn}> Update Properties finished with status: {res}")
 
     @profile
     def re_register_scenario(self, scenario_time_step: int,
-                             ego_state_in_scenario_time_step: Union[None, State] = None):
+                             ego_state_in_scenario_time_step: Union[None, State] = None,
+                             with_obstacles: Union[None, List[Obstacle]] = None):
 
         # TODO question: Is re-registering the scenario removes the updated obstacle parameters?
+        # no it is not
 
         # free up cpp allocated memory
         self.de_register_scenario()
 
-        modified_scenario = scenario_time_step_shift_to_zero(self._scenario, scenario_time_step)
+        modified_scenario = scenario_time_step_shift_to_zero(self._scenario, scenario_time_step,
+                                                             custom_obstacles=with_obstacles)
 
         if ego_state_in_scenario_time_step is None:
             if self._last_predicted_ego_state is None:
@@ -163,7 +179,8 @@ class SPOTInterface:
                                 prediction_horizon: int = 8,
                                 num_threads: int = 4,
                                 ego_state_in_scenario_time_step: Union[None, State] = None,
-                                update_dict: Union[None, dict] = None) -> Tuple[dict, int, dict, dict]:
+                                update_dict: Union[None, dict] = None,
+                                for_obstacles: Union[None, List[Obstacle]] = None) -> Tuple[dict, int, dict, dict]:
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -177,11 +194,12 @@ class SPOTInterface:
                                   and ego_state_in_scenario_time_step != self._last_predicted_ego_state
         re_register_and_manipulate_scenario = re_register_condition_1 or re_register_condition_2
 
-        if re_register_and_manipulate_scenario:
+        if re_register_and_manipulate_scenario or for_obstacles is not None:
             self.re_register_scenario(scenario_time_step,
-                                      ego_state_in_scenario_time_step)
+                                      ego_state_in_scenario_time_step, with_obstacles=for_obstacles)
 
         # ================ update properties if needed ================ #
+
         if update_dict is not None:
             self.update_properties(update_dict)
 
@@ -198,9 +216,11 @@ class SPOTInterface:
                 f"{prediction_start_time_step + prediction_horizon}) with time step size of {dt} [s]. "
                 f"The scenarios time step is set to {scenario_time_step}.")
 
-        res = pyspot.doOccupancyPrediction(self._spot_scenario_id,
-                                           float(start_time), float(dt), float(end_time),
-                                           num_threads)
+        with CppStdOutDiscarder():
+            res = pyspot.doOccupancyPrediction(self._spot_scenario_id,
+                                               float(start_time), float(dt), float(end_time),
+                                               num_threads)
+
         if self.spot_config.debug_mode:
             _fn = self.do_occupancy_prediction.__name__
             print(f"<{self._cn}/{_fn}> Number of predicted obstacles: {len(res)}")
@@ -273,7 +293,7 @@ class SPOTInterface:
                     # unary_polygon, iterations = get_unary_polygon(poly_list, increment=1e-2)
                     #
                     # if self.spot_config.debug_mode:
-                    #     _fn = self.do_occupancy_prediction.__name__
+                    #     _fn = self.process_results.__name__
                     #     print(f"<{self._cn}/{_fn}> timestep: {curr_pred_time_step}, "
                     #           f"unary polygon_iterations {iterations}")
                     #
@@ -286,7 +306,7 @@ class SPOTInterface:
                     # draw_object(occupancy_dict_for_obstacle[curr_pred_time_step])
                     # plt.show(block=False)
                 elif self.spot_config.debug_mode:
-                    _fn = self.do_occupancy_prediction.__name__
+                    _fn = self.process_results.__name__
                     print(f"<{self._cn}/{_fn}> NO occupancy vertices for obstacle ID {obstacle_id} at "
                           f"time step: {curr_pred_time_step}")
 
@@ -304,7 +324,7 @@ class SPOTInterface:
             unary_polygon, iterations = get_unary_polygon(poly_list, increment=increment)
 
             if self.spot_config.debug_mode:
-                _fn = self.do_occupancy_prediction.__name__
+                _fn = self.create_occupancy_from_occ_poly_list_dict.__name__
                 print(f"<{self._cn}/{_fn}> timestep: {time_step}, "
                       f"unary polygon_iterations {iterations}")
 
@@ -391,7 +411,9 @@ class SPOTInterface:
         # this function does not make much sense if the SPOT can only predict for the 0th timestep,
         # it will save the modified scenario, which was registered
 
-        res = pyspot.writeScenarioToXML(self._spot_scenario_id, self._scenario.scenario_id)
+        with CppStdOutDiscarder():
+            res = pyspot.writeScenarioToXML(self._spot_scenario_id, self._scenario.scenario_id)
+
         if 0 != res:
             _fn = self.write_scenario_to_xml.__name__
             warnings.warn(f"<{self._cn}/{_fn}> writing SPOT Sceanrio to XML failed!")
@@ -406,14 +428,17 @@ class SPOTInterface:
         _fn = self.de_register_scenario.__name__
 
         if self._scenario_registered:
-            res = pyspot.removeScenario(self._spot_scenario_id)
+            with CppStdOutDiscarder():
+                res = pyspot.removeScenario(self._spot_scenario_id)
+
             if self.spot_config.debug_mode:
                 res = "success" if res == 0 else "failure"
                 print(f"<{self._cn}/{_fn}> Remove Spot Scenario finished with "
                       f"status: {res}")
-        # else:
-        #     warnings.warn(f"<{self._cn}/{_fn}> scenario can not be de-registered because it was not "
-        #                   f"registered at all!")
+        else:
+            if self.spot_config.debug_mode:
+                warnings.warn(f"<{self._cn}/{_fn}> scenario can not be de-registered because it was not "
+                              f"registered at all!")
 
     def plot_scenario_and_prediction_at_time_step(self, scenario_time_step: int = 0,
                                                   sbp_dict_at_time_step: Union[dict, None] = None,
@@ -438,8 +463,12 @@ class SPOTInterface:
         plt.gca().set_aspect('equal')
         plt.tight_layout()
         plt.autoscale()
-        plt.show()
 
-    @staticmethod
-    def set_logging_mode(print_debugging_information: bool = False):
-        pyspot.setLoggingMode(1 if print_debugging_information else 0)
+    def set_logging_mode(self, print_debugging_information: bool = False):
+        logging_mode = 1 if print_debugging_information else 0
+        with CppStdOutDiscarder():
+            pyspot.setLoggingMode(logging_mode)
+
+        if self.spot_config.debug_mode:
+            _fn = self.set_logging_mode.__name__
+            print(f"<{self._cn}/{_fn}> SPOT Logging Mode set to: {logging_mode}")

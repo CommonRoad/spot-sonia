@@ -1,11 +1,5 @@
-import matplotlib as mpl
-try:
-    mpl.use('Qt5Agg')
-except ImportError:
-    mpl.use('TkAgg')
-
+import matplotlib
 import matplotlib.pyplot as plt
-
 
 from commonroad.common.file_reader import CommonRoadFileReader
 
@@ -147,4 +141,8 @@ def main():
 
 
 if __name__ == "__main__":
+    try:
+        matplotlib.use('Qt5Agg')
+    except ImportError:
+        matplotlib.use('TkAgg')
     main()

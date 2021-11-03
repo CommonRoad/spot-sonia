@@ -1,6 +1,8 @@
 import copy
+import io
 import sys
 import warnings
+from contextlib import redirect_stdout
 from typing import Union, List, Tuple, Dict
 
 import numpy as np
@@ -101,11 +103,17 @@ class SPOTInterface:
         if field_of_view is None:
             field_of_view = self._initial_field_of_view
 
-        res = pyspot.registerScenario(self._spot_scenario_id,
-                                      lanelet_network,
-                                      obstacles,
-                                      planning_problem_list,
-                                      field_of_view)
+        with io.StringIO() as f, redirect_stdout(f):
+            res = pyspot.registerScenario(self._spot_scenario_id,
+                                          lanelet_network,
+                                          obstacles,
+                                          planning_problem_list,
+                                          field_of_view)
+
+            output = f.getvalue()
+            if self.spot_config.debug_mode:
+                print(output)
+
         if 0 != res:
             _fn = self.register_scenario.__name__
             raise SPOTException(f"<{self._cn}/{_fn}> could not register scenario with "
@@ -114,7 +122,12 @@ class SPOTInterface:
         self._scenario_registered = True
 
     def update_properties(self, update_dict: dict) -> None:
-        res = pyspot.updateProperties(self._spot_scenario_id, update_dict)
+        with io.StringIO() as f, redirect_stdout(f):
+            res = pyspot.updateProperties(self._spot_scenario_id, update_dict)
+            output = f.getvalue()
+            if self.spot_config.debug_mode:
+                print(output)
+
         if 0 != res:
             _fn = self.update_properties.__name__
             warnings.warn(f"<{self._cn}/{_fn}> could not update the properties of "
@@ -198,9 +211,14 @@ class SPOTInterface:
                 f"{prediction_start_time_step + prediction_horizon}) with time step size of {dt} [s]. "
                 f"The scenarios time step is set to {scenario_time_step}.")
 
-        res = pyspot.doOccupancyPrediction(self._spot_scenario_id,
-                                           float(start_time), float(dt), float(end_time),
-                                           num_threads)
+        with io.StringIO() as f, redirect_stdout(f):
+            res = pyspot.doOccupancyPrediction(self._spot_scenario_id,
+                                               float(start_time), float(dt), float(end_time),
+                                               num_threads)
+            output = f.getvalue()
+            if self.spot_config.debug_mode:
+                print(output)
+
         if self.spot_config.debug_mode:
             _fn = self.do_occupancy_prediction.__name__
             print(f"<{self._cn}/{_fn}> Number of predicted obstacles: {len(res)}")
@@ -391,7 +409,12 @@ class SPOTInterface:
         # this function does not make much sense if the SPOT can only predict for the 0th timestep,
         # it will save the modified scenario, which was registered
 
-        res = pyspot.writeScenarioToXML(self._spot_scenario_id, self._scenario.scenario_id)
+        with io.StringIO() as f, redirect_stdout(f):
+            res = pyspot.writeScenarioToXML(self._spot_scenario_id, self._scenario.scenario_id)
+            output = f.getvalue()
+            if self.spot_config.debug_mode:
+                print(output)
+
         if 0 != res:
             _fn = self.write_scenario_to_xml.__name__
             warnings.warn(f"<{self._cn}/{_fn}> writing SPOT Sceanrio to XML failed!")
@@ -406,7 +429,12 @@ class SPOTInterface:
         _fn = self.de_register_scenario.__name__
 
         if self._scenario_registered:
-            res = pyspot.removeScenario(self._spot_scenario_id)
+            with io.StringIO() as f, redirect_stdout(f):
+                res = pyspot.removeScenario(self._spot_scenario_id)
+                output = f.getvalue()
+                if self.spot_config.debug_mode:
+                    print(output)
+
             if self.spot_config.debug_mode:
                 res = "success" if res == 0 else "failure"
                 print(f"<{self._cn}/{_fn}> Remove Spot Scenario finished with "

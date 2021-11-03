@@ -1,3 +1,7 @@
+import io
+import os
+import sys
+from io import StringIO
 from typing import List, Tuple
 import numpy as np
 import copy
@@ -21,6 +25,38 @@ from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch impor
 from commonroad_dc.collision.visualization.draw_dispatch import draw_object as draw_object_cc
 from line_profiler_pycharm import profile
 from shapely.ops import unary_union
+
+class CppOutputDiscarder:
+    def __init__(self):
+        sys.stdout.flush()
+        sys.stderr.flush()
+        self.logpath_out = os.devnull
+        self.logpath_err = os.devnull
+
+        self.logfile_out = os.open(self.logpath_out, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
+        self.logfile_err = os.open(self.logpath_err, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
+
+    def __enter__(self):
+        self.orig_stdout = os.dup(1)
+        self.orig_stderr = os.dup(2)
+        self.new_stdout = os.dup(1)
+        self.new_stderr = os.dup(2)
+        os.dup2(self.logfile_out, 1)
+        os.dup2(self.logfile_err, 2)
+        sys.stdout = os.fdopen(self.new_stdout, 'w')
+        sys.stderr = os.fdopen(self.new_stderr, 'w')
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        sys.stdout.flush()
+        sys.stderr.flush()
+
+        os.dup2(self.orig_stdout, 1)
+        os.dup2(self.orig_stderr, 2)
+        os.close(self.orig_stdout)
+        os.close(self.orig_stderr)
+
+        os.close(self.logfile_out)
+        os.close(self.logfile_err)
 
 
 class SPOTException(RuntimeError):

@@ -96,13 +96,13 @@ def main():
             update_dict=update_dict)
 
     if print_results:
-        print(f"Occupancy prediction result for scenario time step"
+        print(f"<__main__/main> Occupancy prediction result for scenario time step"
               f" {scenario_time_step}:\n{prediction_dict}")
 
     # --------------------------- Postprocess Results --------------------------- #
     set_based_prediction_dict = spot_interface.postprocess_results(scenario_time_step, prediction_dict, increment=1e-2)
     if print_results:
-        print(f"Set-Based-Prediction result for scenario time step"
+        print(f"<__main__/main> Set-Based-Prediction result for scenario time step"
               f" {scenario_time_step}:\n{set_based_prediction_dict}")
     # --------------------------- Write and display result --------------------------- #
     if write_output_to_xml:

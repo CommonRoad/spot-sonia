@@ -33,7 +33,7 @@ Spot::~Spot() {
 Spot *Spot::getInstance() {
     if (!Spot::Instance) // Only allow one instance of class to be generated.
     {
-//        std::cout << "Creating unique instance of Spot" << std::endl; // only for debugging
+        std::cout << "Creating unique instance of Spot" << std::endl; // only for debugging
         Spot::Instance = new Spot();
     }
     // std::cout << "Returning instance of Spot" << std::endl; // only for debugging
@@ -64,7 +64,7 @@ uint8_t Spot::registerScenario(const int &Id, std::vector<std::shared_ptr<Vehicu
         }
     }
 
-    //std::cout << "Unique ID: " << Id << std::endl;
+    std::cout << "Unique ID: " << Id << std::endl;
     Spot::ScenarioList.emplace_back(
         std::make_tuple(Id, new Scenario(std::move(tempLanelet), std::move(tempObstacle), std::move(tempEgoCar),
                                          std::move(tmpFieldOfView))));
@@ -134,7 +134,7 @@ uint8_t Spot::triggerOccupancyPrediction(const int &ScenarioID, const float &Sta
                                          const float &EndTime, const int &NumThreads) {
     for (auto &it : Spot::ScenarioList) {
         if (std::get<0>(it) == ScenarioID) {
-            //std::cout << "Do predicition for scenario " << ScenarioID << std::endl; // only for debugging
+            std::cout << "Do predicition for scenario " << ScenarioID << std::endl; // only for debugging
             uint8_t returnvalue = std::get<1>(it)->doOccupancyPrediction(StartTime, TimeStep, EndTime, NumThreads);
             return returnvalue;
         }

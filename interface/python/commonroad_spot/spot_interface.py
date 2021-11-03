@@ -33,7 +33,7 @@ from commonroad_spot.configurations import SPOTConfiguration
 from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, \
     update_planning_problem, get_polygons_from_spot_lane_occupancy_vertices_list, get_unary_polygon, \
-    SPOTException, parse_num_threads, CppOutputDiscarder
+    SPOTException, parse_num_threads, CppStdOutDiscarder
 
 
 class SPOTInterface:
@@ -103,7 +103,7 @@ class SPOTInterface:
         if field_of_view is None:
             field_of_view = self._initial_field_of_view
 
-        with CppOutputDiscarder():
+        with CppStdOutDiscarder():
             res = pyspot.registerScenario(self._spot_scenario_id,
                                           lanelet_network,
                                           obstacles,
@@ -123,7 +123,7 @@ class SPOTInterface:
         self._scenario_registered = True
 
     def update_properties(self, update_dict: dict) -> None:
-        with CppOutputDiscarder():
+        with CppStdOutDiscarder():
             res = pyspot.updateProperties(self._spot_scenario_id, update_dict)
 
         if 0 != res:
@@ -216,7 +216,7 @@ class SPOTInterface:
                 f"{prediction_start_time_step + prediction_horizon}) with time step size of {dt} [s]. "
                 f"The scenarios time step is set to {scenario_time_step}.")
 
-        with CppOutputDiscarder():
+        with CppStdOutDiscarder():
             res = pyspot.doOccupancyPrediction(self._spot_scenario_id,
                                                float(start_time), float(dt), float(end_time),
                                                num_threads)
@@ -411,7 +411,7 @@ class SPOTInterface:
         # this function does not make much sense if the SPOT can only predict for the 0th timestep,
         # it will save the modified scenario, which was registered
 
-        with CppOutputDiscarder():
+        with CppStdOutDiscarder():
             res = pyspot.writeScenarioToXML(self._spot_scenario_id, self._scenario.scenario_id)
 
         if 0 != res:
@@ -428,7 +428,7 @@ class SPOTInterface:
         _fn = self.de_register_scenario.__name__
 
         if self._scenario_registered:
-            with CppOutputDiscarder():
+            with CppStdOutDiscarder():
                 res = pyspot.removeScenario(self._spot_scenario_id)
 
             if self.spot_config.debug_mode:
@@ -466,7 +466,7 @@ class SPOTInterface:
 
     def set_logging_mode(self, print_debugging_information: bool = False):
         logging_mode = 1 if print_debugging_information else 0
-        with CppOutputDiscarder():
+        with CppStdOutDiscarder():
             pyspot.setLoggingMode(logging_mode)
 
         if self.spot_config.debug_mode:

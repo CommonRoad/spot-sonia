@@ -323,23 +323,24 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
     assert isinstance(scenario, Scenario), \
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided scenario is not valid!'
 
-    if from_time_step == 0:
-        # warnings.warn("<SpotInterface/scenario_time_step_shift_to_zero> no shift happened!")
-        return scenario
-
-    assert from_time_step > 0 and isinstance(from_time_step, int), \
+    assert is_natural_number(from_time_step), \
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided time_step has to be ' \
-        'a positive integer (greater than 0)!'
+        'a natural number!'
 
     # modified_scenario = copy.deepcopy(scenario)
 
     modified_scenario = Scenario(scenario.dt, scenario.scenario_id, scenario.author, scenario.tags,
-                            scenario.affiliation, scenario.source,
-                            scenario.location, scenario.benchmark_id)
+                                 scenario.affiliation, scenario.source,
+                                 scenario.location, scenario.benchmark_id)
     # lanelet network is not changed so it does not need to be copied
     modified_scenario.add_objects(scenario.lanelet_network)
 
     obstacles_to_modify = scenario.obstacles if custom_obstacles is None else custom_obstacles
+
+    if from_time_step == 0:
+        # warnings.warn("<SpotInterface/scenario_time_step_shift_to_zero> no shift happened!")
+        modified_scenario.add_objects(obstacles_to_modify)
+        return modified_scenario
 
     obstacles_to_add = []
     converted_obs = []

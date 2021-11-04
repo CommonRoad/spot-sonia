@@ -58,6 +58,7 @@ class CppStdOutDiscarder:
 
         os.close(self.logfile_out)
         # os.close(self.logfile_err)
+        sys.stdout = sys.__stdout__
 
 
 class SPOTException(RuntimeError):

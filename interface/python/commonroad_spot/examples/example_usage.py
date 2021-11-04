@@ -150,7 +150,7 @@ def main():
     spot_interface.plot_scenario_and_prediction_at_time_step(scenario_time_step,
                                                              set_based_prediction_dict,
                                                              field_of_view)
-    plt.show(block=False)
+    plt.show()
     # --------------------------- Remove Cpp Scenario --------------------------- #
     spot_interface.de_register_scenario()
 

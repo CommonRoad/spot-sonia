@@ -109,6 +109,7 @@ setup(
     include_package_data=True,
     install_requires=[
         'numpy',
+        'line_profiler_pycharm',
         # TODO add more
     ],
     classifiers=[

@@ -22,7 +22,7 @@ prediction_start_time_step = 0
 prediction_horizon = 15
 num_threads = 8
 
-log_and_print_debbuging_information = True  # whether you want SPOT to print the debug logs
+log_and_print_debbuging_information = False  # whether you want SPOT to print the debug logs
 update_obstacle_parameters = True  # whether you want to modify the default prediction parameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 

@@ -11,9 +11,10 @@ from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, compute_filed_of_view_in_state_at_time_step
 from commonroad_spot.spot_interface import SPOTInterface
 
-scenario_name = 'DEU_Ffb-2_2_T-1'
+# scenario_name = 'DEU_Ffb-2_2_T-1'
 # scenario_name = 'USA_US101-3_5_T-1'
 # scenario_name = 'RUS_Bicycle-4_1_T-1'
+scenario_name = 'DEU_LocationALower-48_26_T-1'
 scenario_path = '../../../../unitTests/unittest_data/'
 
 from_time_step_shift_val = 15
@@ -21,7 +22,7 @@ prediction_start_time_step = 0
 prediction_horizon = 15
 num_threads = 8
 
-log_and_print_debbuging_information = False  # whether you want SPOT to print the debug logs
+log_and_print_debbuging_information = True  # whether you want SPOT to print the debug logs
 update_obstacle_parameters = True  # whether you want to modify the default prediction parameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 
@@ -100,6 +101,7 @@ def main():
     #         update_dict=update_dict)
 
     predict_only_for_obstacles = random.sample(cr_scenario.obstacles, random.randint(1, len(cr_scenario.obstacles)))
+    predict_only_for_obstacles = None
 
     prediction_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict = \
         spot_interface.do_occupancy_prediction(

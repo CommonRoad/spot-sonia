@@ -31,34 +31,45 @@ class CppStdOutDiscarder:
     def __init__(self):
         sys.stdout.flush()
         # sys.stderr.flush()
-        self.logpath_out = os.devnull
+        # self.logpath_out = os.devnull
+
         # self.logpath_err = os.devnull
 
-        self.logfile_out = os.open(self.logpath_out, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
+        # self.logfile_out = os.open(self.logpath_out, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
+
         # self.logfile_err = os.open(self.logpath_err, os.O_WRONLY | os.O_TRUNC | os.O_CREAT)
 
     def __enter__(self):
-        self.orig_stdout = os.dup(1)
+        pass
+        # self.orig_stdout = os.dup(1)
+
         # self.orig_stderr = os.dup(2)
-        self.new_stdout = os.dup(1)
+
+        # self.new_stdout = os.dup(1)
+
         # self.new_stderr = os.dup(2)
-        os.dup2(self.logfile_out, 1)
+
+        # os.dup2(self.logfile_out, 1)
+
         # os.dup2(self.logfile_err, 2)
-        sys.stdout = os.fdopen(self.new_stdout, 'w')
+
+        # sys.stdout = os.fdopen(self.new_stdout, 'w')
+
         # sys.stderr = os.fdopen(self.new_stderr, 'w')
+        # sys.stdout = io.StringIO()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         sys.stdout.flush()
         # sys.stderr.flush()
 
-        os.dup2(self.orig_stdout, 1)
+        # os.dup2(self.orig_stdout, 1)
         # os.dup2(self.orig_stderr, 2)
-        os.close(self.orig_stdout)
+        # os.close(self.orig_stdout)
         # os.close(self.orig_stderr)
 
-        os.close(self.logfile_out)
+        # os.close(self.logfile_out)
         # os.close(self.logfile_err)
-        sys.stdout = sys.__stdout__
+        # sys.stdout = sys.__stdout__
 
 
 class SPOTException(RuntimeError):

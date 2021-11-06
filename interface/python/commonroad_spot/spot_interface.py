@@ -33,7 +33,7 @@ from commonroad_spot.configurations import SPOTConfiguration
 from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, \
     update_planning_problem, get_polygons_from_spot_lane_occupancy_vertices_list, get_unary_polygon, \
-    SPOTException, parse_num_threads, CppStdOutDiscarder
+    SPOTException, parse_num_threads, CppStdOutDiscarder, scenario_with_spot_obstacles_at_time_step
 
 
 class SPOTInterface:
@@ -147,8 +147,8 @@ class SPOTInterface:
         # free up cpp allocated memory
         self.de_register_scenario()
 
-        modified_scenario = scenario_time_step_shift_to_zero(self._scenario, scenario_time_step,
-                                                             custom_obstacles=with_obstacles)
+        modified_scenario = scenario_with_spot_obstacles_at_time_step(self._scenario, scenario_time_step,
+                                                                      custom_obstacles=with_obstacles)
 
         if ego_state_in_scenario_time_step is None:
             if self._last_predicted_ego_state is None:

@@ -500,8 +500,6 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided time_step has to be ' \
         'a natural number!'
 
-    # modified_scenario = copy.deepcopy(scenario)
-
     modified_scenario = Scenario(scenario.dt, scenario.scenario_id, scenario.author, scenario.tags,
                                  scenario.affiliation, scenario.source,
                                  scenario.location, scenario.benchmark_id)
@@ -511,13 +509,7 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
     # spot can handle only obstacles with initial state (dynamic and static)
     obstacles_to_modify = scenario.dynamic_obstacles + scenario.static_obstacles if custom_obstacles is None else custom_obstacles
 
-    # if from_time_step == 0:
-    #     # warnings.warn("<SpotInterface/scenario_time_step_shift_to_zero> no shift happened!")
-    #     modified_scenario.add_objects(obstacles_to_modify)
-    #     return modified_scenario
-
     obstacles_to_add = []
-    converted_obs = []
 
     for obs in obstacles_to_modify:
         if isinstance(obs, StaticObstacle):
@@ -527,153 +519,23 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
             continue
         elif isinstance(obs, DynamicObstacle):
             if not hasattr(obs, 'prediction'):
-                # modified_scenario.remove_obstacle(obs)
                 continue
             elif isinstance(obs.prediction, TrajectoryPrediction):
                 initial_time_step = obs.initial_state.time_step
-                pred_horizon = len(obs.prediction.occupancy_set)
-                end_time_step = initial_time_step + pred_horizon
-                final_time_step = obs.prediction.final_time_step
 
-                # if from_time_step == 0:
-                #     initial_state = copy.deepcopy(obs.initial_state)
-                # else:
-                #     # initial state - have to be replaced
-                #     initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
-                #         from_time_step))
-                # if initial_state is not None:
-                #     obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape, initial_state)
-                #     obs.initial_state.time_step = 0
-                #     obstacles_to_add.append(obs)
-
-                if from_time_step > final_time_step:
-                    # modified_scenario.remove_obstacle(obs)
-                    continue
-                # we can shift
+                if from_time_step == initial_time_step:
+                    initial_state = copy.deepcopy(obs.initial_state)
                 else:
-                    # shift downward
-                    if from_time_step < initial_time_step:
-                        # spot does not check the time_step value, if there is an initial state then it predicts
-                        continue
-                        # if from_time_step < initial_time_step:
-                        #     time_delta = abs(initial_time_step - from_time_step)
-                        # else:
-                        #     time_delta = from_time_step
-                        #
-                        # # initial state - do not have to be replaced
-                        # initial_state = copy.deepcopy(obs.initial_state)
-                        # obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape, initial_state)
-                        # obs.initial_state.time_step = obs.initial_state.time_step - time_delta
-
-                        # spot only needs the initial states for prediction!!
-                        # trajectory_prediction_time_step_shift_to_zero(obs.prediction,
-                        #                                               from_time_step=from_time_step,
-                        #                                               time_delta=time_delta)
-
-                    elif from_time_step == initial_time_step:
-                        initial_state = copy.deepcopy(obs.initial_state)
-                        obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape, initial_state)
-                        obs.initial_state.time_step = 0
-                    # shift upward
-                    else:
-                        # time_delta = abs(initial_time_step - from_time_step)
-
-                        # initial state - have to be replaced
-                        initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
-                            from_time_step))
-                        if initial_state is not None:
-                            obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape, initial_state)
-                            obs.initial_state.time_step = 0
-
-                        # spot only needs the initial states for prediction!!
-                        # trajectory_prediction_time_step_shift_to_zero(obs.prediction,
-                        #                                               from_time_step=from_time_step,
-                        #                                               time_delta=time_delta)
-
+                    # initial state - have to be replaced
+                    initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
+                        from_time_step))
+                if initial_state is not None:
+                    obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape, initial_state)
+                    obs.initial_state.time_step = 0
                     obstacles_to_add.append(obs)
-
-            elif isinstance(obs.prediction, SetBasedPrediction):
-                continue
-                # # TODO needs to be tested
-                # initial_time_step = obs.initial_state.time_step
-                # pred_horizon = len(obs.prediction.occupancy_set)
-                # end_time_step = initial_time_step + pred_horizon
-                # final_time_step = end_time_step
-                #
-                # # TODO: use simply
-                # # occupancy_at_time_step
-                #
-                # if from_time_step > final_time_step:
-                #     # modified_scenario.remove_obstacle(obs)
-                #     continue
-                # # we can shift
-                # else:
-                #     obs = copy.deepcopy(obs)
-                #     # shift downward
-                #     # but only if from_time_step <= initial_time_step
-                #     # otherwise convert to Phantom obstacle ( we lose the initial state)
-                #     if from_time_step <= initial_time_step:
-                #         if from_time_step < initial_time_step:
-                #             time_delta = abs(initial_time_step - from_time_step)
-                #         else:
-                #             time_delta = from_time_step
-                #
-                #         # initial state - do not have to be replaced
-                #         obs.initial_state.time_step = obs.initial_state.time_step - time_delta
-                #
-                #         set_based_prediction_time_step_shift_to_zero(obs.prediction,
-                #                                                      from_time_step=from_time_step,
-                #                                                      time_delta=time_delta)
-                #         obstacles_to_add.append(obs)
-                #     # shift upward
-                #     else:
-                #         time_delta = - abs(initial_time_step - from_time_step)
-                #         sbp = copy.deepcopy(obs.prediction)
-                #
-                #         set_based_prediction_time_step_shift_to_zero(obs.prediction,
-                #                                                      from_time_step=from_time_step,
-                #                                                      time_delta=time_delta)
-                #         phantom_obstacle = PhantomObstacle(obs.obstacle_id, sbp)
-                #
-                #         # modified_scenario.remove_obstacle(obs)
-                #         converted_obs.append(phantom_obstacle)
-
-        elif isinstance(obs, PhantomObstacle):
-            continue
-            # # TODO needs to be tested
-            # initial_time_step = obs.initial_state.time_step
-            # pred_horizon = len(obs.prediction.occupancy_set)
-            # end_time_step = initial_time_step + pred_horizon
-            # final_time_step = end_time_step
-            #
-            # if from_time_step > final_time_step:
-            #     # modified_scenario.remove_obstacle(obs)
-            #     continue
-            # # we can shift
-            # else:
-            #     obs = copy.deepcopy(obs)
-            #     # shift downward
-            #     if from_time_step < initial_time_step:
-            #         time_delta = abs(initial_time_step - from_time_step)
-            #     elif from_time_step == initial_time_step:
-            #         time_delta = from_time_step
-            #     # shift upward
-            #     else:
-            #         time_delta = - abs(initial_time_step - from_time_step)
-            #
-            #     set_based_prediction_time_step_shift_to_zero(obs.prediction,
-            #                                                  from_time_step=from_time_step,
-            #                                                  time_delta=time_delta)
-            #     obstacles_to_add.append(obs)
-
-        elif isinstance(obs, EnvironmentObstacle):
-            continue
 
     if obstacles_to_add:
         modified_scenario.add_objects(obstacles_to_add)
-
-    if converted_obs:
-        modified_scenario.add_objects(converted_obs)
 
     return modified_scenario
 

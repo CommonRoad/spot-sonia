@@ -1,4 +1,5 @@
 import itertools
+import logging
 import random
 
 import matplotlib
@@ -10,6 +11,8 @@ from commonroad.common.file_reader import CommonRoadFileReader
 from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, compute_filed_of_view_in_state_at_time_step
 from commonroad_spot.spot_interface import SPOTInterface
+
+LOGGER = logging.getLogger("commonroad_spot.examples.example_usage")
 
 # scenario_name = 'DEU_Ffb-2_2_T-1'
 # scenario_name = 'USA_US101-3_5_T-1'
@@ -28,6 +31,7 @@ consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 
 print_results = True  # whether you want SPOT to print the prediction results
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
+
 
 @profile
 def main():
@@ -113,14 +117,14 @@ def main():
             for_obstacles=predict_only_for_obstacles)
 
     if print_results:
-        print(f"<__main__/main> Occupancy prediction result for scenario time step"
-              f" {scenario_time_step}:\n{prediction_dict}")
+        LOGGER.debug(f"Occupancy prediction result for scenario time step"
+                     f" {scenario_time_step}:\n{prediction_dict}")
 
     # --------------------------- Postprocess Results --------------------------- #
     set_based_prediction_dict = spot_interface.postprocess_results(scenario_time_step, prediction_dict, increment=1e-2)
     if print_results:
-        print(f"<__main__/main> Set-Based-Prediction result for scenario time step"
-              f" {scenario_time_step}:\n{set_based_prediction_dict}")
+        LOGGER.debug(f"Set-Based-Prediction result for scenario time step"
+                     f" {scenario_time_step}:\n{set_based_prediction_dict}")
     # --------------------------- Write and display result --------------------------- #
     if write_output_to_xml:
         spot_interface.write_scenario_to_xml()

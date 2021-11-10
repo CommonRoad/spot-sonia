@@ -78,7 +78,7 @@ class CMakeBuild(build_ext):
             build_args += ['--', '/m']
         else:
             cmake_args += ['-DCMAKE_BUILD_TYPE=' + cfg]
-            build_args += ['--', '-j64'] 
+            build_args += ['--', '-j64']
 
         env = os.environ.copy()
         env['CXXFLAGS'] = '{} -DVERSION_INFO=\\"{}\\"'.format(
@@ -106,6 +106,8 @@ setup(
     packages=find_packages('interface/python'),
     package_dir={"commonroad_spot": "interface/python/commonroad_spot"},
     # package_data={'commonroad_spot': ['spot.cpython-37m-x86_64-linux-gnu.so']},
+    package_data={"commonroad_spot": ["*.yaml"],
+                  "": ["build/lib.linux-x86_64-3.7/spot.cpython-37m-x86_64-linux-gnu.so"]},
     include_package_data=True,
     install_requires=[
         'numpy',

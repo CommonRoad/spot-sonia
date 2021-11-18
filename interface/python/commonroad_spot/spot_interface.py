@@ -68,7 +68,7 @@ class SPOTInterface:
         self.spot_config = spot_config
         if debug_mode is not None and self.spot_config.debug_mode != debug_mode:
             LOGGER.info(f"<{self._cn}> debug_mode given in SPOTConfiguration is overwritten with "
-                          f"{debug_mode}!")
+                        f"{debug_mode}!")
             self.spot_config.debug_mode = debug_mode
 
         self._last_predicted_scenario_time_step = -1
@@ -126,7 +126,7 @@ class SPOTInterface:
         if 0 != res:
             _fn = self.update_properties.__name__
             LOGGER.warning(f"<{self._cn}/{_fn}> could not update the properties of "
-                          f"scenario with ID: {self._spot_scenario_id}")
+                           f"scenario with ID: {self._spot_scenario_id}")
 
         if self.spot_config.debug_mode:
             res = "success" if res == 0 else "failure"
@@ -177,7 +177,7 @@ class SPOTInterface:
                                 num_threads: int = 4,
                                 ego_state_in_scenario_time_step: Union[None, State] = None,
                                 update_dict: Union[None, dict] = None,
-                                for_obstacles: Union[None, List[Obstacle]] = None) -> Tuple[dict, int, dict, dict]:
+                                for_obstacles: Union[None, List[Obstacle]] = None, auto_de_register_scenario:bool=True) -> Tuple[dict, int, dict, dict]:
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -231,6 +231,9 @@ class SPOTInterface:
                              prediction_result_by_obstacle_dict.items()}
         occ_poly_list_dict = {veh_id: pred_dict['occ_poly_list'] for veh_id, pred_dict in
                               prediction_result_by_obstacle_dict.items()}
+
+        if auto_de_register_scenario:
+            self.de_register_scenario()
 
         return prediction_result_by_obstacle_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict
 
@@ -305,7 +308,7 @@ class SPOTInterface:
                 elif self.spot_config.debug_mode:
                     _fn = self.process_results.__name__
                     LOGGER.debug(f"<{self._cn}/{_fn}> NO occupancy vertices for obstacle ID {obstacle_id} at "
-                          f"time step: {curr_pred_time_step}")
+                                 f"time step: {curr_pred_time_step}")
 
         self._last_occ_pred_result_by_obstacles_dict = prediction_result_by_obstacle_dict
         self._occ_pred_result_by_scenario_time_step_dict[scenario_time_step] = prediction_result_by_obstacle_dict
@@ -323,7 +326,7 @@ class SPOTInterface:
             if self.spot_config.debug_mode:
                 _fn = self.create_occupancy_from_occ_poly_list_dict.__name__
                 LOGGER.debug(f"<{self._cn}/{_fn}> timestep: {time_step}, "
-                      f"unary polygon_iterations {iterations}")
+                             f"unary polygon_iterations {iterations}")
 
             # CommonRoad Polygon can only be constructed from the boundary vertices
             exterior_vertices = np.array(unary_polygon.exterior.xy)
@@ -419,7 +422,7 @@ class SPOTInterface:
             res = "success" if res == 0 else "failure"
             _fn = self.write_scenario_to_xml.__name__
             LOGGER.info(f"<{self._cn}/{_fn}> writing SPOT Scenario to XML finished with "
-                  f"status: {res}")
+                        f"status: {res}")
 
     def de_register_scenario(self):
         _fn = self.de_register_scenario.__name__
@@ -428,14 +431,17 @@ class SPOTInterface:
             with CppStdOutDiscarder():
                 res = pyspot.removeScenario(self._spot_scenario_id)
 
+            if res == 0:
+                self._scenario_registered = False
+
             if self.spot_config.debug_mode:
                 res = "success" if res == 0 else "failure"
                 LOGGER.info(f"<{self._cn}/{_fn}> Remove Spot Scenario finished with "
-                      f"status: {res}")
+                            f"status: {res}")
         else:
             if self.spot_config.debug_mode:
                 LOGGER.debug(f"<{self._cn}/{_fn}> scenario can not be de-registered because it was not "
-                              f"registered at all!")
+                             f"registered at all!")
 
     def plot_scenario_and_prediction_at_time_step(self, scenario_time_step: int = 0,
                                                   sbp_dict_at_time_step: Union[dict, None] = None,

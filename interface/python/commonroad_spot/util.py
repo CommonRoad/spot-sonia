@@ -27,6 +27,9 @@ from commonroad_dc.collision.visualization.draw_dispatch import draw_object as d
 from line_profiler_pycharm import profile
 from shapely.ops import unary_union
 
+import logging
+LOGGER = logging.getLogger(__name__)
+
 
 class CppStdOutDiscarder:
     def __init__(self):
@@ -76,7 +79,7 @@ def parse_num_threads(num_threads: int = 1) -> int:
 
     if num_threads > num_available_threads:
         num_threads = num_available_threads
-        warnings.warn(f"The num_threads set to the maximal available threads: {num_threads}!")
+        LOGGER.info(f"The num_threads set to the maximal available threads: {num_threads}!")
 
     return num_threads
 
@@ -188,8 +191,8 @@ def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_s
         if compare_vertice[0] == struct_polygon_at_time_step[j][0] and compare_vertice[1] == \
                 struct_polygon_at_time_step[j][1]:
             if (j + 1) - b < 3:  # polygon has less than 3 vertices
-                print('Warning: one duplicated vertice skipped when copying predicted occupancies '
-                      'to CommonRoad')
+                LOGGER.debug('Warning: one duplicated vertice skipped when copying predicted occupancies '
+                             'to CommonRoad')
                 b += 1  # try next vertice as first vertice (in case of equal vertices directly after
                 # each other)
             else:
@@ -543,6 +546,8 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
 def update_planning_problem(planning_problem: PlanningProblem,
                             ego_state_in_scenario_time_step: State) -> PlanningProblem:
     modified_planning_problem = copy.deepcopy(planning_problem)
-    # TODO: finish function
-
+    # update only position, velocity, orientation - because the spot pybinding interface is only using these terms
+    modified_planning_problem.initial_state.position = ego_state_in_scenario_time_step.position
+    modified_planning_problem.initial_state.velocity = ego_state_in_scenario_time_step.velocity
+    modified_planning_problem.initial_state.orientation = ego_state_in_scenario_time_step.orientation
     return modified_planning_problem

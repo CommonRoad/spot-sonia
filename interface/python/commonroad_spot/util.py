@@ -1,34 +1,36 @@
-import io
+import copy
+import logging
 import os
 import sys
-from io import StringIO
 from typing import List, Tuple, Union
-import numpy as np
-import copy
-import warnings
-import psutil
 
+import numpy as np
+import psutil
 import shapely.geometry as sgeom
-from commonroad.prediction.prediction import TrajectoryPrediction, Prediction, SetBasedPrediction, \
+from line_profiler_pycharm import profile
+from shapely.ops import unary_union
+
+from commonroad.common.validity import is_natural_number
+from commonroad.geometry.shape import Rectangle
+from commonroad.planning.planning_problem import PlanningProblem
+from commonroad.prediction.prediction import TrajectoryPrediction, SetBasedPrediction, \
     Occupancy
 from commonroad.scenario.obstacle import StaticObstacle, DynamicObstacle, PhantomObstacle, \
     EnvironmentObstacle, Obstacle
 from commonroad.scenario.scenario import Scenario
-from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.scenario.trajectory import State
-from commonroad.visualization.draw_dispatch_cr import draw_object
-from commonroad.common.validity import is_natural_number
+from commonroad.visualization.mp_renderer import MPRenderer
 
-# commonroad-drivability-checker
-# (install from https://gitlab.lrz.de/tum-cps/commonroad-drivability-checker)
-from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import \
-    create_collision_checker
-from commonroad_dc.collision.visualization.draw_dispatch import draw_object as draw_object_cc
-from line_profiler_pycharm import profile
-from shapely.ops import unary_union
-
-import logging
 LOGGER = logging.getLogger(__name__)
+
+try:
+    # commonroad-drivability-checker
+    # (install from https://gitlab.lrz.de/tum-cps/commonroad-drivability-checker)
+    from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import \
+        create_collision_checker
+    from commonroad_dc.collision.visualization.drawing import draw_collision_collisionchecker
+except ImportError:
+    LOGGER.warning("CommonRoad-Drivability-Checker could not be imported!")
 
 
 class CppStdOutDiscarder:
@@ -87,7 +89,8 @@ def parse_num_threads(num_threads: int = 1) -> int:
 @profile
 def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: State, time_step: int = 0,
                                                 sensor_range: float = 50,
-                                                num_measurement_points: int = 360, do_plot: bool = False) -> np.ndarray:
+                                                num_measurement_points: int = 360,
+                                                do_plot: bool = False) -> np.ndarray:
     """
     Create sensor_area as circle with radius of sensor_range and discretization with
     num_measurement_points
@@ -127,8 +130,14 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
         x, y = sensor_area.T  # only for plotting
         plt.plot(x, y, 'b')
 
-        draw_object_cc(collision_checker.time_slice(time_step))
-        draw_object(ego_state)
+        renderer = MPRenderer()
+        draw_collision_collisionchecker(collision_checker.time_slice(time_step), renderer)
+
+        def draw_state(mp_renderer: MPRenderer, state: State, color='#ee6c4d'):
+            occ_state = Rectangle(4.0, 2.0, state.position, state.orientation)
+            occ_state.draw(mp_renderer, draw_params={'shape': {'rectangle': {'facecolor': f'{color}'}}})
+
+        draw_state(renderer, ego_state)
 
     # compute area that can be observed from the ego vehicle,
     #   i.e. where the sensor points are not blocked by obstacles
@@ -315,9 +324,10 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
 
     Parameters
     ----------
-    scenario
-    from_time_step
-    custom_obstacles    if this given, then remove all obstacles from the scenario and use only these
+    :param scenario:            CommonRoad Scenario
+    :param from_time_step:      Which time set will be the new zero time step, states before this timestep will be
+                                deleted.
+    :param custom_obstacles:    if this given, then remove all obstacles from the scenario and use only these
 
     Returns
     -------
@@ -335,7 +345,7 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
 
     modified_scenario = Scenario(scenario.dt, scenario.scenario_id, scenario.author, scenario.tags,
                                  scenario.affiliation, scenario.source,
-                                 scenario.location, scenario.benchmark_id)
+                                 scenario.location)
     # lanelet network is not changed so it does not need to be copied
     modified_scenario.add_objects(scenario.lanelet_network)
 
@@ -479,17 +489,19 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
 
 
 @profile
-def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step: int,
-                                              custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
+def scenario_with_spot_obstacles_at_time_step(
+        scenario: Scenario, from_time_step: int,
+        custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
     """
     The function shifts the scenario's to_
     !!! spot only needs the initial states for prediction !!!
 
     Parameters
     ----------
-    scenario
-    from_time_step
-    custom_obstacles    if this given, then remove all obstacles from the scenario and use only these
+    :param scenario:            CommonRoad Scenario
+    :param from_time_step:      Which time set will be the new zero time step, states before this timestep will be
+                                deleted.
+    :param custom_obstacles:    if this given, then remove all obstacles from the scenario and use only these
 
     Returns
     -------
@@ -505,7 +517,7 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
 
     modified_scenario = Scenario(scenario.dt, scenario.scenario_id, scenario.author, scenario.tags,
                                  scenario.affiliation, scenario.source,
-                                 scenario.location, scenario.benchmark_id)
+                                 scenario.location)
     # lanelet network is not changed so it does not need to be copied
     modified_scenario.add_objects(scenario.lanelet_network)
 
@@ -533,7 +545,8 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
                     initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
                         from_time_step))
                 if initial_state is not None:
-                    obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape, initial_state)
+                    obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape,
+                                          initial_state)
                     obs.initial_state.time_step = 0
                     obstacles_to_add.append(obs)
 
@@ -546,7 +559,8 @@ def scenario_with_spot_obstacles_at_time_step(scenario: Scenario, from_time_step
 def update_planning_problem(planning_problem: PlanningProblem,
                             ego_state_in_scenario_time_step: State) -> PlanningProblem:
     modified_planning_problem = copy.deepcopy(planning_problem)
-    # update only position, velocity, orientation - because the spot pybinding interface is only using these terms
+    # update only position, velocity, orientation - because the spot pybinding interface is only using
+    # these terms
     modified_planning_problem.initial_state.position = ego_state_in_scenario_time_step.position
     modified_planning_problem.initial_state.velocity = ego_state_in_scenario_time_step.velocity
     modified_planning_problem.initial_state.orientation = ego_state_in_scenario_time_step.orientation

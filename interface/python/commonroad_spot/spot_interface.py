@@ -2,14 +2,12 @@ import copy
 import io
 import logging
 import sys
-import warnings
 from contextlib import redirect_stdout, redirect_stderr
 from typing import Union, List, Tuple, Dict
 
 import numpy as np
 
 from commonroad.common.validity import is_natural_number
-from commonroad.visualization.draw_dispatch_cr import draw_object
 from line_profiler_pycharm import profile
 
 import matplotlib.pyplot as plt
@@ -23,6 +21,7 @@ from commonroad.scenario.obstacle import Obstacle, StaticObstacle, DynamicObstac
     EnvironmentObstacle
 from commonroad.scenario.scenario import Scenario
 from commonroad.scenario.trajectory import State
+from commonroad.visualization.mp_renderer import MPRenderer
 
 from commonroad_spot.configurations import SPOTConfiguration
 from commonroad_spot.util import compute_field_of_view, \
@@ -177,7 +176,8 @@ class SPOTInterface:
                                 num_threads: int = 4,
                                 ego_state_in_scenario_time_step: Union[None, State] = None,
                                 update_dict: Union[None, dict] = None,
-                                for_obstacles: Union[None, List[Obstacle]] = None, auto_de_register_scenario:bool=True) -> Tuple[dict, int, dict, dict]:
+                                for_obstacles: Union[None, List[Obstacle]] = None,
+                                auto_de_register_scenario: bool = True) -> Tuple[dict, int, dict, dict]:
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -223,7 +223,8 @@ class SPOTInterface:
             LOGGER.info(f"<{self._cn}/{_fn}> Number of predicted obstacles: {len(res)}")
 
         # ================ process result ================ #
-        prediction_result_by_obstacle_dict = self.process_results(scenario_time_step, prediction_start_time_step, res)
+        prediction_result_by_obstacle_dict = self.process_results(scenario_time_step,
+                                                                  prediction_start_time_step, res)
 
         # occupancy_dict = {veh_id: pred_dict['occupancy_dict'] for veh_id, pred_dict in
         #                   prediction_result_by_obstacle_dict.items()}
@@ -311,7 +312,8 @@ class SPOTInterface:
                                  f"time step: {curr_pred_time_step}")
 
         self._last_occ_pred_result_by_obstacles_dict = prediction_result_by_obstacle_dict
-        self._occ_pred_result_by_scenario_time_step_dict[scenario_time_step] = prediction_result_by_obstacle_dict
+        self._occ_pred_result_by_scenario_time_step_dict[
+            scenario_time_step] = prediction_result_by_obstacle_dict
 
         return prediction_result_by_obstacle_dict
 
@@ -443,7 +445,7 @@ class SPOTInterface:
                 LOGGER.debug(f"<{self._cn}/{_fn}> scenario can not be de-registered because it was not "
                              f"registered at all!")
 
-    def plot_scenario_and_prediction_at_time_step(self, scenario_time_step: int = 0,
+    def plot_scenario_and_prediction_at_time_step(self, renderer: MPRenderer, scenario_time_step: int = 0,
                                                   sbp_dict_at_time_step: Union[dict, None] = None,
                                                   field_of_view=None):
         _fn = self.plot_scenario_and_prediction_at_time_step.__name__
@@ -452,9 +454,9 @@ class SPOTInterface:
                                                       f"zero!"
 
         plt.clf()
-        # draw_object(cr_scenario)
-        draw_object(self._scenario, draw_params={'time_begin': scenario_time_step})
-        draw_object(self._planning_problem)
+
+        self._scenario.draw(renderer, draw_params={'time_begin': scenario_time_step})
+        self._planning_problem.draw(renderer)
         if field_of_view is not None:
             x, y = field_of_view.T
             plt.plot(x, y, 'r', zorder=40)
@@ -462,7 +464,7 @@ class SPOTInterface:
         # TODO because here plotting happens without draw_params, that is why it works, but otherwise the
         #  original time step values should be shifted back
         for sbp_obs in sbp_dict_at_time_step.values():
-            draw_object(sbp_obs)
+            sbp_obs.draw(renderer)
         plt.gca().set_aspect('equal')
         plt.tight_layout()
         plt.autoscale()

@@ -12,6 +12,8 @@ from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, compute_filed_of_view_in_state_at_time_step
 from commonroad_spot.spot_interface import SPOTInterface
 
+from commonroad.visualization.mp_renderer import MPRenderer
+
 LOGGER = logging.getLogger("commonroad_spot.examples.example_usage")
 
 # scenario_name = 'DEU_Ffb-2_2_T-1'
@@ -153,7 +155,8 @@ def main():
     # plt.show()
 
     # version 2 - plot results onto the scenario
-    spot_interface.plot_scenario_and_prediction_at_time_step(scenario_time_step,
+    renderer = MPRenderer()
+    spot_interface.plot_scenario_and_prediction_at_time_step(renderer,scenario_time_step,
                                                              set_based_prediction_dict,
                                                              field_of_view)
     plt.show()

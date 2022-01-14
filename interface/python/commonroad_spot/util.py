@@ -533,8 +533,16 @@ def scenario_with_spot_obstacles_at_time_step(
             obstacles_to_add.append(copy.deepcopy(obs))
             continue
         elif isinstance(obs, DynamicObstacle):
-            if not hasattr(obs, 'prediction'):
-                continue
+            if not hasattr(obs, 'prediction') or obs.prediction is None:
+                initial_time_step = obs.initial_state.time_step
+
+                if from_time_step == initial_time_step:
+                    initial_state = copy.deepcopy(obs.initial_state)
+                    obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape,
+                                          initial_state)
+                    obs.initial_state.time_step = 0
+                    obstacles_to_add.append(obs)
+
             elif isinstance(obs.prediction, TrajectoryPrediction):
                 initial_time_step = obs.initial_state.time_step
 

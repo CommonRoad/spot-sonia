@@ -35,8 +35,12 @@ except ImportError:
 
 class CppStdOutDiscarder:
     def __init__(self):
-        sys.stdout.flush()
-        # sys.stderr.flush()
+        try:
+            sys.stdout.flush()
+            # sys.stderr.flush()
+        except OSError:
+            pass
+
         self.logpath_out = os.devnull
         # self.logpath_err = os.devnull
 
@@ -54,8 +58,11 @@ class CppStdOutDiscarder:
         # sys.stderr = os.fdopen(self.new_stderr, 'w')
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        sys.stdout.flush()
-        # sys.stderr.flush()
+        try:
+            sys.stdout.flush()
+            # sys.stderr.flush()
+        except OSError:
+            pass
 
         os.dup2(self.orig_stdout, 1)
         # os.dup2(self.orig_stderr, 2)

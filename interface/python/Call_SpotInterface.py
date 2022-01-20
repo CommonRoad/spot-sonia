@@ -20,7 +20,7 @@ from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.trajectory import State
 from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
-from commonroad.visualization.draw_dispatch_cr import draw_object
+from commonroad.visualization.mp_renderer import MPRenderer
 
 if consider_occlusion:
     from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
@@ -148,14 +148,11 @@ if write_output_to_xml:
 plt.clf()
 plt.cla()
 plt.close()
-fig, ax = plt.subplots(1)
-draw_object(cr_scenario)
-draw_object(cr_planning_problem_set)
-if consider_occlusion:
-    x, y = field_of_view.T
-    plt.plot(x, y, 'r')
-ax.autoscale_view()
-# plt.axis('off')
+
+rnd = MPRenderer(figsize=(25, 10))
+cr_scenario.draw(rnd)
+cr_planning_problem_set.draw(rnd)
+rnd.render()
 plt.gca().set_aspect('equal')
 plt.show()
 

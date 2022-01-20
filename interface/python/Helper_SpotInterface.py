@@ -1,10 +1,9 @@
 # commonroad-collision-checker (install from https://gitlab.lrz.de/tum-cps/commonroad-collision-checker)
-from commonroad_cc.collision_detection.pycrcc_collision_dispatch import create_collision_checker
-from commonroad_cc.visualization.draw_dispatch import draw_object as draw_object_cc
+from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import create_collision_checker
 
 from commonroad.scenario.scenario import Scenario
 from commonroad.planning.planning_problem import PlanningProblem
-from commonroad.visualization.draw_dispatch_cr import draw_object
+from commonroad.visualization.mp_renderer import MPRenderer
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,8 +24,11 @@ def compute_field_of_view(cr_scenario: Scenario, cr_planning_problem_set: Planni
 
     # create collision_checker from obstacles in cr_scenario
     collision_checker = create_collision_checker(cr_scenario)
-    draw_object_cc(collision_checker.time_slice(0))
-    draw_object(cr_planning_problem_set)
+
+    rnd = MPRenderer(figsize=(25, 10))
+    collision_checker.time_slice(0).draw(rnd)
+    cr_planning_problem_set.draw(rnd)
+    rnd.render()
 
     # compute area that can be observed from the ego vehicle, i.e. where the sensor points are not blocked by obstacles
     field_of_view = np.empty([sensor_area.shape[0], 2], float)
@@ -57,6 +59,6 @@ def compute_field_of_view(cr_scenario: Scenario, cr_planning_problem_set: Planni
     # plt.plot(x, y, 'r')
     # plt.autoscale()
     # plt.axis('equal')
-    # plt.show()
+    plt.show()
 
     return field_of_view

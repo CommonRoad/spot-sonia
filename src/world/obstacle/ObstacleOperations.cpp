@@ -45,7 +45,7 @@ bool obstacleInPreviousObstacles(std::vector<Obstacle *> *obstacleList, size_t i
 /// \param ClassName
 /// \return
 bool isObstacleTypeOfClass(const std::shared_ptr<Obstacle> &obstacle, const std::string &ClassName) {
-    if (ClassName == "obstacle" && dynamic_cast<Obstacle *>(obstacle.get())) {
+    if (ClassName == "Obstacle" && dynamic_cast<Obstacle *>(obstacle.get())) {
         return true;
     } else if (ClassName == "Vehicle" && dynamic_cast<Vehicle *>(obstacle.get())) {
         return true;

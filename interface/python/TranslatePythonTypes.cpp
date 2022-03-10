@@ -4,6 +4,9 @@
 #include "TranslatePythonTypes.h"
 #include <limits>
 
+// Small function that converts template values to strings
+template <typename T> std::string ToString(T const &in_val) { return std::to_string(in_val); }
+
 inline double extractSpeedLimit2018(const py::handle &py_singleLanelet) {
     return py_singleLanelet.attr("speed_limit").cast<double>();
 }
@@ -302,20 +305,22 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PRIORITY_VEHICLE"))) {
             tempObstacle = std::make_shared<PriorityVehicle>();
             //        ToDo: uncomment the lines below when commonroad-io supports motorcycles
-            //        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
-            //            tempObstacle = std::make_shared<motorcycle>();
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("MOTORCYCLE"))) {
+            tempObstacle = std::make_shared<Motorcycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("BICYCLE"))) {
             tempObstacle = std::make_shared<Bicycle>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("TRAIN"))) {
             tempObstacle = std::make_shared<Train>();
         } else if (py_ObstacleType.is(py_ObstacleType.attr("PEDESTRIAN"))) {
             tempObstacle = std::make_shared<Pedestrian>();
+        } else if (py_ObstacleType.is(py_ObstacleType.attr("PARKED_VEHICLE"))) {
+            tempObstacle = std::make_shared<Obstacle>(true);
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
-            std::cout << "Obstacle type is " << py_ObstacleType << std::endl;
+            std::cerr << "Obstacle type is " << py_ObstacleType << "-> skipping obstacle" << std::endl;
             return 1;
         } else {
-            std::cout << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
-                      << py_ObstacleType << std::endl;
+            std::cerr << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
+                      << py_ObstacleType << "-> skipping obstacle" << std::endl;
             return 1; // Don't know obstacle type
         }
 
@@ -396,7 +401,7 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
 
         // SPOT handles the shapes a little differently
         // Independently from the shape in Commonroad --> Pedestrians are Circles in SPOT, Vehicles are Rectangles
-        if (tempObstacle->getGeoShape().getType() == "Rectangle") {
+        if (tempObstacle->getGeoShape().getType() == "rectangle") {
             // This means, that this obstacle is some kind of vehicle
             double RectLength = 0;
             double RectWidth = 0;
@@ -427,8 +432,12 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle->getGeoShape().setWidth(RectWidth);
             tempObstacle->getGeoShape().setLength_raw(RawLength);
             tempObstacle->getGeoShape().setWidth_raw(RawWidth);
+//            std::cout << "obstacle_" << tempObstacle->getId() << " tempObstacle->getGeoShape() - length: "
+//                      << ToString(tempObstacle->getGeoShape().getLength()).c_str() << std::endl;
+//            std::cout << "obstacle_" << tempObstacle->getId() << " tempObstacle->getGeoShape() - width: "
+//                      << ToString(tempObstacle->getGeoShape().getWidth()).c_str() << std::endl;
 
-        } else if (tempObstacle->getGeoShape().getType() == "Circle") {
+        } else if (tempObstacle->getGeoShape().getType() == "circle") {
             // This means that the obstacle is a pedestrian
             // Small corrections for uncertainties needed if circular shape is used
             UncertaintyAllDim = UncertaintyAllDim / 2.0; // Radius instead of diameter from before

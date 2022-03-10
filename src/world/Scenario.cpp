@@ -495,8 +495,9 @@ uint8_t Scenario::updateProperties(
     for (auto const &[ObstacleType, UpdateMapById] : UpdateMap) {
         for (auto const &[ObstacleId, UpdatePair] : UpdateMapById) {
             if (ObstacleType == "EgoVehicle") {
-                Vehicle *vehicleObj = &(EgoCar->getVehicleObj());
-                uint8_t EgoVehicleUpdateResult = vehicleObj->updateProperties(UpdatePair);
+//                std::cout << "updating EgoVehicle properties\n";
+//                Vehicle *vehicleObj = &(EgoCar->getVehicleObj());
+                uint8_t EgoVehicleUpdateResult = EgoCar->updateProperties(UpdatePair);
                 if (EgoVehicleUpdateResult > 0) {
                     return EgoVehicleUpdateResult;
                 }
@@ -787,7 +788,7 @@ void Scenario::writeToXML(const std::string &xmlFile) {
 
     // TODO existing files are not overwritten
     std::string output_name = std::string(RESULTS) + "Output_";
-    const std::string& temp = xmlFile;
+    const std::string &temp = xmlFile;
     size_t found = temp.find_last_of('/');
     output_name += temp.substr(found + 1);
     output_name += ".xml";

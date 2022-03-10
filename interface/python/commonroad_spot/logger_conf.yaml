@@ -27,8 +27,8 @@ handlers:
     class: logging.StreamHandler
     level: DEBUG
     formatter: simple_function_name
-    #    stream: ext://sys.stdout
-    stream: ext://sys.stderr
+    stream: ext://sys.stdout
+#    stream: ext://sys.stderr
 
   # ========= ATTENTION: directories must exists! ========= #
 #  info_file_handler:
@@ -83,7 +83,7 @@ loggers:
   commonroad_spot:
     level: INFO
     handlers: [ console ]
-    propagate: no
+    propagate: yes
 
   commonroad_spot.examples:
     level: DEBUG

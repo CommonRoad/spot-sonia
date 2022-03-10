@@ -33,6 +33,10 @@ except ImportError:
 
 
 class CppStdOutDiscarder:
+    """
+    A class for discarding the console/logging messages from the C++ codebase.
+    """
+
     def __init__(self):
         try:
             sys.stdout.flush()
@@ -79,6 +83,14 @@ class SPOTException(RuntimeError):
 
 
 def parse_num_threads(num_threads: int = 1) -> int:
+    """
+    Limits the number of threads to the maximum available.
+
+    :param num_threads: Desired number of threads.
+    :return: The desired number of threads if it doesn't exceed the maximal available threads,
+            the maximum number of threads otherwise.
+    """
+
     assert isinstance(num_threads, int) and num_threads > 0, \
         "The number of threads must be a positive integer!"
 
@@ -100,20 +112,18 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
     Create sensor_area as circle with radius of sensor_range and discretization with
     num_measurement_points
 
-    Parameters
-    ----------
-    scenario
-    ego_state
-    time_step
-    sensor_range
-    num_measurement_points
-    do_plot
+    :param scenario: A scenario to compute.
+    :param ego_state: The state from where to compute.
+    :param time_step: For which time_step in the scenario to compute.
+    :param sensor_range: Range of the sensor.
+    :param num_measurement_points: The number of measurements taken within a whole 360 degree rotation.
+    If num_measurement_points = 360, then at every 1 degree a measurement is performed.
+    :param do_plot: Set to true, to plot the resulting area.
 
-    Returns
-    -------
-    An area that can be observed from the ego vehicle, i.e. where the sensor points are not blocked by
-    obstacles
+    :return: An area that can be observed from the ego vehicle, i.e. where the sensor points are not blocked by
+            obstacles
     """
+
     assert isinstance(scenario, Scenario), '<SpotInterface>: Provided scenario is not valid!'
     assert isinstance(ego_state, State), '<SpotInterface>: Provided planning_problem is not valid!'
 
@@ -187,6 +197,19 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
 def compute_field_of_view(scenario: Scenario, planning_problem: PlanningProblem,
                           sensor_range: float = 50,
                           num_measurement_points: int = 360) -> np.ndarray:
+    """
+    Wrapper function for computing the field of view in the sceanrio at time_step = 0,
+    with ego_state = planning_problem.initial_state
+
+    :param scenario: A scenario.
+    :param planning_problem: A planning problem for the scenario.
+    :param sensor_range: Range of the sensor.
+    :param num_measurement_points: The number of measurements taken within a whole 360 degree rotation.
+    If num_measurement_points = 360, then at every 1 degree a measurement is performed.
+    :return: An area that can be observed from the ego vehicle, i.e. where the sensor points are not blocked by
+    obstacles
+    """
+
     return compute_filed_of_view_in_state_at_time_step(scenario=scenario,
                                                        ego_state=planning_problem.initial_state,
                                                        time_step=0,
@@ -194,7 +217,13 @@ def compute_field_of_view(scenario: Scenario, planning_problem: PlanningProblem,
                                                        num_measurement_points=num_measurement_points)
 
 
-def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_step):
+def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_step) -> List[sgeom.Polygon]:
+    """
+    Restores a list of polygons from the list of points the SPOT returned.
+    :param struct_polygon_at_time_step: List of points in a form of [[x1,y1], [x2,y2], ... [xn,yn]]
+    :return: A list of restured shapely.geometry.Polygon's.
+    """
+
     j = 1  # iterator over struct_polygon_at_time_step
     b = 0  # index to select struct_polygon_at_time_step that are the start of a new polygon
     poly_obj_list = []
@@ -223,7 +252,16 @@ def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_s
     return poly_obj_list
 
 
-def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-5) -> Tuple[sgeom.Polygon, int]:
+def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-3) -> Tuple[sgeom.Polygon, int]:
+    '''
+    Increase the area of the polygons by the increment value in the polygon list until their union will result in a simple polygon.
+    :param poly_list: list of shapely.geometry.Polygon
+    :param increment: the value to buffer the polygon with, default 1[mm]
+    :return: The union of the buffered polygons, and the required iteration number
+    '''
+
+    assert increment > 0.0, "The increment must be positive!"
+
     unary_polygon = unary_union(poly_list)
     iteration_counter = 0
     while isinstance(unary_polygon, sgeom.MultiPolygon):
@@ -489,28 +527,24 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
 
 
 def scenario_with_spot_obstacles_at_time_step(
-        scenario: Scenario, from_time_step: int,
+        scenario: Scenario, time_step: int,
         custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
     """
-    The function shifts the scenario's to_
+    SPOT needs a scenario with a list of obstacles. However it can only predict for the 0th time_step of the scenario.
+    To allow predicting for other time_step's than 0, the function gets the obstacles states at the new time_step and
+    set their time_step value to 0. Other states will be discarded, hence they are not needed for the SPOT computation.
     !!! spot only needs the initial states for prediction !!!
 
-    Parameters
-    ----------
-    :param scenario:            CommonRoad Scenario
-    :param from_time_step:      Which time set will be the new zero time step, states before this timestep will be
-                                deleted.
-    :param custom_obstacles:    if this given, then remove all obstacles from the scenario and use only these
-
-    Returns
-    -------
-
+    :param scenario:    CommonRoad Scenario
+    :param time_step:   Time step to select from the scenario.
+    :param custom_obstacles:    If a list of custom obstacles is given, then we only consider their states.
+    :return: The modified scenario.
     """
 
     assert isinstance(scenario, Scenario), \
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided scenario is not valid!'
 
-    assert is_natural_number(from_time_step), \
+    assert is_natural_number(time_step), \
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided time_step has to be ' \
         'a natural number!'
 
@@ -535,7 +569,7 @@ def scenario_with_spot_obstacles_at_time_step(
             if not hasattr(obs, 'prediction') or obs.prediction is None:
                 initial_time_step = obs.initial_state.time_step
 
-                if from_time_step == initial_time_step:
+                if time_step == initial_time_step:
                     initial_state = copy.deepcopy(obs.initial_state)
                     obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape,
                                           initial_state)
@@ -545,12 +579,12 @@ def scenario_with_spot_obstacles_at_time_step(
             elif isinstance(obs.prediction, TrajectoryPrediction):
                 initial_time_step = obs.initial_state.time_step
 
-                if from_time_step == initial_time_step:
+                if time_step == initial_time_step:
                     initial_state = copy.deepcopy(obs.initial_state)
                 else:
                     # initial state - have to be replaced
                     initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
-                        from_time_step))
+                        time_step))
                 if initial_state is not None:
                     obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape,
                                           initial_state)
@@ -565,6 +599,12 @@ def scenario_with_spot_obstacles_at_time_step(
 
 def update_planning_problem(planning_problem: PlanningProblem,
                             ego_state_in_scenario_time_step: State) -> PlanningProblem:
+    """
+
+    :param planning_problem:
+    :param ego_state_in_scenario_time_step:
+    :return:
+    """
     modified_planning_problem = copy.deepcopy(planning_problem)
     # update only position, velocity, orientation - because the spot pybinding interface is only using
     # these terms

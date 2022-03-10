@@ -4,7 +4,6 @@ import random
 
 import matplotlib
 import matplotlib.pyplot as plt
-from line_profiler_pycharm import profile
 
 from commonroad.common.file_reader import CommonRoadFileReader
 
@@ -35,7 +34,6 @@ print_results = True  # whether you want SPOT to print the prediction results
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
 
 
-@profile
 def main():
     # --------------------------- Open CommonRoad (cr) scenario --------------------------- #
     cr_scenario, cr_planning_problem_set = CommonRoadFileReader(

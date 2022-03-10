@@ -7,7 +7,6 @@ from typing import List, Tuple, Union
 import numpy as np
 import psutil
 import shapely.geometry as sgeom
-from line_profiler_pycharm import profile
 from shapely.ops import unary_union
 
 from commonroad.common.validity import is_natural_number
@@ -93,7 +92,6 @@ def parse_num_threads(num_threads: int = 1) -> int:
     return num_threads
 
 
-@profile
 def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: State, time_step: int = 0,
                                                 sensor_range: float = 50,
                                                 num_measurement_points: int = 360,
@@ -196,7 +194,6 @@ def compute_field_of_view(scenario: Scenario, planning_problem: PlanningProblem,
                                                        num_measurement_points=num_measurement_points)
 
 
-@profile
 def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_step):
     j = 1  # iterator over struct_polygon_at_time_step
     b = 0  # index to select struct_polygon_at_time_step that are the start of a new polygon
@@ -241,7 +238,6 @@ def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-5) -
     return unary_polygon, iteration_counter
 
 
-@profile
 def occupancy_set_time_step_shift_to_zero(occ_set: List[Occupancy],
                                           from_time_step: int,
                                           time_delta: int):
@@ -261,7 +257,6 @@ def occupancy_set_time_step_shift_to_zero(occ_set: List[Occupancy],
         del occ_set[del_idx]
 
 
-@profile
 def trajectory_prediction_time_step_shift_to_zero(trajectory_prediction: TrajectoryPrediction,
                                                   from_time_step: int,
                                                   time_delta: int):
@@ -299,7 +294,6 @@ def trajectory_prediction_time_step_shift_to_zero(trajectory_prediction: Traject
     pred.final_time_step = max(pred.final_time_step - time_delta, 0)
 
 
-@profile
 def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedPrediction,
                                                  from_time_step: int,
                                                  time_delta: int):
@@ -323,7 +317,6 @@ def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedP
     pred.initial_time_step = pred.initial_time_step - time_delta
 
 
-@profile
 def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
                                      custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
     """
@@ -495,7 +488,6 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
     return modified_scenario
 
 
-@profile
 def scenario_with_spot_obstacles_at_time_step(
         scenario: Scenario, from_time_step: int,
         custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:

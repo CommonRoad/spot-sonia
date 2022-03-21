@@ -78,7 +78,12 @@ class CMakeBuild(build_ext):
             build_args += ['--', '/m']
         else:
             cmake_args += ['-DCMAKE_BUILD_TYPE=' + cfg]
-            build_args += ['--', '-j64']
+            build_args += ['--']
+
+        if 'BUILD_JOBS' in os.environ:
+            build_args += ['-j'] + [os.environ['BUILD_JOBS']]
+        else:
+            build_args += ['-j'] + ['4']
 
         env = os.environ.copy()
         env['CXXFLAGS'] = '{} -DVERSION_INFO=\\"{}\\"'.format(

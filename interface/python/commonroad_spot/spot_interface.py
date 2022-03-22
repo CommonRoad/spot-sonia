@@ -42,7 +42,7 @@ LOGGER = logging.getLogger(__name__)
 
 class SPOTInterface:
     """
-    Class to help managing SPOT prediction for ego vehicles.
+    Class to help to manage SPOT predictions for ego vehicles.
     REMARKS:
         - the interface only supports one scenario and one ego_vehicle
     """
@@ -95,7 +95,7 @@ class SPOTInterface:
                           field_of_view: Union[np.ndarray, None] = None) -> None:
         """
         Registers the scenario with the given settings. Actually it does not have to be called
-        explicitly hence the do_occupancy_prediction function takes care of it implicitly.
+        explicitly hence the `do_occupancy_prediction()` function takes care of it implicitly.
         """
 
         if lanelet_network is None:
@@ -127,6 +127,11 @@ class SPOTInterface:
         self._scenario_registered = True
 
     def update_properties(self, update_dict: dict) -> None:
+        """
+        Update scenario properties
+        :param update_dict: Updates the properties with this dictionary. (See `Scenario::updateProperties()`
+            for details)
+        """
         with CppStdOutDiscarder():
             res = pyspot.updateProperties(self._spot_scenario_id, update_dict)
 
@@ -143,11 +148,16 @@ class SPOTInterface:
     @profile
     def re_register_scenario(self, scenario_time_step: int,
                              ego_state_in_scenario_time_step: Union[None, State] = None,
-                             with_obstacles: Union[None, List[Obstacle]] = None):
+                             with_obstacles: Union[None, List[Obstacle]] = None) -> None:
+        """
+        Re-registers scenario with the given parameters.
 
-        # TODO question: Is re-registering the scenario removes the updated obstacle parameters?
-        # no it is not
-
+        :param scenario_time_step: The time_step in the scenario where the obstacles states got from.
+        :param ego_state_in_scenario_time_step: The state of the ego vehicle in this `scenario_time_step`.
+        :param with_obstacles: If this parameter is set, then only uses the given list of obstacles for
+            the prediction.
+        :return:
+        """
         # free up cpp allocated memory
         self.de_register_scenario()
 
@@ -186,6 +196,35 @@ class SPOTInterface:
                                 update_dict: Union[None, dict] = None,
                                 for_obstacles: Union[None, List[Obstacle]] = None,
                                 auto_de_register_scenario: bool = True) -> Tuple[dict, int, dict, dict]:
+        """
+        Performs an occupancy prediction step for the scenario with the given parameters.
+
+        :param scenario_time_step: The base time step of the scenario where the obstacle states are got from.
+        :param prediction_start_time_step: The relative start time step of the prediction from the
+            `scenario_time_step` parameter.
+        :param prediction_horizon: The length of the prediction horizon in `time_step`'s. (The `dt`
+            is got from the `scenario.dt` attribute.)
+        :param num_threads: The number of threads used for the prediction.
+        :param ego_state_in_scenario_time_step: The state of the ego vehicle in this time step.
+        :param update_dict: The update properties for the scenario.
+        :param for_obstacles: If this parameter is given, then the prediction will be only performed for
+            the the list of the given obstacles.
+        :param auto_de_register_scenario: After a prediction a scenario is de-registered automatically.
+            (Typically either another `scenario_time_step` will be used next time or another scenario.)
+        :return: A tuple in the form of:
+            (prediction result by `obstacle_id`,
+            the base `scenario_time_step`,
+            occupancy polygon dictionary:
+                {obstacle_id: {relative_time_step: [occupancy_polygon]}},
+            velocity interval dictionary:
+                {obstacle_id: {relative_time_step: (min_velocity, max_velocity)}}
+            )
+
+            Inside the result another dictionary can be found, where the `id` is the relative time step from
+            the base `scenario_time_step`+1. So for example for the `id=2` belongs the prediction for
+            relative time step 3 from the base `scenario_time_step`.
+
+        """
 
         assert isinstance(prediction_start_time_step, int)
         assert isinstance(prediction_horizon, int) and prediction_horizon > 0
@@ -248,7 +287,16 @@ class SPOTInterface:
 
     # ================ other helper methods ================ #
     @profile
-    def process_results(self, scenario_time_step, prediction_start_time_step, res):
+    def process_results(self, scenario_time_step, prediction_start_time_step, res) -> Dict[int, dict]:
+        """
+        Post-processes the do_occupancy_prediction() results. The
+
+        :param scenario_time_step: The base time step of the scenario where the obstacle states are got from.
+        :param prediction_start_time_step: The relative start time step of the prediction from the
+            `scenario_time_step` parameter.
+        :param res: result from SPOT pybind's `doOccupancyPrediction()` function.
+        :return: A result dictionary by obstacle id.
+        """
 
         prediction_result_by_obstacle_dict = {}
 
@@ -326,7 +374,23 @@ class SPOTInterface:
         return prediction_result_by_obstacle_dict
 
     @profile
-    def create_occupancy_from_occ_poly_list_dict(self, occ_poly_list_dict, increment=1e-4):
+    def create_occupancy_from_occ_poly_list_dict(self,
+                                                 occ_poly_list_dict,
+                                                 increment=1e-3) -> Dict[int, Occupancy]:
+        """
+        Creates a unified occupancy from the list of occupancy polygons by taking the unary union of the
+        polygons. If the unary union of the polygons is not a single polygon, then the size of the polygons
+        are incremented with the parameter `increment` until the unary union operation results in a single
+        polygon.
+
+        Remark:
+        In the ISS repo was a previous implementation, which used `ShapeGroup` for the occupancy and stored
+        multiple polygons in the occupancy.
+
+        :param occ_poly_list_dict: Dictionary in the form of: {time_step: [occupancy_polygon]}
+        :param increment: The size increment factor. (Default: 1[mm])
+        :return: Returns a dictionary in the form of: {time_step: Occupancy}
+        """
         occ_dict = {}
 
         for time_step, poly_list in occ_poly_list_dict.items():

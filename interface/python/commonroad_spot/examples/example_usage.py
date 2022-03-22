@@ -171,6 +171,8 @@ def main():
     # --------------------------- Remove Cpp Scenario --------------------------- #
     spot_interface.de_register_scenario()
 
+    spot_interface.write_scenario_to_xml()
+
 
 if __name__ == "__main__":
     # try:

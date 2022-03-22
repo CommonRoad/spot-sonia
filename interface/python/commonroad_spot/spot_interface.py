@@ -486,7 +486,7 @@ class SPOTInterface:
         # it will save the modified scenario, which was registered
 
         with CppStdOutDiscarder():
-            res = pyspot.writeScenarioToXML(self._spot_scenario_id, self._scenario.scenario_id)
+            res = pyspot.writeScenarioToXML(self._spot_scenario_id, str(self._scenario.scenario_id))
 
         if 0 != res:
             _fn = self.write_scenario_to_xml.__name__

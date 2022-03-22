@@ -39,7 +39,7 @@ update_obstacle_parameters = True  # whether you want to modify the default pred
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 
 print_results = True  # whether you want SPOT to print the prediction results
-write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
+write_output_to_xml = True  # whether you want SPOT to create an xml file in ./results
 
 
 def main():
@@ -112,7 +112,8 @@ def main():
     #         num_threads=num_threads,
     #         update_dict=update_dict)
 
-    predict_only_for_obstacles = random.sample(cr_scenario.obstacles, random.randint(1, len(cr_scenario.obstacles)))
+    predict_only_for_obstacles = random.sample(cr_scenario.obstacles,
+                                               random.randint(1, len(cr_scenario.obstacles)))
     predict_only_for_obstacles = None
 
     prediction_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict = \
@@ -164,14 +165,13 @@ def main():
 
     # version 2 - plot results onto the scenario
     renderer = MPRenderer()
-    spot_interface.plot_scenario_and_prediction_at_time_step(renderer,scenario_time_step,
+    spot_interface.plot_scenario_and_prediction_at_time_step(renderer, scenario_time_step,
                                                              set_based_prediction_dict,
                                                              field_of_view)
-    plt.show(block=False)
+    renderer.render()
+    plt.show()
     # --------------------------- Remove Cpp Scenario --------------------------- #
     spot_interface.de_register_scenario()
-
-    spot_interface.write_scenario_to_xml()
 
 
 if __name__ == "__main__":

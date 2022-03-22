@@ -60,13 +60,18 @@ build-python:
   image: continuumio/anaconda3
   before_script:
     - apt-get update -y > /dev/null
-    - apt-get install -y --no-install-recommends apt-utils dialog build-essential
+    - apt-get install -y --no-install-recommends apt-utils dialog
+    - apt-get install -y build-essential
       cmake unzip libopenmpi-dev libboost-dev libboost-thread-dev libboost-test-dev libboost-filesystem-dev libeigen3-dev 
       libcgal-dev xutils-dev libfcl-dev libomp-dev libcgal-dev libgmp-dev libglu1-mesa-dev
-      tree
+      tree > /dev/null
     - echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
-    - echo n | conda env create -n cr37 python=3.7 || true
+    - conda init bash
+    - source /root/.bashrc
+    - conda env list
+    - conda create --name cr37 python=3.7 -y
     - source activate cr37
+    - conda activate cr37
     - which python
     - tree
     - pip install -r requirements.txt

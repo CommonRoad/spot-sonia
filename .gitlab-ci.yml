@@ -97,6 +97,7 @@ test-python:
   stage: test
   extends: build-python
   before_script:
+    - conda activate cr37
     - pip install pytest
     - pip -q install coverage
   script:

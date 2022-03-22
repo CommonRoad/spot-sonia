@@ -27,7 +27,7 @@ LOGGER = logging.getLogger("commonroad_spot.examples.example_usage")
 # scenario_name = 'USA_US101-3_5_T-1'
 # scenario_name = 'RUS_Bicycle-4_1_T-1'
 scenario_name = 'DEU_LocationALower-48_26_T-1'
-scenario_path = '../../../../unitTests/unittest_data/'
+scenario_path = 'unitTests/unittest_data/'
 
 from_time_step_shift_val = 15
 prediction_start_time_step = 0
@@ -167,14 +167,14 @@ def main():
     spot_interface.plot_scenario_and_prediction_at_time_step(renderer,scenario_time_step,
                                                              set_based_prediction_dict,
                                                              field_of_view)
-    plt.show()
+    plt.show(block=False)
     # --------------------------- Remove Cpp Scenario --------------------------- #
     spot_interface.de_register_scenario()
 
 
 if __name__ == "__main__":
-    try:
-        matplotlib.use('Qt5Agg')
-    except ImportError:
-        matplotlib.use('TkAgg')
+    # try:
+    #     matplotlib.use('Qt5Agg')
+    # except ImportError:
+    #     matplotlib.use('TkAgg')
     main()

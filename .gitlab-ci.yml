@@ -60,7 +60,7 @@ build-python:
   image: continuumio/anaconda3
   before_script:
     - apt-get update -y > /dev/null
-    - apt-get install -y --no-install-recommends apt-utils dialog
+    - apt-get install -y --no-install-recommends apt-utils dialog > /dev/null
     - apt-get install -y build-essential
       cmake unzip libopenmpi-dev libboost-dev libboost-thread-dev libboost-test-dev libboost-filesystem-dev libeigen3-dev 
       libcgal-dev xutils-dev libfcl-dev libomp-dev libcgal-dev libgmp-dev libglu1-mesa-dev
@@ -68,20 +68,18 @@ build-python:
     - echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
     - conda init bash
     - source /root/.bashrc
-    - conda env list
     - conda create --name cr37 python=3.7 -y
-    - source activate cr37
     - conda activate cr37
     - which python
-    - tree
     - pip install -r requirements.txt
   script:
 #    - python setup.py build_ext -i --debug
     - pip install .
-  artifacts:
-    paths:
-      - /**/*spot.cpython*
-    expire_in: 20 minutes
+    - python -m commonroad_spot.examples.example_usage
+#  artifacts:
+#    paths:
+#      - /**/*spot.cpython*
+#    expire_in: 20 minutes
 
 test:
   stage: test
@@ -97,9 +95,18 @@ test:
 
 test-python:
   stage: test
-  image: $CI_REGISTRY/cps/spot-cpp/ci/spotcmake
+  extends: build-python
+  before_script:
+    - pip install pytest
+    - pip -q install coverage
   script:
-    - python3 -m pip install 'commonroad-io==2019.2' pytest
     - pytest unitTests/python_interface_test.py
+#    - coverage run --source=safe_rl_iss -m pytest safe_rl_iss/tests
+    - coverage xml -o unit_test_coverage.xml
+    - coverage report -m || true
   dependencies:
     - build-python
+  artifacts:
+    expire_in: 1 week
+    reports:
+      cobertura: unit_test_coverage.xml

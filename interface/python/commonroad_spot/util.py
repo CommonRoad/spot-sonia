@@ -86,6 +86,10 @@ class CppStdOutDiscarder:
 
 
 class SPOTException(RuntimeError):
+    """
+    Generic SPOT Exception to depict that the error comes from the C++ code.
+    """
+
     def __init__(self, message):
         self.message = message
 
@@ -134,6 +138,7 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
 
     assert isinstance(scenario, Scenario), '<SpotInterface>: Provided scenario is not valid!'
     assert isinstance(ego_state, State), '<SpotInterface>: Provided planning_problem is not valid!'
+    assert is_natural_number(time_step)
 
     # create sensor_area as circle with radius of sensor_range and discretization with
     # num_measurement_points
@@ -149,7 +154,7 @@ def compute_filed_of_view_in_state_at_time_step(scenario: Scenario, ego_state: S
     collision_checker = create_collision_checker(scenario)
 
     if do_plot:
-        from matplotlib import do_plot as plt
+        from matplotlib import pyplot as plt
         x, y = sensor_area.T  # only for plotting
         plt.plot(x, y, 'b')
 
@@ -261,13 +266,13 @@ def get_polygons_from_spot_lane_occupancy_vertices_list(struct_polygon_at_time_s
 
 
 def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-3) -> Tuple[sgeom.Polygon, int]:
-    '''
-    Increase the area of the polygons by the increment value in the polygon list until their union will result in a simple polygon.
-    :param poly_list: list of shapely.geometry.Polygon
+    """
+    Increase the area of the polygons by the increment value in the polygon list until their union will
+    result in a simple polygon.
+    :param poly_list: list of `shapely.geometry.Polygon`
     :param increment: the value to buffer the polygon with, default 1[mm]
     :return: The union of the buffered polygons, and the required iteration number
-    '''
-
+    """
     assert increment > 0.0, "The increment must be positive!"
 
     unary_polygon = unary_union(poly_list)
@@ -285,11 +290,18 @@ def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-3) -
 
 
 def occupancy_set_time_step_shift_to_zero(occ_set: List[Occupancy],
-                                          from_time_step: int,
-                                          time_delta: int):
+                                          from_time_step: int) -> None:
+    """
+    Shifts the occupancy lists' time step values from the given time step `from_time_step`
+    to zero. Discard the occupancies where the `time_step` value is below `from_time_step`.
+    :param occ_set: List of `Occupancy`.
+    :param from_time_step: The time step we would like to shift to zero.
+    :return:
+    """
     assert isinstance(occ_set, List) and len(occ_set) > 0 and isinstance(occ_set[0], Occupancy), \
         '<SpotInterface/occupancy_set_time_step_shift_to_zero>: Provided occ_set is not a ' \
         'list of occupancies or it is an empty list!'
+    assert is_natural_number(from_time_step)
 
     # prediction/occupancy_set
     del_occ_index = []
@@ -297,89 +309,89 @@ def occupancy_set_time_step_shift_to_zero(occ_set: List[Occupancy],
         if occ.time_step < from_time_step:
             del_occ_index.append(idx)
         else:
-            occ.time_step = occ.time_step - time_delta
+            occ.time_step -= from_time_step
 
     for del_idx in sorted(del_occ_index, reverse=True):
         del occ_set[del_idx]
 
 
 def trajectory_prediction_time_step_shift_to_zero(trajectory_prediction: TrajectoryPrediction,
-                                                  from_time_step: int,
-                                                  time_delta: int):
+                                                  from_time_step: int) -> None:
+    """
+    Shifts the trajectory prediction's time step values from the given time step `from_time_step`
+    to zero. Discard the parts of trajectory where the `time_step` value is below `from_time_step`.
+    :param trajectory_prediction: Trajectory Prediction
+    :param from_time_step: The time step we would like to shift to zero.
+    :return:
+    """
     assert isinstance(trajectory_prediction, TrajectoryPrediction), \
         '<SpotInterface/trajectory_prediction_time_step_shift_to_zero>: Provided prediction is not a ' \
         'TrajectoryPrediction!'
-    assert from_time_step > 0 and isinstance(from_time_step, int), \
+    assert is_natural_number(from_time_step), \
         '<SpotInterface/trajectory_prediction_time_step_shift_to_zero>: Provided time_step has to be ' \
         'a positive integer (greater than 0)!'
-    assert isinstance(time_delta, int), \
-        '<SpotInterface/trajectory_prediction_time_step_shift_to_zero>: Provided time_step has to be ' \
-        'an integer!'
 
     # prediction
     pred = trajectory_prediction
 
     # prediction/trajectory
-    pred.trajectory.initial_time_step = max(pred.trajectory.initial_time_step - time_delta, 1)
+    pred.trajectory.initial_time_step = max(pred.trajectory.initial_time_step - from_time_step, 1)
 
     del_traj_state_index = []
     for idx, traj_state in enumerate(pred.trajectory.state_list):
         if traj_state.time_step < from_time_step:
             del_traj_state_index.append(idx)
         else:
-            traj_state.time_step = traj_state.time_step - time_delta
+            traj_state.time_step -= from_time_step
 
     for del_idx in sorted(del_traj_state_index, reverse=True):
         del pred.trajectory.state_list[del_idx]
 
     # prediction/occupancy_set
-    occupancy_set_time_step_shift_to_zero(pred.occupancy_set, from_time_step, time_delta)
+    occupancy_set_time_step_shift_to_zero(pred.occupancy_set, from_time_step)
 
     # prediction
-    pred.initial_time_step = max(pred.initial_time_step - time_delta, 1)
-    pred.final_time_step = max(pred.final_time_step - time_delta, 0)
+    pred.initial_time_step = max(pred.initial_time_step - from_time_step, 1)
+    pred.final_time_step = max(pred.final_time_step - from_time_step, 1)
 
 
 def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedPrediction,
-                                                 from_time_step: int,
-                                                 time_delta: int):
+                                                 from_time_step: int) -> None:
+    """
+    Shifts the trajectory prediction's time step values from the given time step `from_time_step`
+    to zero. Discard the parts of trajectory where the `time_step` value is below `from_time_step`.
+    :param set_based_prediction: Trajectory Prediction
+    :param from_time_step: The time step we would like to shift to zero.
+    :return:
+    """
+
     assert isinstance(set_based_prediction, SetBasedPrediction), \
         '<SpotInterface/set_based_prediction_time_step_shift_to_zero>: Provided prediction is not a ' \
         'SetBasedPrediction!'
-    assert from_time_step > 0 and isinstance(from_time_step, int), \
+    assert is_natural_number(from_time_step), \
         '<SpotInterface/set_based_prediction_time_step_shift_to_zero>: Provided time_step has to be ' \
         'a positive integer (greater than 0)!'
-    assert isinstance(time_delta, int), \
-        '<SpotInterface/set_based_prediction_time_step_shift_to_zero>: Provided time_step has to be ' \
-        'an integer!'
 
     # prediction
     pred = set_based_prediction
 
     # prediction/occupancy_set
-    occupancy_set_time_step_shift_to_zero(pred.occupancy_set, from_time_step, time_delta)
+    occupancy_set_time_step_shift_to_zero(pred.occupancy_set, from_time_step)
 
     # prediction
-    pred.initial_time_step = pred.initial_time_step - time_delta
+    pred.initial_time_step -= from_time_step
 
 
 def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
                                      custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
     """
-    The function shifts the scenario's to_
-
-    Parameters
-    ----------
-    :param scenario:            CommonRoad Scenario
-    :param from_time_step:      Which time set will be the new zero time step, states before this timestep will be
-                                deleted.
-    :param custom_obstacles:    if this given, then remove all obstacles from the scenario and use only these
-
-    Returns
-    -------
-
+    The function shifts the scenario's time_step values will all of its information
+    :param scenario: CommonRoad Scenario
+    :param from_time_step: Which time set will be the new zero time step, states before this timestep
+                                will be deleted.
+    :param custom_obstacles: if this given, then remove all obstacles from the scenario and use only these
+    :return: The modified Scenario.
     """
-
     assert isinstance(scenario, Scenario), \
         '<SpotInterface/scenario_time_step_shift_to_zero>: Provided scenario is not valid!'
 
@@ -427,23 +439,18 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
                 # we can shift
                 else:
                     obs = copy.deepcopy(obs)
-                    # shift downward
+                    # shift whole trajectory
                     if from_time_step <= initial_time_step:
-                        if from_time_step < initial_time_step:
-                            time_delta = abs(initial_time_step - from_time_step)
-                        else:
-                            time_delta = from_time_step
 
                         # initial state - do not have to be replaced
-                        obs.initial_state.time_step = obs.initial_state.time_step - time_delta
+                        obs.initial_state.time_step -= from_time_step
+                        assert obs.initial_state.time_step >= 0
 
                         trajectory_prediction_time_step_shift_to_zero(obs.prediction,
-                                                                      from_time_step=from_time_step,
-                                                                      time_delta=time_delta)
+                                                                      from_time_step=from_time_step)
 
-                    # shift upward
+                    # shift part trajectory
                     else:
-                        time_delta = abs(initial_time_step - from_time_step)
 
                         # initial state - have to be replaced
                         obs.initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
@@ -451,8 +458,7 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
                         obs.initial_state.time_step = 0
 
                         trajectory_prediction_time_step_shift_to_zero(obs.prediction,
-                                                                      from_time_step=from_time_step,
-                                                                      time_delta=time_delta)
+                                                                      from_time_step=from_time_step)
                     obstacles_to_add.append(obs)
 
             elif isinstance(obs.prediction, SetBasedPrediction):
@@ -467,30 +473,23 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
                 # we can shift
                 else:
                     obs = copy.deepcopy(obs)
-                    # shift downward
+                    # shift whole trajectory
                     # but only if from_time_step <= initial_time_step
                     # otherwise convert to Phantom obstacle ( we lose the initial state)
                     if from_time_step <= initial_time_step:
-                        if from_time_step < initial_time_step:
-                            time_delta = abs(initial_time_step - from_time_step)
-                        else:
-                            time_delta = from_time_step
 
                         # initial state - do not have to be replaced
-                        obs.initial_state.time_step = obs.initial_state.time_step - time_delta
+                        obs.initial_state.time_step -= from_time_step
 
                         set_based_prediction_time_step_shift_to_zero(obs.prediction,
-                                                                     from_time_step=from_time_step,
-                                                                     time_delta=time_delta)
+                                                                     from_time_step=from_time_step)
                         obstacles_to_add.append(obs)
-                    # shift upward
+                    # shift part trajectory
                     else:
-                        time_delta = - abs(initial_time_step - from_time_step)
                         sbp = copy.deepcopy(obs.prediction)
 
                         set_based_prediction_time_step_shift_to_zero(obs.prediction,
-                                                                     from_time_step=from_time_step,
-                                                                     time_delta=time_delta)
+                                                                     from_time_step=from_time_step)
                         phantom_obstacle = PhantomObstacle(obs.obstacle_id, sbp)
 
                         # modified_scenario.remove_obstacle(obs)
@@ -508,18 +507,9 @@ def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
             # we can shift
             else:
                 obs = copy.deepcopy(obs)
-                # shift downward
-                if from_time_step < initial_time_step:
-                    time_delta = abs(initial_time_step - from_time_step)
-                elif from_time_step == initial_time_step:
-                    time_delta = from_time_step
-                # shift upward
-                else:
-                    time_delta = - abs(initial_time_step - from_time_step)
 
                 set_based_prediction_time_step_shift_to_zero(obs.prediction,
-                                                             from_time_step=from_time_step,
-                                                             time_delta=time_delta)
+                                                             from_time_step=from_time_step)
                 obstacles_to_add.append(obs)
 
         elif isinstance(obs, EnvironmentObstacle):
@@ -538,14 +528,15 @@ def scenario_with_spot_obstacles_at_time_step(
         scenario: Scenario, time_step: int,
         custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:
     """
-    SPOT needs a scenario with a list of obstacles. However it can only predict for the 0th time_step of the scenario.
-    To allow predicting for other time_step's than 0, the function gets the obstacles states at the new time_step and
-    set their time_step value to 0. Other states will be discarded, hence they are not needed for the SPOT computation.
+    SPOT needs a scenario with a list of obstacles. However, it can only predict for the 0th time_step of the
+    scenario. To allow predicting for other time_step's than 0, the function gets the obstacles' states at the
+    new `time_step` and set their time_step value to 0. Other states will be discarded, hence they are not
+    needed for the SPOT computation.
     !!! spot only needs the initial states for prediction !!!
 
     :param scenario:    CommonRoad Scenario
     :param time_step:   Time step to select from the scenario.
-    :param custom_obstacles:    If a list of custom obstacles is given, then we only consider their states.
+    :param custom_obstacles:    If a list of custom obstacles is given, then it only considers their states.
     :return: The modified scenario.
     """
 
@@ -563,7 +554,8 @@ def scenario_with_spot_obstacles_at_time_step(
     modified_scenario.add_objects(scenario.lanelet_network)
 
     # spot can handle only obstacles with initial state (dynamic and static)
-    obstacles_to_modify = scenario.dynamic_obstacles + scenario.static_obstacles if custom_obstacles is None else custom_obstacles
+    obstacles_to_modify = scenario.dynamic_obstacles + scenario.static_obstacles if custom_obstacles is None \
+        else custom_obstacles
 
     obstacles_to_add = []
 
@@ -608,14 +600,15 @@ def scenario_with_spot_obstacles_at_time_step(
 def update_planning_problem(planning_problem: PlanningProblem,
                             ego_state_in_scenario_time_step: State) -> PlanningProblem:
     """
-
-    :param planning_problem:
-    :param ego_state_in_scenario_time_step:
-    :return:
+    The SPOT gets the ego vehicle's state from the planning problem. In order to provide the current state
+    of the ego vehicle the planning problem has to be updated.
+    :param planning_problem: PlanningProblem to be updated.
+    :param ego_state_in_scenario_time_step: The state of the ego vehicle in the time step of the prediction.
+    :return: The modified planning problem.
     """
     modified_planning_problem = copy.deepcopy(planning_problem)
     # update only position, velocity, orientation - because the spot pybinding interface is only using
-    # these terms
+    # these attributes
     modified_planning_problem.initial_state.position = ego_state_in_scenario_time_step.position
     modified_planning_problem.initial_state.velocity = ego_state_in_scenario_time_step.velocity
     modified_planning_problem.initial_state.orientation = ego_state_in_scenario_time_step.orientation

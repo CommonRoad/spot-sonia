@@ -76,6 +76,7 @@ build-python:
 #    - python setup.py build_ext -i --debug
     - pip install .
     - python -m commonroad_spot.examples.example_usage
+    - tree
 #  artifacts:
 #    paths:
 #      - /**/*spot.cpython*
@@ -97,17 +98,16 @@ test-python:
   stage: test
   extends: build-python
   before_script:
-    - conda activate cr37
+    - conda env list
+    - source activate cr37
     - pip install pytest
     - pip -q install coverage
   script:
     - pytest unitTests/python_interface_test.py
 #    - coverage run --source=safe_rl_iss -m pytest safe_rl_iss/tests
-    - coverage xml -o unit_test_coverage.xml
-    - coverage report -m || true
-  dependencies:
-    - build-python
-  artifacts:
-    expire_in: 1 week
-    reports:
-      cobertura: unit_test_coverage.xml
+#    - coverage xml -o unit_test_coverage.xml
+#    - coverage report -m || true
+#  artifacts:
+#    expire_in: 1 week
+#    reports:
+#      cobertura: unit_test_coverage.xml

@@ -55,8 +55,8 @@ build-ros:
     - rosdep install --from-paths src -y -i
     - catkin_make -DVARIANT=ROS
 
-build-python:
-  stage: build
+build-test-python:
+  stage: test
   image: continuumio/anaconda3
   before_script:
     - apt-get update -y > /dev/null
@@ -72,11 +72,14 @@ build-python:
     - conda activate cr37
     - which python
     - pip install -r requirements.txt
-  script:
+    - pip install pytest
+    - pip -q install coverage
 #    - python setup.py build_ext -i --debug
     - pip install .
+  script:
     - python -m commonroad_spot.examples.example_usage
-    - tree
+#    - tree
+    - python -m pytest unitTests/python_interface_test.py
 #  artifacts:
 #    paths:
 #      - /**/*spot.cpython*
@@ -94,16 +97,16 @@ test:
     reports:
       junit: build/unitTests/test_results.xml
 
-test-python:
-  stage: test
-  extends: build-python
-  before_script:
-    - conda env list
-    - source activate cr37
-    - pip install pytest
-    - pip -q install coverage
-  script:
-    - pytest unitTests/python_interface_test.py
+#test-python:
+#  stage: test
+#  extends: build-python
+#  before_script:
+#    - conda env list
+#    - source activate cr37
+#    - pip install pytest
+#    - pip -q install coverage
+#  script:
+#    - pytest unitTests/python_interface_test.py
 #    - coverage run --source=safe_rl_iss -m pytest safe_rl_iss/tests
 #    - coverage xml -o unit_test_coverage.xml
 #    - coverage report -m || true

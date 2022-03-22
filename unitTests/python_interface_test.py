@@ -36,6 +36,12 @@ def test_register_and_write_scenario(open_scenario):
     test = spot.registerScenario(1, scenario.lanelet_network, in_dynamic_obstacles, planning_list)
     print('Register Scenario:', test)
 
+    # Get the current working directory
+    cwd = os.getcwd()
+
+    # Print the current working directory
+    print("Current working directory: {0}".format(cwd))
+
     # TODO
     test = spot.writeScenarioToXML(1, "pyInterfaceTestLanelets")
     print('writeScenarioToXML:', test)

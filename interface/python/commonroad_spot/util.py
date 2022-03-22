@@ -1,3 +1,11 @@
+__author__ = "Daniel Tar"
+__copyright__ = ""
+__credits__ = [""]
+__version__ = "0.0.1"
+__maintainer__ = "TODO"
+__email__ = "TODO"
+__status__ = "Development"
+
 import copy
 import logging
 import os

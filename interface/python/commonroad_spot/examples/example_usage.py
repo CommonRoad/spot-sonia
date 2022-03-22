@@ -1,3 +1,11 @@
+__author__ = "Daniel Tar"
+__copyright__ = ""
+__credits__ = [""]
+__version__ = "0.0.1"
+__maintainer__ = "TODO"
+__email__ = "TODO"
+__status__ = "Development"
+
 import itertools
 import logging
 import random
@@ -121,7 +129,9 @@ def main():
                      f" {scenario_time_step}:\n{prediction_dict}")
 
     # --------------------------- Postprocess Results --------------------------- #
-    set_based_prediction_dict = spot_interface.postprocess_results(scenario_time_step, prediction_dict, increment=1e-2)
+    set_based_prediction_dict = spot_interface.postprocess_results(scenario_time_step,
+                                                                   prediction_dict,
+                                                                   increment=1e-2)
     if print_results:
         LOGGER.debug(f"Set-Based-Prediction result for scenario time step"
                      f" {scenario_time_step}:\n{set_based_prediction_dict}")

@@ -414,11 +414,22 @@ class SPOTInterface:
 
     @profile
     def postprocess_results(self, scenario_time_step: int,
-                            prediction_result_by_obstacle_dict: Union[dict, None] = None,
-                            increment=1e-4) -> dict:
+                            prediction_result_by_obstacle_dict: Union[Dict[int, dict], None] = None,
+                            increment=1e-3) -> Dict[int, Obstacle]:
+        """
+        Postprocess the results, by creating one simple occupancy from the list of polygons by taking the
+        union of them. The function also updates the private `_scenario` attribute, and adds the newly
+        created phantom obstacles to that - if they are created.
+
+        :param scenario_time_step: The base time step of the scenario where the obstacle states are got from.
+        :param prediction_result_by_obstacle_dict: A dictionary of the processed SPOT prediction result.
+        :param increment: The size increment factor for increasing the polygons. (Default: 1[mm])
+        :return: A dictionary of modified obstacles, where the prediction is the set based prediction.
+        """
 
         assert isinstance(scenario_time_step, int) and scenario_time_step >= 0
 
+        # use previous prediction result if parameter prediction_result_by_obstacle_dict is not available
         if prediction_result_by_obstacle_dict is None:
             try:
                 prediction_result_by_obstacle_dict = self._occ_pred_result_by_scenario_time_step_dict[
@@ -462,13 +473,23 @@ class SPOTInterface:
                 self._scenario.add_objects(new_phantom_obs)
                 sbp_obstacles_dict[new_obs_id] = copy.deepcopy(new_phantom_obs)
 
+        # caches the results
         self._last_sbp_result_by_obstacles_dict = sbp_obstacles_dict
         self._sbp_result_by_scenario_time_step_dict[scenario_time_step] = sbp_obstacles_dict
 
         return sbp_obstacles_dict
 
-    def update_scenario_with_results(self, set_based_prediction_obstacles_dict: dict,
+    def update_scenario_with_results(self, set_based_prediction_obstacles_dict: Dict[int, Obstacle],
                                      scenario_to_update: Union[Scenario, None] = None) -> Scenario:
+        """
+        Returns an updated scenario where the obstacles' predictions are updated with the set based
+        predictions. (In case of dynamic obstacles, the trajectory predictions will be replaced with set
+        based predictions.)
+        :param set_based_prediction_obstacles_dict: Set based predictions dictionary by obstacle id.
+        :param scenario_to_update: The scenario to be updated. If none, then the private `_scenario`
+        attribute is deep-copied and updated.
+        :return: The updated scenario.
+        """
         if scenario_to_update is None:
             scenario_to_update = copy.deepcopy(self._scenario)
 
@@ -481,7 +502,12 @@ class SPOTInterface:
 
         return scenario_to_update
 
-    def write_scenario_to_xml(self):
+    def write_scenario_to_xml(self) -> None:
+        """
+        Saves the scenario into an XML file. See further documentation in the function:
+        `Spot::writeScenarioToXML(const int &ScenarioID, const std::string &FileName)`.
+        :return:
+        """
         # this function does not make much sense if the SPOT can only predict for the 0th timestep,
         # it will save the modified scenario, which was registered
 
@@ -498,7 +524,12 @@ class SPOTInterface:
             LOGGER.info(f"<{self._cn}/{_fn}> writing SPOT Scenario to XML finished with "
                         f"status: {res}")
 
-    def de_register_scenario(self):
+    def de_register_scenario(self) -> None:
+        """
+        De-registers the scenario from the SPOT, and frees up the memory.
+        :return:
+        """
+
         _fn = self.de_register_scenario.__name__
 
         if self._scenario_registered:
@@ -519,13 +550,19 @@ class SPOTInterface:
 
     def plot_scenario_and_prediction_at_time_step(self, renderer: MPRenderer, scenario_time_step: int = 0,
                                                   sbp_dict_at_time_step: Union[dict, None] = None,
-                                                  field_of_view=None):
+                                                  field_of_view=None) -> None:
+        """
+        Plots the scenario and the prediction at the given time step.
+        :param renderer: MPRenderer
+        :param scenario_time_step: The time step to plot.
+        :param sbp_dict_at_time_step: The set based prediction dictionary at that time step.
+        :param field_of_view: (Optional) Field of view array.
+        :return:
+        """
         _fn = self.plot_scenario_and_prediction_at_time_step.__name__
         assert is_natural_number(scenario_time_step), f"<{self._cn}/{_fn}> " \
                                                       f"scenario_time_step has to be greater or equal " \
                                                       f"zero!"
-
-        plt.clf()
 
         self._scenario.draw(renderer, draw_params={'time_begin': scenario_time_step})
         self._planning_problem.draw(renderer)
@@ -541,7 +578,12 @@ class SPOTInterface:
         plt.tight_layout()
         plt.autoscale()
 
-    def set_logging_mode(self, print_debugging_information: bool = False):
+    def set_logging_mode(self, print_debugging_information: bool = False) -> None:
+        """
+        Enables or desables logging in the C++ code.
+        :param print_debugging_information: bool parameter to enable/disable logging.
+        :return:
+        """
         logging_mode = 1 if print_debugging_information else 0
         with CppStdOutDiscarder():
             pyspot.setLoggingMode(logging_mode)

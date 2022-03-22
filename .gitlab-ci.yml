@@ -59,11 +59,13 @@ build-python:
   stage: build
   image: $CI_REGISTRY/cps/spot-cpp/ci/spotcmake
   script:
-    - python3 -m pip install commonroad-io
+#    - python3 -m pip install commonroad-io
+    - python3 -m pip install --quiet -r requirements.txt
     - python3 setup.py build_ext -i --debug
+#    - python3 -m pip install --quiet .
   artifacts:
     paths:
-      - spot.cpython*
+      - /**/*spot.cpython*
     expire_in: 20 minutes
 
 test:

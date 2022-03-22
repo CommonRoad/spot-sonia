@@ -57,12 +57,22 @@ build-ros:
 
 build-python:
   stage: build
-  image: $CI_REGISTRY/cps/spot-cpp/ci/spotcmake
+  image: continuumio/anaconda3
+  before_script:
+    - apt-get update -y > /dev/null
+    - apt-get install -y --no-install-recommends apt-utils dialog build-essential
+      cmake unzip libopenmpi-dev libboost-dev libboost-thread-dev libboost-test-dev libboost-filesystem-dev libeigen3-dev 
+      libcgal-dev xutils-dev libfcl-dev libomp-dev libcgal-dev libgmp-dev libglu1-mesa-dev
+      tree
+    - echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
+    - echo n | conda env create -n cr37 python=3.7 || true
+    - source activate cr37
+    - which python
+    - tree
+    - pip install -r requirements.txt
   script:
-#    - python3 -m pip install commonroad-io
-    - python3 -m pip install --quiet -r requirements.txt
-    - python3 setup.py build_ext -i --debug
-#    - python3 -m pip install --quiet .
+#    - python setup.py build_ext -i --debug
+    - pip install .
   artifacts:
     paths:
       - /**/*spot.cpython*

@@ -317,11 +317,13 @@ uint8_t TranslatePythonTypes::convertObstacles(const py::list &py_dynamicObstacl
             tempObstacle = std::make_shared<Obstacle>(true);
         } else if (py_ObstacleType.is(py_ObstacleType.attr("UNKNOWN"))) {
             std::cerr << "Obstacle type is " << py_ObstacleType << "-> skipping obstacle" << std::endl;
-            return 1;
+//            return 1;
+            continue;
         } else {
             std::cerr << "Unknown obstacle type. Only car, bicycle and pedestrian are supported for now, but received "
                       << py_ObstacleType << "-> skipping obstacle" << std::endl;
-            return 1; // Don't know obstacle type
+//            return 1; // Don't know obstacle type
+            continue;
         }
 
         //-----------------------------------------------------------

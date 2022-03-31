@@ -504,7 +504,7 @@ uint8_t Scenario::updateProperties(
             } else if (ObstacleId > 0) {
                 std::shared_ptr<Obstacle> obstacle = Scenario::findObstacleById(ObstacleId);
                 if (!obstacle || !isObstacleTypeOfClass(obstacle, ObstacleType)) {
-                    std::cout << "Cannot update, since obstacle with ID " << std::to_string(ObstacleId)
+                    std::cerr << "Cannot update, since obstacle with ID " << std::to_string(ObstacleId)
                               << " and of type " << ObstacleType << " not found!" << std::endl;
                     return 1;
                 }
@@ -527,12 +527,12 @@ uint8_t Scenario::updateProperties(
                     }
                 }
                 if (!ObstacleTypeExists) {
-                    std::cout << "Warning in Scenario::updateProperties: No Obstacle of type " << ObstacleType
+                    std::cerr << "Warning in Scenario::updateProperties: No Obstacle of type " << ObstacleType
                               << " found! All parameters for this type have been skipped." << std::endl;
                     // function does not return here to accept a general applicable UpdateMap
                 }
             } else {
-                std::cout << "Obstacle ID must be positive. Alternatively, use 0 to update all obstacles." << std::endl;
+                std::cerr << "Obstacle ID must be positive. Alternatively, use 0 to update all obstacles." << std::endl;
                 return 1;
             }
         }

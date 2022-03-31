@@ -87,7 +87,7 @@ uint8_t Obstacle::updateProperty(const std::string &name, const std::variant<boo
     } else if (name == "offset") {
         setOffset(std::get<float>(value));
     } else {
-        std::cout << "Obstacle " << std::to_string(Obstacle::id) << " does not support updating property \"" << name
+        std::cerr << "Obstacle " << std::to_string(Obstacle::id) << " does not support updating property \"" << name
                   << "\"" << std::endl;
         return 2;
     }

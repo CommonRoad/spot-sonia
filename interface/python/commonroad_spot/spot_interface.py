@@ -183,7 +183,7 @@ class SPOTInterface:
             modified_field_of_view = None
 
         self.register_scenario(modified_scenario.lanelet_network,
-                               modified_scenario.obstacles,
+                               modified_scenario.dynamic_obstacles,
                                [modified_planning_problem],
                                modified_field_of_view)
 

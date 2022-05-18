@@ -1,5 +1,5 @@
 # ------------------------------- User settings ----------------------------------- #
-scenario_name = 'USA_US101-3_5_T-1'
+scenario_name = 'DEU_Muc-3_1_T-1'
 # TODO Path
 scenario_path = '../../unitTests/unittest_data/'  # or use path/to/commonroad_scenarios
 
@@ -20,7 +20,7 @@ from commonroad.scenario.obstacle import DynamicObstacle, ObstacleType
 from commonroad.scenario.trajectory import State
 from commonroad.geometry.shape import Rectangle, Polygon, ShapeGroup
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction
-from commonroad.visualization.draw_dispatch_cr import draw_object
+from commonroad.visualization.mp_renderer import MPRenderer
 
 if consider_occlusion:
     from interface.python.Helper_SpotInterface import compute_field_of_view  # requires commonroad-collision-checker
@@ -32,13 +32,13 @@ import matplotlib.pyplot as plt
 
 # ------------------------------- Open commonraod (cr) scenario ----------------------------------- #
 cr_scenario, cr_planning_problem_set = CommonRoadFileReader(scenario_path + scenario_name + '.xml').open()
-cr_planning_problem = list(cr_planning_problem_set.planning_problem_dict.values())[0]
+cr_planning_problem_set = list(cr_planning_problem_set.planning_problem_dict.values())[0]
 
 # --------------------------- (Optionally) create field-of-view of the ego vehicle ----------------------------------- #
 field_of_view = np.empty([0, 2], float)
 if consider_occlusion:
     # sensor_area is (currently) circle with radius of sensor_range and discretization with num_measurement_points
-    field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem, sensor_range=75,
+    field_of_view = compute_field_of_view(cr_scenario, cr_planning_problem_set, sensor_range=75,
                                           num_measurement_points=360)
 
 # --------------------------- Call SPOT-Interface ----------------------------------- #
@@ -47,7 +47,7 @@ if log_and_print_debbuging_information:
 
 spot_scenario_id = 1
 test = spot.registerScenario(spot_scenario_id, cr_scenario.lanelet_network, cr_scenario.dynamic_obstacles,
-                             [cr_planning_problem], field_of_view)  # Todo: use keywords like ScenarioID= ...
+                             [cr_planning_problem_set], field_of_view)  # Todo: use keywords like ScenarioID= ...
 print('Register Scenario finish with status:', test)
 if test:
     quit()
@@ -55,32 +55,25 @@ if test:
 # --------------------------- Update obstacle params ----------------------------------- #
 if update_obstacle_parameters:
     # Play around a bit with these params and see what happens.. (see Scenario::updateProperties() for details)
-    update_dict1 = {
-        "Vehicle": {
+    update_dict = {
+        "vehicle": {
             0: {  # 0 means that all vehicles will be changed
                 "a_max": 6.0,
-                "v_max": 20.0,
                 "compute_occ_m1": True,
                 "compute_occ_m2": True,
-                "compute_occ_m3": True,
-                "onlyInLane": True
+                "compute_occ_m3": True
             }
         },
-    }
-    test = spot.updateProperties(spot_scenario_id, update_dict1)
-    print('Update Properties1 finished with status:', test)
-
-    update_dict2 = {
-        "EgoVehicle": {
+        "egoVehicle": {
             0: {  # ID is ignored for ego vehicle (which is created based on cr_planning problem)
                 "a_max": 1.0,
-                "width": 2.0,
                 "length": 5.0,
+                "width": 2.0
             }
         }
     }
-    test = spot.updateProperties(spot_scenario_id, update_dict2)
-    print('Update Properties2 finished with status:', test)
+    test = spot.updateProperties(spot_scenario_id, update_dict)
+    print('Update Properties finished with status:', test)
 
 # --------------------------- Occupancy calculation ----------------------------------- #
 print('Calling SPOT prediction with ', num_threads, 'threads and for time interval [', start_time, ', ', end_time,
@@ -155,14 +148,11 @@ if write_output_to_xml:
 plt.clf()
 plt.cla()
 plt.close()
-fig, ax = plt.subplots(1)
-draw_object(cr_scenario)
-draw_object(cr_planning_problem)
-if consider_occlusion:
-    x, y = field_of_view.T
-    plt.plot(x, y, 'r', zorder=40)
-ax.autoscale_view()
-# plt.axis('off')
+
+rnd = MPRenderer(figsize=(25, 10))
+cr_scenario.draw(rnd)
+cr_planning_problem_set.draw(rnd)
+rnd.render()
 plt.gca().set_aspect('equal')
 plt.show()
 

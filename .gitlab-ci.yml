@@ -55,16 +55,35 @@ build-ros:
     - rosdep install --from-paths src -y -i
     - catkin_make -DVARIANT=ROS
 
-build-python:
+build-test-python:
   stage: build
-  image: $CI_REGISTRY/cps/spot-cpp/ci/spotcmake
+  image: continuumio/anaconda3
+  before_script:
+    - apt-get update -y > /dev/null
+    - apt-get install -y --no-install-recommends apt-utils dialog > /dev/null
+    - apt-get install -y build-essential
+      cmake unzip libopenmpi-dev libboost-dev libboost-thread-dev libboost-test-dev libboost-filesystem-dev libeigen3-dev 
+      libcgal-dev xutils-dev libfcl-dev libomp-dev libcgal-dev libgmp-dev libglu1-mesa-dev
+      tree > /dev/null
+    - echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
+    - conda init bash
+    - source /root/.bashrc
+    - conda create --name cr37 python=3.7 -y
+    - conda activate cr37
+    - which python
+    - pip install -r requirements.txt
+    - pip install pytest
+    - pip -q install coverage
+#    - python setup.py build_ext -i --debug
+    - pip install .
   script:
-    - python3 -m pip install commonroad-io
-    - python3 setup.py build_ext -i --debug
-  artifacts:
-    paths:
-      - spot.cpython*
-    expire_in: 20 minutes
+    - python -m commonroad_spot.examples.example_usage
+#    - tree
+#    - python -m pytest unitTests/python_interface_test.py
+#  artifacts:
+#    paths:
+#      - /**/*spot.cpython*
+#    expire_in: 20 minutes
 
 test:
   stage: test
@@ -78,11 +97,20 @@ test:
     reports:
       junit: build/unitTests/test_results.xml
 
-test-python:
-  stage: test
-  image: $CI_REGISTRY/cps/spot-cpp/ci/spotcmake
-  script:
-    - python3 -m pip install 'commonroad-io==2019.2' pytest
-    - pytest unitTests/python_interface_test.py
-  dependencies:
-    - build-python
+#test-python:
+#  stage: test
+#  extends: build-python
+#  before_script:
+#    - conda env list
+#    - source activate cr37
+#    - pip install pytest
+#    - pip -q install coverage
+#  script:
+#    - pytest unitTests/python_interface_test.py
+#    - coverage run --source=safe_rl_iss -m pytest safe_rl_iss/tests
+#    - coverage xml -o unit_test_coverage.xml
+#    - coverage report -m || true
+#  artifacts:
+#    expire_in: 1 week
+#    reports:
+#      cobertura: unit_test_coverage.xml

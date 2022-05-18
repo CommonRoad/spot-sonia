@@ -30,7 +30,9 @@ int main(int argc, char **argv) {
         desc.add_options()("help", "produce help message")(
             "timestep,s", boost::program_options::value<float>(&timeStep)->default_value(0.1), "set time step for prediction")(
             "input-file",
-            boost::program_options::value<std::string>(&xmlFilePath)->default_value("unittest_data/DEU_Muc-3_1_T-1.xml")->required(),
+//            boost::program_options::value<std::string>(&xmlFilePath)->default_value("unitTests/unittest_data/DEU_Muc-3_1_T-1.xml")->required(),
+//            boost::program_options::value<std::string>(&xmlFilePath)->default_value("unitTests/unittest_data/USA_US101-3_5_T-1.xml")->required(),
+            boost::program_options::value<std::string>(&xmlFilePath)->default_value("unitTests/unittest_data/DEU_LocationALower-48_26_T-1.xml")->required(),
             "Input file to run SPOT on")("threads,t", boost::program_options::value<int>(&num_threads)->default_value(4),
                                          "set number of threads to run with");
         boost::program_options::positional_options_description p;

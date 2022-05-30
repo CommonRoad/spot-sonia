@@ -82,6 +82,14 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
    - Test in python console:
 
             >>> import spot
+
+If Python complains that it cannot find OpenMP, you might have to export the path to your clang installation. 
+   - Find the respective paths:
+            $ where clang
+            $ where clang++
+   - Export:
+            $ export CC=path/to/clang
+            $ export CXX=path/to/clang++
  
 7. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 

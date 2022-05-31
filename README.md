@@ -53,17 +53,17 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
 2. Create a Conda environment with Python3.7 and pip:
 
-        $ conda create -n commonroad-py37 python=3.7 pip
+        $ conda create -n commonroad-py39 python=3.9 pip
 
 3. Activate your Conda environment:
 
-        $ source activate commonroad-py37
+        $ conda activate commonroad-py39
 
 4. Install [commonroad-io](https://pypi.org/project/commonroad-io/) with pip:
 
         $ pip install 'commonroad-io'
 
-5. Compile the extension of spot:
+5. Build the extension of spot:
    
    - Release configuration:
     
@@ -73,7 +73,7 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
     
             $ python setup.py build_ext -i --debug 
    
-6. Alternatively Compile and Install:
+6. Alternatively, install:
     
    - Installation:
         
@@ -83,17 +83,10 @@ It is assumed that you have installed [Anaconda](http://www.anaconda.com/downloa
 
             >>> import spot
 
-If Python complains that it cannot find OpenMP, you might have to export the path to your clang installation. 
-   - Find the respective paths:
-            $ where clang
-            $ where clang++
-   - Export:
-            $ export CC=path/to/clang
-            $ export CXX=path/to/clang++
- 
-7. In CLion, open `./interface/python/Call_SpotInterface.py`. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
 
-Optionally, if you require the handling of uncertain initial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py37/lib/python3.6/site-packages/commonroad/` (by replacing existing files with the same name).
+7. In CLion, open `./interface/python/Call_SpotInterface.py`. Make sure to set your conda environment as the interpreter. You can run this file for testing. It also shows you how to work with the interface. Note that you probably have to set the Python Interpreter in CLion to your Conda environment.
+
+Optionally, if you require the handling of uncertain initial states, copy the files in `./interface/python/commonroad-io_additional_files/` to `your_path_to_anaconda3/envs/commonroad-py39/lib/python3.9/site-packages/commonroad/` (by replacing existing files with the same name).
 
 
 ## Installation SPOT-Standalone

@@ -1,0 +1,101 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"jsonFile" : "directory-.-Release-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.15"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"build" : "interface/standalone",
+					"jsonFile" : "directory-interface.standalone-Release-f71047c699e5f355fcc5.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.15"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "interface/standalone",
+					"targetIndexes" : 
+					[
+						0
+					]
+				},
+				{
+					"build" : "unitTests",
+					"jsonFile" : "directory-unitTests-Release-ee7937807886ff4bb974.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.15"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "unitTests"
+				}
+			],
+			"name" : "Release",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "spot",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 1,
+					"id" : "spot_exec::@678881a04bb26b0d6244",
+					"jsonFile" : "target-spot_exec-Release-35cd4c352374efa265ad.json",
+					"name" : "spot_exec",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "spot_lib::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-spot_lib-Release-243be43e2da8eec9e9d6.json",
+					"name" : "spot_lib",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release",
+		"source" : "/home/fine/Desktop/Promotion/SONIA/spot-cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

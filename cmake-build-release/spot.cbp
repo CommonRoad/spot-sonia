@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6"/>
+	<Project>
+		<Option title="spot"/>
+		<Option makefile_is_custom="1"/>
+		<Option compiler="clang"/>
+		<Option virtualFolders="CMake Files\;CMake Files\cmake\;CMake Files\cmake\modules\;CMake Files\interface\;CMake Files\interface\standalone\;CMake Files\..\;CMake Files\..\..\;CMake Files\..\..\..\;CMake Files\..\..\..\..\;CMake Files\..\..\..\..\..\;CMake Files\..\..\..\..\..\..\;CMake Files\..\..\..\..\..\..\usr\;CMake Files\..\..\..\..\..\..\usr\lib64\;CMake Files\..\..\..\..\..\..\usr\lib64\cmake\;CMake Files\..\..\..\..\..\..\usr\lib64\cmake\Boost-1.78.0\;CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_headers-1.78.0\;CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_filesystem-1.78.0\;CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_atomic-1.78.0\;CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_program_options-1.78.0\;CMake Files\unitTests\;"/>
+		<Build>
+			<Target title="all">
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 all"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="spot_lib">
+				<Option output="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/libspot_lib.so" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release"/>
+				<Option object_output="./"/>
+				<Option type="3"/>
+				<Option compiler="clang"/>
+				<Compiler>
+					<Add option="-DRESULTS=&quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/results/&quot;"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/x86_64-pc-linux-gnu"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/backward"/>
+					<Add directory="/usr/lib/clang/13.0.1/include"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/usr/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 spot_lib"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="spot_lib/fast">
+				<Option output="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/libspot_lib.so" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release"/>
+				<Option object_output="./"/>
+				<Option type="3"/>
+				<Option compiler="clang"/>
+				<Compiler>
+					<Add option="-DRESULTS=&quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/results/&quot;"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/x86_64-pc-linux-gnu"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/backward"/>
+					<Add directory="/usr/lib/clang/13.0.1/include"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/usr/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 spot_lib/fast"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="edit_cache">
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 edit_cache"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="rebuild_cache">
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 rebuild_cache"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="spot_exec">
+				<Option output="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/spot_exec" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone"/>
+				<Option object_output="./"/>
+				<Option type="1"/>
+				<Option compiler="clang"/>
+				<Compiler>
+					<Add option="-DRESULTS=&quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/results/&quot;"/>
+					<Add option="-DBOOST_FILESYSTEM_NO_LIB"/>
+					<Add option="-DBOOST_FILESYSTEM_DYN_LINK"/>
+					<Add option="-DBOOST_ATOMIC_NO_LIB"/>
+					<Add option="-DBOOST_ATOMIC_DYN_LINK"/>
+					<Add option="-DBOOST_PROGRAM_OPTIONS_NO_LIB"/>
+					<Add option="-DBOOST_PROGRAM_OPTIONS_DYN_LINK"/>
+					<Add directory="/usr/include"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/x86_64-pc-linux-gnu"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/backward"/>
+					<Add directory="/usr/lib/clang/13.0.1/include"/>
+					<Add directory="/usr/local/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 spot_exec"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="spot_exec/fast">
+				<Option output="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/spot_exec" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone"/>
+				<Option object_output="./"/>
+				<Option type="1"/>
+				<Option compiler="clang"/>
+				<Compiler>
+					<Add option="-DRESULTS=&quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/results/&quot;"/>
+					<Add option="-DBOOST_FILESYSTEM_NO_LIB"/>
+					<Add option="-DBOOST_FILESYSTEM_DYN_LINK"/>
+					<Add option="-DBOOST_ATOMIC_NO_LIB"/>
+					<Add option="-DBOOST_ATOMIC_DYN_LINK"/>
+					<Add option="-DBOOST_PROGRAM_OPTIONS_NO_LIB"/>
+					<Add option="-DBOOST_PROGRAM_OPTIONS_DYN_LINK"/>
+					<Add directory="/usr/include"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/x86_64-pc-linux-gnu"/>
+					<Add directory="/usr/bin/../lib64/gcc/x86_64-pc-linux-gnu/11.2.0/../../../../include/c++/11.2.0/backward"/>
+					<Add directory="/usr/lib/clang/13.0.1/include"/>
+					<Add directory="/usr/local/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 spot_exec/fast"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-release/interface/standalone/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+		</Build>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/interface/standalone/main.cpp">
+			<Option target="spot_exec"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/auxiliaryDefs/Config.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/auxiliaryDefs/Config.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/auxiliaryDefs/Structs.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/Circle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/Circle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/GeometricOperations.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/GeometricOperations.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/Rectangle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/Rectangle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/geometry/Shape.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/CommonRoadFactory.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/CommonRoadFactory2018b.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/CommonRoadFactory2018b.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/CommonRoadFactory2020a.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/CommonRoadFactory2020a.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/XMLReader.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/XMLReader.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/pugi_xml/pugixml.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/inputs/pugi_xml/pugixml.hpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/prediction/OccupancyCalculation.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/prediction/OccupancyCalculation.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/EgoVehicle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/EgoVehicle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/Journal.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/Journal.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/Scenario.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/Scenario.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/Spot.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/Spot.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lane/Lane.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lane/Lane.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lane/LaneOperations.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lane/LaneOperations.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/Lanelet.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/Lanelet.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/LaneletOperations.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/LaneletOperations.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/PedestrianLanelet.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/PedestrianLanelet.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/VehicularLanelet.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/lanelets/VehicularLanelet.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Bicycle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Bicycle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Bus.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Bus.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Motorcycle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Motorcycle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Obstacle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Obstacle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/ObstacleOperations.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/ObstacleOperations.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/PassengerCar.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/PassengerCar.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Pedestrian.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Pedestrian.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/PriorityVehicle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/PriorityVehicle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Train.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Train.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Truck.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Truck.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Vehicle.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/obstacle/Vehicle.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/track/Track.cpp">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/src/world/track/Track.h">
+			<Option target="spot_lib"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/CMakeLists.txt">
+			<Option virtualFolder="CMake Files\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake/modules/Doxygen.cmake">
+			<Option virtualFolder="CMake Files\cmake\modules\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/interface/standalone/CMakeLists.txt">
+			<Option virtualFolder="CMake Files\interface\standalone\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/BoostDetectToolset-1.78.0.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/Boost-1.78.0/BoostConfig.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\Boost-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/Boost-1.78.0/BoostConfigVersion.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\Boost-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_headers-1.78.0/boost_headers-config-version.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_headers-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_headers-1.78.0/boost_headers-config.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_headers-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_filesystem-1.78.0/boost_filesystem-config-version.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_filesystem-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_filesystem-1.78.0/boost_filesystem-config.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_filesystem-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_filesystem-1.78.0/libboost_filesystem-variant-shared.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_filesystem-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_filesystem-1.78.0/libboost_filesystem-variant-static.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_filesystem-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_atomic-1.78.0/boost_atomic-config-version.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_atomic-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_atomic-1.78.0/boost_atomic-config.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_atomic-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_atomic-1.78.0/libboost_atomic-variant-shared.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_atomic-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_atomic-1.78.0/libboost_atomic-variant-static.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_atomic-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_program_options-1.78.0/boost_program_options-config-version.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_program_options-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_program_options-1.78.0/boost_program_options-config.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_program_options-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_program_options-1.78.0/libboost_program_options-variant-shared.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_program_options-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/../../../../../../usr/lib64/cmake/boost_program_options-1.78.0/libboost_program_options-variant-static.cmake">
+			<Option virtualFolder="CMake Files\..\..\..\..\..\..\usr\lib64\cmake\boost_program_options-1.78.0\"/>
+		</Unit>
+		<Unit filename="/home/fine/Desktop/Promotion/SONIA/spot-cpp/unitTests/CMakeLists.txt">
+			<Option virtualFolder="CMake Files\unitTests\"/>
+		</Unit>
+	</Project>
+</CodeBlocks_project_file>

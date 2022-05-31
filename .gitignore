@@ -46,3 +46,6 @@ doc/latex/
 /.clangd/
 /compile_commands.json
 /dockerLocal/
+/cmake-build-minsizerel/
+/cmake-build-release/
+/cmake-build-relwithdebinfo/

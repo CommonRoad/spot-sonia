@@ -1,6 +1,5 @@
-# commonroad-collision-checker (install from https://gitlab.lrz.de/tum-cps/commonroad-collision-checker)
+# commonroad-collision-checker (install with pip install commonroad-drivability-checker)
 from commonroad_dc.collision.collision_detection.pycrcc_collision_dispatch import create_collision_checker
-from commonroad.geometry import polyline_util
 from commonroad.scenario.scenario import Scenario
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.visualization.mp_renderer import MPRenderer

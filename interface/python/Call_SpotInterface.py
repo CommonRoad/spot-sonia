@@ -9,7 +9,7 @@ end_time = 15 * time_step_size + start_time
 num_threads = 4
 
 log_and_print_debbuging_information = False  # whether you want SPOT to print the debug logs
-update_obstacle_parameters = False  # whether you want to modify the default predition prameters
+update_obstacle_parameters = True  # whether you want to modify the default prediction prameters
 consider_occlusion = False  # whether you want SPOT to create phantom obstacles
 print_predicted_velocity_intervals = False  # whether you want SPOT to output the velocity intervals in the terminal
 write_output_to_xml = False  # whether you want SPOT to create an xml file in ./results
@@ -59,8 +59,8 @@ if update_obstacle_parameters:
         "vehicle": {
             0: {  # 0 means that all vehicles will be changed
                 "a_max": 6.0,
-                "compute_occ_m1": True,
-                "compute_occ_m2": True,
+                "compute_occ_m1": False,
+                "compute_occ_m2": False,
                 "compute_occ_m3": True
             }
         },

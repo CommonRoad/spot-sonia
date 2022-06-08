@@ -7,44 +7,46 @@ __email__ = "TODO"
 __status__ = "Development"
 
 
-from typing import Dict
+from typing import Union
 
 from commonroad_spot.util import parse_num_threads
+from omegaconf import ListConfig, DictConfig
+
 
 
 class OcclusionConfig:
-    def __init__(self, consider_occlusion: bool, settings_dict: Dict):
+    def __init__(self, consider_occlusion: bool, occlusion_settings: dict):
         self.consider_occlusion = consider_occlusion
-        self.sensor_range = settings_dict['sensor_range']
-        self.num_measurement_points = settings_dict['num_measurement_points']
+        self.sensor_range = occlusion_settings["sensor_range"]
+        self.num_measurement_points = occlusion_settings["num_measurement_points"]
 
 
 class SPOTConfiguration:
-    def __init__(self, dict_config: Dict):
-        dict_relevant = dict_config["config_spot"]
+    def __init__(self, config: Union[ListConfig, DictConfig]):
+        config_relevant = config.spot
 
-        self.prediction_start_time_step = dict_relevant['prediction_start_time_step']
-        self.prediction_horizon = dict_relevant['prediction_horizon']
+        self.prediction_start_time_step = config_relevant.prediction_start_time_step
+        self.prediction_horizon = config_relevant.prediction_horizon
 
-        self.iss_horizon = dict_relevant['iss_horizon']
-        self.time_steps_computation_extra = dict_relevant['time_steps_computation_extra']
+        self.iss_horizon = config_relevant.iss_horizon
+        self.time_steps_computation_extra = config_relevant.time_steps_computation_extra
 
-        self.compute_assumption_m1 = dict_relevant['compute_assumption_m1']
-        self.compute_assumption_m2 = dict_relevant['compute_assumption_m2']
-        self.compute_assumption_m3 = dict_relevant['compute_assumption_m3']
-        self.compute_only_in_lane = dict_relevant['only_in_lane']
+        self.compute_assumption_m1 = config_relevant.compute_assumption_m1
+        self.compute_assumption_m2 = config_relevant.compute_assumption_m2
+        self.compute_assumption_m3 = config_relevant.compute_assumption_m3
+        self.compute_only_in_lane = config_relevant.only_in_lane
 
-        self.num_threads = parse_num_threads(dict_relevant['num_threads'])
+        self.num_threads = parse_num_threads(config_relevant.num_threads)
 
-        self.consider_occlusion = dict_relevant['consider_occlusion']
-        self.occlusion_config = OcclusionConfig(self.consider_occlusion, dict_relevant['occlusion_settings'])
+        self.consider_occlusion = config_relevant.consider_occlusion
+        self.occlusion_config = OcclusionConfig(self.consider_occlusion, config_relevant.occlusion_settings)
 
-        self.update_obstacle_parameters = dict_relevant["update_obstacle_parameters"]
+        self.update_obstacle_parameters = config_relevant.update_obstacle_parameters
 
-        self.debug_mode = dict_relevant['debug_mode']
+        self.debug_mode = config_relevant.debug_mode
 
-        self.print_operation_status = dict_relevant['print_operation_status']
-        self.print_predicted_velocity_intervals = dict_relevant['print_predicted_velocity_intervals']
+        self.print_operation_status = config_relevant.print_operation_status
+        self.print_predicted_velocity_intervals = config_relevant.print_predicted_velocity_intervals
 
     @staticmethod
     def create_default_config_dict() -> dict:

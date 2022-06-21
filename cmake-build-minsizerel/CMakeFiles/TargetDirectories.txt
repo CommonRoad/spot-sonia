@@ -1,8 +1,0 @@
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/CMakeFiles/spot_lib.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/CMakeFiles/edit_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/CMakeFiles/rebuild_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/interface/standalone/CMakeFiles/spot_exec.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/interface/standalone/CMakeFiles/edit_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/interface/standalone/CMakeFiles/rebuild_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/unitTests/CMakeFiles/edit_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-minsizerel/unitTests/CMakeFiles/rebuild_cache.dir

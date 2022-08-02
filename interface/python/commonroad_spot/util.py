@@ -381,6 +381,28 @@ def set_based_prediction_time_step_shift_to_zero(set_based_prediction: SetBasedP
     # prediction
     pred.initial_time_step -= from_time_step
 
+def extract_obstacles_from_time_step(scenario: Scenario, time_step: int):
+    modified_scenario = Scenario(scenario.dt, scenario.scenario_id, scenario.author, scenario.tags,
+        scenario.affiliation, scenario.source,
+        scenario.location)
+    # lanelet network is not changed so it does not need to be copied
+    modified_scenario.add_objects(scenario.lanelet_network)
+    modified_scenario.add_objects(scenario.static_obstacles)
+
+    for obstacle in scenario.dynamic_obstacles:
+        obstacle_state = obstacle.state_at_time(time_step)
+        if obstacle_state is not None: # add it to the new scenario
+            new_obstacle = DynamicObstacle(
+                obstacle_id=obstacle.obstacle_id,
+                obstacle_type=obstacle.obstacle_type,
+                obstacle_shape=obstacle.obstacle_shape,
+                initial_state=obstacle_state
+            )
+            modified_scenario.add_objects(new_obstacle)
+
+    return modified_scenario
+
+
 
 def scenario_time_step_shift_to_zero(scenario: Scenario, from_time_step: int,
                                      custom_obstacles: Union[List[Obstacle], None] = None) -> Scenario:

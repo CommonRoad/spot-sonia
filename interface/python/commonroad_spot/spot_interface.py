@@ -35,7 +35,8 @@ from commonroad_spot.configurations import SPOTConfiguration
 from commonroad_spot.util import compute_field_of_view, \
     scenario_time_step_shift_to_zero, \
     update_planning_problem, get_polygons_from_spot_lane_occupancy_vertices_list, get_unary_polygon, \
-    SPOTException, parse_num_threads, CppStdOutDiscarder, scenario_with_spot_obstacles_at_time_step
+    SPOTException, parse_num_threads, CppStdOutDiscarder, scenario_with_spot_obstacles_at_time_step, \
+    extract_obstacles_from_time_step
 
 LOGGER = logging.getLogger(__name__)
 
@@ -443,7 +444,7 @@ class SPOTInterface:
         # getting a deepcopy of the obstacles from the scenario which exists in the result dictionary
         # shift the original scenario to the scenario_time_step to get the right initial states for
         # the obstacles
-        modified_scenario = scenario_time_step_shift_to_zero(self._scenario, scenario_time_step)
+        modified_scenario = extract_obstacles_from_time_step(self._scenario, scenario_time_step)
         sbp_obstacles_dict = {obs.obstacle_id: copy.deepcopy(obs) for obs in modified_scenario.obstacles
                               if obs.obstacle_id in prediction_result_by_obstacle_dict.keys()}
 
@@ -455,8 +456,8 @@ class SPOTInterface:
                 = self.create_occupancy_from_occ_poly_list_dict(occ_poly_list_dict, increment=increment)
 
             initial_time_step = min(occ_poly_list_dict.keys())
-            set_based_prediction = SetBasedPrediction(initial_time_step,
-                                                      list(occ_and_vel_int_dict["occupancy_dict"].values()))
+            occupancy_set = [Occupancy(shape=occ.shape, time_step=occ.time_step+scenario_time_step) for occ in occ_and_vel_int_dict["occupancy_dict"].values()]
+            set_based_prediction = SetBasedPrediction(initial_time_step+scenario_time_step, occupancy_set)
             try:
                 sbp_obstacles_dict[obstacle_id].prediction = set_based_prediction
             except KeyError:

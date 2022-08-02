@@ -1,8 +1,0 @@
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/CMakeFiles/spot_lib.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/CMakeFiles/edit_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/CMakeFiles/rebuild_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/interface/standalone/CMakeFiles/spot_exec.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/interface/standalone/CMakeFiles/edit_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/interface/standalone/CMakeFiles/rebuild_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/unitTests/CMakeFiles/edit_cache.dir
-/home/fine/Desktop/Promotion/SONIA/spot-cpp/cmake-build-relwithdebinfo/unitTests/CMakeFiles/rebuild_cache.dir

@@ -235,8 +235,9 @@ class SPOTInterface:
 
         # ================ re-register scenario if needed ================ #
         re_register_condition_1 = scenario_time_step != self._last_predicted_scenario_time_step
-        re_register_condition_2 = ego_state_in_scenario_time_step is not None \
-                                  and ego_state_in_scenario_time_step != self._last_predicted_ego_state
+        re_register_condition_2 = ego_state_in_scenario_time_step is not None and \
+                                  (self._last_predicted_ego_state is None or \
+                                   ego_state_in_scenario_time_step != self._last_predicted_ego_state)
         re_register_and_manipulate_scenario = re_register_condition_1 or re_register_condition_2
 
         if re_register_and_manipulate_scenario or for_obstacles is not None:

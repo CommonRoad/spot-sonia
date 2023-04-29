@@ -83,7 +83,7 @@ class CMakeBuild(build_ext):
         if 'BUILD_JOBS' in os.environ:
             build_args += ['-j'] + [os.environ['BUILD_JOBS']]
         else:
-            build_args += ['-j'] + ['4']
+            build_args += ['-j'] + ['20']
 
         env = os.environ.copy()
         env['CXXFLAGS'] = '{} -DVERSION_INFO=\\"{}\\"'.format(

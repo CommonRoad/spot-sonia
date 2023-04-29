@@ -280,7 +280,7 @@ void Vehicle::computeOccupancyCore(const std::vector<VehicularLanelet *> &lanele
             reachableLanes.reserve(intersectionLanelets.size());
 
             // get lanelets of position. The boolean variable flip indicates if the Vehicle is performing an overtaking
-            // maneuvre
+            // maneuver
             polygon_type vehicleCenter;
             boost::geometry::append(vehicleCenter.outer(), point_type(this->getXpos(), this->getYpos()));
 
@@ -298,7 +298,7 @@ void Vehicle::computeOccupancyCore(const std::vector<VehicularLanelet *> &lanele
             // with opposite driving direction
             reachableLanelets_ids = manageLaneChange(this, flip, reachableLanes, inLanelet, flippedLanes, lanes);
 
-            // if constriant three is valid, then reserve memory for vector. Otherwise, the size can not be
+            // if constraint three is valid, then reserve memory for vector. Otherwise, the size can not be
             // estimated.
             if (this->getConstrNoBackward()) {
                 reachableLanelets_ids.reserve(intersectionLanelets.size());
@@ -1270,6 +1270,9 @@ void Vehicle::M3_safeDistanceOccupancy(Lane *egoLane, timeStruct timeInterval, s
     // fix to add parts of the reachableLanes_i to occM3_complement which is constructed along egoLane
     // (fix is only required since we have to use the complement of M3 due to buggy difference function)
     polygon_type occM3 = followCenterLine(egoLane, egoVehicleTrajectory.iPath, closest, furthest);
+
+    Journal::getJournal()->addLog("with occM3 which has an area of " + std::to_string(boost::geometry::area(occM3)));
+
     mpolygon_t output;
     for (size_t j = 0; j < reachableLanes_i->getAssLanelets().size(); j++) {
         VehicularLanelet *lanelet_temp = reachableLanes_i->getAssLanelets()[j];
@@ -1308,6 +1311,13 @@ void Vehicle::M3_safeDistanceOccupancy(Lane *egoLane, timeStruct timeInterval, s
     for (size_t m = 0; m < occM3_complement->size(); m++) {
         Journal::getJournal()->addLog("with occM3_complement[" + std::to_string(m) + "] which has an area of " +
                                       std::to_string(boost::geometry::area((*occM3_complement)[m])));
+        // get vertice
+        for(auto it = boost::begin(boost::geometry::exterior_ring((*occM3_complement)[m])); it != boost::end(boost::geometry::exterior_ring((*occM3_complement)[m])); ++it)
+        {
+            double x = boost::geometry::get<0>(*it);
+            double y = boost::geometry::get<1>(*it);
+            Journal::getJournal()->addLog("and vertice of x=" + std::to_string(x) + ", y=" + std::to_string(y));
+        }
     }
 }
 

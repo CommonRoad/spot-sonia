@@ -287,6 +287,186 @@ class SPOTInterface:
 
         return prediction_result_by_obstacle_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict
 
+    @profile
+    def do_occupancy_prediction_fixed_M3(self, scenario_time_step: int = 0,
+                                prediction_start_time_step: int = 0,
+                                prediction_horizon: int = 8,
+                                num_threads: int = 4,
+                                ego_state_in_scenario_time_step: Union[None, State] = None,
+                                update_dict: Union[None, dict] = None,
+                                for_obstacles: Union[None, List[Obstacle]] = None,
+                                auto_de_register_scenario: bool = True) -> Tuple[dict, int, dict, dict]:
+        """
+        Performs an occupancy prediction step for the scenario with the given parameters.
+
+        :param scenario_time_step: The base time step of the scenario where the obstacle states are got from.
+        :param prediction_start_time_step: The relative start time step of the prediction from the
+            `scenario_time_step` parameter.
+        :param prediction_horizon: The length of the prediction horizon in `time_step`'s. (The `dt`
+            is got from the `scenario.dt` attribute.)
+        :param num_threads: The number of threads used for the prediction.
+        :param ego_state_in_scenario_time_step: The state of the ego vehicle in this time step.
+        :param update_dict: The update properties for the scenario.
+        :param for_obstacles: If this parameter is given, then the prediction will be only performed for
+            the the list of the given obstacles.
+        :param auto_de_register_scenario: After a prediction a scenario is de-registered automatically.
+            (Typically either another `scenario_time_step` will be used next time or another scenario.)
+        :return: A tuple in the form of:
+            (prediction result by `obstacle_id`,
+            the base `scenario_time_step`,
+            occupancy polygon dictionary:
+                {obstacle_id: {relative_time_step: [occupancy_polygon]}},
+            velocity interval dictionary:
+                {obstacle_id: {relative_time_step: (min_velocity, max_velocity)}}
+            )
+
+            Inside the result another dictionary can be found, where the `id` is the relative time step from
+            the base `scenario_time_step`+1. So for example for the `id=2` belongs the prediction for
+            relative time step 3 from the base `scenario_time_step`.
+
+        """
+
+        assert isinstance(prediction_start_time_step, int)
+        assert isinstance(prediction_horizon, int) and prediction_horizon > 0
+
+        # ================ check cpu threads ================ #
+        num_threads = parse_num_threads(num_threads)
+
+        # ================ re-register scenario if needed ================ #
+        re_register_condition_1 = scenario_time_step != self._last_predicted_scenario_time_step
+        re_register_condition_2 = ego_state_in_scenario_time_step is not None and \
+                                  (self._last_predicted_ego_state is None or \
+                                   ego_state_in_scenario_time_step != self._last_predicted_ego_state)
+        re_register_and_manipulate_scenario = re_register_condition_1 or re_register_condition_2
+
+        if re_register_and_manipulate_scenario or for_obstacles is not None:
+            self.re_register_scenario(scenario_time_step,
+                                      ego_state_in_scenario_time_step, with_obstacles=for_obstacles)
+
+        # ================ update properties if needed ================ #
+        if update_dict is not None:
+            update_dict["Vehicle"][0].update({
+                "compute_occ_m1": True,
+                "compute_occ_m2": True,
+                "compute_occ_m3": True, # for t<0.3s setting compute_occ_m3 to True will still not compute M3
+            })
+        else:
+            update_dict = {
+                "Vehicle": {
+                    0: {
+                        "compute_occ_m1": True,
+                        "compute_occ_m2": True,
+                        "compute_occ_m3": True,
+                    }
+                }
+            }
+        self.update_properties(update_dict)
+
+        # ================ predict M1M2 occupancies ================ #
+        dt = self._scenario.dt
+        start_time = prediction_start_time_step * dt
+        end_time = start_time + prediction_horizon * dt
+
+        with CppStdOutDiscarder():
+            res_M1M2 = pyspot.doOccupancyPrediction(self._spot_scenario_id, float(start_time), float(dt),
+                                                    float(end_time), num_threads)
+
+        self.re_register_scenario(scenario_time_step,
+                                  ego_state_in_scenario_time_step, with_obstacles=for_obstacles)
+        if update_dict is not None:
+            update_dict["Vehicle"][0].update({
+                "compute_occ_m1": False,
+                "compute_occ_m2": False,
+                "compute_occ_m3": True,
+            })
+        else:
+            update_dict = {
+                "Vehicle": {
+                    0: {
+                        "compute_occ_m1": False,
+                        "compute_occ_m2": False,
+                        "compute_occ_m3": True,
+                    }
+                }
+            }
+        self.update_properties(update_dict)
+
+        # # ================ predict M3 occupancies ================ #
+        # dt = self._scenario.dt
+        # start_time = prediction_start_time_step * dt
+        # end_time = start_time + prediction_horizon * dt
+
+        # with CppStdOutDiscarder():
+        res_M3 = pyspot.doOccupancyPrediction(self._spot_scenario_id, float(start_time), float(dt),
+                                              float(end_time), num_threads)
+
+        # ================ process result ================ #
+        prediction_result_by_obstacle_dict = {}
+
+        for obstacle_id_M1M2, list_occ_polygons_and_vel_intervals_M1M2 in res_M1M2:
+            for obstacle_id_M3, list_occ_polygons_and_vel_intervals_M3 in res_M3:
+                # struct_obstacle[0] := obstacle ID
+                # struct_obstacle[1] := list of vertices of occupancy polygon
+                if obstacle_id_M1M2 == obstacle_id_M3:
+                    obstacle_id = obstacle_id_M1M2
+                    prediction_result_by_obstacle_dict[obstacle_id_M1M2] = {
+                        "velocity_interval_dict": {},
+                        "occ_poly_list": {},
+                    }
+
+                    velocity_interval_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id][
+                        "velocity_interval_dict"]
+                    poly_list_dict_for_obstacle = prediction_result_by_obstacle_dict[obstacle_id]["occ_poly_list"]
+
+                    for time_step_inc, (velocity_interval_lists_M1M2, occupancy_vertices_list_M1M2) in enumerate(
+                            list_occ_polygons_and_vel_intervals_M1M2):
+                        curr_pred_time_step = prediction_start_time_step + time_step_inc
+
+                        if time_step_inc < len(list_occ_polygons_and_vel_intervals_M3):
+                            velocity_interval_lists_M3, occupancy_vertices_list_M3 = \
+                                list_occ_polygons_and_vel_intervals_M3[time_step_inc]
+                        else:
+                            # M3 not computed for obstacles that currently locate in front of the ego vehicle
+                            velocity_interval_lists_M3, occupancy_vertices_list_M3 = [], []
+
+                        # velocity_interval_lists = [[lane_id, min_vel, max_vel]]
+                        merged_velocity_interval_lists = velocity_interval_lists_M1M2 + velocity_interval_lists_M3
+                        velocity_interval_dict_for_obstacle[curr_pred_time_step] = \
+                            (min(np.array(merged_velocity_interval_lists)[:, 1]),
+                             max(np.array(merged_velocity_interval_lists)[:, 2]))
+
+                        if len(occupancy_vertices_list_M1M2) > 0:
+                            poly_list_M1M2 = get_polygons_from_spot_lane_occupancy_vertices_list(occupancy_vertices_list_M1M2)
+                        else:
+                            poly_list_M1M2 = []
+                        if len(occupancy_vertices_list_M3) > 0:
+                            poly_list_M3 = get_polygons_from_spot_lane_occupancy_vertices_list(occupancy_vertices_list_M3)
+                        else:
+                            poly_list_M3 = []
+
+                        poly_list = []
+                        for poly_M1M2 in poly_list_M1M2:
+                            if len(poly_list_M3) == 0:
+                                poly_list.append(poly_M1M2)
+                            else:
+                                for poly_M3 in poly_list_M3:
+                                    poly_list.append(poly_M1M2.difference(poly_M3)) # M3 is actually M3 complement
+                                    # poly_list.append(poly_M1M2.intersection(poly_M3))
+                        poly_list_dict_for_obstacle[curr_pred_time_step] = poly_list
+
+        self._occ_pred_result_by_scenario_time_step_dict[scenario_time_step] = \
+            self._last_occ_pred_result_by_obstacles_dict = prediction_result_by_obstacle_dict
+
+        vel_interval_dict = {veh_id: pred_dict['velocity_interval_dict'] for veh_id, pred_dict in
+                             prediction_result_by_obstacle_dict.items()}
+        occ_poly_list_dict = {veh_id: pred_dict['occ_poly_list'] for veh_id, pred_dict in
+                              prediction_result_by_obstacle_dict.items()}
+
+        if auto_de_register_scenario:
+            self.de_register_scenario()
+
+        return prediction_result_by_obstacle_dict, scenario_time_step, occ_poly_list_dict, vel_interval_dict
+
     # ================ other helper methods ================ #
     @profile
     def process_results(self, scenario_time_step, prediction_start_time_step, res) -> Dict[int, dict]:
@@ -301,18 +481,6 @@ class SPOTInterface:
         """
 
         prediction_result_by_obstacle_dict = {}
-
-        # draw_object(self._scenario, draw_params={'lanelet': {'show_label': True,
-        #                                                      'draw_stop_line': True,
-        #                                                      'stop_line_color': '#ffffff',
-        #                                                      }})
-        # draw_object(self._planning_problem)
-        # plt.gca().set_aspect('equal')
-        # plt.tight_layout()
-        # plt.autoscale()
-        # plt.xlim([-5, 35])
-        # plt.ylim([-10, 25])
-        # plt.show(block=False)
 
         for obstacle_id, list_occ_polygons_and_vel_intervals in res:
             # struct_obstacle[0] := obstacle ID
@@ -394,10 +562,26 @@ class SPOTInterface:
         :return: Returns a dictionary in the form of: {time_step: Occupancy}
         """
         occ_dict = {}
-
+        # from shapely.geometry.collection import GeometryCollection
         for time_step, poly_list in occ_poly_list_dict.items():
+            valid_poly_list = []
+            for poly in poly_list:
+                if poly.area > 1e-2:
+                    valid_poly_list.append(poly)
+            if len(valid_poly_list) == 0:
+                continue
             # set increment to 1[cm]
-            unary_polygon, iterations = get_unary_polygon(poly_list, increment=increment)
+            unary_polygon, iterations = get_unary_polygon(valid_poly_list, increment=increment)
+            # try:
+            #     unary_polygon, iterations = get_unary_polygon(valid_poly_list, increment=increment)
+            # except:
+            #     import matplotlib.pyplot as plt
+            #     import geopandas as gpd
+            #     plt.figure()
+            #     for poly in valid_poly_list:
+            #         p = gpd.GeoSeries(poly)
+            #         p.plot()
+            #     plt.show()
 
             if self.spot_config.debug_mode:
                 _fn = self.create_occupancy_from_occ_poly_list_dict.__name__
@@ -409,8 +593,6 @@ class SPOTInterface:
             unary_cr_polygon = crgs.Polygon(exterior_vertices.T)
 
             occ_dict[time_step] = Occupancy(time_step, unary_cr_polygon)
-            # draw_object(occ_dict[time_step])
-            # plt.show(block=False)
 
         return occ_dict
 
@@ -455,7 +637,8 @@ class SPOTInterface:
 
             prediction_result_by_obstacle_dict[obstacle_id]["occupancy_dict"] \
                 = self.create_occupancy_from_occ_poly_list_dict(occ_poly_list_dict, increment=increment)
-
+            if len(occ_poly_list_dict) == 0:
+                continue
             initial_time_step = min(occ_poly_list_dict.keys())
             occupancy_set = [Occupancy(shape=occ.shape, time_step=occ.time_step+scenario_time_step) for occ in occ_and_vel_int_dict["occupancy_dict"].values()]
             set_based_prediction = SetBasedPrediction(initial_time_step+scenario_time_step, occupancy_set)

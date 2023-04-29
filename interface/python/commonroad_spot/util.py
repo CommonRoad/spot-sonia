@@ -284,7 +284,7 @@ def get_unary_polygon(poly_list: List[sgeom.Polygon], increment: float = 1e-3) -
             raise SPOTException(
                 f"<SPOTInterface/get_unary_polygon> could not create unary_polygon!")
 
-        iteration_counter = iteration_counter + 1
+        iteration_counter += 1
 
     return unary_polygon, iteration_counter
 

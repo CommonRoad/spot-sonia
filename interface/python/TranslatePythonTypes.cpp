@@ -562,7 +562,7 @@ void TranslatePythonTypes::convertEgoVehicle(const py::list &py_planningProblem,
         tempEgoVehicleObj.getGeoShape().setLength(4.5);
         tempEgoVehicleObj.getGeoShape().setWidth(1.8);
 
-        // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1)
+        // Acc_Comfort min and max also have to be change with updateScenario (default = 4 and -1, def in EgoVehicle.h)
         tempEgo->setVehicleObj(tempEgoVehicleObj);
     }
 }

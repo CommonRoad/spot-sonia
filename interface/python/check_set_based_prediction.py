@@ -68,16 +68,13 @@ def check_result(set_based_prediction_dict, scenario, visualization=False):
         real_obstacle = scenario.obstacle_by_id(obstacle_id)
         current_time_step = predicted_obstacle.initial_state.time_step
 
-        if current_time_step == 50 and obstacle_id == 14:
-            bla = 1
-
         for predicted_occupancy in predicted_obstacle.prediction.occupancy_set:
             time_step = predicted_occupancy.time_step
             predicted_shape = predicted_occupancy.shape.shapely_object
             real_shape = real_obstacle.occupancy_at_time(time_step)
 
             if real_shape is not None:
-                if visualization and obstacle_id == 14:
+                if visualization:
                     os.makedirs(benchmark_id, exist_ok=True)
                     draw_params = MPDrawParams()
                     draw_params.dynamic_obstacle.show_label = True

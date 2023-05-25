@@ -1162,6 +1162,7 @@ void Vehicle::M3_safeDistanceOccupancy(Lane *egoLane, timeStruct timeInterval, s
                                        size_t egoLane_idx, mpolygon_t *occM3_complement, bool overtakingPossible,
                                        ssize_t *time_inFrontOfEgo, double *vehicleBrakeDistance, polygon_type occM1M2,
                                        double vehicleShape_area, Lane *reachableLanes_i) {
+    Journal::getJournal()->addLog("==================================================================================");
     Journal::getJournal()->addLog("invoked M3_safeDistanceOccupancy_Markus for Lane with id " +
                                   std::to_string(egoLane->getId()) +
                                   " and *time_inFrontOfEgo = " + std::to_string(*time_inFrontOfEgo) +
@@ -1271,7 +1272,6 @@ void Vehicle::M3_safeDistanceOccupancy(Lane *egoLane, timeStruct timeInterval, s
     // (fix is only required since we have to use the complement of M3 due to buggy difference function)
     polygon_type occM3 = followCenterLine(egoLane, egoVehicleTrajectory.iPath, closest, furthest);
 
-    Journal::getJournal()->addLog("with occM3 which has an area of " + std::to_string(boost::geometry::area(occM3)));
 
     mpolygon_t output;
     for (size_t j = 0; j < reachableLanes_i->getAssLanelets().size(); j++) {
@@ -1311,13 +1311,13 @@ void Vehicle::M3_safeDistanceOccupancy(Lane *egoLane, timeStruct timeInterval, s
     for (size_t m = 0; m < occM3_complement->size(); m++) {
         Journal::getJournal()->addLog("with occM3_complement[" + std::to_string(m) + "] which has an area of " +
                                       std::to_string(boost::geometry::area((*occM3_complement)[m])));
-        // get vertice
-        for(auto it = boost::begin(boost::geometry::exterior_ring((*occM3_complement)[m])); it != boost::end(boost::geometry::exterior_ring((*occM3_complement)[m])); ++it)
-        {
-            double x = boost::geometry::get<0>(*it);
-            double y = boost::geometry::get<1>(*it);
-            Journal::getJournal()->addLog("and vertice of x=" + std::to_string(x) + ", y=" + std::to_string(y));
-        }
+//        // get vertice
+//        for(auto it = boost::begin(boost::geometry::exterior_ring((*occM3_complement)[m])); it != boost::end(boost::geometry::exterior_ring((*occM3_complement)[m])); ++it)
+//        {
+//            double x = boost::geometry::get<0>(*it);
+//            double y = boost::geometry::get<1>(*it);
+//            Journal::getJournal()->addLog("and vertice of x=" + std::to_string(x) + ", y=" + std::to_string(y));
+//        }
     }
 }
 

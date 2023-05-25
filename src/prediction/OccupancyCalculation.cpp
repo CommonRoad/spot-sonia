@@ -1514,7 +1514,8 @@ polygon_type followCenterLine(Lane *lanePtr, size_t &idx, double &minDist, doubl
     }
 
     polygon_type polygon;
-    polygon.outer().resize(front.size() + 2 * ((idx_final - idx_back) + 1) + final.size() + 1);
+    int diff = (int)idx_final - (int)idx_back;
+    polygon.outer().resize(front.size() + 2 * std::max(0, diff + 1) + final.size() + 1);
     size_t index = 0;
 
     for (i = 0; i < (int)front.size(); i++) {

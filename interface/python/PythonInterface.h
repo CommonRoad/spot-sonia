@@ -75,7 +75,7 @@ uint8_t py_updateProperties(
 // m.def("Name of function in Python",
 //       "Adress of function in C++",
 //       "Description", "Ownership")
-PYBIND11_MODULE(spot, m) {
+PYBIND11_MODULE(sonia, m) {
     // Definition of the externally available functions in python
     // These can be used in Python with e.g. "from spot import removeScenario"
     m.doc() = "SPOT to Python with pybind11";

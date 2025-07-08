@@ -359,7 +359,7 @@ class SPOTInterface:
             cr_poly_list = []
             for poly in poly_list:
                 if poly.area > 1e-2:
-                    cr_poly_list.append(crgs.Polygon(np.array(poly.exterior.xy).T, shapely_polygon=poly, reorder_vertices=False))
+                    cr_poly_list.append(crgs.Polygon(np.array(poly.exterior.xy).T))
             if len(cr_poly_list) == 0:
                 continue
             unary_cr_polygon = crgs.ShapeGroup(shapes=cr_poly_list)
@@ -519,7 +519,7 @@ class SPOTInterface:
                                                       f"scenario_time_step has to be greater or equal " \
                                                       f"zero!"
 
-        self._scenario.draw(renderer, draw_params={'time_begin': scenario_time_step})
+        self._scenario.draw(renderer)
         self._planning_problem.draw(renderer)
         if field_of_view is not None:
             x, y = field_of_view.T

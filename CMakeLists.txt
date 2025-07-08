@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(spot
+set(CMAKE_CXX_STANDARD 17)
+
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+project(sonia
         DESCRIPTION "Set-based prediction of traffic participants"
         LANGUAGES CXX)
 

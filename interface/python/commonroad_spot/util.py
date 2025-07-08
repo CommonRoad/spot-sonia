@@ -15,6 +15,7 @@ from typing import List, Tuple, Union
 import numpy as np
 import psutil
 import shapely.geometry as sgeom
+from commonroad.scenario.state import InitialState
 from shapely.ops import unary_union
 
 from commonroad.common.validity import is_natural_number
@@ -392,6 +393,14 @@ def extract_obstacles_from_time_step(scenario: Scenario, time_step: int):
     for obstacle in scenario.dynamic_obstacles:
         obstacle_state = obstacle.state_at_time(time_step)
         if obstacle_state is not None: # add it to the new scenario
+            obstacle_state = InitialState(
+                position=obstacle_state.position,
+                orientation=obstacle_state.orientation,
+                velocity=obstacle_state.velocity,
+                time_step=obstacle_state.time_step,
+                yaw_rate=0.0,
+                slip_angle=0.0,
+            )
             new_obstacle = DynamicObstacle(
                 obstacle_id=obstacle.obstacle_id,
                 obstacle_type=obstacle.obstacle_type,
@@ -607,7 +616,16 @@ def scenario_with_spot_obstacles_at_time_step(
                     # initial state - have to be replaced
                     initial_state = copy.deepcopy(obs.prediction.trajectory.state_at_time_step(
                         time_step))
+
                 if initial_state is not None:
+                    initial_state = InitialState(
+                        position=initial_state.position,
+                        orientation=initial_state.orientation,
+                        velocity=initial_state.velocity,
+                        time_step=initial_state.time_step,
+                        yaw_rate=0.0,
+                        slip_angle=0.0,
+                    )
                     obs = DynamicObstacle(obs.obstacle_id, obs.obstacle_type, obs.obstacle_shape,
                                           initial_state)
                     obs.initial_state.time_step = 0

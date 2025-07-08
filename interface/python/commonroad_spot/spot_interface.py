@@ -20,7 +20,7 @@ from line_profiler_pycharm import profile
 
 import matplotlib.pyplot as plt
 
-import spot as pyspot
+import sonia as pyspot
 import commonroad.geometry.shape as crgs
 from commonroad.planning.planning_problem import PlanningProblem
 from commonroad.prediction.prediction import Occupancy, SetBasedPrediction

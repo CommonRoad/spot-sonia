@@ -6,12 +6,11 @@ __maintainer__ = "TODO"
 __email__ = "TODO"
 __status__ = "Development"
 
-
 from typing import Union
 
 from commonroad_spot.util import parse_num_threads
 from omegaconf import ListConfig, DictConfig
-
+from omegaconf import OmegaConf
 
 
 class OcclusionConfig:
@@ -23,7 +22,7 @@ class OcclusionConfig:
 
 class SPOTConfiguration:
     def __init__(self, config: Union[ListConfig, DictConfig]):
-        config_relevant = config.spot
+        config_relevant = config.config_spot
 
         self.prediction_start_time_step = config_relevant.prediction_start_time_step
         self.prediction_horizon = config_relevant.prediction_horizon
@@ -57,7 +56,7 @@ class SPOTConfiguration:
 
                 'iss_horizon': 1,
                 'time_steps_computation_extra': 9,
-                
+
                 'compute_assumption_m1': True,
                 'compute_assumption_m2': True,
                 'compute_assumption_m3': True,
@@ -85,4 +84,5 @@ class SPOTConfiguration:
 
     @classmethod
     def get_default_configuration(cls) -> 'SPOTConfiguration':
-        return cls(SPOTConfiguration.create_default_config_dict())
+        cfg = OmegaConf.create(SPOTConfiguration.create_default_config_dict())
+        return cls(cfg)

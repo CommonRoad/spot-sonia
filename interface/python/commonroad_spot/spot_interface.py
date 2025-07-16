@@ -518,7 +518,7 @@ class SPOTInterface:
         assert is_natural_number(scenario_time_step), f"<{self._cn}/{_fn}> " \
                                                       f"scenario_time_step has to be greater or equal " \
                                                       f"zero!"
-
+        renderer.draw_params.time_begin = scenario_time_step
         self._scenario.draw(renderer)
         self._planning_problem.draw(renderer)
         if field_of_view is not None:
